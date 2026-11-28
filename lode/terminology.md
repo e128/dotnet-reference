@@ -1,5 +1,5 @@
 # Terminology
-*Updated: 2026-11-24T12:57:16Z*
+*Updated: 2026-11-28T20:04:25Z*
 
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
 - **ReferenceTrimmer**: Analyzer and MSBuild task that reports a removable `Reference`, `ProjectReference`, or `PackageReference`. The build runs it through a `GlobalPackageReference` in `Directory.Packages.props`.
@@ -32,3 +32,4 @@
 - **gitleaks**: An open source secret scanner. `scripts/internal/precommit.sh` runs it on the staged diff, and the CI `lint` job runs it on the full history. See `lode/infrastructure/secret-scanning.md`.
 - **Deterministic Script**: A `scripts/*.sh` wrapper that replaces an ad hoc command with a repeatable, token-free operation. See `.claude/rules/deterministic-scripts.md` for the full routing table.
 - **Shell Lint**: The check over tracked shell scripts. `scripts/lint-shell.sh` owns it. See [Shell Authoring](infrastructure/shell-authoring.md).
+- **Documentation Site**: The generated GitHub Pages site for E128.Analyzers. The build writes it to `site/out/`. See [GitHub Pages](infrastructure/github-pages.md).

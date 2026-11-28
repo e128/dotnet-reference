@@ -86,6 +86,7 @@ Read a reference when its condition applies. These files sit outside the always-
 - Shell edits or tool prerequisites: `lode/infrastructure/shell-authoring.md`.
 - Shipping-script changes: `lode/infrastructure/shipping.md`.
 - Instruction or harness changes: `lode/infrastructure/claude-code-maintenance.md`.
+- Documentation-site or GitHub Pages changes: `lode/infrastructure/github-pages.md`.
 
 ## Design Thinking
 

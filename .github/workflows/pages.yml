@@ -1,0 +1,99 @@
+name: Pages
+
+# The site is generated from the analyzer README, the release files, and the
+# project version. A pull request builds and checks it; a push to main deploys.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/E128.Analyzers/README.md'
+      - 'src/E128.Analyzers/AnalyzerReleases.Shipped.md'
+      - 'src/E128.Analyzers/AnalyzerReleases.Unshipped.md'
+      - 'src/E128.Analyzers/E128.Analyzers.csproj'
+      - 'scripts/site/**'
+      - 'scripts/site.sh'
+      - 'site/site.css'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'src/E128.Analyzers/README.md'
+      - 'src/E128.Analyzers/AnalyzerReleases.Shipped.md'
+      - 'src/E128.Analyzers/AnalyzerReleases.Unshipped.md'
+      - 'src/E128.Analyzers/E128.Analyzers.csproj'
+      - 'scripts/site/**'
+      - 'scripts/site.sh'
+      - 'site/site.css'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NUSHELL_VERSION: 0.117.0
+  NUSHELL_SHA256: 33b907da92b0e80bd10fea9fa0e8a1624cabfebd89ee2568e365da3c492ffc68
+  DRACULA_TUFTE_TAG: v1.76.0
+  DRACULA_TUFTE_COMMIT: df628764e957e8a56ad580843cbf1e5c05734d02
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nushell
+        run: |
+          curl -fsSL -o nu.tar.gz \
+            "https://github.com/nushell/nushell/releases/download/${NUSHELL_VERSION}/nu-${NUSHELL_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${NUSHELL_SHA256}  nu.tar.gz" | sha256sum -c -
+          tar -xzf nu.tar.gz
+          sudo install "nu-${NUSHELL_VERSION}-x86_64-unknown-linux-gnu/nu" /usr/local/bin/nu
+          nu --version
+
+      - name: Clone dracula-tufte payload
+        run: |
+          git clone --depth 1 --branch "${DRACULA_TUFTE_TAG}" \
+            https://github.com/e128/dracula-tufte.git .site-deps/dracula-tufte
+          test "$(git -C .site-deps/dracula-tufte rev-parse HEAD)" = "${DRACULA_TUFTE_COMMIT}"
+
+      - name: Build site
+        env:
+          DRACULA_TUFTE_ROOT: ${{ github.workspace }}/.site-deps/dracula-tufte
+        run: nu scripts/site/build.nu
+
+      - name: Check payload contract
+        run: nu scripts/site/payload-check.nu
+
+      - name: Check markup contract
+        run: nu scripts/site/markup-check.nu --all
+
+      - name: Check internal links
+        run: nu scripts/site/link-check.nu
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
+        with:
+          path: site/out
+
+  deploy:
+    name: Deploy Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

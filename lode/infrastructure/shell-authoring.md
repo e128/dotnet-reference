@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-11-18T09:21:59Z*
+*Updated: 2026-11-28T20:04:25Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -17,6 +17,8 @@ Install these CLI tools:
   Minimum versions: [scripts/README.md](../../scripts/README.md).
 - `shellcheck`: bash script linter. `scripts/lint-shell.sh` runs it at warning
   severity. CI pins the version. Install it with `brew install shellcheck`.
+- `nu` (Nushell) 0.117.0 or later: runs the site generator in `scripts/site/`.
+  `scripts/site.sh` checks for it. See [github-pages.md](github-pages.md).
 
 ## Optional Tools
 
