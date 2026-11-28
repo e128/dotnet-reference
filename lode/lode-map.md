@@ -1,9 +1,10 @@
 # Lode Map
-*Updated: 2026-11-27T16:16:52Z*
+*Updated: 2026-11-28T20:04:25Z*
 
 ## Generated Docs
 
 - `docs/` — multi-audience wiki (markdown, Mermaid) built by `/repo-map-wiki`. Entry point: `docs/index.md`. Presentation layer only; this lode remains authoritative.
+- `site/out/`: generated GitHub Pages documentation site for E128.Analyzers. Build with `scripts/site.sh build`. See [github-pages.md](infrastructure/github-pages.md).
 
 ## Root Files
 
@@ -117,6 +118,7 @@
 - [code-generation-quality.md](infrastructure/code-generation-quality.md): Mechanisms that drive better AI code generation, ranked by impact, plus the review-to-rule loop
 - [podman.md](infrastructure/podman.md): Podman build commands, Dockerfile structure, smoke test patterns
 - [nuget-trusted-publishing.md](infrastructure/nuget-trusted-publishing.md): OIDC publishing to nuget.org from GitHub Actions, Roslyn analyzer packaging
+- [github-pages.md](infrastructure/github-pages.md): Generated consumer docs site: sources, scripts, payload pin, contract checks, Pages deploy
 - [agent-patterns.md](infrastructure/agent-patterns.md): Shared agent patterns: plan convention, budget exhaustion, reflection loop
 - [agent-worktree-builds.md](infrastructure/agent-worktree-builds.md): The nested-worktree .globalconfig collision and how a delegated build avoids it
 - [scaffolding-heuristics.md](infrastructure/scaffolding-heuristics.md): Simplification-agent heuristic definitions (H1-H6)

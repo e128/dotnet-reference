@@ -256,3 +256,8 @@ UpgradeLog*.htm
 lode/tmp/
 .DS_Store
 /.adversarial-review/
+
+# Documentation site (generated) and the CI payload checkout
+site/content/
+site/out/
+.site-deps/

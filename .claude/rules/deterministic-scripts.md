@@ -22,6 +22,7 @@ print terse JSON by default. Use the script help for supported flags.
 | a manual `rg` count of source comments                           | `scripts/comment-scan.sh [--init] [--json]`                                     |
 | format, build, and test run separately                           | `scripts/check.sh`                                                              |
 | a full CI run                                                    | `scripts/ci.sh`                                                                 |
+| a documentation-site build or contract check                     | `scripts/site.sh build\|check`                                                  |
 | session-start orientation                                        | `scripts/context.sh`                                                            |
 | `git status`                                                     | `scripts/status.sh [--json] [--classify]`                                       |
 | ad-hoc `git log --numstat` churn and firefight reads             | `scripts/git-forensics.sh [COMMAND] [--top N]`                                  |

@@ -35,7 +35,7 @@
     <PackageTags>roslyn;analyzer;csharp;code-analysis;net11</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/e128/dotnet-reference</PackageProjectUrl>
+    <PackageProjectUrl>https://e128.github.io/dotnet-reference/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/e128/dotnet-reference</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>

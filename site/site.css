@@ -1,0 +1,17 @@
+/* Site chrome layered over the Tufte-Dracula payload.
+ *
+ * The sheet styles nav, nav > a + a, nav a[aria-current="page"], and footer.
+ * This file adds only the horizontal header rule and spacing. Do not inline a
+ * second full stylesheet: the renderer appends this file inside the payload's
+ * <style> block.
+ */
+
+.site-header {
+  border-block-end: 1px solid var(--rule-light);
+  margin-block-end: var(--space-10);
+}
+
+.site-header nav {
+  margin: 0;
+  padding-block: var(--space-3);
+}
