@@ -8,6 +8,10 @@ Bash scripts (`.sh`) live in `scripts/`. Run `scripts/help.sh` for a live catalo
 | ------------ | ------- | ------------------------ | -------------------------------------------------------------------- |
 | `bash`       | 4.0     | 5.3                      | `mapfile` and `declare -A` need 4.0. macOS ships 3.2 at `/bin/bash`. |
 | `shellcheck` | 0.11.0  | 0.11.0                   | The lint gate runs at `-S warning`. CI pins 0.11.0 by SHA256.        |
+| `nu`         | 0.117.0 | 0.117.0                  | The site generator lives in `scripts/site/` and runs on Nushell.      |
+
+The site generator is the only Nushell code in the repository. CI installs the
+pinned release by SHA256. See [GitHub Pages](../lode/infrastructure/github-pages.md).
 
 `scripts/lib.sh` re-execs under Homebrew Bash when the interpreter is older
 than 4.0. Run every script by its own path. A login shell that resolves the
@@ -71,6 +75,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `sdk-version.sh`       | Read SDK version from global.json                             |
 | `build-budget.sh`      | Per-session build cycle budget enforcer                       |
 | `format-invalidate.sh` | List .cs files modified by last format run                    |
+| `site.sh`              | Build and check the E128.Analyzers documentation site         |
 
 ## Lode & Plans
 
