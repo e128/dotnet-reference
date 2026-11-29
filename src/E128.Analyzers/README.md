@@ -2,6 +2,9 @@
 
 Roslyn analyzers and code fixes that enforce opinionated .NET conventions at compile time. Catch design, reliability, performance, and style issues before they reach code review.
 
+Full documentation lives at [e128.github.io/dotnet-reference](https://e128.github.io/dotnet-reference/):
+install steps, the rule catalog, code fixes, configuration, and the changelog.
+
 ## Purpose
 
 A main purpose of this project is to reduce coding LLM slop. A model without guardrails fires a slop cannon. These rules turn that cannon into a slop rifle, so each generated change stays small and targeted.
