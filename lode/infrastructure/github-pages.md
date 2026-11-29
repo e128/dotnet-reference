@@ -1,6 +1,6 @@
 # GitHub Pages
 
-*Updated: 2026-11-28T20:09:06Z*
+*Updated: 2026-11-28T21:05:00Z*
 
 The repository publishes consumer documentation for E128.Analyzers at
 `https://e128.github.io/dotnet-reference/`. The site covers install, the rule
@@ -80,7 +80,8 @@ page change starts in the README, the release files, or `content.nu`.
 
 The workflow builds and checks the site on a pull request. It builds, checks,
 uploads, and deploys on a push to `main`. The repository must set GitHub Actions
-as the Pages source. The package project URL points at the site index.
+as the Pages source. The package project URL, the GitHub repository homepage,
+the root README, and the analyzer README all point at the site index.
 
 ## Checks
 

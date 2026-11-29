@@ -10,6 +10,9 @@
 This repository is the source for [**E128.Analyzers**](https://www.nuget.org/packages/E128.Analyzers/).
 The package holds Roslyn analyzers and code fixes that enforce opinionated .NET conventions at compile time.
 
+Documentation lives at [e128.github.io/dotnet-reference](https://e128.github.io/dotnet-reference/):
+install steps, the rule catalog, code fixes, configuration, and the changelog.
+
 ```bash
 dotnet add package E128.Analyzers
 ```
@@ -112,7 +115,7 @@ Follow the repository's own Lode method.
 Report the package version, the project count, each rule with its findings, each fix by rule, each suppression with its reason, the test results before and after removal, and the lode files that you changed.
 ```
 
-- Analyzers: [`src/E128.Analyzers/`](src/E128.Analyzers/). The [README](src/E128.Analyzers/README.md) lists every rule.
+- Analyzers: [`src/E128.Analyzers/`](src/E128.Analyzers/). The [documentation site](https://e128.github.io/dotnet-reference/) lists every rule.
 - Code fixes: [`src/E128.Analyzers.CodeFixers/`](src/E128.Analyzers.CodeFixers/)
 - Union rules: [`src/E128.Analyzers.Union/`](src/E128.Analyzers.Union/), the E128220 and E128221 rules at Roslyn 5.12
 - Packaging: the package ships the base DLLs under `analyzers/dotnet/roslyn5.9/cs` and `analyzers/dotnet/roslyn5.12/cs`, and the union DLL under `analyzers/dotnet/roslyn5.12/cs`.
@@ -159,6 +162,7 @@ scripts/podman.sh test
 | **E128.Reference.Cli**        | System.CommandLine CLI with a `--name` option                                  |
 | **E128.Reference.Core**       | Shared library (Greeter service, models, repositories, services)               |
 | **E128.Analyzers**            | Roslyn analyzers (E128001 to E128231), published to nuget.org                  |
+| **Documentation site**        | Generated GitHub Pages docs ([site](https://e128.github.io/dotnet-reference/)) |
 | **E128.Analyzers.CodeFixers** | Code fix providers for the analyzer rules, shipped in the same package         |
 | **E128.Analyzers.Union**      | Union rules E128220 and E128221, Roslyn 5.12 and later                         |
 | **E128.Reference.Tests**      | xUnit v3 and MTP with the CI, Podman, and Manual test categories               |
