@@ -40,6 +40,9 @@
 #      text in a dd.v (v1.60.0).
 #  15. Every input.filter-box carries autocomplete="off", autocapitalize="off",
 #      spellcheck="false" and enterkeyhint="search" (v1.68.2, CONTRACT §2).
+#  16. <head> holds no text outside an element. The payload sheet ships the
+#      <style> wrapper, so an override appended after its closing tag would
+#      become visible body text.
 #
 # The allowlist is for recorded deviations only. Add an entry only with a
 # recorded reason in lode/infrastructure/github-pages.md. A deviation with no
@@ -325,6 +328,25 @@ def check-meters [html: string, rel: string]: nothing -> list<record> {
     } | flatten
 }
 
+# A stylesheet appended after the payload's closing </style> lands in <head> as
+# character data. The parser moves it into the body, where it renders as text.
+def check-head-text [html: string, rel: string]: nothing -> list<record> {
+    let m = ($html | parse -r '(?s)<head>(?<h>.*?)</head>')
+    if ($m | is-empty) { return [] }
+    let head = ($m | get 0 | get h)
+    let text = ($head
+        | str replace --all --regex '(?s)<style.*?</style>' ''
+        | str replace --all --regex '(?s)<script.*?</script>' ''
+        | str replace --all --regex '(?s)<title.*?</title>' ''
+        | str replace --all --regex '(?s)<!--.*?-->' ''
+        | str replace --all --regex '(?s)<[^>]+>' ''
+        | str trim)
+    if ($text | is-empty) { [] } else {
+        let snippet = (if (($text | str length) > 60) { $text | str substring 0..59 } else { $text })
+        [{ file: $rel, kind: "head_text", detail: $"head holds text outside an element: ($snippet)" }]
+    }
+}
+
 def check-one [abs_path: string, rel: string]: nothing -> list<record> {
     let html = (open --raw $abs_path)
     (check-filter-labels $html $rel)
@@ -341,6 +363,7 @@ def check-one [abs_path: string, rel: string]: nothing -> list<record> {
         | append (check-sparks $html $rel)
         | append (check-bar-charts $html $rel)
         | append (check-meters $html $rel)
+        | append (check-head-text $html $rel)
 }
 
 # Split an allowlist entry: does a global (pattern) allow a file path?
