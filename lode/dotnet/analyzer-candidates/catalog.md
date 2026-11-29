@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-11-27T16:16:52Z*
+*Updated: 2026-11-29T15:15:28Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -39,7 +39,9 @@ checklists against the installed rule sets. It found three shapes with no
 owner. The path containment shape shipped as E128263, so two rows remain. See
 [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md).
 
-The implicit state machine rule ships as E128218. See
+The implicit state machine rule ships as E128218. It also recognizes a
+two-member bool pair, a separate-site lifecycle pair, a nullable union, and a
+nullable-plus-bool pair. See
 [implicit-state-machine-rule.md](../implicit-state-machine-rule.md).
 The union and closed-hierarchy family ships as E128219 to E128221, from the
 net11-upgrade plan. Detection shape: [rule-details-union.md](../analyzers/rule-details-union.md).

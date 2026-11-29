@@ -1,5 +1,5 @@
 # Slopwatch Detection Sweep
-*Updated: 2026-11-18T13:37:01Z*
+*Updated: 2026-11-29T15:28:29Z*
 
 The `Aaronontheweb/dotnet-slopwatch` repository on branch `dev` was read on
 2026-11-18. It is a command-line file scanner for "slop", which is code an
@@ -100,7 +100,7 @@ while the build passes.
 
 ## Related
 
-- [index.md](index.md): the open register rows from this sweep
+- [index.md](index.md): the candidate register
 - [catalog.md](catalog.md): installed owners for SW002 and SW003
 - [skipped-decisions.md](skipped-decisions.md): the project-file shapes and the baseline decision
 - [guidance-reads.md](guidance-reads.md): the two published guidance documents read earlier

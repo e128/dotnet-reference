@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-11-29T12:47:39Z*
+*Updated: 2026-11-29T15:28:40Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -98,25 +98,16 @@ E128264 to E128268 and widened E128013 and E128014. See
 | A whole-compilation duplicate code detector analyzer with an extract shared code fixer | `session idea` | 2/5 | new | Frequency 0, gap 1, expressibility 0, value 1. Roslyn shows an analyzer one declaration at a time. Duplicate detection needs a whole-compilation fragment registry. The fix needs a cross type extract method refactor. The 2026-11-26 duplication audit in plans/TECH_DEBT_AUDIT.md found the repeated shapes here are mostly conventional boilerplate, so the rule would be noisy. The alternative shape is an offline dup scan script in scripts/. |
 | A `bool` guard predicate returns `true` from its `catch` block | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The method name carries the guard contract, so the rule reads `Is`, `Has`, `Can`, `Allow`, `Validate`, and their siblings. No code fix, because the safe answer depends on the caller. |
 | Type activated from a run-time name or bytes | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. Waits for a defect site. |
-| An alternation inside a quantified group whose branches share a first character | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. `^(a\|ab)+$` splits 2^n ways. Extends E128014 with the shipped `HasTopLevelAlternation` and `AtomsCanMatchSameText` helpers. |
-| A repeated group whose last atom is optional | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. `(\w+[-.]?)+` moves the iteration boundary. E128014 misses it because its first and last atoms do not overlap, so the fix belongs in that rule. |
-| Three or more unbounded `.*` segments in one pattern | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. Widens E128013 from one wildcard adjacency to a wildcard count. |
-| A non-constant regex pattern with no timeout and no `NonBacktracking` | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. MA0009 reads the constructor only and MA0110 needs a constant. `ContentFilter` passes a timeout, so the rule stays silent there. |
-| A certificate chain whose `Build` result is ignored or whose policy drops a check | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. E128156 owns the callback path only. |
-| A decompression loop with no cumulative output bound | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. E128227 bounds an HTTP body only. No site in the tree today. |
-| A symmetric key set from a text encoding instead of a key derivation function | `redos checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The FIPS family covers key length and algorithm, never key derivation. |
-| E128014 reads an escaped `\(` as a group opener, so an atomic group does not exempt a markdown-link pattern | `session friction` | 2/5 | new | Frequency 2, gap 0, expressibility 1, value 0. The scan runs on raw characters, so `\(` opens a pseudo group whose close is the repeat group trailing paren, and a `{0,n}` before it reports. Two more sound shapes report: a repeated group that ends on an escaped `\)`, because the last-atom reader refuses a paren end, and a repeated group whose last atom is a multi-character class, because the class-to-class test assumes overlap. `(?>\[[^\]]+\]\([^)]+\)[^\[\n]{0,20})+` has no movable boundary and still reports. The fix honors escapes and atomic groups on the last-atom path. Seen in plans/analyzer-adoption Phase 3 and Refine on 2026-11-28, four pattern shapes in one property. |
-| E128263 accepts only a root built by `+ Path.DirectorySeparatorChar` in the same block, so a hoisted root reports | `session friction` | 2/5 | new | Frequency 2, gap 0, expressibility 1, value 0. `LastAssignment` accepts only a simple assignment, and `IsSafeValue` accepts only `x + Path.DirectorySeparatorChar`, a separator-terminated interpolated string, or a separator-terminated constant. `root += sep` inside an if guard and `cond ? root : root + sep` are both correct roots and both report. `IsSafeRoot` routes a parameter to `IsSafeLocal`, which reads a declarator initializer a parameter does not have, so a correct root passed into a helper is never safe. That forces a containment root to be rebuilt on every call, so a hoisted root cannot satisfy the rule. Seen in `ValidateDomainPath` in plans/analyzer-adoption Phase 3 on 2026-11-28, and the same limit pushed `TryLoadExternalImageAsync` off its hand-built prefix compare and onto `FilePathContainment.IsInside` in Hardening. The fix trusts a parameter or field whose every caller passes a safe value, or treats a `DirectoryInfo` parameter as separator-complete. |
 | E128045 flags a single-file tool whose whole output is a JSON document | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A tool has no container and no terminal writer, and `ITerminalWriter` would drag `src/Pug.Rendering` into a process that prints one JSON body. The ask is a narrow exemption for a machine-readable tool, not a new rule. Seen in the file-based-apps probe on 2026-11-27. |
-| A lifecycle pair of mutable bools is never co-written or co-read in one site, so E128218 misses it | `session friction` | 4/5 | new | Frequency 1, gap 1, expressibility 1, value 1. E128218 requires a co-write or a negated co-read, so a pair like `_watching` and `_disposed` that separate methods write and separate methods read stays silent while the two fields still partition one lifecycle. Seen in `SynthesizeViewModel` on 2026-11-29. The shape is a mutable bool pair whose names follow lifecycle vocabulary, written and read apart. |
-| A nullable state field plus a bool discriminator on its non-null variant encodes a three-state union | `session friction` | 4/5 | new | Frequency 1, gap 1, expressibility 1, value 1. E128218 reads only bool members, so `Verdict? _verdict` plus `_verdict.IsConflict` is invisible. The rule would see a nullable field whose non-null type exposes one bool, combined with a null check and a bool branch. Seen in `ClashFinding` on 2026-11-29. |
 | E128218 code fix scaffolds an enum and transition method from the reported co-write cluster | `session friction` | 3/5 | new | Frequency 1, gap 0, expressibility 1, value 1. The rule ships at `error` with no fix because state names are domain decisions. A scaffold that derives candidate names from the bool members, emits the enum, and rewrites the co-write body into one transition removes the mechanical part and leaves the author to name the states. Seen while converting four clusters on 2026-11-29. |
 
 ### Session capture: lifecycle and nullable state (2026-11-29)
 
 The `explicit-state-machines` plan in pugworks converted four implicit state machines: `FileSystemWatcherAdapter` (nullable watch plus a disposed bool, with a nested resource class), `SynthesizeViewModel` (a watching bool plus a disposed bool), `GalleryViewModel` (a running bool plus a cancel bool), and `ClashFinding` (nullable verdict plus a bool inside it). Every build was clean of E128218 before the change, so the rule missed all four.
 
-Two gaps explain the misses. First, E128218 keys on a shared site: a co-write of two cluster members or a condition that reads two with one negated. A lifecycle pair that separates those sites, such as `_watching` in `ArmWatcher` and `_disposed` in `Dispose`, never trips it. Second, E128218 reads only bool members, so a nullable field whose non-null value carries a bool is a three-state union it cannot see.
+The four misses shipped as an E128218 widening. The widened rule reports a two-member bool pair, a separate-site lifecycle pair, a nullable union, and a nullable member beside a lifecycle bool. It also reads `Interlocked.CompareExchange`, `Unsafe.AsRef`, `Unsafe.As`, `ref` local aliases, and `ref` returns. The detector families, the contract, and the remaining limits live in [implicit-state-machine-rule.md](../implicit-state-machine-rule.md). The code fix scaffold stays open.
+
+The 2026-11-29 fix pass also closed two open defect rows. E128014 reads an escaped literal as an atom, so a markdown-link atomic group and a repeated group that ends in `\)` stay silent. It also compares two classes by membership, so a disjoint class pair stays silent. E128263 accepts a guarded `+=` separator append, a guarded separator conditional, and a parameter whose callers pass a safe root. The detection shapes live in [rule-details-reliability.md](../analyzers/rule-details-reliability.md) and [rule-details-candidates-batch.md](../analyzers/rule-details-candidates-batch.md).
 
 The conversions also exposed a Roslyn dispose interaction worth a note. A union field that holds a disposable state value must implement the full `IDisposable` pattern on the base type: IDISP003 requires disposing the previous field value before reassignment, and S3881 and CA2215 require the template method once the base implements `IDisposable`. A mutable collection member on a state record trips E128177, so the seen-file set is a `FrozenSet`.
 
@@ -154,109 +145,12 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
 - [skipped-decisions.md](skipped-decisions.md): every declined shape and its reason
 - [guidance-reads.md](guidance-reads.md): each read of the two guidance documents
-- [net11-conversion-sweep.md](net11-conversion-sweep.md): open .NET 11 conversion shapes
-- [slopwatch-sweep.md](slopwatch-sweep.md): 2026-11-18 slopwatch read, with one open and two Tier 2 shapes
+- [net11-conversion-sweep.md](net11-conversion-sweep.md): closed .NET 11 conversion sweep, five shipped rules
+- [slopwatch-sweep.md](slopwatch-sweep.md): 2026-11-18 slopwatch read, every shape shipped or declined
 - [async-sweep.md](async-sweep.md): closed async fire-and-forget sweep
-- [unsafe-sweep.md](unsafe-sweep.md): 2026-11-25 unsafe best-practices read, with two open shapes and a defect list
-- [pugworks-review-sweep.md](pugworks-review-sweep.md): 2026-11-27 pugworks read, with three new shapes and an E128033 defect
-- [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with three new rows and the owned-shape map
-- [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, with four pattern rows, one E128014 detection gap, and the open security shapes
+- [unsafe-sweep.md](unsafe-sweep.md): 2026-11-25 unsafe code read, every shape shipped
+- [pugworks-review-sweep.md](pugworks-review-sweep.md): 2026-11-27 pugworks read, three shipped shapes and a closed E128033 gap
+- [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with two open rows and the owned-shape map
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
-
-## Captured
-
-A capture records a correction before anyone scores it. The same shape counts
-up, and the third capture opens a roadmap item. A C# capture lands here. A
-Nushell or Markdown capture stays in the consumer repository ledger.
-
-### Captured: Confine a joined path by checking the resolved result (1/3): score pending
-> **Key**: `confine-a-joined-path-by-checking-the-resolved-result-never-b`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Confine a joined path by checking the resolved result. Never flatten the leaf with Path.GetFileName, which silently retargets a multi-segment leaf.
-> **Why**: A caller that passes a relative subpath such as images/a.png needs that subpath preserved. GetFileName turns it into a.png and the read or delete lands on a different file while the guard reports clean.
-> **Source**: `correction 2026-11-11T14:26:32Z`, occurrence 1 of 3
-
-### Captured: A link-aware containment check misses a symlinked occupant (1/3): score pending
-> **Key**: `a-link-aware-containment-check-reports-a-symlinked-occupant-a`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: A link-aware containment check reports a symlinked occupant as absent. A name picker needs a separate is-occupied test that treats an escaping path as taken.
-> **Why**: ExistsInside and ResolveInside both resolve links. A collision loop therefore sees a name taken by an escaping symlink as free. The later ResolveInside throws instead of advancing the suffix. FilePathContainment.IsOccupied answers the name-picker question.
-> **Source**: `correction 2026-11-11T16:38:12Z`, occurrence 1 of 3
-
-### Captured: Keep probe classes out of library code (1/3): score pending
-> **Key**: `never-write-a-probe-or-scratch-class-into-real-library-code-a`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Never write a probe or scratch class into real library code. Analyzer probes belong in dotnet-reference tests.
-> **Why**: A consumer repository is only a client of the E128 analyzers. A scratch class in src/ ships in the library if forgotten, and it puts analyzer research in the wrong repo. Put the probe in dotnet-reference as a unit test instead.
-> **Source**: `correction 2026-11-12T02:18:06Z`, occurrence 1 of 3
-
-### Captured: A comment must state only behavior the body shows (1/3): score pending
-> **Key**: `a-member-summary-or-code-comment-must-state-only-behavior-the`
-> **Class**: `style`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: A member summary or code comment must state only behavior the body shows. Never assert a thread-safety or pass-ordering guarantee that no code or citation backs.
-> **Why**: An uncited comment claim hid a divergence for a whole plan. A parser summary promised a per-call parser while the field was static. An extractor comment said every later pass read the flattened tree while the next statement read the raw HTML. A reader trusts the claim and misses the real behavior.
-> **Source**: `correction 2026-11-12T13:50:47Z`, occurrence 1 of 3
-
-### Captured: Return an explicit Result for an expected failure instead of throwing (1/3): score pending
-> **Key**: `return-an-explicit-result-for-an-expected-failure-instead-of-`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Return an explicit Result for an expected failure instead of throwing
-> **Why**: Railway-oriented programming keeps the happy and unhappy paths linear and composable, and a thrown exception hides the failure from the signature
-> **Source**: `correction 2026-11-13T03:36:51Z`, occurrence 1 of 3
-
-### Captured: Replace a repo-wide analyzer relaxation with a scoped suppression on the one declaration that needs it (1/3): score pending
-> **Key**: `replace-a-repo-wide-analyzer-relaxation-with-a-scoped-suppres`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Replace a repo-wide analyzer relaxation with a scoped suppression on the one declaration that needs it
-> **Why**: Turning ca1815, ca2231, and ss017 to none in .globalconfig lets one union declaration compile. It also drops the struct equality guards for every value type in the repo. A pragma around the union declaration restores the guard everywhere at the cost of three lines.
-> **Source**: `correction 2026-11-13T11:54:14Z`, occurrence 1 of 3
-
-### Captured: Audit rules that a new runtime band makes redundant (1/3): score pending
-> **Key**: `when-a-language-or-runtime-band-lands-audit-the-installed-e12`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: When a language or runtime band lands, audit the installed E128 rule set. Record each rule that the new mechanism makes redundant for removal.
-> **Why**: A rule that guards a shape the new API removes becomes permanent noise. The net11 band replaces the hand-rolled process capture, so E128160 guards a shape that cannot be written once Process.RunAndCaptureText is adopted. The audit keeps the rule set shrinking as the platform grows.
-> **Source**: `correction 2026-11-13T12:09:27Z`, occurrence 1 of 3
-
-### Captured: A disposal analyzer must not flag a process-global instance that the owning library disposes at exit (1/3): score pending
-> **Key**: `a-disposal-analyzer-must-not-flag-a-process-global-instance`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(consumer repository)`
-> **Pattern**: IDISP004 must not fire on a deliberately discarded long-lived singleton handed back by a library factory
-> **Why**: `XenoAtom.Terminal.Terminal.Initialize` returns the process-global `TerminalInstance`, and the library disposes it at process exit. The caller has no lifetime to own, and disposing it would tear down the terminal it just configured. The pragma is the correct answer today, so the rule adds a false positive on every global-instance factory.
-> **Source**: `session friction 2026-11-14T17:51:00Z`, occurrence 1 of 3
-
-### Captured: S109 and S2339 leave a small public constant table unbuildable (1/3): score pending
-> **Key**: `s109-and-s2339-leave-a-small-public-constant-table-unbuildable`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(consumer repository)`
-> **Pattern**: A value with an inherent number, such as a process exit code, must be expressible once in a public table
-> **Why**: S109 wants each literal behind a named constant, S2339 forbids a public `const` member, and neither accepts the answer of the other. The workaround is a private const per value behind a public static property, which doubles the type for no behavior. Either S109 should skip a member whose declaration is the name, or S2339 should allow a const on a table type.
-> **Source**: `session friction 2026-11-14T18:20:00Z`, occurrence 1 of 3
-
-### Captured: When a control is replaced with a different type, delete or retarget every style selector that named the old type (1/3): score pending
-> **Key**: `when-a-control-is-replaced-with-a-different-type-delete-or-re`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: When a control is replaced with a different type, delete or retarget every style selector that named the old type
-> **Why**: A selector on the removed type matches nothing after the swap, so its layout fix stops applying silently and no build error reports it
-> **Source**: `correction 2026-11-23T16:25:33Z`, occurrence 1 of 3
-
-### Captured: Scope a resource cap to the pipeline that needs it; a user-invoked path that shares the reader must not inherit the indexing cap (1/3): score pending
-> **Key**: `scope-a-resource-cap-to-the-pipeline-that-needs-it-a-user-inv`
-> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Scope a resource cap to the pipeline that needs it; a user-invoked path that shares the reader must not inherit the indexing cap
-> **Why**: A 600-page PDF converted to an empty file reported as Converted because ReadDocumentAsync reused the indexing read. Give the shared reader an explicit scope (extraction vs conversion) instead of one behavior for every caller.
-> **Source**: `correction 2026-11-27T03:59:56Z`, occurrence 1 of 3
-
-### Captured: A regex that scans untrusted input must bound backtracking: no nested quantifier, exclusive alternation branches, and a timeout or NonBacktracking (1/3): score pending
-> **Key**: `a-regex-that-scans-untrusted-input-must-bound-backtracking-no`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: A regex that scans untrusted input must bound backtracking: no nested quantifier, exclusive alternation branches, and a timeout or NonBacktracking
-> **Why**: A nested or ambiguous quantifier explores exponential splits on crafted input, so one request burns a worker thread. Rewrite the pattern, add an atomic group, or pass RegexOptions.NonBacktracking.
-> **Source**: `correction 2026-11-27T15:49:31Z`, occurrence 1 of 3
-
-### Captured: Private helpers declare the concrete collection type (List<T>, string[]) instead of IReadOnlyList<T> when one concrete type flows through them (1/3): score pending
-> **Key**: `private-helpers-declare-the-concrete-collection-type-list-t-s`
-> **Class**: `style`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Private helpers declare the concrete collection type (List<T>, string[]) instead of IReadOnlyList<T> when one concrete type flows through them
-> **Why**: CA1859 is error-level and fires on an interface-typed return or parameter that only ever sees one concrete type. Record and public surfaces keep IReadOnlyList; private plumbing takes the concrete type so the build stays clean.
-> **Source**: `correction 2026-11-28T02:11:38Z`, occurrence 1 of 3
+- [capture-ledger.md](capture-ledger.md): corrections captured before a score
