@@ -1,6 +1,6 @@
 # GitHub Pages
 
-*Updated: 2026-11-28T21:05:00Z*
+*Updated: 2026-11-29T01:55:48Z*
 
 The repository publishes consumer documentation for E128.Analyzers at
 `https://e128.github.io/dotnet-reference/`. The site covers install, the rule
@@ -41,7 +41,7 @@ flowchart LR
 | `scripts/site/payload-check.nu` | Keeps the renderer the only payload reader |
 | `scripts/site/link-check.nu` | Verifies every internal page link and anchor |
 | `scripts/site.sh` | Bash entry point for a build and a check |
-| `site/site.css` | Site header style appended to the payload |
+| `site/site.css` | Site header style inserted into the payload style block |
 | `.github/workflows/pages.yml` | Builds, checks, uploads, and deploys the site |
 
 `html-render.nu` is a pruned copy of the corpus renderer. It keeps the markdown
@@ -68,8 +68,8 @@ workflow clones the tag into `.site-deps/dracula-tufte` and checks the commit.
 A payload bump changes the tag and commit in both files together.
 
 Do not add a `<style>` block to a page or a script. `payload-check.nu` rejects
-one. A site rule belongs in `site/site.css`, which the renderer appends to the
-payload inside the existing style block.
+one. A site rule belongs in `site/site.css`. The renderer inserts that sheet
+before the closing `</style>` of the payload sheet.
 
 ## Generated Output
 
@@ -86,10 +86,11 @@ the root README, and the analyzer README all point at the site index.
 ## Checks
 
 `scripts/site.sh check` runs three checks. The markup check covers table headers,
-heading levels, filter labels, and the chart shapes. The payload check covers
-the four payload files and hand-rolled styles. The link check covers every
-internal page target and anchor. CI runs the same commands before it uploads the
-artifact.
+heading levels, filter labels, and the chart shapes. It also rejects text in
+`<head>` outside an element, so a misplaced stylesheet cannot render as body
+text. The payload check covers the four payload files and hand-rolled styles.
+The link check covers every internal page target and anchor. CI runs the same
+commands before it uploads the artifact.
 
 ## Related
 

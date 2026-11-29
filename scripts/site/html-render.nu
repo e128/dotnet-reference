@@ -455,12 +455,19 @@ def override-css []: nothing -> string {
     if ($css_path | path exists) { open --raw $css_path | str trim --right } else { "" }
 }
 
+# The payload sheet ships its own <style> wrapper, so the override sheet must
+# land before the final closing tag. Appending after it turns the CSS into
+# visible body text.
 def inline-style-payload [css: string = ""]: nothing -> string {
     if not ($css | is-empty) { return $css }
     let css_path = (payload-path "tufte-dracula.css")
     let base = (open --raw $css_path | str trim --right)
     let override = (override-css)
-    if ($override | is-empty) { $base } else { $"($base)\n($override)" }
+    if ($override | is-empty) { return $base }
+    if not ($base | str contains "</style>") { return $"($base)\n($override)" }
+    let parts = ($base | split row "</style>")
+    let head = ($parts | take (($parts | length) - 1) | str join "</style>")
+    $"($head)\n($override)\n  </style>"
 }
 
 # The Mermaid init/zoom <script> block (research/connections only). Sourced from
