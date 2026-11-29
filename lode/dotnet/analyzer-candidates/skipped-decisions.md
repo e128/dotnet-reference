@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-11-27T15:27:11Z*
+*Updated: 2026-11-29T12:48:17Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md).
 
@@ -31,6 +31,8 @@ The settled side of the open register. A skipped row keeps `/analyzer` from repo
 **Why skipped**: E128218 already reports the implicit state machine shape at `error`. Commit 3dd5c99fd and commit 7d7de220d are findings from that rule, so a second rule would double-report.
 
 **Source**: `analyzer-scout 2026-11-10` (session repeat)
+
+**Reopened 2026-11-29 for two sub-shapes.** The `explicit-state-machines` audit in pugworks found E128218 covers neither shape named above when the members do not share a site. `SynthesizeViewModel` wrote `_watching` in one method and `_disposed` in another, and `ClashFinding` read `Verdict.IsConflict` only after a null check on `Verdict`. E128218 reads bool members only and requires a shared co-write or a negated co-read, so both builds stayed clean. The paired co-write shape stays skipped because that rule owns it. The separate-site lifecycle pair and the nullable-plus-bool shape reopen as candidates in [index.md](index.md).
 
 ## Disposable Local From a Factory Call
 
