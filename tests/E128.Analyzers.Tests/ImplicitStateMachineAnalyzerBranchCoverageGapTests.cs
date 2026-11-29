@@ -115,10 +115,10 @@ public sealed class ImplicitStateMachineAnalyzerBranchCoverageGapTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Silent_WhenFlagsOutsideTheClusterAreOnlySetOneWay()
+    public Task Reports_WhenFlagsOutsideTheClusterAreOnlySetOneWay()
     {
         return VerifyAsync("""
-            sealed class Machine
+            sealed class {|E128218:Machine|}
             {
                 private bool _a;
                 private bool _b;

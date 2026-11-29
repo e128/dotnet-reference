@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-11-28T20:04:25Z*
+*Updated: 2026-11-29T15:15:28Z*
 
 ## Generated Docs
 
@@ -55,7 +55,8 @@
 - [unsafe-code.md](dotnet/unsafe-code.md): No-unsafe-code policy, E128 rule coverage map, known gaps
 - [implicit-state-machine-rule.md](dotnet/implicit-state-machine-rule.md): E128218 contract, detector families, scope, and noise budget
 - [implicit-state-machine-rule-design.md](dotnet/implicit-state-machine-rule-design.md): Field rules, evidence, registration sketch, and test coverage
-- [implicit-state-machine-rule-examples.md](dotnet/implicit-state-machine-rule-examples.md): Positive and negative snippets with the expected report
+- [implicit-state-machine-rule-examples.md](dotnet/implicit-state-machine-rule-examples.md): Positive snippets with the expected report
+- [implicit-state-machine-rule-examples-negative.md](dotnet/implicit-state-machine-rule-examples-negative.md): Negative snippets that stay silent
 
 ### dotnet/analyzer-candidates/
 
@@ -63,6 +64,7 @@
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
+- [capture-ledger.md](dotnet/analyzer-candidates/capture-ledger.md): Corrections captured before a score, with repeat counts
 - [guidance-reads.md](dotnet/analyzer-candidates/guidance-reads.md): Each read of the two guidance documents, the document-only rows, and the unshipped idea
 - [net11-conversion-sweep.md](dotnet/analyzer-candidates/net11-conversion-sweep.md): Open .NET 11 conversion shapes with call-site evidence
 - [slopwatch-sweep.md](dotnet/analyzer-candidates/slopwatch-sweep.md): 2026-11-18 slopwatch read, with one open and two Tier 2 shapes

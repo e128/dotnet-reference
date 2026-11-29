@@ -1,5 +1,5 @@
 # Reliability Rule Details
-*Updated: 2026-11-16T15:41:36Z*
+*Updated: 2026-11-29T15:15:28Z*
 
 Behavior notes for the reliability rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -163,6 +163,10 @@ silent. A group that leads with a distinct separator atom, such as
 `(?:/[^/]+)+`, also stays silent: `FirstAtomCanAlsoBeLast` exempts it when
 the first and last consuming atoms cannot match the same text.
 
+An escaped paren or dot is a literal atom. The scan skips an escaped `(` as a
+group opener, and the last-atom reader accepts an escaped `\)`. A markdown-link
+group with `\(` and `\)` and a repeated group such as `(\w+\))+` stay silent.
+
 The code fix rewrites a single-atom body only. It removes the outer quantifier,
 or makes the group non-capturing when removal would lose the empty match. A
 multi-atom body has no language-preserving rewrite that clears the report, so
@@ -186,8 +190,10 @@ stays silent, because the class excludes the `\\` separator.
   from `\s`, so the overlap check can miss a true positive.
 - The class parser bails to "matches" on anything it cannot model: `\u`, `\x`,
   `\p`, octal digits, malformed ranges, and `[\d-x]`-style tails. Class versus
-  dot, shorthand, or another class is conservatively flagged, so a few
-  genuinely safe groups with a class tail report as false positives.
+  dot or shorthand is conservatively flagged.
+- Two classes are compared over printable ASCII, tab, newline, and carriage
+  return. An overlap outside that set is missed, so a rare class pair can stay
+  silent.
 - The heuristics are string scans, not a pattern parse. No public
   `RegexParser` API exists, so a full parse is not available.
 

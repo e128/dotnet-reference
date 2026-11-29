@@ -40,6 +40,21 @@ public sealed class GeneratedRegexSecurityTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAnEscapedParenWouldOpenAPseudoGroup()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""
+                             using System.Text.RegularExpressions;
+                             partial class C
+                             {
+                                 [GeneratedRegex(@"(?:a\(b|bc)+", RegexOptions.None, 1000)]
+                                 private static partial Regex DigitsOnly();
+                                 {{PartialImpl}}
+                             }
+                             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheGroupIsAtomic()
     {
         return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""

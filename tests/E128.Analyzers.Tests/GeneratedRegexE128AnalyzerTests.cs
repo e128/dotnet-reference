@@ -497,6 +497,51 @@ public sealed class GeneratedRegexE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task GeneratedRegex_MarkdownLinkAtomicGroupWithEscapedParens_NoE128014()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""
+                             using System.Text.RegularExpressions;
+                             partial class C
+                             {
+                                 [GeneratedRegex(@"(?>\[[^\]]+\]\([^)]+\)[^\[\n]{0,20})+", RegexOptions.None, 1000)]
+                                 private static partial Regex DigitsOnly();
+                                 {{PartialImpl}}
+                             }
+                             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task GeneratedRegex_RepeatedGroupEndingInEscapedCloseParen_NoE128014()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""
+                             using System.Text.RegularExpressions;
+                             partial class C
+                             {
+                                 [GeneratedRegex(@"(\w+\))+", RegexOptions.None, 1000)]
+                                 private static partial Regex DigitsOnly();
+                                 {{PartialImpl}}
+                             }
+                             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task GeneratedRegex_RepeatedGroupWithEscapedParens_NoE128014()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""
+                             using System.Text.RegularExpressions;
+                             partial class C
+                             {
+                                 [GeneratedRegex(@"(a\(\))+", RegexOptions.None, 1000)]
+                                 private static partial Regex DigitsOnly();
+                                 {{PartialImpl}}
+                             }
+                             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task GeneratedRegex_WordPlusNoOuterQuantifier_NoE128014()
     {
         return AnalyzerTestRunner.VerifyAsync<GeneratedRegexAnalyzer>($$"""
