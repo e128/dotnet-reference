@@ -1,5 +1,5 @@
 # ReDoS Sweep
-*Updated: 2026-11-27T16:16:52Z*
+*Updated: 2026-11-29T15:29:02Z*
 
 This sweep reads the ReDoS prevention checklist supplied on 2026-11-27, plus
 the three security shapes that the earlier checklist left open. It maps every
@@ -133,7 +133,7 @@ validation of the pattern, and a timeout.
 ## Open Security Shapes From The Earlier Checklist
 
 The 2026-11-27 vulnerability sweep closed its own table. Three shapes in that
-table remain open and enter this sweep as rows.
+table were open and entered this sweep as rows.
 
 - **A certificate chain whose `Build` result is ignored, or whose policy drops a
   check.** `chain.Build(certificate)` returns a `bool`, so a bare call statement

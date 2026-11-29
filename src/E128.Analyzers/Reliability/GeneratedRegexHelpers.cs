@@ -381,9 +381,21 @@ internal static class GeneratedRegexHelpers
         start = -1;
         end = -1;
         var atomEnd = LastAtomEndIndex(pattern, bodyStart, closeIndex, inClass);
-        if (atomEnd < 0 || pattern[atomEnd] is ')')
+        if (atomEnd < 0)
         {
             return false;
+        }
+
+        if (pattern[atomEnd] is ')')
+        {
+            if (atomEnd <= bodyStart || !IsEscaped(pattern, atomEnd))
+            {
+                return false;
+            }
+
+            start = atomEnd - 1;
+            end = atomEnd + 1;
+            return true;
         }
 
         if (pattern[atomEnd] is ']' && atomEnd > bodyStart)
@@ -489,10 +501,44 @@ internal static class GeneratedRegexHelpers
     {
         if (!TryReadLiteralChar(pattern, otherStart, otherEnd, out var c))
         {
-            return true;
+            return otherStart >= otherEnd
+                   || pattern[otherStart] is not '['
+                   || ClassesOverlap(pattern, classStart, classEnd - 1, otherStart, otherEnd - 1);
         }
 
         return ClassMatchesChar(pattern, classStart, classEnd - 1, c);
+    }
+
+    private static bool ClassesOverlap(
+        string pattern,
+        int firstStart,
+        int firstClose,
+        int secondStart,
+        int secondClose)
+    {
+        for (var candidate = ' '; candidate <= '~'; candidate++)
+        {
+            if (BothClassesMatch(pattern, firstStart, firstClose, secondStart, secondClose, candidate))
+            {
+                return true;
+            }
+        }
+
+        return BothClassesMatch(pattern, firstStart, firstClose, secondStart, secondClose, '\t')
+               || BothClassesMatch(pattern, firstStart, firstClose, secondStart, secondClose, '\n')
+               || BothClassesMatch(pattern, firstStart, firstClose, secondStart, secondClose, '\r');
+    }
+
+    private static bool BothClassesMatch(
+        string pattern,
+        int firstStart,
+        int firstClose,
+        int secondStart,
+        int secondClose,
+        char candidate)
+    {
+        return ClassMatchesChar(pattern, firstStart, firstClose, candidate)
+               && ClassMatchesChar(pattern, secondStart, secondClose, candidate);
     }
 
     private static bool TryReadLiteralChar(string pattern, int start, int end, out char value)
@@ -650,12 +696,13 @@ internal static class GeneratedRegexHelpers
 
     private static bool OverlapsShorthand(char kind, string pattern, int otherStart, int otherEnd)
     {
-        if (otherEnd - otherStart is not 1)
+        if (TryReadLiteralChar(pattern, otherStart, otherEnd, out var literal))
         {
-            return !IsClassBoundary(pattern, otherStart);
+            return ShorthandIncludesChar(kind, literal);
         }
 
-        return ShorthandIncludesChar(kind, pattern[otherStart]);
+        return otherEnd - otherStart is not 1
+               && !IsClassBoundary(pattern, otherStart);
     }
 
     private static bool ShorthandIncludesChar(char kind, char c)
@@ -685,6 +732,17 @@ internal static class GeneratedRegexHelpers
     internal static bool IsAsciiDigit(char c)
     {
         return c is >= '0' and <= '9';
+    }
+
+    internal static bool IsEscaped(string pattern, int index)
+    {
+        var escaped = false;
+        for (var i = index - 1; i >= 0 && pattern[i] is '\\'; i--)
+        {
+            escaped = !escaped;
+        }
+
+        return escaped;
     }
 
     private static bool IsAsciiLetter(char c)

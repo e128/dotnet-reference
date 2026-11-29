@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.8.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.9.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -117,7 +117,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128080 | Use `ByteSize` for data-size values to avoid unit ambiguity (default: Error)                         | Yes      |
 | E128082 | Do not unwrap `ByteSize` via cast                                                                    | Yes      |
 | E128087 | Static numeric field should not be incremented with ++/--                                            | Yes      |
-| E128218 | Boolean flags encode one state (default: Info)                                                       | No       |
+| E128218 | State encoded across several members (default: Info)                                                 | No       |
 | E128219 | Memberless abstract base with all derivation in one assembly should be closed                        | Yes      |
 | E128220 | Union switch ends in a discard or var arm instead of a null arm                                      | Yes      |
 | E128221 | Union Value read or case cast outside a pattern match                                                | No       |
@@ -804,7 +804,7 @@ Flags `[GeneratedRegex]` patterns where `\s*` or `\s+` is adjacent to a quantifi
 
 ### E128014 &mdash; Nested quantifiers
 
-Flags `[GeneratedRegex]` patterns with nested quantifiers (e.g., `(.+)+`, `(\w+)+`, `(a*)*`) whose first and last consuming atom can match the same text. These cause exponential backtracking on non-matching input. A repeated group whose leading separator atom is a character the trailing atom cannot match stays silent, such as `(?:/[^/]+)+`. A trailing character class is checked by membership, so `(?:/[^\s:"']+)+` still fires: the class matches the `/`. A bounded `{n,m}` outer repeat and an atomic `(?>...)` group also stay silent.
+Flags `[GeneratedRegex]` patterns with nested quantifiers (e.g., `(.+)+`, `(\w+)+`, `(a*)*`) whose first and last consuming atom can match the same text. These cause exponential backtracking on non-matching input. A repeated group whose leading separator atom is a character the trailing atom cannot match stays silent, such as `(?:/[^/]+)+`. A trailing character class is checked by membership, so `(?:/[^\s:"']+)+` still fires: the class matches the `/`. A bounded `{n,m}` outer repeat and an atomic `(?>...)` group also stay silent. An escaped literal is read as an atom, so `(\w+\))+` and a markdown-link group with `\(` and `\)` stay silent. Two character classes are compared by membership, so `([ab]+[cd])+` stays silent.
 
 The code fix applies to a single-atom body, such as `(a+)+` or `(a*)*`. A multi-atom body has no language-preserving rewrite that clears the diagnostic, so no fix is offered for that shape.
 
@@ -3150,30 +3150,41 @@ Exclusions:
 
 No code fix. The `in` modifier or a class change is a caller decision.
 
-### E128218: Boolean flags encode one state
+### E128218: State encoded across several members
 
-Flags a class or a mutable struct that uses several mutable `bool` members as
-one state. The rule reports when one method writes two or more of those members,
-or when one condition reads two or more of them and at least one read is
-negated.
+Flags a class or a struct that encodes one state with several members. The rule
+reports four shapes.
 
-A member counts only when its transitions are not one-way. A member written only
-to `true`, or only to `false`, is ignored. A write in a constructor or a
-destructor is not a transition. A write through `Interlocked.Exchange` or
-`Volatile.Write` is a transition.
+1. A cluster of mutable `bool` members. One method writes two or more members
+   with different values, or one condition reads two or more members and at
+   least one read is negated.
+2. A lifecycle pair. Two mutable `bool` members are set only to `true`, are
+   read in a condition, carry lifecycle names, and are written in different
+   bodies.
+3. A nullable union. A nullable member is tested for `null`, and the non-null
+   branch tests one `bool` member of its type.
+4. A nullable member beside a lifecycle `bool`. One condition reads both, and
+   the nullable member takes a null and a non-null value.
+
+A bool cluster member counts only when its transitions are not one-way. A write
+in a constructor or a destructor is not a transition. A write through
+`Interlocked.Exchange`, `Interlocked.CompareExchange`, `Volatile.Write`,
+`Unsafe.AsRef`, `Unsafe.As`, or a `ref` local alias is a transition.
 
 The rule analyzes fields, auto-properties, and a property pair that forwards to
-one field. The field is the canonical member, so the pair counts once. A
-computed property is outside the scope. A write from another type through a
-public setter counts only when the owning type also has an internal transition.
-A `readonly` struct and a `record struct` are outside the scope.
+one field. The field is the canonical member, so the pair counts once. A write
+from another type through a public setter counts only when the owning type also
+has an internal transition. A `readonly` struct and a `record struct` stay out
+of the bool cluster. A record still reports a nullable union.
 
-The default minimum cluster size is three. Set `e128_min_state_flags` in
+The default minimum member count is two. Set `e128_min_state_flags` in
 `.editorconfig` to change it. The minimum accepted value is two. Set
 `e128_state_min_transition_bodies` to require more than one transition body.
-The default is one. The rule reads both options per source file, so a
-project-level `.editorconfig` applies. The rule stays at `Info` because a pair
-of independent flags can look like one state at a single call site.
+The default is one. A two-member bool cluster always needs two transition bodies
+and one body that writes both `true` and `false`. The rule reads both options
+per source file, so a project-level `.editorconfig` applies. The rule stays at
+`Info` because a pair of independent flags can look like one state at a single
+call site.
 
 ```csharp
 // Before (info)
@@ -3931,7 +3942,7 @@ Flags an `IHttpContextAccessor` constructor parameter on a type that is not a mi
 
 Flags `string.StartsWith` where the receiver is a resolved path and the root argument carries no trailing directory separator. A resolved receiver is a `Path.GetFullPath(...)` call, a `FileSystemInfo.FullName`, or a local initialized from either. Without the separator, a sibling whose name extends the root passes the test: `/var/app/uploads_evil` matches `/var/app/uploads`.
 
-The rule stays silent when the argument or an earlier assignment appends `Path.DirectorySeparatorChar` or `Path.AltDirectorySeparatorChar`, when the argument is a constant that ends with a separator, and when the receiver is not a resolved path.
+The rule stays silent when the argument or an earlier assignment appends `Path.DirectorySeparatorChar` or `Path.AltDirectorySeparatorChar`, when the argument is a constant that ends with a separator, and when the receiver is not a resolved path. It also stays silent when a `+=` assignment guarded by a separator test appends one, when a guarded conditional selects the bare root or the appended root, and when every caller of a local helper passes a safe root.
 
 The fix wraps the root with `Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar` and adds `using System.IO;`. The fix is absent when the target framework has no `Path.TrimEndingDirectorySeparator`.
 

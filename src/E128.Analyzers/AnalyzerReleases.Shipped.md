@@ -1,3 +1,13 @@
+## Release 3.9.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128014 | E128-Reliability | Warning | E128-Reliability | Warning | Reads an escaped literal paren or dot as an atom, and compares two classes by membership. A markdown-link atomic group, `(\w+\))+`, and `([ab]+[cd])+` stay silent.
+E128218 | E128-Design | Info | E128-Design | Info | Recognizes a two-member bool cluster, a separate-site lifecycle pair, a nullable union, and a nullable-plus-bool pair. Adds ref-alias, ref-return, Unsafe, and CompareExchange writes. Changes the title.
+E128263 | E128-Security | Warning | E128-Security | Warning | Accepts a guarded `+=` separator append, a guarded separator conditional, and a parameter whose callers pass a safe root.
+
 ## Release 3.8.1
 
 ## Release 3.8.0

@@ -1,12 +1,12 @@
 # Implicit State Machine Rule Examples
-*Updated: 2026-11-24T12:57:59Z*
+*Updated: 2026-11-29T15:15:28Z*
 
 These examples show the E128218 evidence rules. The design detail lives in
 [implicit-state-machine-rule-design.md](implicit-state-machine-rule-design.md).
 The concept lives in
 [implicit-state-machine-rule.md](implicit-state-machine-rule.md).
 
-## Positive: Fields
+## Positive: Bool Cluster
 
 ```csharp
 sealed class Player
@@ -24,6 +24,29 @@ sealed class Player
 
 The rule reports the type. The remedy is one `PlayerState` enum with `Idle`,
 `Running`, and `Paused`, plus one transition method.
+
+## Positive: Two-Member Pair
+
+```csharp
+sealed class Classifier
+{
+    public bool IsClassifying { get; set; }
+    private bool _cancelRequested;
+
+    public void Run()
+    {
+        IsClassifying = true;
+        _cancelRequested = false;
+    }
+
+    public void Cancel() => _cancelRequested = true;
+    public void Finish() => IsClassifying = false;
+}
+```
+
+The rule reports the type. Two transition bodies carry opposite values, and one
+body writes both members with different values. A reset later in the same body
+does not hide the transition.
 
 ## Positive: Auto-Properties
 
@@ -67,92 +90,105 @@ sealed class Player
 {
     private bool _isRunning;
     private bool _isPaused;
-    private bool _isStopped;
 
     public bool IsRunning { get => _isRunning; set => _isRunning = value; }
     public bool IsPaused { get => _isPaused; set => _isPaused = value; }
-    public bool IsStopped { get => _isStopped; set => _isStopped = value; }
 
-    public void Start() { IsRunning = true; IsStopped = false; }
+    public void Start() { IsRunning = true; IsPaused = false; }
     public void Pause() { IsRunning = false; IsPaused = true; }
-    public void Stop() { IsPaused = false; IsStopped = true; }
 }
 ```
 
 The rule reports the type. The field is the canonical member, so each pair takes
 one cluster slot.
 
-## Negative: Reset Only
+## Positive: Lifecycle Pair
 
 ```csharp
-sealed class Flags
+sealed class ViewModel
 {
-    private bool _a;
-    private bool _b;
-    private bool _c;
+    private bool _watching;
+    private bool _disposed;
 
-    public void ToggleA() { _a = !_a; }
-    public void ToggleB() { _b = !_b; }
-    public void ToggleC() { _c = !_c; }
-
-    public void Reset()
+    public void Arm()
     {
-        _a = false;
-        _b = false;
-        _c = false;
+        if (_watching)
+        {
+            return;
+        }
+
+        _watching = true;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
     }
 }
 ```
 
-The members are two-valued, but `Reset` writes the same value to all of them.
-The type does not report.
+The rule reports the type. Both flags take only `true`, are read in a condition,
+and are written in different bodies.
 
-## Negative: External Property Writes
+## Positive: Nullable Union
 
 ```csharp
-sealed class Options
+sealed record Finding(string Cluster, ClashVerdict? Verdict)
 {
-    public bool UseCache { get; set; }
-    public bool UseRetry { get; set; }
-    public bool UseCompression { get; set; }
+    internal string Status => Verdict is null
+        ? "unjudged"
+        : Verdict.IsConflict ? "conflict" : "agree";
 }
+```
 
-sealed class Loader
+The rule reports the record. The null test leads to a non-null branch that tests
+one `bool` member of the value type.
+
+## Positive: Nullable Plus Bool
+
+```csharp
+sealed class Adapter
 {
-    public void Configure(Options options)
+    private Watch? _watch;
+    private bool _disposed;
+
+    public void Start(Watch watch) => _ = Interlocked.Exchange(ref _watch, watch);
+    public void Stop() => _ = Interlocked.Exchange(ref _watch, null);
+
+    public void Dispose()
     {
-        options.UseCache = true;
-        options.UseRetry = false;
-        options.UseCompression = true;
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        Stop();
+    }
+
+    public void OnChange(Watch watch)
+    {
+        if (_disposed || ReferenceEquals(Volatile.Read(ref _watch), watch))
+        {
+            return;
+        }
     }
 }
 ```
 
-The type has no internal write, so the internal-write gate keeps it silent.
+The rule reports the type. The nullable member takes a null and a non-null
+value, and one condition reads it with a lifecycle bool.
 
-## Negative: Single Setup Body With The Option Set
-
-```csharp
-sealed class Config
-{
-    private bool _useCache;
-    private bool _useRetry;
-    private bool _useCompression;
-
-    public void Configure(bool cache, bool retry, bool compression)
-    {
-        _useCache = cache;
-        _useRetry = retry;
-        _useCompression = compression;
-    }
-}
-```
-
-The type reports by default. With `e128_state_min_transition_bodies = 2`, the
-single setup body is below the minimum and the type stays silent.
 
 ## Related
 
+- [implicit-state-machine-rule-negative-examples.md](implicit-state-machine-rule-examples-negative.md):
+  shapes that stay silent
 - [implicit-state-machine-rule.md](implicit-state-machine-rule.md): concept and
   contract
 - [implicit-state-machine-rule-design.md](implicit-state-machine-rule-design.md):

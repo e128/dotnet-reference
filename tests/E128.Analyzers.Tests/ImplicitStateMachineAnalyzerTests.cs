@@ -214,10 +214,10 @@ public sealed partial class ImplicitStateMachineAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task ThreeFlagsCoRead_Silent()
+    public Task ThreeFlagsCoReadAtTheDefault_Fires()
     {
         return VerifyAsync("""
-                           sealed class Machine
+                           sealed class {|E128218:Machine|}
                            {
                                private bool _a;
                                private bool _b;
@@ -269,10 +269,10 @@ public sealed partial class ImplicitStateMachineAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task TwoFlagsCoWritten_Default_Silent()
+    public Task TwoFlagsCoWritten_Default_Fires()
     {
         return VerifyAsync("""
-                           sealed class Pair
+                           sealed class {|E128218:Pair|}
                            {
                                private bool _a;
                                private bool _b;

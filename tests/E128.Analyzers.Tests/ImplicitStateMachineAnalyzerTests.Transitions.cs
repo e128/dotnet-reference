@@ -449,10 +449,10 @@ public sealed partial class ImplicitStateMachineAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task ForwardingPairCountsOnce_Default_Silent()
+    public Task ForwardingPairCountsOnce_Default_Fires()
     {
         return VerifyAsync("""
-                           sealed class Pair
+                           sealed class {|E128218:Pair|}
                            {
                                private bool _a;
                                private bool _b;

@@ -132,6 +132,118 @@ public sealed class PathContainmentPrefixAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAParameterReceivesOnlySafeRoots()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""
+                           using System.IO;
+
+                           class C
+                           {
+                               void Run(FileInfo file, string directory)
+                               {
+                                   var root = directory + Path.DirectorySeparatorChar;
+                                   if (IsInside(file, root)) { }
+                               }
+
+                               static bool IsInside(FileInfo file, string root)
+                               {
+                                   return file.FullName.StartsWith(root);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAParameterReceivesAnUnsafeRoot()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""
+                           using System.IO;
+
+                           class C
+                           {
+                               void Run(FileInfo file, string directory)
+                               {
+                                   if (IsInside(file, directory)) { }
+                               }
+
+                               static bool IsInside(FileInfo file, string root)
+                               {
+                                   return [|file.FullName.StartsWith(root)|];
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheRootIsAppendedWithASeparatorAssignment()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""
+                           using System.IO;
+
+                           class C
+                           {
+                               void Run(FileInfo file, string directory)
+                               {
+                                   var root = directory;
+                                   if (!root.EndsWith(Path.DirectorySeparatorChar))
+                                   {
+                                       root += Path.DirectorySeparatorChar;
+                                   }
+
+                                   if (file.FullName.StartsWith(root)) { }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheSeparatorAppendIsUnguarded()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""
+                           using System.IO;
+
+                           class C
+                           {
+                               void Run(FileInfo file, string directory, bool condition)
+                               {
+                                   var root = directory;
+                                   if (condition)
+                                   {
+                                       root += Path.DirectorySeparatorChar;
+                                   }
+
+                                   if ([|file.FullName.StartsWith(root)|]) { }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheRootIsGuardedByASeparatorConditional()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""
+                           using System.IO;
+
+                           class C
+                           {
+                               void Run(FileInfo file, string directory)
+                               {
+                                   var root = Path.EndsInDirectorySeparator(directory)
+                                       ? directory
+                                       : directory + Path.DirectorySeparatorChar;
+
+                                   if (file.FullName.StartsWith(root)) { }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheRootLocalAppendsASeparator()
     {
         return AnalyzerTestRunner.VerifyAsync<PathContainmentPrefixAnalyzer>("""

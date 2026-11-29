@@ -105,7 +105,7 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         var trace = new Trace(context.SemanticModel, path, fileSystemInfo, context.CancellationToken);
 
         return IsResolvedPath(receiver, trace, 0)
-               && !IsSafeRoot(root, context.SemanticModel, path, context.CancellationToken);
+               && !IsSafeRoot(root, context.SemanticModel, path, 0, context.CancellationToken);
     }
 
     private static bool TryGetStringRoot(
@@ -305,8 +305,14 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         ExpressionSyntax expression,
         SemanticModel model,
         INamedTypeSymbol path,
+        int depth,
         CancellationToken cancellationToken)
     {
+        if (depth > MaxDepth)
+        {
+            return false;
+        }
+
         var value = ExpressionUnwrapper.Parentheses(expression);
 
         if (IsSafeValue(value, model, path, cancellationToken))
@@ -319,13 +325,121 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        if (symbol is ILocalSymbol or IParameterSymbol)
+        if (symbol is ILocalSymbol)
         {
             return IsSafeLocal(expression, symbol, model, path, cancellationToken);
         }
 
+        if (symbol is IParameterSymbol parameter)
+        {
+            return IsSafeLocal(expression, parameter, model, path, cancellationToken)
+                   || AllCallersPassSafeRoot(parameter, expression, model, path, depth, cancellationToken);
+        }
+
         return symbol is IFieldSymbol or IPropertySymbol
                && AllWritesSafe(symbol, model, path, cancellationToken);
+    }
+
+    private static bool AllCallersPassSafeRoot(
+        IParameterSymbol parameter,
+        ExpressionSyntax use,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        int depth,
+        CancellationToken cancellationToken)
+    {
+        if (!TryGetLocalMethod(parameter, use, out var method) || method is null)
+        {
+            return false;
+        }
+
+        var found = false;
+        foreach (var invocation in use.SyntaxTree.GetRoot(cancellationToken)
+                     .DescendantNodes()
+                     .OfType<InvocationExpressionSyntax>())
+        {
+            var callState = CallPassesSafeRoot(invocation, method, parameter, model, path, depth, cancellationToken);
+            if (callState is false)
+            {
+                return false;
+            }
+
+            found |= callState is true;
+        }
+
+        return found;
+    }
+
+    private static bool TryGetLocalMethod(
+        IParameterSymbol parameter,
+        ExpressionSyntax use,
+        out IMethodSymbol? method)
+    {
+        method = parameter.ContainingSymbol as IMethodSymbol;
+
+        return method is not null
+               && !method.IsExtensionMethod
+               && IsLocalMethod(method.DeclaredAccessibility)
+               && method.DeclaringSyntaxReferences.FirstOrDefault()?.SyntaxTree == use.SyntaxTree;
+    }
+
+    private static bool? CallPassesSafeRoot(
+        InvocationExpressionSyntax invocation,
+        IMethodSymbol method,
+        IParameterSymbol parameter,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        int depth,
+        CancellationToken cancellationToken)
+    {
+        if (model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol target
+            || !SymbolEqualityComparer.Default.Equals(target.OriginalDefinition, method.OriginalDefinition))
+        {
+            return null;
+        }
+
+        return TryGetParameterArgument(invocation, parameter, out var argument)
+               && IsSafeRoot(argument, model, path, depth + 1, cancellationToken);
+    }
+
+    private static bool IsLocalMethod(Accessibility accessibility)
+    {
+        return accessibility is Accessibility.Private
+            or Accessibility.Internal
+            or Accessibility.ProtectedAndInternal;
+    }
+
+    private static bool TryGetParameterArgument(
+        InvocationExpressionSyntax invocation,
+        IParameterSymbol parameter,
+        [NotNullWhen(true)] out ExpressionSyntax? argument)
+    {
+        argument = null;
+        var positional = 0;
+
+        foreach (var candidate in invocation.ArgumentList.Arguments)
+        {
+            if (candidate.NameColon is { } name)
+            {
+                if (string.Equals(name.Name.Identifier.ValueText, parameter.Name, StringComparison.Ordinal))
+                {
+                    argument = candidate.Expression;
+                    return true;
+                }
+
+                continue;
+            }
+
+            if (positional == parameter.Ordinal)
+            {
+                argument = candidate.Expression;
+                return true;
+            }
+
+            positional++;
+        }
+
+        return false;
     }
 
     private static bool IsSafeLocal(
@@ -335,9 +449,156 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol path,
         CancellationToken cancellationToken)
     {
+        var append = LastWriteAppendState(use, symbol, model, path, cancellationToken);
+        if (append is not null)
+        {
+            return append is true;
+        }
+
         var last = LastWrittenValue(use, symbol, model, cancellationToken);
 
         return last is not null && IsSafeValue(last, model, path, cancellationToken);
+    }
+
+    private static bool? LastWriteAppendState(
+        ExpressionSyntax use,
+        ISymbol symbol,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        var block = use.FirstAncestorOrSelf<BlockSyntax>();
+        if (block is null)
+        {
+            return null;
+        }
+
+        var lastValue = LastWrittenValue(use, symbol, model, cancellationToken);
+        var valuePosition = lastValue?.SpanStart ?? -1;
+        var appendPosition = -1;
+        var appendsSeparator = false;
+
+        foreach (var assignment in block.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            if (!assignment.IsKind(SyntaxKind.AddAssignmentExpression)
+                || assignment.Span.End > use.SpanStart
+                || !SymbolEqualityComparer.Default.Equals(
+                    model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol,
+                    symbol)
+                || assignment.SpanStart <= valuePosition)
+            {
+                continue;
+            }
+
+            appendPosition = assignment.SpanStart;
+            appendsSeparator = IsGuardedAppend(assignment, use, model, path, cancellationToken);
+        }
+
+        return appendPosition > valuePosition ? appendsSeparator : null;
+    }
+
+    private static bool IsGuardedAppend(
+        AssignmentExpressionSyntax assignment,
+        ExpressionSyntax use,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        if (!IsSeparator(assignment.Right, model, path, cancellationToken))
+        {
+            return false;
+        }
+
+        for (var current = assignment.Parent; current is not null; current = current.Parent)
+        {
+            if (AppendStateFor(current, assignment, use, model, path, cancellationToken) is { } state)
+            {
+                return state;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool? AppendStateFor(
+        SyntaxNode current,
+        AssignmentExpressionSyntax assignment,
+        ExpressionSyntax use,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        if (IsTransparentNode(current))
+        {
+            return null;
+        }
+
+        if (current is IfStatementSyntax ifStatement)
+        {
+            return IsSafeIfAppend(ifStatement, assignment, model, path, cancellationToken) ? null : false;
+        }
+
+        if (IsClosure(current))
+        {
+            return current.Span.Contains(use.Span) ? null : false;
+        }
+
+        if (IsScopeBoundary(current))
+        {
+            return true;
+        }
+
+        return IsBlockingNode(current) ? false : null;
+    }
+
+    private static bool IsTransparentNode(SyntaxNode node)
+    {
+        return node is BlockSyntax
+            or ExpressionStatementSyntax
+            or LocalDeclarationStatementSyntax
+            or ReturnStatementSyntax;
+    }
+
+    private static bool IsBlockingNode(SyntaxNode node)
+    {
+        return node is ConditionalExpressionSyntax or StatementSyntax;
+    }
+
+    private static bool IsClosure(SyntaxNode node)
+    {
+        return node is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax or LocalFunctionStatementSyntax;
+    }
+
+    private static bool IsScopeBoundary(SyntaxNode node)
+    {
+        return node is MethodDeclarationSyntax or AccessorDeclarationSyntax or CompilationUnitSyntax;
+    }
+
+    private static bool IsSafeIfAppend(
+        IfStatementSyntax ifStatement,
+        AssignmentExpressionSyntax assignment,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        var test = SeparatorTest(ifStatement.Condition, assignment.Left, model, path, cancellationToken);
+        if (test is null)
+        {
+            return false;
+        }
+
+        var inElse = ifStatement.Else is { } elseClause && elseClause.Span.Contains(assignment.Span);
+        if (!inElse && ifStatement.Else is { } skippedClause && !IsEmptyStatement(skippedClause.Statement))
+        {
+            return false;
+        }
+
+        return inElse ? test is true : test is false;
+    }
+
+    private static bool IsEmptyStatement(StatementSyntax statement)
+    {
+        return statement is EmptyStatementSyntax or BlockSyntax { Statements.Count: 0 };
     }
 
     private static bool AllWritesSafe(
@@ -422,6 +683,11 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
+        if (value is ConditionalExpressionSyntax conditional)
+        {
+            return IsSafeConditional(conditional, model, path, cancellationToken);
+        }
+
         if (value is InterpolatedStringExpressionSyntax interpolated)
         {
             return EndsWithSeparatorText(interpolated);
@@ -432,6 +698,121 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         return constant.HasValue
                && constant.Value is string text
                && (text.EndsWith("/", StringComparison.Ordinal) || text.EndsWith("\\", StringComparison.Ordinal));
+    }
+
+    private static bool IsSafeConditional(
+        ConditionalExpressionSyntax conditional,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        var whenTrue = ExpressionUnwrapper.Parentheses(conditional.WhenTrue);
+        var whenFalse = ExpressionUnwrapper.Parentheses(conditional.WhenFalse);
+        var trueRoot = SeparatorAppendRoot(whenTrue, model, path, cancellationToken);
+        var falseRoot = SeparatorAppendRoot(whenFalse, model, path, cancellationToken);
+
+        if (trueRoot is not null
+            && SameSymbol(trueRoot, whenFalse, model, cancellationToken)
+            && SeparatorTest(conditional.Condition, trueRoot, model, path, cancellationToken) is false)
+        {
+            return true;
+        }
+
+        if (falseRoot is not null
+            && SameSymbol(falseRoot, whenTrue, model, cancellationToken)
+            && SeparatorTest(conditional.Condition, falseRoot, model, path, cancellationToken) is true)
+        {
+            return true;
+        }
+
+        return IsSafeValue(whenTrue, model, path, cancellationToken)
+               && IsSafeValue(whenFalse, model, path, cancellationToken);
+    }
+
+    private static ExpressionSyntax? SeparatorAppendRoot(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        return expression is BinaryExpressionSyntax binary
+               && binary.IsKind(SyntaxKind.AddExpression)
+               && IsSeparator(binary.Right, model, path, cancellationToken)
+            ? ExpressionUnwrapper.Parentheses(binary.Left)
+            : null;
+    }
+
+    private static bool? SeparatorTest(
+        ExpressionSyntax condition,
+        ExpressionSyntax root,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        var value = ExpressionUnwrapper.Parentheses(condition);
+
+        if (value is PrefixUnaryExpressionSyntax unary && unary.IsKind(SyntaxKind.LogicalNotExpression))
+        {
+            var inner = SeparatorTest(unary.Operand, root, model, path, cancellationToken);
+            return inner is null ? null : !inner;
+        }
+
+        if (value is not InvocationExpressionSyntax invocation
+            || model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method)
+        {
+            return null;
+        }
+
+        if (IsEndsInDirectorySeparator(invocation, method, root, model, path, cancellationToken))
+        {
+            return true;
+        }
+
+        return IsEndsWithSeparator(invocation, method, root, model, path, cancellationToken) ? true : null;
+    }
+
+    private static bool IsEndsInDirectorySeparator(
+        InvocationExpressionSyntax invocation,
+        IMethodSymbol method,
+        ExpressionSyntax root,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        return string.Equals(method.Name, "EndsInDirectorySeparator", StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(method.ContainingType, path)
+               && invocation.ArgumentList.Arguments.Count is 1
+               && SameSymbol(invocation.ArgumentList.Arguments[0].Expression, root, model, cancellationToken);
+    }
+
+    private static bool IsEndsWithSeparator(
+        InvocationExpressionSyntax invocation,
+        IMethodSymbol method,
+        ExpressionSyntax root,
+        SemanticModel model,
+        INamedTypeSymbol path,
+        CancellationToken cancellationToken)
+    {
+        return string.Equals(method.Name, "EndsWith", StringComparison.Ordinal)
+               && method.ContainingType?.SpecialType is SpecialType.System_String
+               && invocation.Expression is MemberAccessExpressionSyntax access
+               && invocation.ArgumentList.Arguments.Count > 0
+               && SameSymbol(access.Expression, root, model, cancellationToken)
+               && IsSeparator(invocation.ArgumentList.Arguments[0].Expression, model, path, cancellationToken);
+    }
+
+    private static bool SameSymbol(
+        ExpressionSyntax first,
+        ExpressionSyntax second,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        var symbol = model.GetSymbolInfo(ExpressionUnwrapper.Parentheses(first), cancellationToken).Symbol;
+
+        return symbol is not null
+               && SymbolEqualityComparer.Default.Equals(
+                   symbol,
+                   model.GetSymbolInfo(ExpressionUnwrapper.Parentheses(second), cancellationToken).Symbol);
     }
 
     private static bool AppendsSeparator(

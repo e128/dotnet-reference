@@ -15,7 +15,7 @@ internal static class GeneratedRegexBacktrackingHelpers
 
         for (var i = 0; i < pattern.Length - 1; i++)
         {
-            if (inClass[i] || pattern[i] is not '.' || (i > 0 && pattern[i - 1] is '\\'))
+            if (inClass[i] || pattern[i] is not '.' || IsEscaped(pattern, i))
             {
                 continue;
             }
@@ -41,7 +41,7 @@ internal static class GeneratedRegexBacktrackingHelpers
 
         for (var i = 0; i < pattern.Length; i++)
         {
-            if (inClass[i] || pattern[i] is not '(' || IsAtomicGroup(pattern, i))
+            if (inClass[i] || pattern[i] is not '(' || IsEscaped(pattern, i) || IsAtomicGroup(pattern, i))
             {
                 continue;
             }
@@ -69,7 +69,7 @@ internal static class GeneratedRegexBacktrackingHelpers
 
         for (var i = 0; i < pattern.Length; i++)
         {
-            if (inClass[i] || pattern[i] is not '(' || IsAtomicGroup(pattern, i))
+            if (inClass[i] || pattern[i] is not '(' || IsEscaped(pattern, i) || IsAtomicGroup(pattern, i))
             {
                 continue;
             }

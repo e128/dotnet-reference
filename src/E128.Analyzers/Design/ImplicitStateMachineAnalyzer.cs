@@ -3,41 +3,46 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Threading;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Operations;
 
 namespace E128.Analyzers.Design;
 
 /// <summary>
-///     E128218: Flags a type that uses several mutable bool fields as one state.
-///     The rule reports a co-write or a co-read, and it ignores one-way flags,
-///     constructor writes, and flags that never take both values.
+///     E128218: Flags a type that encodes one state with several members.
+///     The rule reports a cluster of mutable bools, a lifecycle pair of
+///     separate-site flags, a nullable union, or a nullable member beside a
+///     lifecycle flag.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
+public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128218";
     internal const string OptionKey = "e128_min_state_flags";
     internal const string MinTransitionBodiesOptionKey = "e128_state_min_transition_bodies";
 
-    private const int DefaultMinFlags = 3;
+    private const int DefaultMinFlags = 2;
     private const int DefaultMinTransitionBodies = 1;
     private const int MinClusterMembersPerSite = 2;
     private const int MinWriteArguments = 2;
 
+    private static readonly string[] LifecycleStems =
+    [
+        "activ", "arm", "attach", "busy", "cancel", "close", "complet", "connect", "detach",
+        "dispos", "fail", "fault", "finish", "generat", "idle", "initiali", "load", "open",
+        "pause", "publish", "ready", "refresh", "resume", "run", "start", "stop", "subscrib",
+        "synth", "watch"
+    ];
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
-        "Boolean flags encode one state",
-        "'{0}' uses {1} boolean flags as one state: {2}. Use one enum and one transition method.",
+        "State encoded across several members",
+        "'{0}' encodes one state with {1} members: {2}. Use one explicit state type and one transition method.",
         "E128-Design",
         DiagnosticSeverity.Info,
         true,
-        "Several mutable bool fields change together, so they encode one state with scattered transitions. " +
-        "Replace them with one enum and one transition method. Set e128_min_state_flags to change the minimum cluster size. " +
+        "Several mutable members change together, so they encode one state with scattered transitions. " +
+        "Replace them with one explicit state type and one transition method. Set e128_min_state_flags to change the minimum member count. " +
         "Set e128_state_min_transition_bodies to require more than one transition body.",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
 
@@ -62,12 +67,19 @@ public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
         var obsoleteAttribute = context.Compilation.GetTypeByMetadataName("System.ObsoleteAttribute");
         var interlockedType = context.Compilation.GetTypeByMetadataName("System.Threading.Interlocked");
         var volatileType = context.Compilation.GetTypeByMetadataName("System.Threading.Volatile");
+        var unsafeType = context.Compilation.GetTypeByMetadataName("System.Runtime.CompilerServices.Unsafe");
         var evidenceMap = new ConcurrentDictionary<ISymbol, TypeEvidence>(SymbolEqualityComparer.Default);
+        var aliases = new ConcurrentDictionary<ILocalSymbol, RefAlias>(SymbolEqualityComparer.Default);
+        var deferredWrites = new ConcurrentQueue<DeferredWrite>();
 
         context.RegisterOperationAction(
-            ctx => RecordWrite(ctx, evidenceMap, obsoleteAttribute),
+            ctx => RecordWrite(ctx, evidenceMap, obsoleteAttribute, unsafeType, aliases, deferredWrites),
             OperationKind.SimpleAssignment,
             OperationKind.CompoundAssignment);
+
+        context.RegisterOperationAction(
+            ctx => RecordRefAlias(ctx, evidenceMap, obsoleteAttribute, aliases),
+            OperationKind.VariableDeclarator);
 
         context.RegisterOperationAction(
             ctx => RecordConditionRead(ctx, evidenceMap, obsoleteAttribute),
@@ -78,296 +90,29 @@ public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
             ctx => RecordInvocation(ctx, evidenceMap, obsoleteAttribute, interlockedType, volatileType),
             OperationKind.Invocation);
 
-        context.RegisterCompilationEndAction(ctx => Report(ctx, evidenceMap));
-    }
-
-    private static void RecordWrite(
-        OperationAnalysisContext context,
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
-        INamedTypeSymbol? obsoleteAttribute)
-    {
-        if (context.Operation is not IAssignmentOperation assignment
-            || assignment.Target is not IMemberReferenceOperation memberReference
-            || context.ContainingSymbol is not { } body
-            || TryResolveWriteTarget(context, memberReference, evidenceMap, obsoleteAttribute) is not { } target)
-        {
-            return;
-        }
-
-        var value = assignment is ISimpleAssignmentOperation
-            ? GetConstantBool(assignment.Value)
-            : null;
-
-        target.Evidence.AddWrite((
-            target.Member,
-            value,
-            GetBodyKey(assignment, body),
-            assignment.Syntax.GetLocation(),
-            target.IsInternal));
-    }
-
-    private static (TypeEvidence Evidence, ISymbol Member, bool IsInternal)? TryResolveWriteTarget(
-        OperationAnalysisContext context,
-        IMemberReferenceOperation memberReference,
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
-        INamedTypeSymbol? obsoleteAttribute)
-    {
-        if (memberReference.Member.ContainingType is not { } owner
-            || context.ContainingSymbol?.ContainingType is not { } containingType
-            || !IsWriteInstanceValid(memberReference, owner, containingType))
-        {
-            return null;
-        }
-
-        var evidence = GetEvidence(evidenceMap, owner, obsoleteAttribute, context.CancellationToken);
-        if (evidence is null)
-        {
-            return null;
-        }
-
-        var member = evidence.Resolve(memberReference.Member);
-        if (!evidence.IsCandidate(member))
-        {
-            return null;
-        }
-
-        var isInternal = SymbolEqualityComparer.Default.Equals(owner, containingType);
-        return (evidence, member, isInternal);
-    }
-
-    private static bool IsWriteInstanceValid(
-        IMemberReferenceOperation memberReference,
-        INamedTypeSymbol owner,
-        INamedTypeSymbol containingType)
-    {
-        if (SymbolEqualityComparer.Default.Equals(owner, containingType))
-        {
-            return memberReference.Instance is IInstanceReferenceOperation
-            {
-                ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
-            };
-        }
-
-        return memberReference.Instance is not null && !owner.DeclaringSyntaxReferences.IsEmpty;
-    }
-
-    private static IOperation? GetCondition(IOperation operation)
-    {
-        return operation switch
-        {
-            IConditionalOperation conditional => conditional.Condition,
-            IWhileLoopOperation whileLoop => whileLoop.Condition,
-            IForLoopOperation forLoop => forLoop.Condition,
-            _ => null
-        };
-    }
-
-    private static void RecordConditionRead(
-        OperationAnalysisContext context,
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
-        INamedTypeSymbol? obsoleteAttribute)
-    {
-        var condition = GetCondition(context.Operation);
-
-        if (condition is null)
-        {
-            return;
-        }
-
-        var containingType = context.ContainingSymbol?.ContainingType;
-        if (containingType is null)
-        {
-            return;
-        }
-
-        var evidence = GetEvidence(evidenceMap, containingType, obsoleteAttribute, context.CancellationToken);
-        if (evidence is null || !evidence.HasCandidates)
-        {
-            return;
-        }
-
-        var (members, negated) = CollectConditionMembers(condition, evidence);
-        if (members.Count < MinClusterMembersPerSite)
-        {
-            return;
-        }
-
-        evidence.AddRead((
-            members.ToImmutableArray(),
-            negated.ToImmutableArray(),
-            condition.Syntax.GetLocation()));
-    }
-
-    private static (HashSet<ISymbol> Members, HashSet<ISymbol> Negated) CollectConditionMembers(
-        IOperation condition,
-        TypeEvidence evidence)
-    {
-        var members = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        var negated = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
-        foreach (var descendant in condition.DescendantsAndSelf())
-        {
-            if (descendant is IMemberReferenceOperation memberReference
-                && memberReference.Instance is IInstanceReferenceOperation
-                {
-                    ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
-                })
-            {
-                var member = evidence.Resolve(memberReference.Member);
-                if (!evidence.IsCandidate(member))
-                {
-                    continue;
-                }
-
-                members.Add(member);
-                if (IsNegated(memberReference, condition))
-                {
-                    negated.Add(member);
-                }
-            }
-        }
-
-        return (members, negated);
-    }
-
-    private static void RecordInvocation(
-        OperationAnalysisContext context,
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
-        INamedTypeSymbol? obsoleteAttribute,
-        INamedTypeSymbol? interlockedType,
-        INamedTypeSymbol? volatileType)
-    {
-        if (context.Operation is not IInvocationOperation invocation
-            || GetWrittenField(invocation, interlockedType, volatileType) is not { } fieldReference)
-        {
-            return;
-        }
-
-        var containingType = context.ContainingSymbol?.ContainingType;
-        if (containingType is null)
-        {
-            return;
-        }
-
-        var evidence = GetEvidence(evidenceMap, containingType, obsoleteAttribute, context.CancellationToken);
-        if (evidence is null)
-        {
-            return;
-        }
-
-        var member = evidence.Resolve(fieldReference.Field);
-        if (!evidence.IsCandidate(member))
-        {
-            return;
-        }
-
-        var body = context.ContainingSymbol;
-        if (body is null)
-        {
-            return;
-        }
-
-        var value = GetConstantBool(invocation.Arguments[1].Value);
-
-        evidence.AddWrite((
-            member,
-            value,
-            GetBodyKey(invocation, body),
-            invocation.Syntax.GetLocation(),
-            IsInternal: true));
-    }
-
-    private static IFieldReferenceOperation? GetWrittenField(
-        IInvocationOperation invocation,
-        INamedTypeSymbol? interlockedType,
-        INamedTypeSymbol? volatileType)
-    {
-        var method = invocation.TargetMethod;
-        if (!(IsMethodOf(method, interlockedType, "Exchange") || IsMethodOf(method, volatileType, "Write"))
-            || invocation.Arguments.Length < MinWriteArguments
-            || invocation.Arguments[0].Value is not IFieldReferenceOperation fieldReference
-            || fieldReference.Instance is not IInstanceReferenceOperation
-            {
-                ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
-            })
-        {
-            return null;
-        }
-
-        return fieldReference;
-    }
-
-    private static bool IsMethodOf(IMethodSymbol method, INamedTypeSymbol? owner, string name)
-    {
-        return owner is not null
-               && SymbolEqualityComparer.Default.Equals(method.ContainingType, owner)
-               && string.Equals(method.Name, name, StringComparison.Ordinal);
-    }
-
-    private static bool IsNegated(IOperation reference, IOperation condition)
-    {
-        for (var current = reference.Parent; current is not null; current = current.Parent)
-        {
-            if (current is IUnaryOperation { OperatorKind: UnaryOperatorKind.Not })
-            {
-                return true;
-            }
-
-            if (current is IBinaryOperation binary && IsNegatingComparison(binary))
-            {
-                return true;
-            }
-
-            if (current is IIsPatternOperation pattern && IsNegatingPattern(pattern))
-            {
-                return true;
-            }
-
-            if (current == condition)
-            {
-                break;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsNegatingComparison(IBinaryOperation binary)
-    {
-        return binary.OperatorKind is BinaryOperatorKind.NotEquals
-            ? IsBooleanConstant(binary.RightOperand, true)
-              || IsBooleanConstant(binary.LeftOperand, true)
-            : binary.OperatorKind is BinaryOperatorKind.Equals
-              && (IsBooleanConstant(binary.RightOperand, false)
-                  || IsBooleanConstant(binary.LeftOperand, false));
-    }
-
-    private static bool IsNegatingPattern(IIsPatternOperation pattern)
-    {
-        return pattern.Pattern is IConstantPatternOperation constant
-            ? IsBooleanConstant(constant.Value, false)
-            : pattern.Pattern is INegatedPatternOperation { Pattern: IConstantPatternOperation inner }
-              && IsBooleanConstant(inner.Value, true);
-    }
-
-    private static bool IsBooleanConstant(IOperation operation, bool expected)
-    {
-        return operation.ConstantValue is { HasValue: true, Value: bool value } && value == expected;
+        context.RegisterCompilationEndAction(ctx => Report(ctx, evidenceMap, aliases, deferredWrites));
     }
 
     private static void Report(
         CompilationAnalysisContext context,
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap)
+        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
+        ConcurrentDictionary<ILocalSymbol, RefAlias> aliases,
+        ConcurrentQueue<DeferredWrite> deferredWrites)
     {
+        ResolveDeferredWrites(aliases, deferredWrites);
         foreach (var pair in evidenceMap)
         {
-            TryReportType(context, pair.Value);
+            TryReportType(context, pair.Value, aliases);
         }
     }
 
-    private static void TryReportType(CompilationAnalysisContext context, TypeEvidence evidence)
+    private static void TryReportType(
+        CompilationAnalysisContext context,
+        TypeEvidence evidence,
+        ConcurrentDictionary<ILocalSymbol, RefAlias> aliases)
     {
         var type = evidence.Type;
-        if (!evidence.HasCandidates || !evidence.HasInternalWrite || type.Locations.Length is 0)
+        if (!evidence.HasStateCandidates || type.Locations.Length is 0)
         {
             return;
         }
@@ -379,31 +124,62 @@ public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
         }
 
         var options = context.Options.AnalyzerConfigOptionsProvider.GetOptions(tree);
-        if (!TryFindStateEvidence(evidence, options, out var cluster, out var coWrite, out var coRead))
+        var reads = ResolveReads(evidence, aliases);
+        if (!TryFindFinding(evidence, reads, options, out var finding) || finding is null)
         {
             return;
         }
 
-        ReportType(context, type, cluster, coWrite, coRead);
+        ReportType(context, type, finding);
     }
 
-    private static bool TryFindStateEvidence(
+    private static bool TryFindFinding(
         TypeEvidence evidence,
+        ReadEvidence[] reads,
         AnalyzerConfigOptions options,
-        out List<ISymbol> cluster,
-        out Location? coWrite,
-        out Location? coRead)
+        out StateFinding? finding)
     {
-        cluster = [];
-        coWrite = null;
-        coRead = null;
+        var isBoolType = IsBooleanClusterType(evidence.Type);
+        if (isBoolType && TryFindBooleanCluster(evidence, reads, options, out finding))
+        {
+            return true;
+        }
+
+        if (ReadMinFlags(options) > MinClusterMembersPerSite)
+        {
+            finding = null;
+            return false;
+        }
+
+        if ((isBoolType && TryFindLifecyclePair(evidence, reads, out finding))
+            || TryFindNullableUnion(evidence, out finding)
+            || TryFindNullableBoolPair(evidence, reads, out finding))
+        {
+            return true;
+        }
+
+        finding = null;
+        return false;
+    }
+
+    private static bool TryFindBooleanCluster(
+        TypeEvidence evidence,
+        ReadEvidence[] reads,
+        AnalyzerConfigOptions options,
+        out StateFinding? finding)
+    {
+        finding = null;
+        if (!evidence.HasCandidates || !evidence.HasInternalWrite)
+        {
+            return false;
+        }
 
         var minFlags = ReadMinFlags(options);
         var transitionWrites = CollectTransitionWrites(
             evidence.Writes,
             out var bodyWrites,
             out var bodyLocations);
-        cluster = BuildCluster(evidence.Candidates, transitionWrites);
+        var cluster = BuildCluster(evidence.Candidates, transitionWrites);
 
         if (cluster.Count < minFlags)
         {
@@ -411,40 +187,258 @@ public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
         }
 
         var clusterSet = new HashSet<ISymbol>(cluster, SymbolEqualityComparer.Default);
+        if (cluster.Count is MinClusterMembersPerSite)
+        {
+            return TryFindPairCluster(cluster, bodyWrites, bodyLocations, clusterSet, options, out finding);
+        }
+
         if (CountTransitionBodies(bodyWrites, clusterSet) < ReadMinTransitionBodies(options))
         {
             return false;
         }
 
-        coWrite = FindCoWrite(bodyWrites, bodyLocations, clusterSet);
-        coRead = coWrite is null && cluster.Count >= minFlags + 1
-            ? FindCoRead(evidence.Reads, clusterSet)
+        var coWrite = FindCoWrite(bodyWrites, bodyLocations, clusterSet);
+        var coRead = coWrite is null && cluster.Count >= minFlags + 1
+            ? FindCoRead(reads, clusterSet)
             : null;
 
-        return coWrite is not null || coRead is not null;
+        if (coWrite is null && coRead is null)
+        {
+            return false;
+        }
+
+        finding = CreateFinding(cluster, coWrite, coRead);
+        return true;
+    }
+
+    private static bool TryFindPairCluster(
+        List<ISymbol> cluster,
+        Dictionary<ISymbol, Dictionary<ISymbol, WriteStats>> bodyWrites,
+        Dictionary<ISymbol, Location> bodyLocations,
+        HashSet<ISymbol> clusterSet,
+        AnalyzerConfigOptions options,
+        out StateFinding? finding)
+    {
+        finding = null;
+        if (CountTransitionBodies(bodyWrites, clusterSet) < Math.Max(MinClusterMembersPerSite, ReadMinTransitionBodies(options)))
+        {
+            return false;
+        }
+
+        var contrasting = FindContrastingCoWrite(bodyWrites, bodyLocations, clusterSet);
+        if (contrasting is null)
+        {
+            return false;
+        }
+
+        finding = CreateFinding(cluster, contrasting, null);
+        return true;
+    }
+
+    private static bool TryFindLifecyclePair(
+        TypeEvidence evidence,
+        ReadEvidence[] reads,
+        out StateFinding? finding)
+    {
+        finding = null;
+        if (!evidence.HasInternalWrite)
+        {
+            return false;
+        }
+
+        var transitionWrites = CollectTransitionWrites(
+            evidence.Writes,
+            out var bodyWrites,
+            out var bodyLocations);
+        var readMembers = CollectReadMembers(reads);
+        var flags = new List<ISymbol>();
+        var writeBodies = new Dictionary<ISymbol, HashSet<ISymbol>>(SymbolEqualityComparer.Default);
+
+        foreach (var candidate in evidence.Candidates.OrderBy(static member => member.Name, StringComparer.Ordinal))
+        {
+            if (IsLifecycleFlag(candidate, transitionWrites, readMembers))
+            {
+                flags.Add(candidate);
+                writeBodies.Add(candidate, GetWriteBodies(candidate, bodyWrites));
+            }
+        }
+
+        return TryFindDisjointPair(flags, writeBodies, bodyLocations, out finding);
+    }
+
+    private static bool IsLifecycleFlag(
+        ISymbol candidate,
+        Dictionary<ISymbol, WriteStats> transitionWrites,
+        HashSet<ISymbol> readMembers)
+    {
+        return transitionWrites.TryGetValue(candidate, out var stats)
+               && stats.OnlyTrue
+               && readMembers.Contains(candidate)
+               && IsLifecycleName(candidate.Name);
+    }
+
+    private static bool TryFindDisjointPair(
+        List<ISymbol> flags,
+        Dictionary<ISymbol, HashSet<ISymbol>> writeBodies,
+        Dictionary<ISymbol, Location> bodyLocations,
+        out StateFinding? finding)
+    {
+        finding = null;
+        for (var first = 0; first < flags.Count; first++)
+        {
+            for (var second = first + 1; second < flags.Count; second++)
+            {
+                if (writeBodies[flags[first]].Overlaps(writeBodies[flags[second]]))
+                {
+                    continue;
+                }
+
+                finding = new StateFinding(
+                    [.. SortNames(flags[first], flags[second])],
+                    MinClusterMembersPerSite,
+                    FindEarliestWrite(bodyLocations, writeBodies[flags[first]], writeBodies[flags[second]]),
+                    null);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryFindNullableUnion(TypeEvidence evidence, out StateFinding? finding)
+    {
+        finding = null;
+        var unionReads = evidence.UnionReads;
+        if (unionReads.Length is 0)
+        {
+            return false;
+        }
+
+        var earliest = unionReads
+            .OrderBy(static read => read.Location.SourceSpan.Start)
+            .First();
+
+        finding = new StateFinding(
+            [.. SortNames(earliest.Nullable, earliest.Bool)],
+            MinClusterMembersPerSite,
+            earliest.Location,
+            null);
+        return true;
+    }
+
+    private static bool TryFindNullableBoolPair(
+        TypeEvidence evidence,
+        ReadEvidence[] reads,
+        out StateFinding? finding)
+    {
+        finding = null;
+        if (!evidence.HasNullableCandidates)
+        {
+            return false;
+        }
+
+        var transitionWrites = CollectTransitionWrites(evidence.Writes, out _, out _);
+        var nullableTransitions = CollectNullableTransitions(evidence.NullableWrites);
+
+        foreach (var read in reads.OrderBy(static item => item.Location.SourceSpan.Start))
+        {
+            if (TryFindPairInRead(read, nullableTransitions, transitionWrites, out finding))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryFindPairInRead(
+        ReadEvidence read,
+        Dictionary<ISymbol, bool> nullableTransitions,
+        Dictionary<ISymbol, WriteStats> transitionWrites,
+        out StateFinding? finding)
+    {
+        finding = null;
+        if (read.Nullable.Length is 0 || read.Members.Length is 0)
+        {
+            return false;
+        }
+
+        foreach (var nullable in read.Nullable)
+        {
+            if (!nullableTransitions.ContainsKey(nullable))
+            {
+                continue;
+            }
+
+            foreach (var boolMember in read.Members)
+            {
+                if (IsNullableBoolPair(nullable, boolMember, transitionWrites))
+                {
+                    finding = new StateFinding(
+                        [.. SortNames(nullable, boolMember)],
+                        MinClusterMembersPerSite,
+                        read.Location,
+                        null);
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsNullableBoolPair(
+        ISymbol nullable,
+        ISymbol boolMember,
+        Dictionary<ISymbol, WriteStats> transitionWrites)
+    {
+        return transitionWrites.ContainsKey(boolMember)
+               && (IsLifecycleName(nullable.Name) || IsLifecycleName(boolMember.Name));
+    }
+
+    private static HashSet<ISymbol> CollectReadMembers(ReadEvidence[] reads)
+    {
+        var members = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        foreach (var read in reads)
+        {
+            foreach (var member in read.Members)
+            {
+                _ = members.Add(member);
+            }
+        }
+
+        return members;
+    }
+
+    private static StateFinding CreateFinding(List<ISymbol> cluster, Location? coWrite, Location? coRead)
+    {
+        return new StateFinding(
+            [.. cluster.Select(static member => member.Name).OrderBy(static name => name, StringComparer.Ordinal)],
+            cluster.Count,
+            coWrite,
+            coRead);
+    }
+
+    private static IEnumerable<string> SortNames(ISymbol first, ISymbol second)
+    {
+        return new[] { first.Name, second.Name }.OrderBy(static name => name, StringComparer.Ordinal);
     }
 
     private static void ReportType(
         CompilationAnalysisContext context,
         INamedTypeSymbol type,
-        List<ISymbol> cluster,
-        Location? coWrite,
-        Location? coRead)
+        StateFinding finding)
     {
         var additional = new List<Location>(2);
-        if (coWrite is not null)
+        if (finding.FirstLocation is not null)
         {
-            additional.Add(coWrite);
+            additional.Add(finding.FirstLocation);
         }
 
-        if (coRead is not null)
+        if (finding.SecondLocation is not null)
         {
-            additional.Add(coRead);
+            additional.Add(finding.SecondLocation);
         }
-
-        var names = string.Join(
-            ", ",
-            cluster.Select(static member => member.Name).OrderBy(static name => name, StringComparer.Ordinal));
 
         context.ReportDiagnostic(Diagnostic.Create(
             Rule,
@@ -452,644 +446,7 @@ public sealed class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
             additional,
             null,
             type.Name,
-            cluster.Count,
-            names));
-    }
-
-    private static Dictionary<ISymbol, WriteStats> CollectTransitionWrites(
-        (ISymbol Member, bool? Value, ISymbol Body, Location Location, bool IsInternal)[] writes,
-        out Dictionary<ISymbol, Dictionary<ISymbol, bool?>> bodyWrites,
-        out Dictionary<ISymbol, Location> bodyLocations)
-    {
-        var transitionWrites = new Dictionary<ISymbol, WriteStats>(SymbolEqualityComparer.Default);
-        bodyWrites = new Dictionary<ISymbol, Dictionary<ISymbol, bool?>>(SymbolEqualityComparer.Default);
-        bodyLocations = new Dictionary<ISymbol, Location>(SymbolEqualityComparer.Default);
-
-        foreach (var (member, value, body, location, _) in writes)
-        {
-            if (IsLifecycleBody(body) || IsAccessorBody(body))
-            {
-                continue;
-            }
-
-            UpdateWriteStats(transitionWrites, member, value);
-            AddBodyWrite(bodyWrites, bodyLocations, body, member, value, location);
-        }
-
-        return transitionWrites;
-    }
-
-    private static void UpdateWriteStats(
-        Dictionary<ISymbol, WriteStats> writes,
-        ISymbol member,
-        bool? value)
-    {
-        if (!writes.TryGetValue(member, out var stats))
-        {
-            stats = new WriteStats();
-            writes.Add(member, stats);
-        }
-
-        stats.Add(value);
-    }
-
-    private static void AddBodyWrite(
-        Dictionary<ISymbol, Dictionary<ISymbol, bool?>> bodyWrites,
-        Dictionary<ISymbol, Location> bodyLocations,
-        ISymbol body,
-        ISymbol member,
-        bool? value,
-        Location location)
-    {
-        if (!bodyWrites.TryGetValue(body, out var members))
-        {
-            members = new Dictionary<ISymbol, bool?>(SymbolEqualityComparer.Default);
-            bodyWrites.Add(body, members);
-            bodyLocations.Add(body, location);
-        }
-
-        members[member] = value;
-    }
-
-    private static List<ISymbol> BuildCluster(
-        ImmutableArray<ISymbol> candidates,
-        Dictionary<ISymbol, WriteStats> transitionWrites)
-    {
-        var cluster = new List<ISymbol>();
-        foreach (var candidate in candidates)
-        {
-            if (transitionWrites.TryGetValue(candidate, out var stats) && stats.IsTwoValued)
-            {
-                cluster.Add(candidate);
-            }
-        }
-
-        return cluster;
-    }
-
-    private static Location? FindCoWrite(
-        Dictionary<ISymbol, Dictionary<ISymbol, bool?>> bodyWrites,
-        Dictionary<ISymbol, Location> bodyLocations,
-        HashSet<ISymbol> cluster)
-    {
-        Location? earliest = null;
-        foreach (var pair in bodyWrites)
-        {
-            if (!HasMixedTransition(pair.Value, cluster)
-                || !bodyLocations.TryGetValue(pair.Key, out var location))
-            {
-                continue;
-            }
-
-            if (earliest is null || location.SourceSpan.Start < earliest.SourceSpan.Start)
-            {
-                earliest = location;
-            }
-        }
-
-        return earliest;
-    }
-
-    private static bool HasMixedTransition(
-        Dictionary<ISymbol, bool?> writes,
-        HashSet<ISymbol> cluster)
-    {
-        var count = 0;
-        var sawTrue = false;
-        var sawFalse = false;
-        var sawUnknown = false;
-
-        foreach (var pair in writes)
-        {
-            if (!cluster.Contains(pair.Key))
-            {
-                continue;
-            }
-
-            count++;
-            if (pair.Value is true)
-            {
-                sawTrue = true;
-            }
-            else if (pair.Value is false)
-            {
-                sawFalse = true;
-            }
-            else
-            {
-                sawUnknown = true;
-            }
-        }
-
-        return count >= MinClusterMembersPerSite && (sawUnknown || (sawTrue && sawFalse));
-    }
-
-    private static Location? FindCoRead(
-        (ImmutableArray<ISymbol> Members, ImmutableArray<ISymbol> NegatedMembers, Location Location)[] reads,
-        HashSet<ISymbol> cluster)
-    {
-        Location? earliest = null;
-        foreach (var (members, negated, location) in reads)
-        {
-            if (CountClusterMembers(members, cluster) < MinClusterMembersPerSite
-                || !ContainsClusterMember(negated, cluster))
-            {
-                continue;
-            }
-
-            if (earliest is null || location.SourceSpan.Start < earliest.SourceSpan.Start)
-            {
-                earliest = location;
-            }
-        }
-
-        return earliest;
-    }
-
-    private static bool ContainsClusterMember(IEnumerable<ISymbol> members, HashSet<ISymbol> cluster)
-    {
-        foreach (var member in members)
-        {
-            if (cluster.Contains(member))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static int CountClusterMembers(IEnumerable<ISymbol> members, HashSet<ISymbol> cluster)
-    {
-        var count = 0;
-        foreach (var member in members)
-        {
-            if (cluster.Contains(member))
-            {
-                count++;
-            }
-        }
-
-        return count;
-    }
-
-    private static int CountTransitionBodies(
-        Dictionary<ISymbol, Dictionary<ISymbol, bool?>> bodyWrites,
-        HashSet<ISymbol> cluster)
-    {
-        var count = 0;
-        foreach (var pair in bodyWrites)
-        {
-            foreach (var member in pair.Value.Keys)
-            {
-                if (cluster.Contains(member))
-                {
-                    count++;
-                    break;
-                }
-            }
-        }
-
-        return count;
-    }
-
-    private static TypeEvidence? GetEvidence(
-        ConcurrentDictionary<ISymbol, TypeEvidence> evidenceMap,
-        INamedTypeSymbol type,
-        INamedTypeSymbol? obsoleteAttribute,
-        CancellationToken cancellationToken)
-    {
-        return IsAnalyzedType(type)
-            ? evidenceMap.GetOrAdd(
-                type.OriginalDefinition,
-                symbol => CreateEvidence((INamedTypeSymbol)symbol, obsoleteAttribute, cancellationToken))
-            : null;
-    }
-
-    private static TypeEvidence CreateEvidence(
-        INamedTypeSymbol type,
-        INamedTypeSymbol? obsoleteAttribute,
-        CancellationToken cancellationToken)
-    {
-        var evidence = new TypeEvidence(type);
-        foreach (var member in type.GetMembers())
-        {
-            if (IsCandidateMember(member, obsoleteAttribute, cancellationToken))
-            {
-                evidence.AddCandidate(member);
-            }
-        }
-
-        foreach (var member in type.GetMembers())
-        {
-            if (member is IPropertySymbol property
-                && TryGetForwardedFieldName(property, cancellationToken) is { } name
-                && FindField(type, name) is { } field
-                && evidence.IsCandidate(field))
-            {
-                evidence.AddCanonical(property, field);
-            }
-        }
-
-        return evidence;
-    }
-
-    private static IFieldSymbol? FindField(INamedTypeSymbol type, string name)
-    {
-        foreach (var member in type.GetMembers(name))
-        {
-            if (member is IFieldSymbol field)
-            {
-                return field;
-            }
-        }
-
-        return null;
-    }
-
-    private static ISymbol GetBodyKey(IOperation operation, ISymbol containingSymbol)
-    {
-        for (var current = operation.Parent; current is not null; current = current.Parent)
-        {
-            if (current is IAnonymousFunctionOperation anonymous)
-            {
-                return anonymous.Symbol;
-            }
-
-            if (current is ILocalFunctionOperation local)
-            {
-                return local.Symbol;
-            }
-        }
-
-        return containingSymbol;
-    }
-
-    private static bool IsAnalyzedType(INamedTypeSymbol type)
-    {
-        return (type.TypeKind is TypeKind.Class && !type.IsRecord && !type.IsStatic)
-               || (type.TypeKind is TypeKind.Struct && !type.IsRecord && !type.IsReadOnly);
-    }
-
-    private static bool IsCandidateMember(
-        ISymbol member,
-        INamedTypeSymbol? obsoleteAttribute,
-        CancellationToken cancellationToken)
-    {
-        return !member.IsStatic
-               && !HasAttribute(member, obsoleteAttribute)
-               && (member switch
-               {
-                   IFieldSymbol field => IsMutableBoolField(field),
-                   IPropertySymbol property => IsMutableBoolAutoProperty(property, cancellationToken),
-                   _ => false
-               });
-    }
-
-    private static bool IsMutableBoolField(IFieldSymbol field)
-    {
-        return !field.IsConst
-               && !field.IsReadOnly
-               && !field.IsImplicitlyDeclared
-               && field.Type.SpecialType is SpecialType.System_Boolean;
-    }
-
-    private static bool IsMutableBoolAutoProperty(IPropertySymbol property, CancellationToken cancellationToken)
-    {
-        return property.Type.SpecialType is SpecialType.System_Boolean
-               && !property.IsIndexer
-               && !property.IsAbstract
-               && !property.IsOverride
-               && property.ExplicitInterfaceImplementations.IsEmpty
-               && property.SetMethod is { IsInitOnly: false }
-               && IsAutoProperty(property, cancellationToken);
-    }
-
-    private static bool IsAutoProperty(IPropertySymbol property, CancellationToken cancellationToken)
-    {
-        if (property.DeclaringSyntaxReferences.Length is 0)
-        {
-            return false;
-        }
-
-        foreach (var reference in property.DeclaringSyntaxReferences)
-        {
-            if (reference.GetSyntax(cancellationToken) is not PropertyDeclarationSyntax declaration
-                || declaration.AccessorList is not { } accessors)
-            {
-                return false;
-            }
-
-            foreach (var accessor in accessors.Accessors)
-            {
-                if (accessor.Body is not null || accessor.ExpressionBody is not null)
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    private static string? TryGetForwardedFieldName(
-        IPropertySymbol property,
-        CancellationToken cancellationToken)
-    {
-        if (!IsForwardableProperty(property))
-        {
-            return null;
-        }
-
-        string? forwarded = null;
-        foreach (var reference in property.DeclaringSyntaxReferences)
-        {
-            if (!TryGetAccessorFieldName(reference, cancellationToken, out var name))
-            {
-                return null;
-            }
-
-            if (forwarded is not null && !string.Equals(forwarded, name, StringComparison.Ordinal))
-            {
-                return null;
-            }
-
-            forwarded = name;
-        }
-
-        return forwarded;
-    }
-
-    private static bool IsForwardableProperty(IPropertySymbol property)
-    {
-        return !property.IsStatic
-               && !property.IsIndexer
-               && !property.IsAbstract
-               && !property.IsOverride
-               && property.ExplicitInterfaceImplementations.IsEmpty
-               && property.Type.SpecialType is SpecialType.System_Boolean
-               && property.SetMethod is { IsInitOnly: false };
-    }
-
-    private static bool TryGetAccessorFieldName(
-        SyntaxReference reference,
-        CancellationToken cancellationToken,
-        out string name)
-    {
-        name = string.Empty;
-        if (reference.GetSyntax(cancellationToken) is not PropertyDeclarationSyntax { AccessorList: { } accessors })
-        {
-            return false;
-        }
-
-        string? getter = null;
-        string? setter = null;
-        foreach (var accessor in accessors.Accessors)
-        {
-            if (accessor.IsKind(SyntaxKind.GetAccessorDeclaration))
-            {
-                getter = GetGetterFieldName(accessor);
-                if (getter is null)
-                {
-                    return false;
-                }
-            }
-            else if (accessor.IsKind(SyntaxKind.SetAccessorDeclaration))
-            {
-                setter = GetSetterFieldName(accessor);
-                if (setter is null)
-                {
-                    return false;
-                }
-            }
-            else
-            {
-                return false;
-            }
-        }
-
-        if (getter is null || setter is null || !string.Equals(getter, setter, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        name = getter;
-        return true;
-    }
-
-    private static string? GetGetterFieldName(AccessorDeclarationSyntax accessor)
-    {
-        var expression = accessor.ExpressionBody is { } arrow
-            ? arrow.Expression
-            : FirstReturnedExpression(accessor.Body);
-
-        return GetSimpleMemberName(expression);
-    }
-
-    private static string? GetSetterFieldName(AccessorDeclarationSyntax accessor)
-    {
-        var expression = accessor.ExpressionBody is { } arrow
-            ? arrow.Expression
-            : FirstStatementExpression(accessor.Body);
-
-        return expression is AssignmentExpressionSyntax assignment
-               && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
-               && assignment.Right is IdentifierNameSyntax valueName
-               && string.Equals(valueName.Identifier.ValueText, "value", StringComparison.Ordinal)
-            ? GetSimpleMemberName(assignment.Left)
-            : null;
-    }
-
-    private static ExpressionSyntax? FirstReturnedExpression(BlockSyntax? body)
-    {
-        return body is { Statements.Count: 1 }
-               && body.Statements[0] is ReturnStatementSyntax { Expression: { } returned }
-            ? returned
-            : null;
-    }
-
-    private static ExpressionSyntax? FirstStatementExpression(BlockSyntax? body)
-    {
-        return body is { Statements.Count: 1 }
-               && body.Statements[0] is ExpressionStatementSyntax { Expression: { } statement }
-            ? statement
-            : null;
-    }
-
-    private static string? GetSimpleMemberName(ExpressionSyntax? expression)
-    {
-        return expression switch
-        {
-            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
-            MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax name } =>
-                name.Identifier.ValueText,
-            _ => null
-        };
-    }
-
-    private static bool IsLifecycleBody(ISymbol body)
-    {
-        return body is IMethodSymbol
-        {
-            MethodKind: MethodKind.Constructor or MethodKind.StaticConstructor or MethodKind.Destructor
-        };
-    }
-
-    private static bool IsAccessorBody(ISymbol body)
-    {
-        return body is IMethodSymbol
-        {
-            MethodKind: MethodKind.PropertyGet or MethodKind.PropertySet
-        };
-    }
-
-    private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol? attributeType)
-    {
-        if (attributeType is null)
-        {
-            return false;
-        }
-
-        foreach (var attribute in symbol.GetAttributes())
-        {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool? GetConstantBool(IOperation operation)
-    {
-        return operation.ConstantValue is { HasValue: true, Value: bool value } ? value : null;
-    }
-
-    private static int ReadMinFlags(AnalyzerConfigOptions options)
-    {
-        return OptionReader.ReadInt(
-            options,
-            OptionKey,
-            DefaultMinFlags,
-            minimum: 2);
-    }
-
-    private static int ReadMinTransitionBodies(AnalyzerConfigOptions options)
-    {
-        return OptionReader.ReadInt(
-            options,
-            MinTransitionBodiesOptionKey,
-            DefaultMinTransitionBodies,
-            minimum: 1);
-    }
-
-    private sealed class WriteStats
-    {
-        private bool _sawTrue;
-        private bool _sawFalse;
-        private bool _sawUnknown;
-
-        internal bool IsTwoValued => _sawUnknown || (_sawTrue && _sawFalse);
-
-        internal void Add(bool? value)
-        {
-            if (value is true)
-            {
-                _sawTrue = true;
-            }
-            else if (value is false)
-            {
-                _sawFalse = true;
-            }
-            else
-            {
-                _sawUnknown = true;
-            }
-        }
-    }
-
-    private sealed class TypeEvidence
-    {
-        private readonly ConcurrentDictionary<ISymbol, byte> _candidates =
-            new(SymbolEqualityComparer.Default);
-
-        private readonly ConcurrentQueue<(
-            ISymbol Member,
-            bool? Value,
-            ISymbol Body,
-            Location Location,
-            bool IsInternal)> _writes = new();
-
-        private readonly ConcurrentQueue<(
-            ImmutableArray<ISymbol> Members,
-            ImmutableArray<ISymbol> NegatedMembers,
-            Location Location)> _reads = new();
-
-        private readonly Dictionary<ISymbol, ISymbol> _canonical = new(SymbolEqualityComparer.Default);
-
-        private int _hasInternalWrite;
-
-        internal TypeEvidence(INamedTypeSymbol type)
-        {
-            Type = type;
-        }
-
-        internal INamedTypeSymbol Type { get; }
-
-        internal bool HasCandidates => !_candidates.IsEmpty;
-
-        internal bool HasInternalWrite => Volatile.Read(ref _hasInternalWrite) is not 0;
-
-        internal ImmutableArray<ISymbol> Candidates => [.. _candidates.Keys];
-
-        internal (ISymbol Member, bool? Value, ISymbol Body, Location Location, bool IsInternal)[] Writes =>
-            [.. _writes];
-
-        internal (ImmutableArray<ISymbol> Members, ImmutableArray<ISymbol> NegatedMembers, Location Location)[] Reads =>
-            [.. _reads];
-
-        internal void AddCandidate(ISymbol candidate)
-        {
-            _ = _candidates.TryAdd(candidate, 0);
-        }
-
-        internal void AddCanonical(ISymbol property, ISymbol field)
-        {
-            _canonical[property] = field;
-        }
-
-        internal ISymbol Resolve(ISymbol member)
-        {
-            return _canonical.TryGetValue(member, out var canonical) ? canonical : member;
-        }
-
-        internal bool IsCandidate(ISymbol candidate)
-        {
-            return _candidates.ContainsKey(candidate);
-        }
-
-        internal void AddWrite((
-            ISymbol Member,
-            bool? Value,
-            ISymbol Body,
-            Location Location,
-            bool IsInternal) record)
-        {
-            if (record.IsInternal)
-            {
-                Volatile.Write(ref _hasInternalWrite, 1);
-            }
-
-            _writes.Enqueue(record);
-        }
-
-        internal void AddRead((
-            ImmutableArray<ISymbol> Members,
-            ImmutableArray<ISymbol> NegatedMembers,
-            Location Location) record)
-        {
-            _reads.Enqueue(record);
-        }
+            finding.Count,
+            string.Join(", ", finding.Names)));
     }
 }

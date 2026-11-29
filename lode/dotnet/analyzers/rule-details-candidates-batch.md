@@ -1,5 +1,5 @@
 # Rule Details: Candidates Batch
-*Updated: 2026-11-27T16:16:52Z*
+*Updated: 2026-11-29T15:15:28Z*
 
 The 2026-11-27 batch ships eight rules from the analyzer candidate register and
 closes one detection gap in E128033. The package README carries the rule text.
@@ -110,13 +110,21 @@ resolves the receiver in three forms: a `Path.GetFullPath` call, a
 `FileSystemInfo.FullName` access, or a local initialized from either.
 
 It reports when the root argument carries no trailing separator. It stays
-silent in four cases:
+silent in seven cases:
 
 - the argument is a `+` expression with `Path.DirectorySeparatorChar` or
   `Path.AltDirectorySeparatorChar`
 - the argument is a constant that ends with `/` or `\`
 - a local root was declared or assigned earlier with a separator append
+- a `+=` assignment guarded by a separator test appends one
+- a guarded conditional selects the bare root or the appended root
+- a parameter of a private, internal, or local method receives a safe root at
+  every caller in the same syntax tree
 - the receiver is not a resolved path
+
+The guarded conditional accepts `Path.EndsInDirectorySeparator(root)` or
+`root.EndsWith(separator)` as the test. The caller check follows a local
+argument back to its initializer and stops at the configured depth.
 
 The fix wraps the root with `Path.TrimEndingDirectorySeparator(root) +
 Path.DirectorySeparatorChar` and adds `using System.IO;`. It is absent when the
