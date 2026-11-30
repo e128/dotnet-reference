@@ -153,6 +153,9 @@ jobs:
       - name: Test shipping script
         run: bash scripts/verify-and-ship-test.sh
 
+      - name: Test analyzer release check
+        run: bash scripts/analyzer-release-check-test.sh
+
       - name: Test TDD tracking script
         run: bash scripts/tdd-track-test.sh
 
