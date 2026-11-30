@@ -4,21 +4,30 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 JSON_MODE=false
-for arg in "$@"; do
-    case "$arg" in
+BASE=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         --json) JSON_MODE=true ;;
+        --base)
+            [[ $# -ge 2 ]] || { err "--base needs a ref"; exit 1; }
+            BASE="$2"; shift ;;
         --help|-h)
-            echo "Usage: analyzer-release-check.sh [--json]"
-            echo "Reports: missing Unshipped entries, duplicates, orphans."
+            echo "Usage: analyzer-release-check.sh [--base REF] [--json]"
+            echo "Reports: missing Unshipped entries, duplicates, orphans, and a missing"
+            echo "version bump when analyzer sources changed against REF."
             exit 0
             ;;
+        *) err "Unknown flag: $1"; exit 1 ;;
     esac
+    shift
 done
 
 ROOT="$(find_repo_root)"
 ANALYZER_DIR="$ROOT/src/E128.Analyzers"
-# Rules ship from two assemblies on different Roslyn bands. Both are analyzer source.
-ANALYZER_SOURCE_DIRS=("$ANALYZER_DIR" "$ROOT/src/E128.Analyzers.Union")
+# Rules ship from assemblies on different Roslyn bands. All three directories are analyzer source.
+ANALYZER_SOURCE_DIRS=("$ANALYZER_DIR" "$ROOT/src/E128.Analyzers.Union" "$ROOT/src/E128.Analyzers.CodeFixers")
+ANALYZER_SOURCE_PATHS=(src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)
+VERSION_FILE="src/E128.Analyzers/E128.Analyzers.csproj"
 UNSHIPPED="$ANALYZER_DIR/AnalyzerReleases.Unshipped.md"
 SHIPPED="$ANALYZER_DIR/AnalyzerReleases.Shipped.md"
 
@@ -29,6 +38,19 @@ if [[ ! -d "$ANALYZER_DIR" ]]; then
         dim "No analyzer directory found — skipping"
     fi
     exit 0
+fi
+
+# 0. Version bump. A source change that ships without a new Version publishes nothing,
+# because the publish workflow skips a version that already exists.
+version_bump="skipped"
+if [[ -n "$BASE" ]]; then
+    if [[ -n "$(git -C "$ROOT" diff --name-only "$BASE" -- "${ANALYZER_SOURCE_PATHS[@]}")" ]]; then
+        if git -C "$ROOT" diff "$BASE" -- "$VERSION_FILE" | grep -Eq '^[+-][^+-].*<Version>'; then
+            version_bump="ok"
+        else
+            version_bump="missing"
+        fi
+    fi
 fi
 
 # 1. Extract all DiagnosticId constants from source
@@ -116,7 +138,7 @@ fi
 
 # 8. Report
 has_issues=false
-[[ ${#missing[@]} -gt 0 || ${#duplicates[@]} -gt 0 || ${#orphans[@]} -gt 0 ]] && has_issues=true
+[[ ${#missing[@]} -gt 0 || ${#duplicates[@]} -gt 0 || ${#orphans[@]} -gt 0 || "$version_bump" == "missing" ]] && has_issues=true
 
 if $JSON_MODE; then
     to_json_array() {
@@ -131,9 +153,9 @@ if $JSON_MODE; then
         printf ']'
     }
 
-    printf '{"status":"%s","source_ids":%d,"unshipped_ids":%d,"shipped_ids":%d,' \
+    printf '{"status":"%s","source_ids":%d,"unshipped_ids":%d,"shipped_ids":%d,"version_bump":"%s",' \
         "$( $has_issues && echo "issues" || echo "clean" )" \
-        "${#source_ids[@]}" "${#unshipped_ids[@]}" "${#shipped_ids[@]}"
+        "${#source_ids[@]}" "${#unshipped_ids[@]}" "${#shipped_ids[@]}" "$version_bump"
     printf '"missing":%s,' "$(to_json_array "${missing[@]+"${missing[@]}"}")"
     printf '"duplicates":%s,' "$(to_json_array "${duplicates[@]+"${duplicates[@]}"}")"
     printf '"orphans":%s}\n' "$(to_json_array "${orphans[@]+"${orphans[@]}"}")"
@@ -159,6 +181,10 @@ else
         for id in "${orphans[@]}"; do
             printf "  %s\n" "$id"
         done
+    fi
+
+    if [[ "$version_bump" == "missing" ]]; then
+        err "Analyzer sources changed but <Version> did not. Run scripts/internal/version-bump.sh E128.Analyzers"
     fi
 
     if ! $has_issues; then

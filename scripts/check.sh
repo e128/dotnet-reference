@@ -60,11 +60,11 @@ if [[ "$ALL" == true ]]; then
     fi
 fi
 
-# Step 1c: Analyzer release files. Runs only when the diff touches analyzer
-# source or the release files. The check is clean today, so a hit fails the gate.
-if [[ -n "$(git -C "$ROOT" diff --name-only "$base" -- src/E128.Analyzers)" ]]; then
+# Step 1c: Analyzer release files and version bump. Runs only when the diff touches
+# analyzer source or the release files. The check is clean today, so a hit fails the gate.
+if [[ -n "$(git -C "$ROOT" diff --name-only "$base" -- src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)" ]]; then
     STEPS+=("analyzer-release")
-    if "$SCRIPTS/internal/analyzer-release-check.sh" > /dev/null 2>&1; then
+    if "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base" > /dev/null 2>&1; then
         RESULTS+=("ok")
     else
         RESULTS+=("fail")
