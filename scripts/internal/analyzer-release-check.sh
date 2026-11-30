@@ -23,10 +23,13 @@ while [[ $# -gt 0 ]]; do
 done
 
 ROOT="$(find_repo_root)"
-ANALYZER_DIR="$ROOT/src/E128.Analyzers"
 # Rules ship from assemblies on different Roslyn bands. All three directories are analyzer source.
-ANALYZER_SOURCE_DIRS=("$ANALYZER_DIR" "$ROOT/src/E128.Analyzers.Union" "$ROOT/src/E128.Analyzers.CodeFixers")
 ANALYZER_SOURCE_PATHS=(src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)
+ANALYZER_DIR="$ROOT/${ANALYZER_SOURCE_PATHS[0]}"
+ANALYZER_SOURCE_DIRS=()
+for analyzer_path in "${ANALYZER_SOURCE_PATHS[@]}"; do
+    ANALYZER_SOURCE_DIRS+=("$ROOT/$analyzer_path")
+done
 VERSION_FILE="src/E128.Analyzers/E128.Analyzers.csproj"
 UNSHIPPED="$ANALYZER_DIR/AnalyzerReleases.Unshipped.md"
 SHIPPED="$ANALYZER_DIR/AnalyzerReleases.Shipped.md"
