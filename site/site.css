@@ -1,9 +1,9 @@
 /* Site chrome layered over the Tufte-Dracula payload.
  *
  * The sheet styles nav, nav > a + a, nav a[aria-current="page"], and footer.
- * This file adds only the horizontal header rule and spacing. Do not inline a
- * second full stylesheet: the renderer appends this file inside the payload's
- * <style> block.
+ * It adds the header rule, the skip link, the copy-button gutter, and the
+ * reading measure. Do not inline a second full stylesheet: the renderer
+ * appends this file inside the payload's <style> block.
  */
 
 .site-header {
@@ -14,4 +14,40 @@
 .site-header nav {
   margin: 0;
   padding-block: var(--space-3);
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-alt);
+  color: var(--on-surface);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* The copy button is a sticky float at the inline end of the scroll port. On a
+ * narrow screen a long code line passes under it. Reserve a top band for the
+ * button, so the first code line starts below it at every width.
+ */
+pre:has(> .copy-code) > code {
+  display: block;
+  padding-block-start: 2.75rem;
+}
+
+/* The payload spreads prose across the full page width. Cap the measure at
+ * about 70 characters, and leave tables and code blocks free to run wider.
+ */
+article p,
+article ul,
+article ol,
+article blockquote {
+  max-inline-size: 70ch;
 }

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-11-29T15:28:40Z*
+*Updated: 2026-11-30T03:16:53Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -154,3 +154,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
 - [capture-ledger.md](capture-ledger.md): corrections captured before a score
+
+### Captured: After a plan shrinks a shared test fixture, run every test class that reads it, not only the class the plan's acceptance rows name (1/3): score pending
+> **Key**: `after-a-plan-shrinks-a-shared-test-fixture-run-every-test-cla`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: After a plan shrinks a shared test fixture, run every test class that reads it, not only the class the plan's acceptance rows name
+> **Why**: Hardening caught CycleDetectionTests.AllAssemblies_MatchExpectedCount asserting 16 against a 15-entry fixture; Refine ran only ProjectBoundaryTests and the renderer classes, so a red test survived four phases
+> **Source**: `correction 2026-11-30T03:16:53Z`, occurrence 1 of 3

@@ -81,10 +81,11 @@ def dedupe-slugs [slugs: list<string>, seed: list<string> = []]: nothing -> list
 }
 
 # On-this-page TOC for content pages. Built from the parsed ## sections.
-# Rendered only when a page has 3 or more sections.
+# Rendered when a page has 3 to 12 sections. A release log has one section per
+# version, so an unbounded index there fills the first screen before the content.
 def render-toc [sections: list<any>, slugs: list<string>]: nothing -> string {
     let items = ($sections | enumerate | each {|e|
-        let h2 = (smart-quotes (esc ($e.item.heading | str trim)))
+        let h2 = (inline-heading ($e.item.heading | str trim))
         $"          <li><a href=\"#($slugs | get $e.index)\">($h2)</a></li>"
     } | str join "\n")
     $"        <nav class=\"toc\" aria-labelledby=\"toc-label\">\n          <p class=\"toc-label\" id=\"toc-label\">On this page</p>\n          <ol>\n($items)\n          </ol>\n        </nav>"
@@ -111,6 +112,12 @@ def apply-emphasis [text: string]: nothing -> string {
         $"<strong>($head | str replace --all --regex '\*([^*]+)\*' '<em>${1}</em>')<em>($tail)</em></strong>"
     }
     | str replace --all --regex '\*([^*]+)\*' '<em>${1}</em>'
+}
+
+# Heading text carries inline code and emphasis in the source README. Apply
+# them after escaping, so a rule title shows `in` as code and not as backticks.
+def inline-heading [text: string]: nothing -> string {
+    apply-emphasis (smart-quotes (esc $text))
 }
 
 # ── Inline transforms ─────────────────────────────────────────────────────────
@@ -718,7 +725,7 @@ def render-blocks [body: list<string>, sources: list<any>, up_chain: string, src
             let heading = ($m.text | str trim)
             let sub_id = (if ($sub_i < ($sub_ids | length)) { $sub_ids | get $sub_i } else { slugify $heading })
             $sub_i = $sub_i + 1
-            let hx = (smart-quotes (esc $heading))
+            let hx = (inline-heading $heading)
             $out = ($out | append $"      <h($level) id=\"($sub_id)\">($hx)</h($level)>")
             if ($b.lines | length) > 1 {
                 let rest = ($b.lines | skip 1 | str join " ")
@@ -841,11 +848,11 @@ def render-file [md_path: string, --html-path: string = "", --dry-run (-n), --js
         let id = ($sec_slugs | get $e.index)
         let sub_ids = ($sub_slugs | skip ($sub_offsets_final | get $e.index) | take ($sub_counts | get $e.index))
         let inner = (render-blocks $sec.body [] "" ($md_path | path dirname) $output_path $sec_trim $sub_ids $id)
-        let h2 = (smart-quotes (esc $sec_trim))
+        let h2 = (inline-heading $sec_trim)
         $"    <section>\n      <h2 id=\"($id)\">($h2)(headerlink $id)</h2>\n($inner)\n    </section>"
     } | str join "\n\n")
 
-    let toc_html = if (($sections | length) >= 3) {
+    let toc_html = if (($sections | length) >= 3) and (($sections | length) <= 12) {
         render-toc $sections $sec_slugs
     } else {
         ""
@@ -870,8 +877,9 @@ def render-file [md_path: string, --html-path: string = "", --dry-run (-n), --js
         $head
         "<body>"
         (if $has_mermaid { (mermaid-overlay) } else { "" })
+        "  <a class=\"skip-link\" href=\"#main-content\">Skip to content</a>"
         (site-nav $output_path)
-        "  <main>"
+        "  <main id=\"main-content\">"
         "    <article>"
         $"      <h1>(smart-quotes (esc $raw_title))</h1>"
         $lede_html
