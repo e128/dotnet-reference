@@ -99,6 +99,7 @@ def parse-rule-sections [lines: list<string>]: nothing -> list<record> {
     let block = ($lines | skip ($start + 1))
     mut current = { id: "", title: "", body: [] }
     mut out = []
+    mut in_global = false
     for l in $block {
         if ($l | str starts-with "### E128") {
             if $current.id != "" { $out = ($out | append $current) }
@@ -106,7 +107,10 @@ def parse-rule-sections [lines: list<string>]: nothing -> list<record> {
             let id = ($h | parse --regex '^(?<id>E128\d+)' | get id | first)
             let title = ($h | str replace --regex '^E128\d+(?: and E128\d+)?\s*(?:—|&mdash;|:)\s*' '')
             $current = { id: $id, title: $title, body: [] }
-        } else if ($current.id != "") {
+            $in_global = false
+        } else if ($l | str starts-with "## ") {
+            $in_global = true
+        } else if (not $in_global) and ($current.id != "") {
             $current = { id: $current.id, title: $current.title, body: ($current.body | append $l) }
         }
     }
@@ -280,6 +284,7 @@ def main [] {
 
     let install_body = (section-lines $lines "## Installation" "## Transitive Pinning Guidance")
     let pinning_body = (section-lines $lines "## Transitive Pinning Guidance" "## Rule Retirement")
+    let requirements_body = (section-lines $lines "## Requirements" "## License")
     write-page "install.md" (([
         "# Install"
         ""
@@ -289,7 +294,10 @@ def main [] {
     ] | append $install_body | append [
         ""
         "## Transitive Pinning Guidance"
-    ] | append $pinning_body) | str join "\n")
+    ] | append $pinning_body | append [
+        ""
+        "## Requirements"
+    ] | append $requirements_body) | str join "\n")
 
     let catalog = ([
         "| Category | Rules | Code fixes |"
