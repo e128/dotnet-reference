@@ -7,7 +7,7 @@
 export const SITE_ROOT = (path self | path dirname | path dirname | path dirname)
 export const CONTENT_DIR = "site/content"
 export const OUT_DIR = "site/out"
-export const TEMPLATE_VERSION = "1.0.0"
+export const TEMPLATE_VERSION = "1.1.0"
 export const PAYLOAD_TAG = "v1.76.0"
 export const PAYLOAD_COMMIT = "df628764e957e8a56ad580843cbf1e5c05734d02"
 export const REPO_URL = "https://github.com/e128/dotnet-reference"

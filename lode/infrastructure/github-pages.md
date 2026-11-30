@@ -1,6 +1,6 @@
 # GitHub Pages
 
-*Updated: 2026-11-29T01:55:48Z*
+*Updated: 2026-11-30T03:34:01Z*
 
 The repository publishes consumer documentation for E128.Analyzers at
 `https://e128.github.io/dotnet-reference/`. The site covers install, the rule
@@ -41,7 +41,7 @@ flowchart LR
 | `scripts/site/payload-check.nu` | Keeps the renderer the only payload reader |
 | `scripts/site/link-check.nu` | Verifies every internal page link and anchor |
 | `scripts/site.sh` | Bash entry point for a build and a check |
-| `site/site.css` | Site header style inserted into the payload style block |
+| `site/site.css` | Site chrome inserted into the payload style block: header rule, skip link, code guard, reading measure |
 | `.github/workflows/pages.yml` | Builds, checks, uploads, and deploys the site |
 
 `html-render.nu` is a pruned copy of the corpus renderer. It keeps the markdown
@@ -70,6 +70,27 @@ A payload bump changes the tag and commit in both files together.
 Do not add a `<style>` block to a page or a script. `payload-check.nu` rejects
 one. A site rule belongs in `site/site.css`. The renderer inserts that sheet
 before the closing `</style>` of the payload sheet.
+
+## Page Contract
+
+Every page carries the site navigation, a skip link, and one `main` element.
+The skip link is the first focusable element and points at `#main-content`, the
+id on `main`.
+
+Headings render their inline code and emphasis. A rule title shows `in` as a
+code span, not as a backtick.
+
+The on-this-page table of contents renders for a page with 3 to 12 sections.
+The changelog has one section per release, so it renders no table of contents
+and starts at the first release.
+
+`site/site.css` caps prose at a 70-character measure. Tables and code blocks
+keep the full page width. A code block reserves a top band for the copy button,
+so a long code line never passes under the button at 320 pixels wide.
+
+A category page holds the rule table and the rule details. The global
+Configuration, Requirements, and License sections never join a rule body. The
+Install page carries the Requirements section.
 
 ## Generated Output
 
