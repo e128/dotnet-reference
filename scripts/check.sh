@@ -60,16 +60,14 @@ if [[ "$ALL" == true ]]; then
     fi
 fi
 
-# Step 1c: Analyzer release files. Runs only when the diff touches analyzer
-# source or the release files. The check is clean today, so a hit fails the gate.
-if [[ -n "$(git -C "$ROOT" diff --name-only "$base" -- src/E128.Analyzers)" ]]; then
-    STEPS+=("analyzer-release")
-    if "$SCRIPTS/internal/analyzer-release-check.sh" > /dev/null 2>&1; then
-        RESULTS+=("ok")
-    else
-        RESULTS+=("fail")
-        EXIT=1
-    fi
+# Step 1c: Analyzer release files and version bump. The check owns the analyzer
+# directory list and the base ref, so this step holds no copy of either.
+STEPS+=("analyzer-release")
+if "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
 fi
 
 # Step 2: Format check

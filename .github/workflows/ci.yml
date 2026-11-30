@@ -34,6 +34,14 @@ jobs:
           # enough for a PR merge ref and for a main-branch run.
           fetch-depth: 2
 
+      - name: "Gate: analyzer version bump"
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          bash scripts/internal/analyzer-release-check.sh --base "$BASE_SHA"
+
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
@@ -144,6 +152,9 @@ jobs:
 
       - name: Test shipping script
         run: bash scripts/verify-and-ship-test.sh
+
+      - name: Test analyzer release check
+        run: bash scripts/analyzer-release-check-test.sh
 
       - name: Test TDD tracking script
         run: bash scripts/tdd-track-test.sh
