@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-11-30T12:20:14Z*
+*Updated: 2026-11-30T12:28:14Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -166,7 +166,7 @@ The sample shows the base assembly only. The real csproj also packs the `E128.An
 ### Operational
 
 - **Workflow is idempotent.** The version check queries nuget.org before packing. The workflow skips every later step if the version already exists. Bump `<Version>` in csproj to publish a new release.
-- **A rule change must bump the version before merge.** CI runs
+- **A rule change needs a version bump before merge.** CI runs
   `scripts/internal/analyzer-release-check.sh --base <pull-request-base>` on every pull
   request. An analyzer source change with no `<Version>` change fails the gate, because the
   publish workflow skips a version that already exists.
