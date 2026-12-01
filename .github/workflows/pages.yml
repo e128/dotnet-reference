@@ -64,6 +64,11 @@ jobs:
             https://github.com/e128/dracula-tufte.git .site-deps/dracula-tufte
           test "$(git -C .site-deps/dracula-tufte rev-parse HEAD)" = "${DRACULA_TUFTE_COMMIT}"
 
+      - name: Test renderer escaping
+        env:
+          DRACULA_TUFTE_ROOT: ${{ github.workspace }}/.site-deps/dracula-tufte
+        run: nu scripts/site/render-test.nu
+
       - name: Build site
         env:
           DRACULA_TUFTE_ROOT: ${{ github.workspace }}/.site-deps/dracula-tufte
@@ -79,13 +84,13 @@ jobs:
         run: nu scripts/site/link-check.nu
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: site/out
 
   deploy:
     name: Deploy Pages
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-26.04
     environment:

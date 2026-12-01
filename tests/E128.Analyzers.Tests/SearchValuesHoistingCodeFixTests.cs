@@ -117,6 +117,109 @@ public sealed class SearchValuesHoistingCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_StaysAdjacentToAnInstanceFirstMember()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                private int _count;
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny({|E128124:SearchValues.Create("abc")|});
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                private static readonly System.Buffers.SearchValues<char> _mSearchValues = SearchValues.Create("abc");
+                private int _count;
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny(_mSearchValues);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_LeavesOneBlankLineWhenABlankLineFollowsTheOpenBrace()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny({|E128124:SearchValues.Create("abc")|});
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                private static readonly System.Buffers.SearchValues<char> _mSearchValues = SearchValues.Create("abc");
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny(_mSearchValues);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_KeepsCarriageReturnLineBreaks()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny({|E128124:SearchValues.Create("abc")|});
+                }
+            }
+            """.ReplaceLineEndings("\r\n"),
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                private static readonly System.Buffers.SearchValues<char> _mSearchValues = SearchValues.Create("abc");
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny(_mSearchValues);
+                }
+            }
+            """.ReplaceLineEndings("\r\n"));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Fix_PlacesTheFieldAfterTheStaticFieldItReads()
     {
         return VerifyFixAsync(
@@ -146,6 +249,42 @@ public sealed class SearchValuesHoistingCodeFixTests
                 bool M(ReadOnlySpan<char> text)
                 {
                     return text.ContainsAny(_mSearchValues);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_TwoTablesInOneMethod_GetDistinctFieldNames()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny({|E128124:SearchValues.Create("abc")|})
+                        || text.ContainsAny({|E128124:SearchValues.Create("xyz")|});
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Buffers;
+
+            class C
+            {
+                private static readonly System.Buffers.SearchValues<char> _mSearchValues = SearchValues.Create("abc");
+                private static readonly System.Buffers.SearchValues<char> _mSearchValues2 = SearchValues.Create("xyz");
+
+                bool M(ReadOnlySpan<char> text)
+                {
+                    return text.ContainsAny(_mSearchValues)
+                        || text.ContainsAny(_mSearchValues2);
                 }
             }
             """);

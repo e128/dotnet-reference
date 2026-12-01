@@ -38,6 +38,17 @@ public sealed class GreeterTests
         Assert.Equal("Hello, Universe!", result);
     }
 
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Greet_Throws_WhenNameIsWhiteSpace(string name)
+    {
+        var greeter = new Greeter();
+
+        _ = Assert.Throws<ArgumentException>(() => greeter.Greet(name));
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public void Constructor_Throws_WhenDefaultNameIsNull()

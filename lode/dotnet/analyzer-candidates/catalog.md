@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-11-29T15:15:28Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -28,11 +28,17 @@ equality shape as E128253. Detection shape:
 The analyzer-security-batch-2 plan on 2026-11-27 shipped five security rules:
 E128264 to E128268. It also widened E128013 and E128014.
 
+The session fix read on 2026-12-01 added the foreign semantic model rule as
+E128269, with a code fix. The rule reports declaration syntax that reaches a
+semantic model with no syntax tree check. E128269 sits in
+`AnalyzerReleases.Unshipped.md` until the next package release. Evidence and the
+probe result: [session-fix-prevention.md](session-fix-prevention.md).
+
 The analyzer-candidates-batch plan on 2026-11-27 shipped eight rules:
 E128256 to E128263. That batch closed every open row from the consumer review
 read, the unsafe best-practices read, the second BlazingFastDotnet pass, and
-the naming read. All eight sit in `AnalyzerReleases.Unshipped.md` until the
-next package release.
+the naming read. All eight ship in release 3.8.0 of `AnalyzerReleases.Shipped.md`,
+together with E128264 to E128268.
 
 The vulnerability checklist sweep on 2026-11-27 checked two security
 checklists against the installed rule sets. It found three shapes with no
@@ -46,7 +52,8 @@ nullable-plus-bool pair. See
 The union and closed-hierarchy family ships as E128219 to E128221, from the
 net11-upgrade plan. Detection shape: [rule-details-union.md](../analyzers/rule-details-union.md).
 The hand-rolled process capture shape ships as E128223, the first rule from the
-conversion plan. Open .NET 11 conversion shapes: [net11-conversion-sweep.md](net11-conversion-sweep.md).
+conversion plan. The .NET 11 conversion sweep is closed, and its five rules
+ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 
 ## Catalog
 
@@ -131,6 +138,7 @@ conversion plan. Open .NET 11 conversion shapes: [net11-conversion-sweep.md](net
 | E128266 | certificate-chain-bypass               | implemented | 3/5   | 2026-11-27 |
 | E128267 | decompression-without-bound            | implemented | 3/5   | 2026-11-27 |
 | E128268 | weak-symmetric-key-source              | implemented | 3/5   | 2026-11-27 |
+| E128269 | cross-tree-semantic-model              | implemented | 4/5   | 2026-12-01 |
 
 ## ID Maps And Owned Shapes
 
@@ -148,7 +156,7 @@ The rule tracks decoded claims into `ClaimsIdentity` with a nonempty or non-cons
 It reports a flow into `HttpContext.User` or an `AuthenticationTicket`, including nested lambda and local function bodies.
 A preceding synchronous validation or a checked async validation on the same unchanged token clears the report.
 No automatic fix applies because validation needs application policy.
-See [rule-details.md](analyzers/rule-details.md) for the detection shape and the gaps.
+See [rule-details.md](../analyzers/rule-details.md) for the detection shape and the gaps.
 
 No other shipped E128 rule references these APIs.
 The installed Sonar S5659 source checks JWT.Net, not the Microsoft IdentityModel handlers.

@@ -1,15 +1,16 @@
 ---
 name: review-apply
 description: >
-  Batch-apply findings from the most recent mr-sparkle review plan. One confirmation, one test run.
+  Batch-apply findings from the most recent mr-sparkle review plan. Ask only when a fix requires approval.
 when_to_use: "after a mr-sparkle run"
 argument-hint: "[--include-low]"
+allowed-tools: Bash, Read, Edit, Grep, Glob, Agent, AskUserQuestion
 user-invocable: true
 ---
 
 # Review: Apply Mode
 
-Batch-apply findings from the most recent `mr-sparkle` plan. One confirmation, one test run.
+Batch-apply findings from the most recent `mr-sparkle` plan. Ask only when a fix requires approval.
 
 ## Phase 1: Load Findings
 
@@ -27,15 +28,15 @@ Map each finding → exact file + line + planned edit. Group by file. If >10 fil
 
 ## Phase 2: Triage
 
-Display confirmation table. Auto-apply CRITICAL + HIGH + MEDIUM. Skip LOW unless `--include-low`.
+Display the findings table. Apply CRITICAL + HIGH + MEDIUM without another confirmation. Skip LOW unless `--include-low`.
 
 ## Phase 3: Batch Apply
 
-Read all affected files first (parallel Reads), then apply all edits. Group findings by file, apply all in one Edit per file. Hold the test run until every fix is applied.
+Read all affected files first (parallel Reads), then apply all edits. Group findings by file. Make one exact replacement per Edit call, and issue every Edit for a file in the same message. Hold the test run until every fix is applied.
 
 **Cascade stop rule:** If >5 test failures in files outside the edit plan, stop and report the cascade. Do not chase it.
 
-**AskUserQuestion before:** public method/interface changes, >10 line deletions, test expectation changes.
+Use `AskUserQuestion` before: public method/interface changes, >10 line deletions, test expectation changes.
 
 ## Phase 4: Verify
 

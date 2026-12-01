@@ -1,3 +1,11 @@
+## Release 3.10.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128269 | E128-Reliability | Warning | Declaration syntax from DeclaringSyntaxReferences is read with a SemanticModel in scope and no syntax tree check.
+
 ## Release 3.9.0
 
 ### Changed Rules

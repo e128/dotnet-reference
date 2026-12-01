@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-11-22T04:00:12Z*
+*Updated: 2026-12-01T02:19:05Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -49,7 +49,9 @@ Read this page before you change or delete the matching check.
 - Moves the keyword's leading trivia to `partial` when the type has no other modifiers. The keyword owns the indentation and doc comments.
 
 ## SearchValuesHoistingCodeFixProvider
-- Rebuilds the gap before the first member explicitly. It keeps the existing trivia so a doc comment survives, skips the line break after the open brace, and leaves exactly one blank line.
+- Inserts the field after the last static field, because static initializers run in textual order. A field placed above a static field that the initializer reads would see the default value.
+- Calls `FixSyntax.InsertFieldAsFirstMember` when the type has no static field.
+- Offers no fix-all. The field name derives from the method name. The provider picks it against the type before the fix. Two tables in one method therefore get the same name, and a batch merge emits the field twice. Each single fix sees the earlier field.
 
 ## SelectManyToListCodeFixProvider
 - Replaces a whole statement. A ToList call nested inside a larger expression cannot be replaced without dropping the rest of that expression.

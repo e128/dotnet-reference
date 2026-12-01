@@ -9,6 +9,8 @@ namespace E128.Reference.Core.Tests;
 
 public sealed class GreetingServiceTests
 {
+    private const int SmallMaxNameLength = 3;
+
     private static readonly DateTimeOffset FixedTime = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private readonly InMemoryGreetingRepository _repository = new();
@@ -83,6 +85,95 @@ public sealed class GreetingServiceTests
         };
 
         _ = Assert.IsType<GreetingError>(error);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task GreetAsync_ReturnsGreeting_WhenNameIsAtDefaultMaximumLength()
+    {
+        var name = new string('a', new GreetingOptions().MaxNameLength);
+
+        var result = await _service.GreetAsync(new GreetingRequest(name), TestContext.Current.CancellationToken);
+
+        Assert.Equal(name, GreetingOf(result).RecipientName);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task GreetAsync_ReturnsFailureAndSavesNothing_WhenNameExceedsDefaultMaximumLength()
+    {
+        var name = new string('a', new GreetingOptions().MaxNameLength + 1);
+
+        var result = await _service.GreetAsync(new GreetingRequest(name), TestContext.Current.CancellationToken);
+
+        Assert.Equal("A recipient name cannot exceed 256 characters.", ErrorOf(result).Message);
+        Assert.Empty(await _repository.GetRecentAsync(1, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task GreetAsync_SavesGreeting_WhenNameIsAtConfiguredMaximumLength()
+    {
+        var service = CreateService(new GreetingOptions { MaxNameLength = SmallMaxNameLength });
+        var name = new string('a', SmallMaxNameLength);
+
+        var result = await service.GreetAsync(new GreetingRequest(name), TestContext.Current.CancellationToken);
+
+        Assert.Equal(name, GreetingOf(result).RecipientName);
+        _ = Assert.Single(await _repository.GetRecentAsync(10, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task GreetAsync_ReturnsFailureAndSavesNothing_WhenNameExceedsConfiguredMaximumLength()
+    {
+        var service = CreateService(new GreetingOptions { MaxNameLength = SmallMaxNameLength });
+        var name = new string('a', SmallMaxNameLength + 1);
+
+        var result = await service.GreetAsync(new GreetingRequest(name), TestContext.Current.CancellationToken);
+
+        Assert.Equal("A recipient name cannot exceed 3 characters.", ErrorOf(result).Message);
+        Assert.Empty(await _repository.GetRecentAsync(10, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Constructor_Throws_WhenOptionsIsNull()
+    {
+        _ = Assert.Throws<ArgumentNullException>(() => CreateService(null!));
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Constructor_Throws_WhenMaximumNameLengthIsNotPositive(int maxNameLength)
+    {
+        var options = new GreetingOptions { MaxNameLength = maxNameLength };
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => CreateService(options));
+    }
+
+    private GreetingService CreateService(GreetingOptions options)
+    {
+        return new GreetingService(new Greeter(), _repository, new FixedTimeProvider(FixedTime), options);
+    }
+
+    /// <summary>
+    ///     Projects the failure case out of the result union. A success case fails the test.
+    /// </summary>
+    /// <param name="result">The result union.</param>
+    /// <returns>The failure.</returns>
+    private static GreetingError ErrorOf(GreetingResult result)
+    {
+        var error = result switch
+        {
+            GreetingError failure => failure,
+            Greeting => null,
+            null => null,
+        };
+
+        return Assert.IsType<GreetingError>(error);
     }
 
     /// <summary>

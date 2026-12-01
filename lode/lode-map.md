@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-11-29T15:15:28Z*
+*Updated: 2026-12-01T12:16:11Z*
 
 ## Generated Docs
 
@@ -75,6 +75,7 @@
 - [consumer-review-sweep.md](dotnet/analyzer-candidates/consumer-review-sweep.md): 2026-11-27 consumer read, whose three shapes ship as E128256 to E128258, plus the E128033 fix
 - [vulnerability-sweep-2026-11-27.md](dotnet/analyzer-candidates/vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with three new rows and an owned-shape map
 - [redos-sweep-2026-11-27.md](dotnet/analyzer-candidates/redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268 and whose two widenings ship in E128013 and E128014
+- [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 
 ### dotnet/analyzers/
 
@@ -130,3 +131,4 @@
 - [shell-authoring.md](infrastructure/shell-authoring.md): Tool prerequisites and shell-authoring checks
 - [shipping.md](infrastructure/shipping.md): Shipping-script branch guards, verification order, and unpushed commits
 - [tdd-regression-tracking.md](infrastructure/tdd-regression-tracking.md): Test provenance registry, TRX failure attribution, and the regression ledger
+- [tdd-regression-commands.md](infrastructure/tdd-regression-commands.md): tdd-track.sh commands (register, analyze, close, report) and the LLM workflow

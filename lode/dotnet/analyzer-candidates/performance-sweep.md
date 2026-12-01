@@ -1,16 +1,16 @@
 # Performance Candidate Sweep
-*Updated: 2026-11-12T01:47:00Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Source: twenty software performance practices supplied on 2026-11-07. The probe
 compiled one snippet per candidate shape against the installed analyzer set:
 AsyncFixer, Meziantou, Roslynator, SharpSource, Sonar, VS Threading, and E128.
 
 A rule disabled by default stays silent in the probe. The package catalogs and
-[redundant-rules.md](analyzers/redundant-rules.md) closed that gap.
+[redundant-rules.md](../analyzers/redundant-rules.md) closed that gap.
 
 Fifteen shapes ship as rules. The E128037 extension also ships. The detection
 shape for each shipped rule lives in
-[rule-details-performance.md](analyzers/rule-details-performance.md).
+[rule-details-performance.md](../analyzers/rule-details-performance.md).
 
 ## Shipped Rules
 
@@ -127,6 +127,6 @@ registration is a composition-root choice.
 ## Related
 
 - [catalog.md](catalog.md): the settled rule catalog
-- [rule-details-performance.md](analyzers/rule-details-performance.md): detection shape for E128203 to E128210
-- [rule-details-performance-tier2.md](analyzers/rule-details-performance-tier2.md): detection shape for E128211 to E128217
-- [analyzers.md](analyzers.md): the deny-by-default strategy
+- [rule-details-performance.md](../analyzers/rule-details-performance.md): detection shape for E128203 to E128210
+- [rule-details-performance-tier2.md](../analyzers/rule-details-performance-tier2.md): detection shape for E128211 to E128217
+- [analyzers.md](../analyzers.md): the deny-by-default strategy

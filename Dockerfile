@@ -9,10 +9,8 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS restore
 WORKDIR /src
 
-# Copy build infrastructure first (maximizes layer caching)
-COPY Directory.Build.props Directory.Build.targets Directory.Packages.props nuget.config .globalconfig .editorconfig global.json ./
-
-# Copy project files for restore (Web + Core dependency only)
+# Restore inputs stay separate from source so code edits reuse this layer.
+COPY global.json nuget.config Directory.Packages.props Directory.Build.props Directory.Build.targets ./
 COPY src/E128.Reference.Core/E128.Reference.Core.csproj src/E128.Reference.Core/
 COPY src/E128.Reference.Web/E128.Reference.Web.csproj src/E128.Reference.Web/
 
@@ -22,8 +20,14 @@ RUN dotnet restore src/E128.Reference.Web/E128.Reference.Web.csproj
 FROM restore AS build
 WORKDIR /src
 
-COPY src/ src/
+COPY .globalconfig .editorconfig ./
+COPY src/E128.Reference.Core/ src/E128.Reference.Core/
+RUN dotnet build src/E128.Reference.Core/E128.Reference.Core.csproj \
+    --configuration Release \
+    --no-restore
 
+# Web-only edits reuse the restored packages and compiled Core project.
+COPY src/E128.Reference.Web/ src/E128.Reference.Web/
 RUN dotnet publish src/E128.Reference.Web/E128.Reference.Web.csproj \
     --configuration Release \
     --no-restore \

@@ -171,6 +171,68 @@ public sealed class SyncOverAsyncCodeFixTests
                                 """);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_ParenthesizesAwait_WhenResultFeedsMemberAccess()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+                              class C
+                              {
+                                  string M()
+                                  {
+                                      var task = Task.FromResult(42);
+                                      return {|E128008:task.Result|}.ToString();
+                                  }
+                              }
+                              """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+                                 class C
+                                 {
+                                     async Task<string> M()
+                                     {
+                                         var task = Task.FromResult(42);
+                                         return (await task).ToString();
+                                     }
+                                 }
+                                 """;
+
+        return VerifyFixAsync(source, fixedCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_ParenthesizesAwait_WhenGetResultFeedsIndexer()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      var task = Task.FromResult(new[] { 1, 2 });
+                                      return task.{|E128008:GetAwaiter|}().GetResult()[0];
+                                  }
+                              }
+                              """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+                                 class C
+                                 {
+                                     async Task<int> M()
+                                     {
+                                         var task = Task.FromResult(new[] { 1, 2 });
+                                         return (await task)[0];
+                                     }
+                                 }
+                                 """;
+
+        return VerifyFixAsync(source, fixedCode);
+    }
+
     private static Task VerifyNoFixAsync(string code)
     {
         return CodeFixTestRunner.NoFixAsync<SyncOverAsyncAnalyzer, SyncOverAsyncCodeFixProvider>(code);

@@ -14,10 +14,13 @@
 #   major  a commit subject `type!:` or a `BREAKING CHANGE:` footer,
 #          or a rule added to `### Removed Rules` in AnalyzerReleases.Unshipped.md
 #   minor  a `feat:` commit, or a rule added to `### New Rules` or `### Changed Rules`
-#   patch  any other change to a .cs file in the project
+#   patch  any other change under the package source scope
 # A 0.y.z version treats a major signal as minor, per semver section 4.
-# An explicit level overrides the signals. No .cs change since the merge base
-# skips the bump.
+# An explicit level overrides the signals. The source scope is the package project
+# plus, for E128.Analyzers, the CodeFixers and Union projects. It covers every
+# file type, so package metadata counts, and it covers untracked files. A scope
+# with no change since the merge base skips the bump. The release check uses
+# the same scope.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 set -euo pipefail
@@ -60,13 +63,22 @@ for ref in origin/main main; do
 done
 [[ -z "$BASE" ]] && BASE=$(git rev-parse HEAD)
 
-# Guard: a .cs change in the project since the merge base, committed or not.
-CS_CHANGED=$({
-    git diff --name-only "$BASE" -- "$PROJECT_DIR/"
-    git ls-files --others --exclude-standard -- "$PROJECT_DIR/"
-} | { grep '\.cs$' || true; } | head -1)
-if [[ -z "$CS_CHANGED" ]]; then
-    dim "No .cs changes in $PROJECT since the merge base, skipping version bump"
+# The source scope. Keep this line identical to the one in analyzer-release-check.sh,
+# because the release check demands a bump for exactly these trees.
+ANALYZER_SOURCE_PATHS=(src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)
+SCOPE=("$PROJECT_DIR/")
+if [[ "$PROJECT" == "E128.Analyzers" ]]; then
+    SCOPE=("${ANALYZER_SOURCE_PATHS[@]}")
+fi
+
+# Guard: a change in the scope since the merge base, committed, uncommitted, or untracked.
+SCOPE_CHANGES=$({
+    git diff --name-only "$BASE" -- "${SCOPE[@]}"
+    git diff --cached --name-only "$BASE" -- "${SCOPE[@]}"
+    git ls-files --others --exclude-standard -- "${SCOPE[@]}"
+} | awk 'NF')
+if [[ -z "$SCOPE_CHANGES" ]]; then
+    dim "No changes in the $PROJECT source scope since the merge base, skipping version bump"
     exit 0
 fi
 
@@ -86,7 +98,10 @@ MAJOR=${BASH_REMATCH[1]} MINOR=${BASH_REMATCH[2]} PATCH=${BASH_REMATCH[3]}
 REASON="explicit level"
 if [[ "$LEVEL" == "auto" ]]; then
     LEVEL="patch"
-    REASON="a .cs change"
+    REASON="a package change"
+    if awk '/\.cs$/ { found = 1 } END { exit !found }' <<< "$SCOPE_CHANGES"; then
+        REASON="a .cs change"
+    fi
 
     # Commit signals since the merge base, then the pending commit message.
     while IFS= read -r -d $'\x1e' record; do
@@ -98,7 +113,7 @@ if [[ "$LEVEL" == "auto" ]]; then
             LEVEL="minor"; REASON="feat commit: $subject"
         fi
     done < <(
-        git log --format='%s%n%b%x1e' "$BASE..HEAD" -- "$PROJECT_DIR/"
+        git log --format='%s%n%b%x1e' "$BASE..HEAD" -- "${SCOPE[@]}"
         [[ -z "$MESSAGE" ]] || printf '%s\x1e' "$MESSAGE"
     )
 

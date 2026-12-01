@@ -33,7 +33,7 @@ Extract from `$ARGUMENTS` or the triggering message:
 
 | Type                  | Codes         | Fix approach                         |
 |-----------------------|---------------|--------------------------------------|
-| Null reference        | CS8600-CS8610 | Add null check -- never use `!`      |
+| Null reference        | CS8600-CS8610 | Trust annotations: fix the annotation or the caller. Never use `!`. Add a guard only for untrusted external input |
 | Unused import         | IDE0005       | Remove the using                     |
 | Unreachable code      | CS0162        | Remove the unreachable block         |
 | General exception     | CA1031        | Specific type or `when` filter       |
@@ -43,11 +43,12 @@ Extract from `$ARGUMENTS` or the triggering message:
 
 ## Step 3: Fix in batch
 
-Read each affected file. Apply the minimal fix for each error. For multiple
-errors in the same file, fix them all in one Edit call.
+Read each affected file. Apply the minimal fix for each error. Make one exact
+replacement per Edit call. For multiple errors in the same file, issue one Edit
+call for each error in the same message.
 
 **Rules:**
-- One file = one Edit call
+- One Edit call = one exact replacement
 - Replace error handling rather than removing it
 - Fix only the reported violation -- leave logic unchanged
 - Avoid `!` (null-forgiving operator)

@@ -12,6 +12,8 @@ namespace E128.Reference.Core.Tests;
 
 public sealed class InMemoryGreetingRepositoryTests
 {
+    private const int SmallCapacity = 3;
+
     private static readonly DateTimeOffset BaseTime = new(2026, 1, 15, 12, 0, 0, TimeSpan.Zero);
 
     private readonly InMemoryGreetingRepository _repository = new();
@@ -76,6 +78,55 @@ public sealed class InMemoryGreetingRepositoryTests
         Assert.Equal(2, result.Count);
     }
 
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(3, 10, "msg-2,msg-1,msg-0")]
+    [InlineData(4, 10, "msg-3,msg-2,msg-1")]
+    [InlineData(5, 2, "msg-4,msg-3")]
+    [InlineData(6, 10, "msg-5,msg-4,msg-3")]
+    [InlineData(8, 10, "msg-7,msg-6,msg-5")]
+    public async Task GetRecentAsync_ReturnsNewestRetainedGreetings_WhenCapacityIsReached(int saved, int count, string expected)
+    {
+        var repository = new InMemoryGreetingRepository(new GreetingOptions { MaxRetainedGreetings = SmallCapacity });
+        await SaveMessagesAsync(repository, saved);
+
+        var result = await repository.GetRecentAsync(count, TestContext.Current.CancellationToken);
+
+        Assert.Equal(expected, string.Join(',', result.Select(static greeting => greeting.Message)));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task SaveAsync_DropsOldestGreeting_WhenDefaultCapacityIsExceeded()
+    {
+        var capacity = new GreetingOptions().MaxRetainedGreetings;
+        await SaveMessagesAsync(_repository, capacity + 1);
+
+        var result = await _repository.GetRecentAsync(int.MaxValue, TestContext.Current.CancellationToken);
+
+        Assert.Equal(capacity, result.Count);
+        Assert.Equal("msg-" + capacity.ToString(CultureInfo.InvariantCulture), result[0].Message);
+        Assert.Equal("msg-1", result[^1].Message);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Constructor_Throws_WhenOptionsIsNull()
+    {
+        _ = Assert.Throws<ArgumentNullException>(static () => new InMemoryGreetingRepository(null!));
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Constructor_Throws_WhenCapacityIsNotPositive(int capacity)
+    {
+        var options = new GreetingOptions { MaxRetainedGreetings = capacity };
+
+        _ = Assert.Throws<ArgumentOutOfRangeException>(() => new InMemoryGreetingRepository(options));
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public async Task SaveAsync_IsThreadSafe_UnderConcurrentWritersAndReaders()
@@ -136,5 +187,14 @@ public sealed class InMemoryGreetingRepositoryTests
 
         var all = await _repository.GetRecentAsync(int.MaxValue, TestContext.Current.CancellationToken);
         Assert.Equal(writerCount * perWriter, all.Count);
+    }
+
+    private static async Task SaveMessagesAsync(InMemoryGreetingRepository repository, int saved)
+    {
+        for (var i = 0; i < saved; i++)
+        {
+            await repository.SaveAsync(
+                new Greeting("msg-" + i.ToString(CultureInfo.InvariantCulture), "X", BaseTime.AddMinutes(i)), TestContext.Current.CancellationToken);
+        }
     }
 }

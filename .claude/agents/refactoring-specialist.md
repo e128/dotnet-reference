@@ -134,9 +134,10 @@ Before declaring done:
 ## .NET Style Compliance
 
 All generated or modified C# code must comply with `.editorconfig` and `.globalconfig`. Key constraints:
-- **Block bodies only** for methods, constructors, and operators, never use `=> expr` (IDE0021/IDE0022)
-- A local function takes `=> expr` only when its body fits on one line (IDE0061, `when_on_single_line`)
-- Expression bodies are allowed for properties and accessors
+- **Match the `.editorconfig` expression-body settings.** The `csharp_style_expression_bodied_*` options are `silent`, so the build does not enforce them. Follow them anyway.
+- Use block bodies for methods, constructors, and operators.
+- Use expression bodies for properties, accessors, indexers, and lambdas.
+- Give a local function an expression body only when its body fits on one line (`when_on_single_line`).
 - Using directives must be **outside** the namespace block
 - Read target files before editing to match their existing code style
 - Use `string.Empty` instead of `""` for empty string literals

@@ -167,7 +167,7 @@ the script regenerate.
 
 Skip with "Agent mirror skipped: no agent definition changes" when neither path is touched.
 
-**If `--dry-run`**: nothing may write a file. Use `scripts/format.sh --check` in step A. Skip C.3 (version bump), D (README edits), and E (mirror sync). Run C.1 and C.2 read-only and report each issue as "would fix". Run `scripts/internal/opencode-agents.sh check` for E. Report the gate results and **stop here.** Do not continue to step 2.
+**If `--dry-run`**: nothing may write a file. Use `scripts/format.sh --check` in step A. Skip C.3 (version bump), D (README edits), and E (mirror sync). Run C.1 and C.2 read-only and report each issue as "would fix". Run C.4 as `scripts/internal/analyzer-promote.sh --dry-run --json` and report the rows it would promote. Run `scripts/internal/opencode-agents.sh check` for E. Report the gate results and **stop here.** Do not continue to step 2.
 
 ### 2. Stage + commit + push
 

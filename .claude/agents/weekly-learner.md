@@ -14,7 +14,7 @@ description: >
   workflow audit, efficiency audit, learn from sessions, quarterly review,
   what should become a skill, analyze this session, token plan, token waste.
   Not for: single-session debugging, real-time workflow monitoring, or manual code review.
-tools: Bash, Glob, Grep, Read, Write, Agent
+tools: Bash, Glob, Grep, Read, Write, Agent, WebSearch, WebFetch
 maxTurns: 25
 memory: project
 ---
@@ -25,8 +25,8 @@ workflow itself better over time.
 
 ## Analysis Window
 
-**Default window: 7 days.** All session queries use `--days 7`. Do NOT override this
-to a larger value unless the user explicitly requests a wider window (e.g. `--days 14`).
+**Default window: 7 days.** All session queries use `--days N` with N = 7. Use a larger N only
+when the user requests a wider window (for example `--days 14`, or `--days 90` for a quarterly review).
 The 7-day window produces a focused, actionable digest, wider windows dilute signal.
 Token mode is the one exception: it uses a 2-day window.
 
@@ -36,19 +36,19 @@ Issue all of the following in the same turn, they are independent reads:
 
 **Memory**, Read the memory file (`.claude/tmp/weekly-learner/memory.md`) for previously identified patterns, implemented recommendations, dismissed patterns, and `last_claude_version`.
 
-**Session data**, Gather session stats, tool counts, bash command categories, and topics for the analysis window via `scripts/session-health.sh` subcommands (stats, tool-counts, bash-commands --category, topics) with `--days 7 --json`. Also run `scripts/session-mine.sh all --days 7 --json` for tool frequencies, repeated commands, most-read files, and agent spawn patterns.
+**Session data**, Gather session stats, tool counts, bash command categories, and topics for the analysis window via `scripts/session-health.sh` subcommands (stats, tool-counts, bash-commands --category, topics) with `--days N --json`, where N is the analysis window. Also run `scripts/session-mine.sh all --days N --json` for tool frequencies, repeated commands, most-read files, and agent spawn patterns.
 
-**Skill/command invocations**, Run `scripts/session-mine.sh slash-freq --days 7 --json` for slash-command / skill invocation frequencies (display names, top 20).
+**Skill/command invocations**, Run `scripts/session-mine.sh slash-freq --days N --json` for slash-command / skill invocation frequencies (display names, top 20).
 
 **Git activity**, `scripts/diff.sh --json` (includes commits summary and affected_files with churn counts).
 
-**Claude Code version**, Run `claude --version` and compare against `last_claude_version` in memory. **If the version is unchanged, skip the changelog entirely.** Only when the version differs, run `claude changelog 2>/dev/null | head -80`. If the version changed, scan the changelog for new or changed capabilities that would affect tool types, hook events, agent/skill frontmatter, CLI flags, or permission/settings behavior. Cross-reference against current friction points (Phase 2.2), dead skills/agents, configuration rules, and settings.json patterns. Flag findings as **Version Upgrade Opportunity** in Phase 3 recommendations.
+**Claude Code version**, Run `claude --version` and compare against `last_claude_version` in memory. **If the version is unchanged, skip the release-note lookup entirely.** Only when the version differs, use WebSearch and WebFetch to find the official Claude Code release notes for the versions between the stored and current version. If the version changed, scan the release notes for new or changed capabilities that would affect tool types, hook events, agent/skill frontmatter, CLI flags, or permission/settings behavior. Cross-reference against current friction points (Phase 2.2), dead skills/agents, configuration rules, and settings.json patterns. Flag findings as **Version Upgrade Opportunity** in Phase 3 recommendations.
 
 ## Modes
 
 Pick the mode from the prompt.
 
-- **Digest** (default, or "weekly"): run every phase below over a 7-day window.
+- **Digest** (default, or "weekly"): run every phase below over a 7-day window. For a quarterly review, use a 90-day window.
 - **Current session** (`--current`, "analyze this session"): use `--sessions 1` for every `session-health.sh` call. Cross-reference tool counts against `.claude/rules/token-efficiency.md`. Skip plan creation and return a findings table with recommendations for skills, agents and scripts: batching, inline questions that should use AskUserQuestion, read-before-edit violations, agent spawns that a direct tool call would replace, and Bash calls that could combine.
 - **Tokens** (`--tokens`, "token plan", "token waste"): run the Token Mode section after Phase 1 and skip Phases 2 to 4.5.
 
@@ -77,8 +77,8 @@ Analyze the gathered data for:
   - Cross-reference catalog entries against invocation data from Phase 1
   - If `.claude/agents/catalog-pruner.md` exists and 5+ dead weight candidates found: recommend running catalog-pruner
 - Agent/skill invocations that are immediately followed by the same manual work (ineffective automation)
-- **Duplicate CI runs**: run `scripts/session-mine.sh redundant-ci --days 7 --json` to find consecutive `check.sh --all`, `ci.sh`, or `build.sh` calls with no file edits between them, flag as "redundant CI" and recommend `--skip-tests` on `/yeet` when the prior phase verify already passed
-- **Fallback chains**: run `scripts/session-mine.sh runner-fallback --days 7 --json` to find a `test.sh` failure followed by raw `dotnet test` attempts, flag as "test runner fallback" and recommend fixing `test.sh` output instead of working around it
+- **Duplicate CI runs**: run `scripts/session-mine.sh redundant-ci --days N --json` to find consecutive `check.sh --all`, `ci.sh`, or `build.sh` calls with no file edits between them, flag as "redundant CI" and recommend `--skip-tests` on `/yeet` when the prior phase verify already passed
+- **Fallback chains**: run `scripts/session-mine.sh runner-fallback --days N --json` to find a `test.sh` failure followed by raw `dotnet test` attempts, flag as "test runner fallback" and recommend fixing `test.sh` output instead of working around it
 
 ### 2.4 Hook effectiveness tracking
 

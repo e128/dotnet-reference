@@ -111,6 +111,30 @@ public sealed class FixSyntaxBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public void InsertFieldAsFirstMember_DropsAWhitespaceOnlyBlankLineBeforeTheFirstMember()
+    {
+        var type = First<ClassDeclarationSyntax>(Parse("class C\n{\n    \n    void M() { }\n}\n"));
+        var field = SyntaxFactory.ParseMemberDeclaration("private int _value;")!;
+
+        var result = FixSyntax.InsertFieldAsFirstMember(type, field);
+
+        Assert.Equal("\n\n    ", result.Members[1].GetLeadingTrivia().ToFullString());
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void InsertFieldAsFirstMember_LeavesNoBlankLineWhenSeparationIsNotRequested()
+    {
+        var type = First<ClassDeclarationSyntax>(Parse("class C\n{\n    void M() { }\n}\n"));
+        var field = SyntaxFactory.ParseMemberDeclaration("private int _value;")!;
+
+        var result = FixSyntax.InsertFieldAsFirstMember(type, field, separateFromFollowingMember: false);
+
+        Assert.Equal("\n    ", result.Members[1].GetLeadingTrivia().ToFullString());
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public void LastIndentation_ReturnsTheLastWhitespaceItem()
     {
         var trivia = SyntaxFactory.TriviaList(SyntaxFactory.Whitespace("  "), SyntaxFactory.Comment("// x"), SyntaxFactory.Whitespace("    "));

@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-11-19T20:45:21Z*
+*Updated: 2026-12-01T12:35:37Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
@@ -103,7 +103,7 @@ stateDiagram-v2
     [*] --> Passing
     Passing --> Caught: verified baseline, production change, behavior failure
     Caught --> Caught: same failure repeats, iterations increase
-    Caught --> Resolved: the test passes
+    Caught --> Resolved: the test passes, or close resolves it by hand
     Resolved --> Caught: a later change breaks it again
 ```
 
@@ -128,64 +128,13 @@ Each ledger line has this shape:
 
 A `resolved` event carries `resolution_details` with `caught_event_id`,
 `fix_commit`, `iterations_to_green`, and the production files changed at
-resolution.
+resolution. A manual close writes `closed_manually: true`, the `reason`, and a
+null `fix_commit` and `iterations_to_green`. The report average skips a null
+`iterations_to_green`, and the report counts manual closes apart.
 
 ## Commands
 
-Register a new LLM test file before the Red run:
-
-```bash
-scripts/tdd-track.sh register --changed --origin llm-generated
-```
-
-Register one test case, or approve a baseline:
-
-```bash
-scripts/tdd-track.sh register --test "tests/Example.Tests/PriceTests.cs::Example.Tests.PriceTests.Rounds_Up"
-scripts/tdd-track.sh register --file tests/Example.Tests/PriceTests.cs --approve
-```
-
-Run tests and attribute every failure:
-
-```bash
-scripts/tdd-track.sh analyze -- GreeterTests
-scripts/tdd-track.sh analyze -- --trait Category=CI
-```
-
-Run one full analysis after the feature lands. It adopts every observed test and
-records the first baseline:
-
-```bash
-scripts/tdd-track.sh analyze -- --all
-```
-
-Analyze an existing report without a test run:
-
-```bash
-scripts/tdd-track.sh analyze --no-run --trx .tdd/tmp/trx-2026-11-19T20-37-01Z --json
-```
-
-Print prompt-ready history for the files in the working tree:
-
-```bash
-scripts/tdd-track.sh report --markdown
-scripts/tdd-track.sh report --markdown --files "src/Example/Price.cs"
-```
-
-`analyze` exits 1 when a test fails and 2 when no TRX exists. `--dry-run`
-prints the classification and writes no tracked file.
-
-## LLM Workflow
-
-1. Write the failing test.
-2. Tag the new test: `scripts/tdd-track.sh register --changed --origin llm-generated`.
-3. Run `scripts/tdd-track.sh analyze -- <ClassName>`.
-4. Confirm the failure is `unverified_red`, not a harness error.
-5. Implement the production code and run `analyze` again.
-6. Treat a new `unverified_red` that fails identically twice as a suspect test.
-7. After a production change, treat a `confirmed_regression` on a verified test
-   as a real break and fix the production code, not the assertion.
-8. Add the `report --markdown` block to the next prompt when it is not empty.
+The commands (`register`, `analyze`, `close`, `report`) and the LLM workflow live in [TDD Regression Commands](tdd-regression-commands.md).
 
 ## Monitoring
 
@@ -223,6 +172,11 @@ uploads.
   twice.
 - The registry update writes an atomic temporary file and renames it.
 - The ledger is append-only. Never rewrite a line.
+- `analyze` and `close` hold the lock directory `.tdd/ledger.lock` and record the
+  owner PID in `pid`. A second writer fails at once. A writer reclaims the lock
+  when the recorded PID is gone, so a killed run does not block later runs.
+- `report` derives the open set from the ledger. `analyze` drops a state entry
+  that the ledger resolved, so a stale `.tdd/state.json` heals itself.
 - The classifier resolves a test file from the TRX class name through the
   `tests/` file index. A class name that does not match a file falls back to a
   method search.

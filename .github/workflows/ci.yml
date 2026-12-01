@@ -34,6 +34,9 @@ jobs:
           # enough for a PR merge ref and for a main-branch run.
           fetch-depth: 2
 
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+
       - name: "Gate: analyzer version bump"
         if: github.event_name == 'pull_request'
         env:
@@ -45,9 +48,6 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
-
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
 
       - name: Test analyzer package guidance
         run: scripts/analyzer-package-test.sh

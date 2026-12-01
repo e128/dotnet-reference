@@ -1,5 +1,5 @@
 # New Analyzer Checklist
-*Updated: 2026-11-18T16:45:38Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Pre-flight checks and common pitfalls when writing new E128.Analyzers rules.
 Registration steps, analysis API choice, code fixes, the package README, and
@@ -41,33 +41,33 @@ The analyzer project targets `netstandard2.0`. This imposes constraints that do 
 - **No `IAsyncEnumerable<T>`**: unavailable without polyfills
 - **PolySharp**: used to polyfill `NotNullWhenAttribute` (see `analyzers.md § Netstandard2.0 Nullable Polyfill`)
 
-## Common Nullable Surprises in Analyzer Code
+## Roslyn Nullability in Analyzer Code
 
-Roslyn syntax node properties that are semantically always-present can be nullable in the netstandard2.0 API surface. The compiler enforces this, producing CS8631 or CS8600-series warnings. Always null-check these:
-
-- `SimpleLambdaExpressionSyntax.ExpressionBody`: nullable even though lambdas used in LINQ always have expression bodies
-- `MemberAccessExpressionSyntax.Name`: nullable in the type system
-- `InvocationExpressionSyntax.Expression`: can technically be null
-- `VariableDeclaratorSyntax.Initializer`: nullable when no initializer present
-- `ArgumentSyntax.Expression`: nullable in the API
-
-**Rule of thumb**: treat every Roslyn `SyntaxNode` property as potentially nullable unless the type is a non-nullable value type. Use pattern matching (`is { ExpressionBody: { } body }`) or explicit null guards.
+The compiler enforces the nullable annotations that the referenced Roslyn
+assemblies carry. A guard belongs where an annotation says a value can be null,
+and the compiler reports CS8600-series warnings where a guard is missing. Trust
+the annotation on the API you call. Add no null check for a member that the
+reference annotates as non-null, and add no null-forgiving operator to silence
+a warning. Use pattern matching (`is { ExpressionBody: { } body }`) or an
+explicit guard for a member the reference annotates as nullable.
 
 ## Gate on API Availability
 
 A rule that names an API must check that the compilation can use the API.
 Register the analyzer only when the API type exists.
 
+The following rule names an API from the Example package. Without that type the
+suggestion has no remedy, so the analyzer must not run at all.
+
 ```csharp
 context.RegisterCompilationStartAction(start =>
 {
-    // The rule names an API from the Example package. Without that type the
-    // suggestion has no remedy, so the analyzer must not run at all.
     if (start.Compilation.GetTypeByMetadataName("Example.Core.Text.StringBuilderPool") is null)
     {
         return;
     }
-    // ...
+
+    start.RegisterSyntaxNodeAction(Analyze, SyntaxKind.InvocationExpression);
 });
 ```
 
@@ -201,8 +201,9 @@ semantic read.
 
 - Pass `GeneratedCodeAnalysisFlags.None` to `ConfigureGeneratedCodeAnalysis`
   for a rule that must ignore generated code. That is the default shape.
-- Opt in only when the generated file is the subject of the rule. Add a comment
-  that states why.
+- Opt in only when the generated file is the subject of the rule. Record why in
+  a decision record under `lode/decisions/`. Source files carry no comments. See
+  [Decision Records](../../decisions/summary.md).
 - The FIPS cryptography rules opt in with `Analyze | ReportDiagnostics`. Code
   that a source generator emits still runs in production, so generated crypto
   code must meet the same policy. See [fips-rules.md](fips-rules.md).

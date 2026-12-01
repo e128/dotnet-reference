@@ -5,7 +5,7 @@ description: >
   with structured annotations. Includes dependency mapping (NuGet packages, infrastructure,
   runtime pinning) for .NET projects.
 when_to_use: Generate Mermaid architecture and dependency diagrams for a project scope. For dependency maps across repos, use dep-map.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, AskUserQuestion
 ---
 
 # Arch-Scan Skill
@@ -30,7 +30,7 @@ Resolve project names and paths dynamically — never hardcode them:
 scripts/solution-inventory.sh --json
 ```
 
-Filter to `kind == "src"` (skip `test`/`bench`). Each entry gives `name` and `path` (the `.csproj`); the source directory is that file's parent. If no scope is provided, list the available `src` projects from the inventory and ask which to scan.
+Filter to `kind == "src"` (skip `test`/`bench`). Each entry gives `name` and `path` (the `.csproj`); the source directory is that file's parent. If no scope is provided, list the available `src` projects from the inventory and use `AskUserQuestion` to ask which to scan.
 
 ---
 

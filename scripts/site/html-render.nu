@@ -11,6 +11,33 @@ export def esc [text: string]: nothing -> string {
     | str replace --all ">" "&gt;"
 }
 
+# Make a value safe inside a double-quoted attribute. Pass text that esc already
+# handled. The quote and the characters that the later link, emphasis, and code
+# passes scan for become entities, so those passes cannot read across the
+# attribute or rewrite its value. A browser decodes the entities.
+def attr-quote [text: string]: nothing -> string {
+    $text
+    | str replace --all '"' "&quot;"
+    | str replace --all '[' "&#91;"
+    | str replace --all ']' "&#93;"
+    | str replace --all '(' "&#40;"
+    | str replace --all ')' "&#41;"
+    | str replace --all '*' "&#42;"
+    | str replace --all '`' "&#96;"
+}
+
+# Replace a target that carries a script scheme with "#". A relative target, an
+# anchor, http, https, and mailto pass through. A browser ignores whitespace and
+# control characters inside a scheme, so the check removes them first.
+def safe-url [url: string]: nothing -> string {
+    let compact = ($url | str replace --all --regex '[\x00-\x20]' '')
+    if ($compact =~ '(?i)^[a-z][a-z0-9+.-]*:') and not ($compact =~ '(?i)^(https?|mailto):') {
+        "#"
+    } else {
+        $url
+    }
+}
+
 # ── Typographic quotes ────────────────────────────────────────────────────────
 # Curly quotes for PROSE TEXT NODES only. Callers apply this to escaped
 # markdown text BEFORE any emitter wraps fragments in attributes, so emitted
@@ -138,8 +165,8 @@ def inline-images [s: string]: nothing -> string {
         let title = ($m.title? | default "")
         let tail = (if $title == "" { "" } else { " \"" + $title + "\"" })
         let full = ("![" + $m.alt + "](" + $m.url + $tail + ")")
-        let t = (if $title == "" { "" } else { " title=\"" + $title + "\"" })
-        let img = ("<img src=\"" + $m.url + "\" alt=\"" + $m.alt + "\"" + $t + "/>")
+        let t = (if $title == "" { "" } else { " title=\"" + (attr-quote $title) + "\"" })
+        let img = ("<img src=\"" + (attr-quote (safe-url $m.url)) + "\" alt=\"" + (attr-quote $m.alt) + "\"" + $t + "/>")
         $out = ($out | str replace --all $full $img)
     }
     $out
@@ -351,7 +378,7 @@ def render-code [lines: list<string>]: nothing -> string {
     } else {
         $lines | skip 1
     } | str join "\n")
-    let cls = (if ($lang | is-empty) { "" } else { $" class=\"language-($lang)\"" })
+    let cls = (if ($lang =~ '^[A-Za-z0-9_+.#-]+$') { $" class=\"language-($lang)\"" } else { "" })
     $"      <pre tabindex=\"0\" role=\"region\" aria-label=\"Code block\" translate=\"no\"><code($cls) translate=\"no\">(esc $inner)</code></pre>"
 }
 
@@ -422,7 +449,7 @@ def render-figure [line: string, hero: bool]: nothing -> string {
         "<span class=\"byline\">" + (smart-quotes (esc $title)) + "</span>"
     })
     let cap_html = (if $cap == "" { "" } else { "\n        <figcaption>" + $cap + $cred + "</figcaption>" })
-    "      <figure" + $cls + ">\n        <img src=\"" + $m.url + "\" alt=\"\"/>" + $cap_html + "\n      </figure>"
+    "      <figure" + $cls + ">\n        <img src=\"" + (attr-quote (esc (safe-url $m.url))) + "\" alt=\"\"/>" + $cap_html + "\n      </figure>"
 }
 
 # A dossier lede pairs its photo with the key-facts block: the block sits left
@@ -594,7 +621,7 @@ def transform-inline [text: string, sources: list<any>, up_chain: string, src_di
     $s = $shield.text
     let link_matches = ($s | parse --regex '\[(?<text>[^\]]+)\]\((?<url>[^)]+)\)')
     for lm in ($link_matches | uniq) {
-        let href = $lm.url
+        let href = (attr-quote (safe-url (unshield-code-spans $lm.url $shield.map)))
         let full = ("[" + $lm.text + "](" + $lm.url + ")")
         let inner = ($lm.text
             | str replace --all --regex '\*\*\*([^*]+)\*\*\*' '<em>${1}</em>'

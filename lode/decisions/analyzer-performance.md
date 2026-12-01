@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-11-22T04:00:12Z*
+*Updated: 2026-12-01T02:19:05Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -10,6 +10,7 @@ Read this page before you change or delete the matching check.
 ## AlternateLookupAnalyzer
 - Reports only a lookup method whose first argument is a key. As a result, ContainsValue and other value-position members never prove the key came from the span. The first-argument position is the contract.
 - Keeps the key-lookup member names in one set because ContainsValue takes a value position, not a key. Adding it would report a value lookup as a span-key allocation.
+- Accepts a comparer argument only when it sits in the analyzed tree. A field declared in another file of a partial type has its initializer outside the model tree, and GetSymbolInfo throws for that node. As a result, the lookup stays silent.
 
 ## ComplexityCeilingAnalyzer
 - Counts a for-loop counter as an element only when it indexes the collection the inner loop walks. A bound such as j < i still grows with the input. As a result, treating every counter as a non-element would miss real nesting.
@@ -69,10 +70,12 @@ Read this page before you change or delete the matching check.
 ## HandlerNoDecompressionAnalyzer
 - Reports a private field initializer that sets no decompression when no declaration of the containing type sets the property or reassigns the field.
 - Stays silent for a field set in a constructor and for a non-private field, because another site can configure the handler.
+- Treats a type part in another syntax tree as a site that can configure the field. GetSymbolInfo throws for a node outside the model tree, and the part cannot be scanned. As a result, the creation stays silent.
 
 ## ParallelForEachAsyncCapAnalyzer
 - Treats default and default(ParallelOptions) as an options object with no degree cap. As a result, the call reports.
 - Follows a local, field, or property initializer and a single-return factory call to the options creation. A parameter or an unresolvable value stays silent.
+- Resolves a declaration only when it sits in the analyzed tree. GetTypeInfo throws for the creation node of a field declared in another file. A cross-file options value therefore counts as unresolvable and stays silent.
 
 ## ParallelForPerItemBodyAnalyzer
 - Gates the rule on the presence of Partitioner.Create and Parallel.ForEach because the fix needs both. A compilation without the remedy gets no report.

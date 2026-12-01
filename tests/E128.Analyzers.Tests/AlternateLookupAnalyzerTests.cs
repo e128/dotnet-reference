@@ -124,4 +124,32 @@ public sealed class AlternateLookupAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheComparerFieldIsDeclaredInAnotherFile()
+    {
+        return AnalyzerTestRunner.VerifyAsync<AlternateLookupAnalyzer>(
+            [
+                """
+                using System;
+                using System.Collections.Generic;
+                partial class C
+                {
+                    int Lookup(ReadOnlySpan<char> key)
+                    {
+                        return _cache[new string(key)];
+                    }
+                }
+                """,
+                """
+                using System;
+                using System.Collections.Generic;
+                partial class C
+                {
+                    private readonly Dictionary<string, int> _cache = new(StringComparer.Ordinal);
+                }
+                """
+            ]);
+    }
 }
