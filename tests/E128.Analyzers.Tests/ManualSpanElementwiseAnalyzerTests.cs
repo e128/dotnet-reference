@@ -12,9 +12,78 @@ public sealed class ManualSpanElementwiseAnalyzerTests
             "using System;\n\n" + TestStubs.TensorPrimitives + "\n\n" + code);
     }
 
+    private const string RealShapeTensorPrimitives =
+        """
+        namespace System.Numerics.Tensors
+        {
+            public static class TensorPrimitives
+            {
+                public static void Add(ReadOnlySpan<float> x, ReadOnlySpan<float> y, Span<float> destination)
+                {
+                }
+
+                public static void Add<T>(ReadOnlySpan<T> x, ReadOnlySpan<T> y, Span<T> destination)
+                    where T : IAdditionOperators<T, T, T>, IAdditiveIdentity<T, T>
+                {
+                }
+
+                public static void Multiply(ReadOnlySpan<float> x, ReadOnlySpan<float> y, Span<float> destination)
+                {
+                }
+
+                public static void Multiply<T>(ReadOnlySpan<T> x, ReadOnlySpan<T> y, Span<T> destination)
+                    where T : IMultiplyOperators<T, T, T>, IMultiplicativeIdentity<T, T>
+                {
+                }
+            }
+        }
+        """;
+
     private static Task VerifyWithoutStubAsync(string code)
     {
         return AnalyzerTestRunner.VerifyAsync<ManualSpanElementwiseAnalyzer>(code);
+    }
+
+    private static Task VerifyRealShapeAsync(string code)
+    {
+        return AnalyzerTestRunner.VerifyAsync<ManualSpanElementwiseAnalyzer>(
+            "using System;\n\n" + RealShapeTensorPrimitives + "\n\n" + code);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenADoubleLoopMatchesOnlyTheGenericOverload()
+    {
+        return VerifyRealShapeAsync("""
+                                    class C
+                                    {
+                                        void Add(double[] a, double[] b, double[] destination)
+                                        {
+                                            {|E128255:for (var i = 0; i < a.Length; i++)
+                                            {
+                                                destination[i] = a[i] + b[i];
+                                            }|}
+                                        }
+                                    }
+                                    """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnIntLoopMatchesTheGenericOverload()
+    {
+        return VerifyRealShapeAsync("""
+                                    class C
+                                    {
+                                        void Add(int[] a, int[] b, int[] destination)
+                                        {
+                                            for (var i = 0; i < a.Length; i++)
+                                            {
+                                                destination[i] = a[i] + b[i];
+                                            }
+                                        }
+                                    }
+                                    """);
     }
 
     [Fact]

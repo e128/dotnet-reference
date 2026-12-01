@@ -974,7 +974,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1262,7 +1262,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2432,7 +2432,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ConcurrentDictionaryDoubleLookupAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3002,7 +3002,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/MiddlewareNextDelegateAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3572,7 +3572,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4286,7 +4286,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ReadonlyFieldLoopHoistAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -69070,6 +69070,226 @@
       "verified_baseline": true,
       "first_green_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6",
       "first_green_at": "2026-12-01T02:35:21Z"
+    },
+    "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs::E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WithoutCrashing_WhenAPartialDeclarationInAnotherFileHoldsTheRoot": {
+      "test_file": "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WithoutCrashing_WhenAPartialDeclarationInAnotherFileHoldsTheRoot",
+      "method_name": "Reports_WithoutCrashing_WhenAPartialDeclarationInAnotherFileHoldsTheRoot",
+      "class_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:01:26Z"
+    },
+    "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs::E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Silent_WithoutCrashing_WhenTheConstRootInAnotherFileEndsWithASeparator": {
+      "test_file": "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Silent_WithoutCrashing_WhenTheConstRootInAnotherFileEndsWithASeparator",
+      "method_name": "Silent_WithoutCrashing_WhenTheConstRootInAnotherFileEndsWithASeparator",
+      "class_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:01:26Z"
+    },
+    "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs::E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WhenTheSeparatorIsRemovedBeforeAnInnerBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WhenTheSeparatorIsRemovedBeforeAnInnerBlock",
+      "method_name": "Reports_WhenTheSeparatorIsRemovedBeforeAnInnerBlock",
+      "class_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:01:26Z"
+    },
+    "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs::E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WithoutCrashing_WhenTheRootFieldIsDeclaredInAnotherFile": {
+      "test_file": "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Reports_WithoutCrashing_WhenTheRootFieldIsDeclaredInAnotherFile",
+      "method_name": "Reports_WithoutCrashing_WhenTheRootFieldIsDeclaredInAnotherFile",
+      "class_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:01:26Z"
+    },
+    "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs::E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Silent_WhenTheSeparatorIsAppendedBeforeAnInnerBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests.Silent_WhenTheSeparatorIsAppendedBeforeAnInnerBlock",
+      "method_name": "Silent_WhenTheSeparatorIsAppendedBeforeAnInnerBlock",
+      "class_name": "E128.Analyzers.Tests.PathContainmentPrefixAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:01:26Z"
+    },
+    "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs::E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Address\", plural: \"Addresses\")": {
+      "test_file": "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Address\", plural: \"Addresses\")",
+      "method_name": "Reports_WhenTheNameIsAnEsPluralOfASibling",
+      "class_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:24Z"
+    },
+    "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs::E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Box\", plural: \"Boxes\")": {
+      "test_file": "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Box\", plural: \"Boxes\")",
+      "method_name": "Reports_WhenTheNameIsAnEsPluralOfASibling",
+      "class_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:24Z"
+    },
+    "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs::E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Process\", plural: \"Processes\")": {
+      "test_file": "tests/E128.Analyzers.Tests/PluralTwinTypeNameAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests.Reports_WhenTheNameIsAnEsPluralOfASibling(singular: \"Process\", plural: \"Processes\")",
+      "method_name": "Reports_WhenTheNameIsAnEsPluralOfASibling",
+      "class_name": "E128.Analyzers.Tests.PluralTwinTypeNameAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:24Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?:\\\\w+\\\\*)+$\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?:\\\\w+\\\\*)+$\")",
+      "method_name": "Silent_WhenTheBacktrackingShapeIsLinear",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?=.*\\\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?=.*\\\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}$\")",
+      "method_name": "Silent_WhenTheBacktrackingShapeIsLinear",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?:.*\\\\.cs|.*\\\\.vb|.*\\\\.fs)$\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(?:.*\\\\.cs|.*\\\\.vb|.*\\\\.fs)$\")",
+      "method_name": "Silent_WhenTheBacktrackingShapeIsLinear",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(\\\\w+\\\\?)+$\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheBacktrackingShapeIsLinear(pattern: \"^(\\\\w+\\\\?)+$\")",
+      "method_name": "Silent_WhenTheBacktrackingShapeIsLinear",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \"^(a|ab)+$\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \"^(a|ab)+$\")",
+      "method_name": "Silent_WhenTheOptionsSelectTheNonBacktrackingEngine",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \".*a.*b.*c\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \".*a.*b.*c\")",
+      "method_name": "Silent_WhenTheOptionsSelectTheNonBacktrackingEngine",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \"(\\\\w+)+\")": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Silent_WhenTheOptionsSelectTheNonBacktrackingEngine(pattern: \"(\\\\w+)+\")",
+      "method_name": "Silent_WhenTheOptionsSelectTheNonBacktrackingEngine",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs::E128.Analyzers.Tests.GeneratedRegexSecurityTests.Reports_WhenThreeWildcardsRunInOneSequenceAfterALookahead": {
+      "test_file": "tests/E128.Analyzers.Tests/GeneratedRegexSecurityTests.cs",
+      "test_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests.Reports_WhenThreeWildcardsRunInOneSequenceAfterALookahead",
+      "method_name": "Reports_WhenThreeWildcardsRunInOneSequenceAfterALookahead",
+      "class_name": "E128.Analyzers.Tests.GeneratedRegexSecurityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:30Z"
+    },
+    "tests/E128.Analyzers.Tests/NonPublicBclReflectionAnalyzerTests.cs::E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests.Silent_WithoutOverflowing_WhenTheTypeLocalInitializesItself": {
+      "test_file": "tests/E128.Analyzers.Tests/NonPublicBclReflectionAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests.Silent_WithoutOverflowing_WhenTheTypeLocalInitializesItself",
+      "method_name": "Silent_WithoutOverflowing_WhenTheTypeLocalInitializesItself",
+      "class_name": "E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:37Z"
+    },
+    "tests/E128.Analyzers.Tests/NonPublicBclReflectionAnalyzerTests.cs::E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests.Silent_WhenTheGetTypeReceiverIsStaticallyObject": {
+      "test_file": "tests/E128.Analyzers.Tests/NonPublicBclReflectionAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests.Silent_WhenTheGetTypeReceiverIsStaticallyObject",
+      "method_name": "Silent_WhenTheGetTypeReceiverIsStaticallyObject",
+      "class_name": "E128.Analyzers.Tests.NonPublicBclReflectionAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:37Z"
+    },
+    "tests/E128.Analyzers.Tests/MiddlewareNextDelegateAnalyzerTests.cs::E128.Analyzers.Tests.MiddlewareNextDelegateAnalyzerTests.Reports_WhenTheLambdaOnlyAssignsAPropertyOfTheContext": {
+      "test_file": "tests/E128.Analyzers.Tests/MiddlewareNextDelegateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MiddlewareNextDelegateAnalyzerTests.Reports_WhenTheLambdaOnlyAssignsAPropertyOfTheContext",
+      "method_name": "Reports_WhenTheLambdaOnlyAssignsAPropertyOfTheContext",
+      "class_name": "E128.Analyzers.Tests.MiddlewareNextDelegateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "first_green_commit": null,
+      "first_green_at": null
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryDoubleLookupAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryDoubleLookupAnalyzerTests.ContainsKey_ThenMemberWriteThroughIndexer_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryDoubleLookupAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryDoubleLookupAnalyzerTests.ContainsKey_ThenMemberWriteThroughIndexer_Fires",
+      "method_name": "ContainsKey_ThenMemberWriteThroughIndexer_Fires",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryDoubleLookupAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:50Z"
+    },
+    "tests/E128.Analyzers.Tests/ReadonlyFieldLoopHoistAnalyzerTests.cs::E128.Analyzers.Tests.ReadonlyFieldLoopHoistAnalyzerTests.Silent_WhenALoopAssignsTheFieldThroughThis": {
+      "test_file": "tests/E128.Analyzers.Tests/ReadonlyFieldLoopHoistAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ReadonlyFieldLoopHoistAnalyzerTests.Silent_WhenALoopAssignsTheFieldThroughThis",
+      "method_name": "Silent_WhenALoopAssignsTheFieldThroughThis",
+      "class_name": "E128.Analyzers.Tests.ReadonlyFieldLoopHoistAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:07:56Z"
+    },
+    "tests/E128.Analyzers.Tests/StackAllocSafetyAnalyzerTests.cs::E128.Analyzers.Tests.StackAllocSafetyAnalyzerTests.Reports_WhenTheStackAllocSitsInTheUnguardedBranch": {
+      "test_file": "tests/E128.Analyzers.Tests/StackAllocSafetyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.StackAllocSafetyAnalyzerTests.Reports_WhenTheStackAllocSitsInTheUnguardedBranch",
+      "method_name": "Reports_WhenTheStackAllocSitsInTheUnguardedBranch",
+      "class_name": "E128.Analyzers.Tests.StackAllocSafetyAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2f783dee9be70975600a78538f1d125dc2c2b7b8",
+      "first_green_at": "2026-12-01T18:08:03Z"
     }
   }
 }

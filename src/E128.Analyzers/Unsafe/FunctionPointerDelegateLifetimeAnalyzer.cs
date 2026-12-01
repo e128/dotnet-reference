@@ -122,7 +122,24 @@ public sealed class FunctionPointerDelegateLifetimeAnalyzer : DiagnosticAnalyzer
         }
 
         return model.GetSymbolInfo(call, cancellationToken).Symbol is IMethodSymbol method
-               && IsRootingMethod(method);
+               && IsRootingMethod(method)
+               && !IsWeakHandle(call, method, model, cancellationToken);
+    }
+
+    private static bool IsWeakHandle(
+        InvocationExpressionSyntax call,
+        IMethodSymbol method,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        if (!string.Equals(method.Name, "Alloc", StringComparison.Ordinal) || call.ArgumentList.Arguments.Count < 2)
+        {
+            return false;
+        }
+
+        var handleType = model.GetConstantValue(call.ArgumentList.Arguments[1].Expression, cancellationToken);
+
+        return handleType.HasValue && handleType.Value is 0 or 1;
     }
 
     private static bool IsRootingMethod(IMethodSymbol method)

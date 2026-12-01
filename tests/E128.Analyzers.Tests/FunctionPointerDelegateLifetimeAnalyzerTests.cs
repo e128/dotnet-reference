@@ -147,4 +147,41 @@ public sealed class FunctionPointerDelegateLifetimeAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheOnlyGcHandleIsWeak()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FunctionPointerDelegateLifetimeAnalyzer>("""
+                           using System;
+                           using System.Runtime.InteropServices;
+                           class C
+                           {
+                               void M(Action callback)
+                               {
+                                   GCHandle weak = GCHandle.Alloc(callback, GCHandleType.Weak);
+                                   GCHandle resurrect = GCHandle.Alloc(callback, GCHandleType.WeakTrackResurrection);
+                                   IntPtr pointer = {|E128128:Marshal.GetFunctionPointerForDelegate(callback)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalIsRootedByANormalGcHandle()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FunctionPointerDelegateLifetimeAnalyzer>("""
+                           using System;
+                           using System.Runtime.InteropServices;
+                           class C
+                           {
+                               void M(Action callback)
+                               {
+                                   GCHandle pinned = GCHandle.Alloc(callback, GCHandleType.Normal);
+                                   IntPtr pointer = Marshal.GetFunctionPointerForDelegate(callback);
+                               }
+                           }
+                           """);
+    }
 }

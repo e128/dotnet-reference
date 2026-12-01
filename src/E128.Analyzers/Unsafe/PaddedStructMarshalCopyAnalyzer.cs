@@ -214,7 +214,10 @@ public sealed class PaddedStructMarshalCopyAnalyzer : DiagnosticAnalyzer
 
         foreach (var member in type.GetMembers())
         {
-            if (member is not IFieldSymbol field || field.IsStatic || field.IsConst || field.IsImplicitlyDeclared)
+            if (member is not IFieldSymbol field
+                || field.IsStatic
+                || field.IsConst
+                || (field.IsImplicitlyDeclared && field.AssociatedSymbol is not IPropertySymbol))
             {
                 continue;
             }

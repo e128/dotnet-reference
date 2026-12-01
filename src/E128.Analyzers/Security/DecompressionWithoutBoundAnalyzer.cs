@@ -26,11 +26,16 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
         "System.IO.Compression.GZipStream",
         "System.IO.Compression.DeflateStream",
         "System.IO.Compression.BrotliStream",
+        "System.IO.Compression.ZLibStream",
     ];
 
     private static readonly string[] ReadNames = ["Read", "ReadAsync"];
 
-    private static readonly string[] WriteNames = ["Write", "WriteAsync", "CopyTo", "CopyToAsync"];
+    private static readonly string[] WriteNames = ["Write", "WriteAsync"];
+
+    private static readonly string[] CopyNames = ["CopyTo", "CopyToAsync"];
+
+    private static readonly string[] ThrowIfNames = ["ThrowIfGreaterThan", "ThrowIfGreaterThanOrEqual"];
 
     private static readonly string[] BoundWords = ["max", "limit", "cap", "bound"];
 
@@ -76,6 +81,9 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.WhileStatement,
                 SyntaxKind.DoStatement,
                 SyntaxKind.ForStatement);
+            start.RegisterSyntaxNodeAction(
+                node => AnalyzeCopy(node, decompression, memoryStream),
+                SyntaxKind.InvocationExpression);
         });
     }
 
@@ -87,7 +95,7 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
         if (context.Node is not StatementSyntax loop
             || !HasRead(loop, context, decompression)
             || !HasWrite(loop, context, memoryStream)
-            || HasBound(loop))
+            || HasBound(loop, context))
         {
             return;
         }
@@ -102,22 +110,10 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
     {
         foreach (var invocation in loop.DescendantNodes().OfType<InvocationExpressionSyntax>())
         {
-            if (!IsOneOf(invocation, ReadNames)
-                || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
-                || ReceiverType(invocation, context) is not { } receiverType)
-            {
-                continue;
-            }
-
-            foreach (var type in decompression)
-            {
-                if (SymbolEqualityComparer.Default.Equals(receiverType, type))
-                {
-                    return true;
-                }
-            }
-
-            if (method.ContainingType is not null && IsDerived(receiverType, method.ContainingType))
+            if (IsOneOf(invocation, ReadNames)
+                && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol
+                && ReceiverType(invocation, context) is { } receiverType
+                && IsDecompression(receiverType, decompression))
             {
                 return true;
             }
@@ -144,7 +140,12 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool HasBound(StatementSyntax loop)
+    private static bool HasBound(StatementSyntax loop, SyntaxNodeAnalysisContext context)
+    {
+        return HasBoundComparison(loop) || HasThrowIfGreaterThan(loop, context);
+    }
+
+    private static bool HasBoundComparison(StatementSyntax loop)
     {
         foreach (var condition in Conditions(loop))
         {
@@ -158,6 +159,52 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    private static bool HasThrowIfGreaterThan(StatementSyntax loop, SyntaxNodeAnalysisContext context)
+    {
+        foreach (var invocation in loop.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (IsOneOf(invocation, ThrowIfNames)
+                && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol { IsStatic: true } method
+                && string.Equals(method.ContainingType.ToDisplayString(), "System.ArgumentOutOfRangeException", StringComparison.Ordinal)
+                && IsRunningTotal(loop, invocation))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsRunningTotal(StatementSyntax loop, InvocationExpressionSyntax invocation)
+    {
+        if (invocation.ArgumentList.Arguments.Count is 0)
+        {
+            return false;
+        }
+
+        var name = ExpressionUnwrapper.Parentheses(invocation.ArgumentList.Arguments[0].Expression) switch
+        {
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+            _ => string.Empty,
+        };
+
+        return name.Length > 0
+               && loop.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(assignment =>
+                   assignment.IsKind(SyntaxKind.AddAssignmentExpression)
+                   && string.Equals(NameOf(assignment.Left), name, StringComparison.Ordinal));
+    }
+
+    private static string NameOf(ExpressionSyntax expression)
+    {
+        return expression switch
+        {
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+            _ => string.Empty,
+        };
     }
 
     private static IEnumerable<ExpressionSyntax> Conditions(StatementSyntax loop)
@@ -191,7 +238,9 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return IsBoundSide(comparison.Left) || IsBoundSide(comparison.Right);
+        return IsBoundSide(comparison.Left) || IsBoundSide(comparison.Right)
+               || (IsCounter(comparison.Left) && IsPositiveLiteral(comparison.Right))
+               || (IsCounter(comparison.Right) && IsPositiveLiteral(comparison.Left));
     }
 
     private static bool IsBoundSide(ExpressionSyntax expression)
@@ -205,20 +254,37 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        if (value is not IdentifierNameSyntax identifier)
+        var name = value switch
         {
-            return false;
-        }
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+            _ => string.Empty,
+        };
 
         foreach (var word in BoundWords)
         {
-            if (identifier.Identifier.ValueText.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
+            if (name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static bool IsCounter(ExpressionSyntax expression)
+    {
+        var value = ExpressionUnwrapper.Parentheses(expression);
+        return value is IdentifierNameSyntax identifier
+               && identifier.Identifier.ValueText.IndexOf("total", StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    private static bool IsPositiveLiteral(ExpressionSyntax expression)
+    {
+        var value = ExpressionUnwrapper.Parentheses(expression);
+        return value is LiteralExpressionSyntax literal
+               && literal.IsKind(SyntaxKind.NumericLiteralExpression)
+               && literal.Token.Value is int and > 0 or uint and > 0 or long and > 0 or ulong and > 0;
     }
 
     private static bool IsOneOf(InvocationExpressionSyntax invocation, string[] names)
@@ -248,12 +314,38 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    private static bool IsDerived(ITypeSymbol type, INamedTypeSymbol baseType)
+    private static bool IsDecompression(ITypeSymbol receiverType, ImmutableArray<INamedTypeSymbol> decompression)
     {
-        return TypeSymbols.WalkBaseTypes(
-            type,
-            current => SymbolEqualityComparer.Default.Equals(current, baseType),
-            includeSelf: false);
+        foreach (var type in decompression)
+        {
+            if (TypeSymbols.WalkBaseTypes(receiverType, current => SymbolEqualityComparer.Default.Equals(current, type)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void AnalyzeCopy(
+        SyntaxNodeAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol> decompression,
+        INamedTypeSymbol memoryStream)
+    {
+        if (context.Node is not InvocationExpressionSyntax invocation
+            || !IsOneOf(invocation, CopyNames)
+            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || method.IsStatic
+            || ReceiverType(invocation, context) is not { } receiverType
+            || !IsDecompression(receiverType, decompression)
+            || invocation.ArgumentList.Arguments.Count is 0
+            || context.SemanticModel.GetTypeInfo(invocation.ArgumentList.Arguments[0].Expression, context.CancellationToken).Type is not { } destination
+            || !TypeSymbols.WalkBaseTypes(destination, current => SymbolEqualityComparer.Default.Equals(current, memoryStream)))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
     }
 
     private static ImmutableArray<INamedTypeSymbol> ResolveDecompression(Compilation compilation)

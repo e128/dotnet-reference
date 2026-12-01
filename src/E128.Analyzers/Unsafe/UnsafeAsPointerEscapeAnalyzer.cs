@@ -69,35 +69,29 @@ public sealed class UnsafeAsPointerEscapeAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
-        foreach (var ancestor in invocation.Ancestors())
+        SyntaxNode value = invocation;
+
+        while (value.Parent is ParenthesizedExpressionSyntax or CastExpressionSyntax)
         {
-            if (ancestor is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
-            {
-                return true;
-            }
-
-            if (ancestor is AssignmentExpressionSyntax assignment
-                && assignment.Right.Span.Contains(invocation.Span)
-                && IsFieldOrElement(assignment.Left, model, cancellationToken))
-            {
-                return true;
-            }
-
-            if (ancestor is MemberDeclarationSyntax or AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return false;
-            }
+            value = value.Parent;
         }
 
-        return false;
+        return value.Parent switch
+        {
+            ReturnStatementSyntax or ArrowExpressionClauseSyntax => true,
+            AssignmentExpressionSyntax assignment => assignment.Right == value
+                                                     && IsStoreTarget(assignment.Left, model, cancellationToken),
+            _ => false,
+        };
     }
 
-    private static bool IsFieldOrElement(
+    private static bool IsStoreTarget(
         ExpressionSyntax target,
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
         return target is ElementAccessExpressionSyntax
+            || target.IsKind(SyntaxKind.PointerIndirectionExpression)
             || model.GetSymbolInfo(target, cancellationToken).Symbol is IFieldSymbol or IPropertySymbol;
     }
 

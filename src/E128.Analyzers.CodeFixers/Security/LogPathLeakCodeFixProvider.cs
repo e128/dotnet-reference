@@ -26,6 +26,12 @@ public sealed class LogPathLeakCodeFixProvider : E128CodeFixProviderBase
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
+
+        if (!diagnostic.Properties.ContainsKey(LogPathLeakAnalyzer.FixablePropertyName))
+        {
+            return Task.CompletedTask;
+        }
+
         var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
         var memberAccess = node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>();
 

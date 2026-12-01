@@ -19,6 +19,9 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
     internal const string OverlappingAlternationDiagnosticId = "E128264";
     internal const string MatchTimeoutParameterName = "matchTimeoutMilliseconds";
 
+    private const string CompiledOptionName = "Compiled";
+    private const string NonBacktrackingOptionName = "NonBacktracking";
+
     private static readonly DiagnosticDescriptor TimeoutRule = new(
         TimeoutDiagnosticId,
         "[GeneratedRegex] attribute is missing 'matchTimeoutMilliseconds'",
@@ -108,7 +111,7 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(TimeoutRule, attribute.GetLocation()));
         }
 
-        if (HasCompiledOption(attribute, context.SemanticModel, context.CancellationToken))
+        if (HasOption(attribute, context.SemanticModel, CompiledOptionName, context.CancellationToken))
         {
             context.ReportDiagnostic(Diagnostic.Create(CompiledRule, attribute.GetLocation()));
         }
@@ -128,6 +131,11 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
 
     private static void ReportQuantifierRules(SyntaxNodeAnalysisContext context, AttributeSyntax attribute)
     {
+        if (HasOption(attribute, context.SemanticModel, NonBacktrackingOptionName, context.CancellationToken))
+        {
+            return;
+        }
+
         var patternLiteral = GetPatternLiteral(attribute);
         if (patternLiteral is null)
         {
@@ -213,9 +221,10 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
         return count;
     }
 
-    private static bool HasCompiledOption(
+    private static bool HasOption(
         AttributeSyntax attribute,
         SemanticModel semanticModel,
+        string optionName,
         CancellationToken cancellationToken)
     {
         if (attribute.ArgumentList is null)
@@ -247,28 +256,29 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        return optionsExpression is not null && ExpressionContainsCompiled(optionsExpression, semanticModel, cancellationToken);
+        return optionsExpression is not null && ExpressionContainsOption(optionsExpression, semanticModel, optionName, cancellationToken);
     }
 
-    private static bool ExpressionContainsCompiled(
+    private static bool ExpressionContainsOption(
         ExpressionSyntax expression,
         SemanticModel semanticModel,
+        string optionName,
         CancellationToken cancellationToken)
     {
         if (expression is ParenthesizedExpressionSyntax parenthesized)
         {
-            return ExpressionContainsCompiled(parenthesized.Expression, semanticModel, cancellationToken);
+            return ExpressionContainsOption(parenthesized.Expression, semanticModel, optionName, cancellationToken);
         }
 
         if (expression is BinaryExpressionSyntax binary
             && binary.IsKind(SyntaxKind.BitwiseOrExpression))
         {
-            return ExpressionContainsCompiled(binary.Left, semanticModel, cancellationToken)
-                   || ExpressionContainsCompiled(binary.Right, semanticModel, cancellationToken);
+            return ExpressionContainsOption(binary.Left, semanticModel, optionName, cancellationToken)
+                   || ExpressionContainsOption(binary.Right, semanticModel, optionName, cancellationToken);
         }
 
         if (expression is not MemberAccessExpressionSyntax memberAccess
-            || !string.Equals(memberAccess.Name.Identifier.ValueText, "Compiled", StringComparison.Ordinal))
+            || !string.Equals(memberAccess.Name.Identifier.ValueText, optionName, StringComparison.Ordinal))
         {
             return false;
         }

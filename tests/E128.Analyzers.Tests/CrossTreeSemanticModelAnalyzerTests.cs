@@ -221,6 +221,103 @@ public sealed class CrossTreeSemanticModelAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenTheTypeReadsAnUnrelatedNodeTree()
+    {
+        return VerifyAsync("""
+                           using Microsoft.CodeAnalysis;
+                           using Microsoft.CodeAnalysis.Diagnostics;
+
+                           class C
+                           {
+                               static void Run(SyntaxNodeAnalysisContext context, IFieldSymbol field)
+                               {
+                                   _ = context.Options.AnalyzerConfigOptionsProvider.GetOptions(context.Node.SyntaxTree);
+                                   foreach (var reference in field.DeclaringSyntaxReferences)
+                                   {
+                                       _ = context.SemanticModel.GetDeclaredSymbol({|E128269:reference.GetSyntax(context.CancellationToken)|});
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheTreeIsReadButNeverCompared()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+
+                           class C
+                           {
+                               static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       var tree = reference.SyntaxTree;
+                                       _ = model.GetDeclaredSymbol({|E128269:reference.GetSyntax(token)|});
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheDeclaringNodeIsOnlyPatternChecked()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+                           using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+                           class C
+                           {
+                               static bool HasBody(ISymbol symbol, SemanticModel model, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       if (reference.GetSyntax(token) is PropertyDeclarationSyntax { AccessorList: null })
+                                       {
+                                           return model.Compilation is not null;
+                                       }
+                                   }
+
+                                   return false;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheTypeReadsTheTreeOfTheDeclaringNode()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+
+                           class C
+                           {
+                               static bool IsLocal(SyntaxReference reference, SemanticModel model, CancellationToken token)
+                               {
+                                   return reference.GetSyntax(token).SyntaxTree == model.SyntaxTree;
+                               }
+
+                               static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       _ = model.GetDeclaredSymbol(reference.GetSyntax(token));
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheSymbolIsALocal()
     {
         return VerifyAsync("""

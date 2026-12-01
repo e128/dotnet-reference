@@ -171,4 +171,41 @@ public sealed class NonPublicBclReflectionAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WithoutOverflowing_WhenTheTypeLocalInitializesItself()
+    {
+        return AnalyzerTestRunner.VerifyAsync<NonPublicBclReflectionAnalyzer>(
+            """
+            using System;
+            using System.Reflection;
+            class C
+            {
+                object M()
+                {
+                    Type a = b;
+                    Type b = a;
+                    return a.GetMethod("Empty", BindingFlags.NonPublic | BindingFlags.Static);
+                }
+            }
+            """,
+            options: new AnalyzerTestOptions { CompilerDiagnostics = CompilerDiagnostics.None });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheGetTypeReceiverIsStaticallyObject()
+    {
+        return AnalyzerTestRunner.VerifyAsync<NonPublicBclReflectionAnalyzer>("""
+                           using System.Reflection;
+                           class C
+                           {
+                               object M(object value)
+                               {
+                                   return value.GetType().GetField("_secret", BindingFlags.NonPublic | BindingFlags.Instance);
+                               }
+                           }
+                           """);
+    }
 }

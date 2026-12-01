@@ -52,17 +52,17 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol parallelType,
-        INamedTypeSymbol parallelOptionsType)
+        ImmutableArray<INamedTypeSymbol> parallelTypes,
+        ImmutableArray<INamedTypeSymbol> parallelOptionsTypes)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
-        if (GetForEachAsyncMethod(context, invocation, parallelType) is not { } method)
+        if (GetForEachAsyncMethod(context, invocation, parallelTypes) is not { } method)
         {
             return;
         }
 
-        var optionsArgument = GetOptionsArgument(invocation, method, parallelOptionsType);
+        var optionsArgument = GetOptionsArgument(invocation, method, parallelOptionsTypes);
 
         if (optionsArgument is null)
         {
@@ -70,14 +70,14 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        ReportIfUncapped(context, invocation, optionsArgument, parallelOptionsType);
+        ReportIfUncapped(context, invocation, optionsArgument, parallelOptionsTypes);
     }
 
     private static void ReportIfUncapped(
         SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation,
         ExpressionSyntax optionsArgument,
-        INamedTypeSymbol parallelOptionsType)
+        ImmutableArray<INamedTypeSymbol> parallelOptionsTypes)
     {
         var resolved = ResolveOptionsExpression(optionsArgument, context, depth: 0);
 
@@ -94,7 +94,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
 
         if (resolved is not ObjectCreationExpressionSyntax creation
             || context.SemanticModel.GetTypeInfo(creation, context.CancellationToken).Type is not { } createdType
-            || !SymbolEqualityComparer.Default.Equals(createdType, parallelOptionsType))
+            || !MetadataTypes.Contains(parallelOptionsTypes, createdType))
         {
             return;
         }
@@ -177,7 +177,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
     private static IMethodSymbol? GetForEachAsyncMethod(
         SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation,
-        INamedTypeSymbol parallelType)
+        ImmutableArray<INamedTypeSymbol> parallelTypes)
     {
         if (invocation.Expression is not MemberAccessExpressionSyntax memberAccess
             || !string.Equals(
@@ -191,7 +191,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         var symbolInfo = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
 
         return symbolInfo.Symbol is IMethodSymbol found
-            && SymbolEqualityComparer.Default.Equals(found.ContainingType, parallelType)
+            && MetadataTypes.Contains(parallelTypes, found.ContainingType)
             ? found
             : null;
     }
@@ -199,7 +199,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
     private static ExpressionSyntax? GetOptionsArgument(
         InvocationExpressionSyntax invocation,
         IMethodSymbol method,
-        INamedTypeSymbol parallelOptionsType)
+        ImmutableArray<INamedTypeSymbol> parallelOptionsTypes)
     {
         var parameters = method.Parameters;
         var arguments = invocation.ArgumentList.Arguments;
@@ -209,7 +209,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         {
             if (argument.NameColon is NameColonSyntax nameColon)
             {
-                if (HasNamedParallelOptions(parameters, nameColon.Name.Identifier.ValueText, parallelOptionsType))
+                if (HasNamedParallelOptions(parameters, nameColon.Name.Identifier.ValueText, parallelOptionsTypes))
                 {
                     return argument.Expression;
                 }
@@ -218,7 +218,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
             }
 
             if (positionalIndex < parameters.Length
-                && IsParallelOptions(parameters[positionalIndex].Type, parallelOptionsType))
+                && IsParallelOptions(parameters[positionalIndex].Type, parallelOptionsTypes))
             {
                 return argument.Expression;
             }
@@ -232,12 +232,12 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
     private static bool HasNamedParallelOptions(
         ImmutableArray<IParameterSymbol> parameters,
         string name,
-        INamedTypeSymbol parallelOptionsType)
+        ImmutableArray<INamedTypeSymbol> parallelOptionsTypes)
     {
         for (var i = 0; i < parameters.Length; i++)
         {
             if (string.Equals(parameters[i].Name, name, StringComparison.Ordinal)
-                && IsParallelOptions(parameters[i].Type, parallelOptionsType))
+                && IsParallelOptions(parameters[i].Type, parallelOptionsTypes))
             {
                 return true;
             }
@@ -246,9 +246,9 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool IsParallelOptions(ITypeSymbol type, INamedTypeSymbol parallelOptionsType)
+    private static bool IsParallelOptions(ITypeSymbol type, ImmutableArray<INamedTypeSymbol> parallelOptionsTypes)
     {
-        return SymbolEqualityComparer.Default.Equals(type, parallelOptionsType);
+        return MetadataTypes.Contains(parallelOptionsTypes, type);
     }
 
     private static bool SetsMaxDegreeOfParallelism(InitializerExpressionSyntax initializer)

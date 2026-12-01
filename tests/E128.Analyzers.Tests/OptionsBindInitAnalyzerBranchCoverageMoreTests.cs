@@ -24,6 +24,8 @@ public sealed class OptionsBindInitAnalyzerBranchCoverageMoreTests
                                      public class OptionsBuilder<T> where T : class
                                      {
                                          public OptionsBuilder<T> Bind(Microsoft.Extensions.Configuration.IConfigurationSection section) => this;
+
+                                         public OptionsBuilder<T> ValidateOnStart() => this;
                                      }
                                  }
 
@@ -32,6 +34,52 @@ public sealed class OptionsBindInitAnalyzerBranchCoverageMoreTests
     private static Task VerifyAsync(string source)
     {
         return AnalyzerTestRunner.VerifyAsync<OptionsBindInitAnalyzer>(Stubs + source);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAConditionalBindIsFollowedByAChainedCall()
+    {
+        return VerifyAsync("""
+                           public class MyOptions
+                           {
+                               public string Name { get; {|E128033:init|}; }
+                           }
+
+                           class Setup
+                           {
+                               static void Configure(
+                                   Microsoft.Extensions.Options.OptionsBuilder<MyOptions> builder,
+                                   Microsoft.Extensions.Configuration.IConfiguration config)
+                               {
+                                   builder?.Bind(config.GetSection("My")).ValidateOnStart();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_OncePerAccessor_WhenTwoBindCallsShareTheType()
+    {
+        return VerifyAsync("""
+                           public class MyOptions
+                           {
+                               public string Name { get; {|E128033:init|}; }
+                           }
+
+                           class Setup
+                           {
+                               static void Configure(
+                                   Microsoft.Extensions.Options.OptionsBuilder<MyOptions> first,
+                                   Microsoft.Extensions.Options.OptionsBuilder<MyOptions> second,
+                                   Microsoft.Extensions.Configuration.IConfiguration config)
+                               {
+                                   first.Bind(config.GetSection("One"));
+                                   second.Bind(config.GetSection("Two"));
+                               }
+                           }
+                           """);
     }
 
     [Fact]

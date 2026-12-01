@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.10.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.10.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -689,7 +689,7 @@ Flags `AddScoped<ConcreteType>()` / `AddTransient<ConcreteType>()` / `AddSinglet
 
 ### E128033 &mdash; Options class with init-only properties
 
-Flags options classes bound via `Bind(...)` or `BindConfiguration(...)` that have `init`-only properties. The analyzer resolves the `OptionsBuilder<T>` receiver type, so the extension-method form and the conditional-access form both report. The configuration binder uses reflection to set properties after construction &mdash; `init` setters are not assignable post-construction, causing silent binding failures.
+Flags options classes bound via `Bind(...)` or `BindConfiguration(...)` that have `init`-only properties. The analyzer resolves the `OptionsBuilder<T>` receiver type, so the extension-method form and the conditional-access form both report. The rule enforces a convention: options types bound from configuration keep mutable `set` accessors, so post-configure code, tests, and reload handlers can assign properties after construction. The report states the convention and does not claim a binder failure.
 
 ### E128034 &mdash; Constructor newing a DI-registered type
 
@@ -801,11 +801,11 @@ Flags `RegexOptions.Compiled` in `[GeneratedRegex]`. The source generator ignore
 
 ### E128013 &mdash; Overlapping quantifiers
 
-Flags `[GeneratedRegex]` patterns where `\s*` or `\s+` is adjacent to a quantifier whose character set overlaps (e.g., `.*`, `.+`). This creates quadratic backtracking risk.
+Flags `[GeneratedRegex]` patterns where `\s*` or `\s+` is adjacent to a quantifier whose character set overlaps (e.g., `.*`, `.+`). This creates quadratic backtracking risk. The rule counts three or more unbounded `.` quantifiers in one sequence. Wildcards in separate lookarounds, separate atomic groups, or separate alternation branches do not add up, and a pattern with `RegexOptions.NonBacktracking` stays silent.
 
 ### E128014 &mdash; Nested quantifiers
 
-Flags `[GeneratedRegex]` patterns with nested quantifiers (e.g., `(.+)+`, `(\w+)+`, `(a*)*`) whose first and last consuming atom can match the same text. These cause exponential backtracking on non-matching input. A repeated group whose leading separator atom is a character the trailing atom cannot match stays silent, such as `(?:/[^/]+)+`. A trailing character class is checked by membership, so `(?:/[^\s:"']+)+` still fires: the class matches the `/`. A bounded `{n,m}` outer repeat and an atomic `(?>...)` group also stay silent. An escaped literal is read as an atom, so `(\w+\))+` and a markdown-link group with `\(` and `\)` stay silent. Two character classes are compared by membership, so `([ab]+[cd])+` stays silent.
+Flags `[GeneratedRegex]` patterns with nested quantifiers (e.g., `(.+)+`, `(\w+)+`, `(a*)*`) whose first and last consuming atom can match the same text. These cause exponential backtracking on non-matching input. A repeated group whose leading separator atom is a character the trailing atom cannot match stays silent, such as `(?:/[^/]+)+`. A trailing character class is checked by membership, so `(?:/[^\s:"']+)+` still fires: the class matches the `/`. A bounded `{n,m}` outer repeat and an atomic `(?>...)` group also stay silent. An escaped literal is read as an atom, so `(\w+\))+` and a markdown-link group with `\(` and `\)` stay silent. Two character classes are compared by membership, so `([ab]+[cd])+` stays silent. A pattern with `RegexOptions.NonBacktracking` stays silent.
 
 The code fix applies to a single-atom body, such as `(a+)+` or `(a*)*`. A multi-atom body has no language-preserving rewrite that clears the diagnostic, so no fix is offered for that shape.
 
@@ -3901,23 +3901,25 @@ The loop bound must be the length of one of the two sources. `TensorPrimitives` 
 
 The rule stays silent when the body holds a second statement, when an index carries an offset, when an operand is not an element access, and when the element type is not `float` or `double`. It also stays silent when the compilation has no `System.Numerics.Tensors` assembly that declares the matching three-parameter member.
 
-The fix replaces the loop with `TensorPrimitives.Add(a, b, destination);` and adds the `System.Numerics.Tensors` using directive.
+The `double` element type matches the generic `Add<T>` and `Multiply<T>` overloads, because the package declares non-generic members for `float` only.
+
+The fix replaces the loop with `TensorPrimitives.Add(a, b.AsSpan(0, a.Length), destination);` and adds the `System` and `System.Numerics.Tensors` using directives. It slices the second source to the length of the first source, so a longer second source does not throw. The fix applies only when all three operands are arrays, because two arrays cannot overlap partially. A span operand keeps the diagnostic and offers no fix.
 
 ### E128256 &mdash; Local filesystem path passed to a logger call
 
 Flags `FileInfo.FullName`, `DirectoryInfo.FullName`, or `Path.GetFullPath(...)` passed to an `ILogger` call or a `[LoggerMessage]` argument. A log entry outlives the request, so a full path leaks the local directory layout.
 
-The rule also flags a `FileSystemInfo.ToString()` argument and a local staged from a path, when the local is the argument itself. It stays silent on an exception message, on a file name, on `nameof`, and on a transformed local such as `Path.GetFileName(local)`. It does not follow a `LoggerMessage.Define` delegate.
+The rule also flags a `FileSystemInfo` passed directly or in an interpolation hole, a `FileSystemInfo.ToString()` argument, and a local staged from a path, when the local is the argument itself. A path reduced by `Path.GetFileName`, `Path.GetFileNameWithoutExtension`, `Path.GetRelativePath`, or `Path.GetExtension` stays silent. It stays silent on an exception message, on a file name, on `nameof`, and on a transformed local such as `Path.GetFileName(local)`. It does not follow a `LoggerMessage.Define` delegate.
 
-The fix replaces `.FullName` with `.Name`. The `Path.GetFullPath` form offers no fix, because the replacement depends on the value.
+The fix replaces `.FullName` with `.Name` only when the access is a direct argument of the logger call. A staged local offers no fix, because the local can feed other code. The `Path.GetFullPath` form offers no fix, because the replacement depends on the value.
 
 ### E128257 &mdash; Bound options property is not public
 
-Flags a property that is not public on a type bound by `AddOptions<T>().Bind(...)`, `AddOptions<T>().BindConfiguration(...)`, or `services.Configure<T>(...)`. The binder and `ValidateDataAnnotations()` read public instance properties only, so a non-public property keeps its default value and ignores the configuration key. No code fix, because making a private property public changes the API.
+Flags a property that is not public on a type bound by `AddOptions<T>().Bind(...)`, `AddOptions<T>().BindConfiguration(...)`, or `services.Configure<T>(...)`. The binder and `ValidateDataAnnotations()` read public instance properties only, so a non-public property keeps its default value and ignores the configuration key. The rule also flags a public property with a non-public getter. It stays silent when the registration passes an `Action<BinderOptions>` that sets `BindNonPublicProperties`. No code fix, because making a private property public changes the API.
 
 ### E128258 &mdash; Service lookup throws a generic exception with no key
 
-Flags `Enumerable.First` and `Enumerable.Single` whose receiver is `GetServices<T>()`. The failure reads `Sequence contains no matching element` and names no key. The rule suggests `FirstOrDefault` or `SingleOrDefault` plus an exception that names the missing service. No code fix, because the message needs the key.
+Flags `Enumerable.First` and `Enumerable.Single` whose receiver is `GetServices<T>()` or `GetKeyedServices<T>(key)`, directly or through `Where`. The static call form `Enumerable.First(provider.GetServices<T>())` also reports. The failure reads `Sequence contains no matching element` and names no key. The rule suggests `FirstOrDefault` or `SingleOrDefault` plus an exception that names the missing service. No code fix, because the message needs the key.
 
 ### E128259 &mdash; Type name is the plural of a sibling type
 
@@ -3927,7 +3929,7 @@ Flags a type whose name is the plural of a sibling type in the same namespace, w
 
 Flags a `Memory<T>` local assigned from `owner.Memory` or `owner.Memory.Slice(...)` inside a `using` statement, then read after the statement ends. The owner returns its buffer on dispose, so the retained slice can read memory that another caller has reused. No code fix.
 
-The rule reads the `using` form and a local declared before the statement. It stays silent when the read sits inside the using scope and when the owner is not an `IMemoryOwner<T>` or `MemoryManager<T>`.
+The rule reads the `using` form and a local declared before the statement. It stays silent when the read sits inside the using scope, when the owner is not an `IMemoryOwner<T>` or `MemoryManager<T>`, and when the local is overwritten with a fresh value (`.ToArray()`, `default`, a literal, or a creation expression) before the read. An `out` argument and a deconstruction count as writes.
 
 ### E128261 &mdash; Byte-wise access of a padded struct
 
@@ -3937,11 +3939,13 @@ The rule reads `LayoutKind.Explicit` only. It does not read the `Pack` value. A 
 
 ### E128262 &mdash; IHttpContextAccessor injected into a plain service
 
-Flags an `IHttpContextAccessor` constructor parameter on a type that is not a middleware, an MVC filter, a Blazor component, or an `IHostedService`. The accessor hides a dependency on the ambient request and returns null outside a request. Default severity is **Info**. No code fix.
+Flags an `IHttpContextAccessor` constructor parameter on a type that is not a middleware, an MVC or Razor Pages filter, an authorization handler, a Blazor component, or an `IHostedService`. The accessor hides a dependency on the ambient request and returns null outside a request. Default severity is **Info**. No code fix.
 
 ### E128263 &mdash; Containment test compares a root with no directory separator
 
 Flags `string.StartsWith` where the receiver is a resolved path and the root argument carries no trailing directory separator. A resolved receiver is a `Path.GetFullPath(...)` call, a `FileSystemInfo.FullName`, or a local initialized from either. Without the separator, a sibling whose name extends the root passes the test: `/var/app/uploads_evil` matches `/var/app/uploads`.
+
+The rule reads only declarations in the same syntax tree as the test. A root that is declared in another file, or that another part of a partial type mentions by name, counts as unverified and reports. A caller trace covers private methods only.
 
 The rule stays silent when the argument or an earlier assignment appends `Path.DirectorySeparatorChar` or `Path.AltDirectorySeparatorChar`, when the argument is a constant that ends with a separator, and when the receiver is not a resolved path. It also stays silent when a `+=` assignment guarded by a separator test appends one, when a guarded conditional selects the bare root or the appended root, and when every caller of a local helper passes a safe root.
 
@@ -3949,27 +3953,27 @@ The fix wraps the root with `Path.TrimEndingDirectorySeparator(root) + Path.Dire
 
 ### E128264 &mdash; Overlapping alternatives in a repeated group
 
-Flags a `[GeneratedRegex]` pattern whose quantified group has a top-level alternation where two branches can match the same first text, such as `^(a|ab)+$`. The engine then tries every split of the shared prefix. An atomic group `(?>a|ab)+` stays silent, because it already prevents the split. No code fix: the safe branch order depends on the language the pattern accepts.
+Flags a `[GeneratedRegex]` pattern whose quantified group has a top-level alternation where two branches can match the same first text, such as `^(a|ab)+$`. Branches that are plain literals overlap only when one is a prefix of the other, so `&amp;|&lt;` stays silent. A leading anchor such as `\b` is skipped, and an optional leading atom also counts the atom after it. The engine then tries every split of the shared prefix. An atomic group `(?>a|ab)+` stays silent, because it already prevents the split. No code fix: the safe branch order depends on the language the pattern accepts.
 
 ### E128265 &mdash; Non-constant regex pattern with no timeout
 
-Flags a `Regex` constructor or a static `Regex.Match`, `IsMatch`, `Replace`, or `Split` call when the pattern is not a constant, the call passes no `TimeSpan`, and the options carry no `NonBacktracking`. A constant pattern is owned by E128123 and MA0110, which force `[GeneratedRegex]`. No code fix, because the caller chooses between escaping, validation, and a timeout.
+Flags a `Regex` constructor or a static `Regex.Match`, `Matches`, `IsMatch`, `Count`, `EnumerateMatches`, `Replace`, `Split`, or `EnumerateSplits` call when the pattern is not a constant, is not a `Regex.Escape` result, and is not a `static readonly` literal field, the call passes no `TimeSpan`, and the options carry no `NonBacktracking`. A constant pattern is owned by E128123 and MA0110, which force `[GeneratedRegex]`. No code fix, because the caller chooses between escaping, validation, and a timeout.
 
 ### E128266 &mdash; Certificate chain result ignored or policy weakened
 
-Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. A `Build` result that feeds a branch or a return stays silent. No code fix.
+Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. The rule also flags an `|=` assignment, an object initializer, and any other nonzero `VerificationFlags` value. A `Build` result that feeds a branch or a return stays silent, and so does a later read of `ChainStatus` on the same chain. No code fix.
 
 ### E128267 &mdash; Decompression loop has no output bound
 
-Flags a read loop over `GZipStream`, `DeflateStream`, or `BrotliStream` that writes into a `MemoryStream` with no comparison against a length or a named cap. A loop that checks `memory.Length` or a `max`/`limit`/`cap`/`bound` value stays silent. The rule reads a `MemoryStream` destination only; a `ZipArchiveEntry` stream and a file destination stay silent. No code fix.
+Flags a read loop over `GZipStream`, `DeflateStream`, `BrotliStream`, or `ZLibStream` that writes into a `MemoryStream` with no comparison against a length, a positive literal, or a named cap. A direct `decompressionStream.CopyTo(memoryStream)` call also reports, because it has no bound. A `ThrowIfGreaterThan` call counts as a bound when its first argument is a running total that the loop increments. A loop that checks `memory.Length` or a `max`/`limit`/`cap`/`bound` value stays silent. The rule reads a `MemoryStream` destination only; a `ZipArchiveEntry` stream and a file destination stay silent. No code fix.
 
 ### E128268 &mdash; Symmetric key set from a text encoding
 
-Flags a `SymmetricAlgorithm.Key` assignment whose value comes from `Encoding.UTF8.GetBytes(...)` or another encoding property. A text encoding carries the low entropy and the structure of the source text, with no salt and no work factor. A key from `RandomNumberGenerator`, `Rfc2898DeriveBytes`, or `HKDF` stays silent. No code fix.
+Flags a `SymmetricAlgorithm.Key` assignment, an object initializer, or a `CreateEncryptor` or `CreateDecryptor` key argument whose value comes from `GetBytes(...)` on any `Encoding`, directly or through a local. A text encoding carries the low entropy and the structure of the source text, with no salt and no work factor. A key from `RandomNumberGenerator`, `Rfc2898DeriveBytes`, or `HKDF` stays silent. No code fix.
 
 ### E128269 &mdash; Declaration syntax read without a syntax tree check
 
-Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and the containing type never reads `SyntaxTree`. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
+Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and the containing type never compares a tree (`==`, `!=`, `is`, `Equals`, `ReferenceEquals`, or `GetSemanticModel`). A `GetSyntax` result that only feeds an `is` type test stays silent. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
 
 ## Requirements
 

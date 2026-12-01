@@ -63,7 +63,7 @@ public sealed class ListIndexerLoopMatcherTests
         var matched = ListGetRangeAnalyzer.TryMatchIndexerLoop(
             loop,
             model,
-            listType,
+            [listType],
             cancellationToken,
             out _,
             out var reads);

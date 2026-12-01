@@ -169,12 +169,18 @@ public sealed class StaticReadonlyReflectionWriteAnalyzer : DiagnosticAnalyzer
             .OfType<VariableDeclaratorSyntax>()
             .FirstOrDefault();
 
-        return declarator?.Initializer?.Value as InvocationExpressionSyntax
-               ?? FindAssignedInitializer(declarator, usePosition, local, model, cancellationToken);
+        return FindAssignedInitializer(
+            declarator,
+            declarator?.Initializer?.Value as InvocationExpressionSyntax,
+            usePosition,
+            local,
+            model,
+            cancellationToken);
     }
 
     private static InvocationExpressionSyntax? FindAssignedInitializer(
         VariableDeclaratorSyntax? declarator,
+        InvocationExpressionSyntax? initializer,
         int usePosition,
         ILocalSymbol local,
         SemanticModel model,
@@ -182,7 +188,7 @@ public sealed class StaticReadonlyReflectionWriteAnalyzer : DiagnosticAnalyzer
     {
         if (declarator?.Parent?.Parent is not LocalDeclarationStatementSyntax { Parent: BlockSyntax block })
         {
-            return null;
+            return initializer;
         }
 
         var assignments = block.DescendantNodes()
@@ -190,7 +196,16 @@ public sealed class StaticReadonlyReflectionWriteAnalyzer : DiagnosticAnalyzer
             .Where(assignment => IsAssignmentTo(assignment, usePosition, local, model, cancellationToken))
             .ToList();
 
-        return assignments.Count is 1 && assignments[0].Right is InvocationExpressionSyntax assigned
+        if (assignments.Count is 0)
+        {
+            return initializer;
+        }
+
+        var holdsOnlyAssignedValue = initializer is null
+                                     || (assignments[0].Parent is ExpressionStatementSyntax { Parent: BlockSyntax assignedBlock }
+                                         && assignedBlock == block);
+
+        return assignments.Count is 1 && holdsOnlyAssignedValue && assignments[0].Right is InvocationExpressionSyntax assigned
             ? assigned
             : null;
     }

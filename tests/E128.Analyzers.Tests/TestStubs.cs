@@ -97,6 +97,7 @@ internal static class TestStubs
         {
             public class HttpContext
             {
+                public string TraceIdentifier { get; set; } = "";
             }
 
             public delegate System.Threading.Tasks.Task RequestDelegate(HttpContext context);
@@ -330,10 +331,10 @@ internal static class TestStubs
     /// </summary>
     public const string UnvalidatedJwtStubs =
         UnvalidatedJwtTokenBase + "\n"
-        + UnvalidatedJwtSecurityToken + "\n"
-        + UnvalidatedJsonWebToken + "\n"
-        + UnvalidatedJwtHttpContext + "\n"
-        + UnvalidatedJwtAuthenticationTicket;
+                                + UnvalidatedJwtSecurityToken + "\n"
+                                + UnvalidatedJsonWebToken + "\n"
+                                + UnvalidatedJwtHttpContext + "\n"
+                                + UnvalidatedJwtAuthenticationTicket;
 
     /// <summary>
     ///     Synthetic EF Core query surface used by the EfQueryInLoop tests. The test

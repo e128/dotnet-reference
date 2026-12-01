@@ -52,7 +52,7 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
             || !ListGetRangeAnalyzer.TryMatchIndexerLoop(
                 loop,
                 model,
-                listType,
+                [listType],
                 context.CancellationToken,
                 out var list,
                 out _)
@@ -88,7 +88,7 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
             || !ListGetRangeAnalyzer.TryMatchIndexerLoop(
                 loop,
                 model,
-                listType,
+                [listType],
                 cancellationToken,
                 out var list,
                 out var reads)

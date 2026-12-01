@@ -159,7 +159,7 @@ public sealed class ReadonlyFieldLoopHoistAnalyzer : DiagnosticAnalyzer
 
         field = candidate;
 
-        if (SyntaxWriteChecks.IsAssignmentTarget(identifier))
+        if (SyntaxWriteChecks.IsAssignmentTarget(identifier) || IsMemberAssignmentTarget(identifier))
         {
             return RegionMatch.Excluded;
         }
@@ -263,6 +263,12 @@ public sealed class ReadonlyFieldLoopHoistAnalyzer : DiagnosticAnalyzer
     ///     True for an assignment target, directly or through a
     ///     <c lang="csharp">this._items = value</c> receiver.
     /// </summary>
+    private static bool IsMemberAssignmentTarget(IdentifierNameSyntax identifier)
+    {
+        return identifier.Parent is MemberAccessExpressionSyntax { Parent: AssignmentExpressionSyntax assignment } access
+               && assignment.Left == access;
+    }
+
     /// <summary>
     ///     True when the reference sits inside a <c lang="csharp">nameof</c> argument. The
     ///     call carries no symbol of its own, so the name is the only available match.

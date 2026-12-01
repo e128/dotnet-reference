@@ -238,7 +238,7 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
     {
         ExpressionSyntax? last = null;
         var position = -1;
-        var block = use.FirstAncestorOrSelf<BlockSyntax>();
+        var block = FunctionBlock(use);
 
         if (block is null)
         {
@@ -276,6 +276,27 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
                    symbol);
     }
 
+    private static BlockSyntax? FunctionBlock(SyntaxNode use)
+    {
+        BlockSyntax? outermost = null;
+
+        for (var current = use.Parent; current is not null; current = current.Parent)
+        {
+            if (current is BlockSyntax block)
+            {
+                outermost = block;
+                continue;
+            }
+
+            if (IsClosure(current) || current is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax)
+            {
+                break;
+            }
+        }
+
+        return outermost;
+    }
+
     private static ExpressionSyntax? DeclaratorInitializer(
         ISymbol symbol,
         SyntaxNode use,
@@ -283,6 +304,11 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
     {
         foreach (var reference in symbol.DeclaringSyntaxReferences)
         {
+            if (!ReferenceEquals(reference.SyntaxTree, use.SyntaxTree))
+            {
+                continue;
+            }
+
             var syntax = reference.GetSyntax(cancellationToken);
 
             if (syntax is VariableDeclaratorSyntax { Initializer.Value: { } value }
@@ -348,7 +374,7 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         int depth,
         CancellationToken cancellationToken)
     {
-        if (!TryGetLocalMethod(parameter, use, out var method) || method is null)
+        if (!TryGetLocalMethod(parameter, use, cancellationToken, out var method) || method is null)
         {
             return false;
         }
@@ -373,13 +399,15 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
     private static bool TryGetLocalMethod(
         IParameterSymbol parameter,
         ExpressionSyntax use,
+        CancellationToken cancellationToken,
         out IMethodSymbol? method)
     {
         method = parameter.ContainingSymbol as IMethodSymbol;
 
         return method is not null
                && !method.IsExtensionMethod
-               && IsLocalMethod(method.DeclaredAccessibility)
+               && method.DeclaredAccessibility is Accessibility.Private
+               && !ForeignPartMentions(method.ContainingType, method.Name, use.SyntaxTree, cancellationToken)
                && method.DeclaringSyntaxReferences.FirstOrDefault()?.SyntaxTree == use.SyntaxTree;
     }
 
@@ -398,15 +426,14 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        return TryGetParameterArgument(invocation, parameter, out var argument)
-               && IsSafeRoot(argument, model, path, depth + 1, cancellationToken);
-    }
+        if (!TryGetParameterArgument(invocation, parameter, out var argument))
+        {
+            return false;
+        }
 
-    private static bool IsLocalMethod(Accessibility accessibility)
-    {
-        return accessibility is Accessibility.Private
-            or Accessibility.Internal
-            or Accessibility.ProtectedAndInternal;
+        return SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(argument, cancellationToken).Symbol, parameter)
+            ? null
+            : IsSafeRoot(argument, model, path, depth + 1, cancellationToken);
     }
 
     private static bool TryGetParameterArgument(
@@ -467,7 +494,7 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol path,
         CancellationToken cancellationToken)
     {
-        var block = use.FirstAncestorOrSelf<BlockSyntax>();
+        var block = FunctionBlock(use);
         if (block is null)
         {
             return null;
@@ -632,6 +659,11 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
     {
         var writes = new List<ExpressionSyntax>();
 
+        if (HasForeignDeclaration(symbol, model, cancellationToken))
+        {
+            return writes;
+        }
+
         foreach (var reference in symbol.DeclaringSyntaxReferences)
         {
             var syntax = reference.GetSyntax(cancellationToken);
@@ -647,15 +679,51 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        var container = symbol.ContainingType?.DeclaringSyntaxReferences
-            .FirstOrDefault()?
-            .GetSyntax(cancellationToken);
-
-        if (container is not TypeDeclarationSyntax typeDeclaration)
+        foreach (var containerReference in symbol.ContainingType?.DeclaringSyntaxReferences
+                     ?? [])
         {
-            return writes;
+            if (ReferenceEquals(containerReference.SyntaxTree, model.SyntaxTree)
+                && containerReference.GetSyntax(cancellationToken) is TypeDeclarationSyntax typeDeclaration)
+            {
+                AddAssignments(typeDeclaration, symbol, model, writes, cancellationToken);
+            }
         }
 
+        return writes;
+    }
+
+    private static bool HasForeignDeclaration(ISymbol symbol, SemanticModel model, CancellationToken cancellationToken)
+    {
+        return symbol.DeclaringSyntaxReferences.Any(reference => !ReferenceEquals(reference.SyntaxTree, model.SyntaxTree))
+               || ForeignPartMentions(symbol.ContainingType, symbol.Name, model.SyntaxTree, cancellationToken);
+    }
+
+    private static bool ForeignPartMentions(
+        INamedTypeSymbol? type,
+        string name,
+        SyntaxTree currentTree,
+        CancellationToken cancellationToken)
+    {
+        foreach (var reference in type?.DeclaringSyntaxReferences ?? [])
+        {
+            if (!ReferenceEquals(reference.SyntaxTree, currentTree)
+                && reference.GetSyntax(cancellationToken).DescendantNodes().OfType<IdentifierNameSyntax>()
+                    .Any(identifier => string.Equals(identifier.Identifier.ValueText, name, StringComparison.Ordinal)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static void AddAssignments(
+        TypeDeclarationSyntax typeDeclaration,
+        ISymbol symbol,
+        SemanticModel model,
+        List<ExpressionSyntax> writes,
+        CancellationToken cancellationToken)
+    {
         foreach (var assignment in typeDeclaration.DescendantNodes().OfType<AssignmentExpressionSyntax>())
         {
             if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
@@ -666,8 +734,6 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
                 writes.Add(assignment.Right);
             }
         }
-
-        return writes;
     }
 
     private static bool IsSafeValue(

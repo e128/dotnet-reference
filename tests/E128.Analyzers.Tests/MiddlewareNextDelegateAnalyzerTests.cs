@@ -188,4 +188,31 @@ public sealed class MiddlewareNextDelegateAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheLambdaOnlyAssignsAPropertyOfTheContext()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MiddlewareNextDelegateAnalyzer>(
+            """
+            using System;
+            using System.Threading.Tasks;
+            using Microsoft.AspNetCore.Builder;
+            using Microsoft.AspNetCore.Http;
+
+            class C
+            {
+                void M(IApplicationBuilder app)
+                {
+                    app.Use(async (HttpContext context, {|#0:Func<Task>|} next) =>
+                    {
+                        context.TraceIdentifier = "x";
+                        await next();
+                    });
+                }
+            }
+            """,
+            Expected(),
+            Options);
+    }
 }
