@@ -305,6 +305,64 @@ public sealed class StaticReadonlyReflectionWriteAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheInitializedLocalIsReassignedToAMutableFieldBeforeUse()
+    {
+        return VerifyAsync("""
+                           using System.Reflection;
+
+                           class A
+                           {
+                               private static readonly int ReadOnlyValue = 1;
+                           }
+
+                           class B
+                           {
+                               private static int MutableValue = 1;
+                           }
+
+                           class C
+                           {
+                               static void Set()
+                               {
+                                   var field = typeof(A).GetField("ReadOnlyValue", BindingFlags.NonPublic | BindingFlags.Static);
+                                   field = typeof(B).GetField("MutableValue", BindingFlags.NonPublic | BindingFlags.Static);
+                                   field.SetValue(null, 2);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheInitializedLocalIsReassignedToAStaticReadonlyFieldBeforeUse()
+    {
+        return VerifyAsync("""
+                           using System.Reflection;
+
+                           class A
+                           {
+                               private static readonly int ReadOnlyValue = 1;
+                           }
+
+                           class B
+                           {
+                               private static int MutableValue = 1;
+                           }
+
+                           class C
+                           {
+                               static void Set()
+                               {
+                                   var field = typeof(B).GetField("MutableValue", BindingFlags.NonPublic | BindingFlags.Static);
+                                   field = typeof(A).GetField("ReadOnlyValue", BindingFlags.NonPublic | BindingFlags.Static);
+                                   {|E128254:field.SetValue(null, 2)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheAssignmentFollowsTheUse()
     {
         return VerifyAsync("""

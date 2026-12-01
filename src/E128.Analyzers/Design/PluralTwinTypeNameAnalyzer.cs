@@ -105,12 +105,13 @@ public sealed class PluralTwinTypeNameAnalyzer : DiagnosticAnalyzer
         string name,
         Dictionary<string, INamedTypeSymbol> byName)
     {
-        var singular = FindSingular(name, SSuffixLength, "s")
-                       ?? FindSingular(name, EsSuffixLength, "es");
+        return Lookup(FindSingular(name, SSuffixLength, "s"), byName)
+               ?? Lookup(FindSingular(name, EsSuffixLength, "es"), byName);
+    }
 
-        return singular is not null && byName.TryGetValue(singular, out var sibling)
-            ? sibling
-            : null;
+    private static INamedTypeSymbol? Lookup(string? singular, Dictionary<string, INamedTypeSymbol> byName)
+    {
+        return singular is not null && byName.TryGetValue(singular, out var sibling) ? sibling : null;
     }
 
     private static string? FindSingular(string name, int suffixLength, string suffix)

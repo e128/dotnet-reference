@@ -7,6 +7,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Editing;
+using Microsoft.CodeAnalysis.Simplification;
 
 namespace E128.Analyzers.Security;
 
@@ -26,8 +28,6 @@ public sealed class PathContainmentPrefixCodeFixProvider : E128CodeFixProviderBa
     private const string TrimMethodName = "TrimEndingDirectorySeparator";
 
     private const string SeparatorName = "DirectorySeparatorChar";
-
-    private const string QualifiedPathExpression = "global::System.IO.Path";
 
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [PathContainmentPrefixAnalyzer.DiagnosticId];
@@ -98,28 +98,33 @@ public sealed class PathContainmentPrefixCodeFixProvider : E128CodeFixProviderBa
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
+        var pathType = model?.Compilation.GetTypeByMetadataName(PathTypeName);
 
-        if (root is null || invocation.ArgumentList.Arguments.Count is 0)
+        if (root is null || pathType is null || invocation.ArgumentList.Arguments.Count is 0)
         {
             return document;
         }
+
+        var generator = SyntaxGenerator.GetGenerator(document);
 
         var argument = invocation.ArgumentList.Arguments[0];
         var expression = argument.Expression;
         var trimmed = SyntaxFactory.InvocationExpression(
             SyntaxFactory.MemberAccessExpression(
                 SyntaxKind.SimpleMemberAccessExpression,
-                SyntaxFactory.ParseExpression(QualifiedPathExpression),
+                (ExpressionSyntax)generator.TypeExpression(pathType),
                 SyntaxFactory.IdentifierName(TrimMethodName)),
             SyntaxFactory.ArgumentList(
                 SyntaxFactory.SingletonSeparatedList(
                     SyntaxFactory.Argument(expression.WithoutTrivia()))));
         var separator = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.ParseExpression(QualifiedPathExpression),
+            (ExpressionSyntax)generator.TypeExpression(pathType),
             SyntaxFactory.IdentifierName(SeparatorName));
         var combined = SyntaxFactory.BinaryExpression(SyntaxKind.AddExpression, trimmed, separator);
-        var newArgument = argument.WithExpression(combined.WithTriviaFrom(expression));
+        var newArgument = argument.WithExpression(
+            combined.WithTriviaFrom(expression).WithAdditionalAnnotations(Simplifier.Annotation));
         var newInvocation = invocation.WithArgumentList(
             invocation.ArgumentList.WithArguments(
                 invocation.ArgumentList.Arguments.Replace(argument, newArgument)));

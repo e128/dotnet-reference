@@ -428,4 +428,24 @@ public sealed class ReadonlyFieldLoopHoistAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenALoopAssignsTheFieldThroughThis()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ReadonlyFieldLoopHoistAnalyzer>("""
+            class C
+            {
+                private readonly int[] _items = new int[10];
+
+                C(int count)
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        this._items = new int[_items.Length * 2];
+                    }
+                }
+            }
+            """);
+    }
 }

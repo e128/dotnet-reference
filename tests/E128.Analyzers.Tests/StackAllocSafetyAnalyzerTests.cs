@@ -249,6 +249,98 @@ public sealed class StackAllocSafetyAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenAFixedBufferStructExceedsTheCap()
+    {
+        return VerifyAsync(
+            """
+            using System;
+            unsafe struct Buf
+            {
+                public fixed byte Data[256];
+            }
+            class C
+            {
+                void M()
+                {
+                    Span<Buf> buffer = {|E128109:stackalloc Buf[16]|};
+                }
+            }
+            """,
+            allowUnsafe: true);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAnInlineArrayElementSizeIsUnknown()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Runtime.CompilerServices;
+                           [InlineArray(8)]
+                           struct Eight
+                           {
+                               public int Element;
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   Span<Eight> buffer = {|E128109:stackalloc Eight[200]|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAStructHasAnExplicitLayoutSize()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Runtime.InteropServices;
+                           [StructLayout(LayoutKind.Sequential, Size = 64)]
+                           struct Padded
+                           {
+                               public int Value;
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   Span<Padded> buffer = {|E128109:stackalloc Padded[100]|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenANestedStructAlignsToItsFieldsAndNotItsSize()
+    {
+        return VerifyAsync("""
+                           using System;
+                           struct Pair
+                           {
+                               public int A;
+                               public int B;
+                           }
+                           struct Record
+                           {
+                               public byte Tag;
+                               public Pair Item;
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   Span<Record> buffer = stackalloc Record[80];
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenAnEnumElementExceedsTheCap()
     {
         return VerifyAsync("""
@@ -298,5 +390,30 @@ public sealed class StackAllocSafetyAnalyzerTests
             }
             """,
             allowUnsafe: true);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheStackAllocSitsInTheUnguardedBranch()
+    {
+        return VerifyAsync("""
+                           using System;
+                           class C
+                           {
+                               void M(int length)
+                               {
+                                   if (length < 128)
+                                   {
+                                       return;
+                                   }
+                                   else
+                                   {
+                                       Span<byte> buffer = {|E128109:stackalloc byte[length]|};
+                                   }
+
+                                   Span<byte> other = length < 256 ? new byte[length] : {|E128109:stackalloc byte[length]|};
+                               }
+                           }
+                           """);
     }
 }

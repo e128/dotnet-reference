@@ -48,6 +48,8 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
         {
             var optionsBuilder = start.Compilation.GetTypeByMetadataName(OptionsBuilderMetadataName);
             var configureExtensions = start.Compilation.GetTypeByMetadataName(ConfigureExtensionsMetadataName);
+            var binderOptions = start.Compilation.GetTypeByMetadataName("Microsoft.Extensions.Configuration.BinderOptions");
+            var action = start.Compilation.GetTypeByMetadataName("System.Action`1");
 
             if (optionsBuilder is null && configureExtensions is null)
             {
@@ -57,7 +59,7 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
             var reported = new ConcurrentDictionary<ISymbol, bool>(SymbolEqualityComparer.Default);
 
             start.RegisterOperationAction(
-                operation => Analyze(operation, optionsBuilder, configureExtensions, reported),
+                operation => Analyze(operation, optionsBuilder, configureExtensions, binderOptions, action, reported),
                 OperationKind.Invocation);
         });
     }
@@ -66,22 +68,23 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
         OperationAnalysisContext context,
         INamedTypeSymbol? optionsBuilder,
         INamedTypeSymbol? configureExtensions,
+        INamedTypeSymbol? binderOptions,
+        INamedTypeSymbol? action,
         ConcurrentDictionary<ISymbol, bool> reported)
     {
         var invocation = (IInvocationOperation)context.Operation;
         var optionsType = ResolveOptionsType(invocation, optionsBuilder, configureExtensions);
 
-        if (optionsType is null || !reported.TryAdd(optionsType, true))
+        if (optionsType is null
+            || HasBinderOptionsAction(invocation, binderOptions, action)
+            || !reported.TryAdd(optionsType, true))
         {
             return;
         }
 
         foreach (var property in optionsType.GetMembers().OfType<IPropertySymbol>())
         {
-            if (property.IsStatic
-                || property.IsIndexer
-                || property.SetMethod is not { } setter
-                || setter.DeclaredAccessibility is Accessibility.Public)
+            if (!IsHiddenFromBinder(property))
             {
                 continue;
             }
@@ -95,6 +98,49 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
 
             context.ReportDiagnostic(Diagnostic.Create(Rule, location, property.Name, optionsType.Name));
         }
+    }
+
+    private static bool IsHiddenFromBinder(IPropertySymbol property)
+    {
+        return !property.IsStatic
+               && !property.IsIndexer
+               && property.SetMethod is { } setter
+               && (setter.DeclaredAccessibility is not Accessibility.Public
+                   || property.GetMethod is { DeclaredAccessibility: not Accessibility.Public });
+    }
+
+    private static bool HasBinderOptionsAction(
+        IInvocationOperation invocation,
+        INamedTypeSymbol? binderOptions,
+        INamedTypeSymbol? action)
+    {
+        return binderOptions is not null
+               && action is not null
+               && invocation.Arguments.Any(argument =>
+                   !argument.IsImplicit
+                   && argument.Parameter?.Type is INamedTypeSymbol { TypeArguments.Length: 1 } type
+                   && SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, action)
+                   && SymbolEqualityComparer.Default.Equals(type.TypeArguments[0], binderOptions)
+                   && MayBindNonPublic(argument.Value));
+    }
+
+    private static bool MayBindNonPublic(IOperation value)
+    {
+        var operation = value;
+        while (operation is IConversionOperation conversion)
+        {
+            operation = conversion.Operand;
+        }
+
+        if (operation is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda })
+        {
+            return true;
+        }
+
+        return lambda.Body.Descendants().OfType<ISimpleAssignmentOperation>().Any(static assignment =>
+            assignment.Target is IPropertyReferenceOperation reference
+            && string.Equals(reference.Property.Name, "BindNonPublicProperties", StringComparison.Ordinal)
+            && assignment.Value.ConstantValue is not { HasValue: true, Value: false });
     }
 
     private static INamedTypeSymbol? ResolveOptionsType(

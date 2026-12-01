@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -97,7 +99,7 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        Report(context, creation.Arguments, options, timeSpan, nonBacktracking);
+        Report(context, creation.Arguments, regex, options, timeSpan, nonBacktracking);
     }
 
     private static void AnalyzeInvocation(
@@ -108,18 +110,20 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? timeSpan,
         int nonBacktracking)
     {
-        if (!SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingType, regex)
+        if (!invocation.TargetMethod.IsStatic
+            || !SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingType, regex)
             || !IsStaticPatternMethod(invocation.TargetMethod.Name))
         {
             return;
         }
 
-        Report(context, invocation.Arguments, options, timeSpan, nonBacktracking);
+        Report(context, invocation.Arguments, regex, options, timeSpan, nonBacktracking);
     }
 
     private static void Report(
         OperationAnalysisContext context,
         ImmutableArray<IArgumentOperation> arguments,
+        INamedTypeSymbol regex,
         INamedTypeSymbol? options,
         INamedTypeSymbol? timeSpan,
         int nonBacktracking)
@@ -127,7 +131,7 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         var pattern = FindArgument(arguments, PatternParameterName);
 
         if (pattern is null
-            || IsConstant(pattern)
+            || IsSafePattern(pattern.Value, context, regex)
             || HasTimeSpan(arguments, timeSpan)
             || HasNonBacktracking(arguments, options, nonBacktracking))
         {
@@ -142,7 +146,11 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         return string.Equals(name, "Match", StringComparison.Ordinal)
                || string.Equals(name, "IsMatch", StringComparison.Ordinal)
                || string.Equals(name, "Replace", StringComparison.Ordinal)
-               || string.Equals(name, "Split", StringComparison.Ordinal);
+               || string.Equals(name, "Split", StringComparison.Ordinal)
+               || string.Equals(name, "Matches", StringComparison.Ordinal)
+               || string.Equals(name, "Count", StringComparison.Ordinal)
+               || string.Equals(name, "EnumerateMatches", StringComparison.Ordinal)
+               || string.Equals(name, "EnumerateSplits", StringComparison.Ordinal);
     }
 
     private static IArgumentOperation? FindArgument(
@@ -161,9 +169,60 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         return null;
     }
 
-    private static bool IsConstant(IArgumentOperation argument)
+    private static bool IsSafePattern(IOperation value, OperationAnalysisContext context, INamedTypeSymbol regex)
     {
-        return argument.Value.ConstantValue.HasValue && argument.Value.ConstantValue.Value is string;
+        return (value.ConstantValue.HasValue && value.ConstantValue.Value is string)
+               || IsEscape(value, regex)
+               || IsEscapedInterpolation(value, regex)
+               || IsStaticReadonlyLiteral(value, context);
+    }
+
+    private static bool IsEscapedInterpolation(IOperation value, INamedTypeSymbol regex)
+    {
+        if (value is not IInterpolatedStringOperation interpolated)
+        {
+            return false;
+        }
+
+        foreach (var part in interpolated.Parts)
+        {
+            if (part is IInterpolationOperation interpolation && !IsEscape(interpolation.Expression, regex))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsStaticReadonlyLiteral(IOperation value, OperationAnalysisContext context)
+    {
+        if (value is not IFieldReferenceOperation { Field: { IsStatic: true, IsReadOnly: true } field }
+            || field.ContainingType.StaticConstructors.Any(static constructor => !constructor.IsImplicitlyDeclared))
+        {
+            return false;
+        }
+
+        foreach (var reference in field.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax(context.CancellationToken) is VariableDeclaratorSyntax
+                {
+                    Initializer.Value: LiteralExpressionSyntax { Token.Value: string },
+                })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsEscape(IOperation value, INamedTypeSymbol regex)
+    {
+        return value is IInvocationOperation invocation
+               && invocation.TargetMethod.IsStatic
+               && string.Equals(invocation.TargetMethod.Name, "Escape", StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingType, regex);
     }
 
     private static bool HasTimeSpan(
@@ -178,13 +237,28 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         foreach (var argument in arguments)
         {
             if (argument.Parameter is { } parameter
-                && SymbolEqualityComparer.Default.Equals(parameter.Type, timeSpan))
+                && SymbolEqualityComparer.Default.Equals(parameter.Type, timeSpan)
+                && !IsInfiniteTimeout(argument.Value))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static bool IsInfiniteTimeout(IOperation value)
+    {
+        if (value is not IFieldReferenceOperation { Field: { IsStatic: true } field })
+        {
+            return false;
+        }
+
+        var containingType = field.ContainingType.ToDisplayString();
+        return (string.Equals(containingType, RegexMetadataName, StringComparison.Ordinal)
+                && string.Equals(field.Name, "InfiniteMatchTimeout", StringComparison.Ordinal))
+               || (string.Equals(containingType, "System.Threading.Timeout", StringComparison.Ordinal)
+                   && string.Equals(field.Name, "InfiniteTimeSpan", StringComparison.Ordinal));
     }
 
     private static bool HasNonBacktracking(

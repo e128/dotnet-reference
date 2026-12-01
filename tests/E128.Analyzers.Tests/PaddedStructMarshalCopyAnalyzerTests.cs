@@ -84,6 +84,58 @@ public sealed class PaddedStructMarshalCopyAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAnAutoPropertyBackingFieldFillsTheLayout()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PaddedStructMarshalCopyAnalyzer>("""
+                           using System;
+                           using System.Runtime.InteropServices;
+
+                           [StructLayout(LayoutKind.Explicit)]
+                           struct Header
+                           {
+                               [field: FieldOffset(0)] public int Id { get; set; }
+                               [FieldOffset(4)] public int Length;
+                           }
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Span<Header> span = default;
+                                   var bytes = MemoryMarshal.AsBytes(span);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAnAutoPropertyBackingFieldLeavesAGap()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PaddedStructMarshalCopyAnalyzer>("""
+                           using System;
+                           using System.Runtime.InteropServices;
+
+                           [StructLayout(LayoutKind.Explicit)]
+                           struct Header
+                           {
+                               [field: FieldOffset(0)] public int Id { get; set; }
+                               [FieldOffset(8)] public int Length;
+                           }
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Span<Header> span = default;
+                                   var bytes = [|MemoryMarshal.AsBytes(span)|];
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheStructHasNoExplicitLayout()
     {
         return AnalyzerTestRunner.VerifyAsync<PaddedStructMarshalCopyAnalyzer>("""

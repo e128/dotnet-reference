@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -11,8 +12,8 @@ namespace E128.Analyzers.Reliability;
 /// <summary>
 ///     E128033: Detects Options classes passed to <c lang="csharp">.Bind(config.GetSection(...))</c>
 ///     that have <c lang="csharp">init</c>-only property accessors instead of <c lang="csharp">set</c>.
-///     The Microsoft.Extensions.Configuration binder requires mutable <c lang="csharp">set</c> properties
-///     to populate options from appsettings — <c lang="csharp">init</c> breaks silently at runtime.
+///     The rule enforces a convention: options types bound from configuration keep mutable
+///     <c lang="csharp">set</c> properties.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
@@ -22,13 +23,13 @@ public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Options type bound from configuration has init-only property",
-        "Property '{0}' on bind-target '{1}' uses 'init' — the config binder requires 'set'",
+        "Property '{0}' on bind-target '{1}' uses 'init'. Options types bound from configuration use 'set' by convention.",
         "E128-Reliability",
         DiagnosticSeverity.Warning,
         true,
-        "Options classes bound via .Bind(config.GetSection(...)) must use 'set' accessors. " +
-        "The Microsoft.Extensions.Configuration binder cannot populate 'init'-only properties, " +
-        "causing silent runtime failures with no compile-time error.");
+        "Options classes bound via .Bind(config.GetSection(...)) use 'set' accessors by convention. " +
+        "A mutable options type lets post-configure code, tests, and reload handlers assign properties " +
+        "after construction. This rule reports the convention. It does not report a binder failure.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
@@ -54,14 +55,17 @@ public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        var reported = new ConcurrentDictionary<ISymbol, bool>(SymbolEqualityComparer.Default);
+
         context.RegisterSyntaxNodeAction(
-            ctx => AnalyzeInvocation(ctx, optionsBuilderType),
+            ctx => AnalyzeInvocation(ctx, optionsBuilderType, reported),
             SyntaxKind.InvocationExpression);
     }
 
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol optionsBuilderType)
+        INamedTypeSymbol optionsBuilderType,
+        ConcurrentDictionary<ISymbol, bool> reported)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
@@ -80,6 +84,11 @@ public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
             || !receiverType.IsGenericType
             || receiverType.TypeArguments.Length is not 1
             || receiverType.TypeArguments[0] is not INamedTypeSymbol targetType)
+        {
+            return;
+        }
+
+        if (!reported.TryAdd(targetType, true))
         {
             return;
         }
@@ -108,10 +117,25 @@ public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
         return invocation.Expression switch
         {
             MemberAccessExpressionSyntax memberAccess => memberAccess.Expression,
-            MemberBindingExpressionSyntax when invocation.Parent is ConditionalAccessExpressionSyntax conditional
-                => conditional.Expression,
+            MemberBindingExpressionSyntax => ConditionalReceiver(invocation),
             _ => null
         };
+    }
+
+    private static ExpressionSyntax? ConditionalReceiver(InvocationExpressionSyntax invocation)
+    {
+        SyntaxNode current = invocation;
+
+        while (current.Parent is MemberAccessExpressionSyntax member && ReferenceEquals(member.Expression, current)
+               || current.Parent is InvocationExpressionSyntax call && ReferenceEquals(call.Expression, current))
+        {
+            current = current.Parent;
+        }
+
+        return current.Parent is ConditionalAccessExpressionSyntax conditional
+               && ReferenceEquals(conditional.WhenNotNull, current)
+            ? conditional.Expression
+            : null;
     }
 
     private static void ReportInitProperties(SyntaxNodeAnalysisContext context, INamedTypeSymbol type)

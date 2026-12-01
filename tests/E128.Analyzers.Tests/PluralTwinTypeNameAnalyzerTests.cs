@@ -44,4 +44,20 @@ public sealed class PluralTwinTypeNameAnalyzerTests
                            }
                            """);
     }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("Box", "Boxes")]
+    [InlineData("Process", "Processes")]
+    [InlineData("Address", "Addresses")]
+    public Task Reports_WhenTheNameIsAnEsPluralOfASibling(string singular, string plural)
+    {
+        return AnalyzerTestRunner.VerifyAsync<PluralTwinTypeNameAnalyzer>($$"""
+                           namespace N
+                           {
+                               public sealed class {{singular}} { }
+                               public sealed class [|{{plural}}|] { }
+                           }
+                           """);
+    }
 }

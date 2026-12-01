@@ -145,4 +145,24 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ContainsKey_ThenMemberWriteThroughIndexer_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConcurrentDictionaryDoubleLookupAnalyzer>("""
+            using System.Collections.Concurrent;
+            class Box { public int Value; }
+            class C
+            {
+                void M(ConcurrentDictionary<string, Box> map, string key)
+                {
+                    if ({|E128208:map.ContainsKey(key)|})
+                    {
+                        map[key].Value = 1;
+                    }
+                }
+            }
+            """);
+    }
 }

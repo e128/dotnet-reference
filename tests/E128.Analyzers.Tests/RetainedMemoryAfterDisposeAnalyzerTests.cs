@@ -172,4 +172,179 @@ public sealed class RetainedMemoryAfterDisposeAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenOneLaterWriteFollowsTwoOwnerAssignments()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run(bool flag)
+                               {
+                                   Memory<byte> retained;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                       if (flag)
+                                       {
+                                           retained = owner.Memory.Slice(2);
+                                       }
+                                   }
+
+                                   retained = new byte[4];
+                                   Consume(retained);
+                               }
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalIsCopiedInsideTheUsing()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Memory<byte> retained;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                       retained = retained.ToArray();
+                                   }
+
+                                   Consume(retained);
+                               }
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyAConditionalWriteInsideTheUsingFollowsTheOwnerAssignment()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run(bool flag)
+                               {
+                                   Memory<byte> retained;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                       if (flag)
+                                       {
+                                           retained = default;
+                                       }
+                                   }
+
+                                   Consume([|retained|]);
+                               }
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalIsFilledByAnOutArgumentAfterTheUsing()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Memory<byte> retained;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                   }
+
+                                   Fill(out retained);
+                                   Consume(retained);
+                               }
+
+                               void Fill(out Memory<byte> memory) { memory = default; }
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalIsDeconstructedAfterTheUsing()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Memory<byte> retained;
+                                   int count;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                   }
+
+                                   (retained, count) = Get();
+                                   Consume(retained);
+                               }
+
+                               (Memory<byte>, int) Get() => default;
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheLocalIsReassignedFromAnotherAliasOfTheOwner()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RetainedMemoryAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.Buffers;
+
+                           class C
+                           {
+                               void Run()
+                               {
+                                   Memory<byte> retained;
+                                   using (var owner = MemoryPool<byte>.Shared.Rent(8))
+                                   {
+                                       retained = owner.Memory;
+                                       var alias = owner.Memory.Slice(1);
+                                       retained = alias;
+                                   }
+
+                                   Consume([|retained|]);
+                               }
+
+                               void Consume(Memory<byte> memory) { }
+                           }
+                           """);
+    }
 }

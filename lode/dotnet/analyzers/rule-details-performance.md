@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-01T19:12:55Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -227,7 +227,8 @@ when all three values are a `float` or `double` array, `Span<T>`, or
 
 The bound must be the length of one of the two sources. The fix passes that
 source first. `TensorPrimitives` requires equal source lengths and a destination
-at least as long as the first source. A bound on the destination stays silent.
+at least as long as the first source. The fix slices the second source to the length of the first source.
+It applies only when all three values are arrays, because two spans can overlap partially and `TensorPrimitives` then gives undefined results. A span operand keeps the report and offers no fix. A bound on the destination stays silent.
 
 The rule reuses `IndexedForLoop.TryMatch` and the shared `SpanElementType`
 helper. It keeps the element-type gate of E128135, so it reports only when the

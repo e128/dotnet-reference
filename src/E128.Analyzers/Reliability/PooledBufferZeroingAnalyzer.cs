@@ -65,14 +65,14 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
             _ = MetadataTypes.TryRegisterForTypes(
                 compilationContext,
                 ArrayPoolMetadataName,
-                (nodeContext, poolTypes) => AnalyzeInvocation(nodeContext, poolTypes[0], cryptoType),
+                (nodeContext, poolTypes) => AnalyzeInvocation(nodeContext, poolTypes, cryptoType),
                 SyntaxKind.InvocationExpression);
         });
     }
 
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol poolType,
+        ImmutableArray<INamedTypeSymbol> poolTypes,
         INamedTypeSymbol? cryptoType)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
@@ -90,7 +90,7 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
         }
 
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
-            || !TypeSymbols.MatchesOriginalDefinition(method.ContainingType, poolType))
+            || !MetadataTypes.ContainsOriginalDefinition(poolTypes, method.ContainingType))
         {
             return;
         }

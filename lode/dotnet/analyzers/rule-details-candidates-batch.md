@@ -1,5 +1,5 @@
 # Rule Details: Candidates Batch
-*Updated: 2026-11-29T15:15:28Z*
+*Updated: 2026-12-01T19:12:55Z*
 
 The 2026-11-27 batch ships eight rules from the analyzer candidate register and
 closes one detection gap in E128033. The package README carries the rule text.
@@ -29,8 +29,10 @@ It scans the invocation syntax for two shapes:
 - a member access named `FullName` whose symbol is a `FileSystemInfo` property.
 - an invocation of `Path.GetFullPath`.
 
-It reports each hit. The fix changes `.FullName` to `.Name`. The
-`Path.GetFullPath` form has no fix.
+It also reports a `FileSystemInfo` passed directly or in an interpolation hole. It skips a hit
+under `Path.GetFileName`, `Path.GetFileNameWithoutExtension`, `Path.GetRelativePath`, or
+`Path.GetExtension`. The fix changes `.FullName` to `.Name` only when the access is a direct
+logger argument, because a staged local can feed other code. The `Path.GetFullPath` form has no fix.
 
 An exception message is exempt. A file name is exempt. A test compilation is
 skipped through `XunitTestHelper.IsTestCompilation`.
@@ -45,15 +47,18 @@ three registration forms:
 - `AddOptions<T>().BindConfiguration(...)`
 - `services.Configure<T>(...)`
 
-It reports each non-public property with a setter on the options type. It
+It reports each property with a setter on the options type whose setter or getter is not public.
+It stays silent when the registration passes an `Action<BinderOptions>` that sets
+`BindNonPublicProperties`. It
 reports one diagnostic per options type, so several registrations do not
 duplicate. No fix, because a private property can become public by intent only.
 
 ## E128258: Service Lookup Without A Key
 
-The rule recognizes `Enumerable.First` and `Enumerable.Single`. The receiver
-must be a `GetServices<T>()` call on
-`ServiceProviderServiceExtensions`. It reports the throwing call and names the
+The rule recognizes `Enumerable.First` and `Enumerable.Single`, as an instance call or as a static
+call. The receiver must be a `GetServices<T>()` call on `ServiceProviderServiceExtensions` or a
+`GetKeyedServices<T>(key)` call on `ServiceProviderKeyedServiceExtensions`, directly or through
+`Where`. It reports the throwing call and names the
 `OrDefault` replacement. `FirstOrDefault` and `SingleOrDefault` stay silent.
 No fix.
 
@@ -73,7 +78,8 @@ expression.
 It finds a local declared before the using and assigned inside it from
 `owner.Memory` or `owner.Memory.Slice(...)`. It reports the first read of that
 local after the using statement ends. A read inside the using scope stays
-silent. A non-owner disposable stays silent. No fix.
+silent. A later unconditional assignment of a fresh value (`.ToArray()`, `default`, a literal, or a
+creation expression) removes the local. An `out` argument or a deconstruction counts as a write. A non-owner disposable stays silent. No fix.
 
 The narrow form misses an alias stored in a field.
 
@@ -97,7 +103,8 @@ parameter when the containing type is outside the allowlist. The allowlist
 holds four shapes:
 
 - a type that derives from `ComponentBase`
-- a type that implements `IMiddleware`, `IHostedService`, or an MVC filter
+- a type that implements `IMiddleware`, `IHostedService`, `IAuthorizationHandler`, an MVC filter, or a
+  Razor Pages filter
 - a type with `Invoke` or `InvokeAsync` that takes an `HttpContext`
 - any type when the accessor type is absent from the compilation
 
@@ -118,8 +125,8 @@ silent in seven cases:
 - a local root was declared or assigned earlier with a separator append
 - a `+=` assignment guarded by a separator test appends one
 - a guarded conditional selects the bare root or the appended root
-- a parameter of a private, internal, or local method receives a safe root at
-  every caller in the same syntax tree
+- a parameter of a private method receives a safe root at every caller in the same syntax tree.
+  The caller check stops when another part of the type, in another tree, mentions the method name
 - the receiver is not a resolved path
 
 The guarded conditional accepts `Path.EndsInDirectorySeparator(root)` or
@@ -137,6 +144,10 @@ type of the method. The real `Bind` is an extension method, so the check
 returned null and the rule never fired on the canonical call. The fix resolves
 the receiver type instead. It also accepts `BindConfiguration`. Two tests use a
 fake extension class in `Microsoft.Extensions.DependencyInjection`.
+
+## E128033 Message
+
+The E128033 message states a convention: options types bound from configuration use `set` accessors. It makes no claim that the binder fails on `init` accessors. Detection and severity stay unchanged.
 
 ## Related
 

@@ -16,6 +16,7 @@ public sealed class OptionsPropertyAccessibilityAnalyzerTests
                 IConfigurationSection GetSection(string key);
             }
             public interface IConfigurationSection : IConfiguration { }
+            public sealed class BinderOptions { public bool BindNonPublicProperties { get; set; } public bool ErrorOnUnknownConfiguration { get; set; } }
         }
 
         namespace Microsoft.Extensions.Options
@@ -34,6 +35,14 @@ public sealed class OptionsPropertyAccessibilityAnalyzerTests
                     return builder;
                 }
 
+                public static Microsoft.Extensions.Options.OptionsBuilder<T> Bind<T>(
+                    this Microsoft.Extensions.Options.OptionsBuilder<T> builder,
+                    Microsoft.Extensions.Configuration.IConfiguration config,
+                    System.Action<Microsoft.Extensions.Configuration.BinderOptions> configureBinder) where T : class
+                {
+                    return builder;
+                }
+
                 public static Microsoft.Extensions.Options.OptionsBuilder<T> BindConfiguration<T>(
                     this Microsoft.Extensions.Options.OptionsBuilder<T> builder,
                     string section) where T : class
@@ -45,6 +54,11 @@ public sealed class OptionsPropertyAccessibilityAnalyzerTests
             public static class OptionsConfigurationServiceCollectionExtensions
             {
                 public static void Configure<T>(object services) where T : class { }
+
+                public static void Configure<T>(
+                    object services,
+                    Microsoft.Extensions.Configuration.IConfiguration config,
+                    System.Action<Microsoft.Extensions.Configuration.BinderOptions> configureBinder) where T : class { }
             }
         }
 
@@ -178,6 +192,69 @@ public sealed class OptionsPropertyAccessibilityAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenBindPassesABinderOptionsAction()
+    {
+        return AnalyzerTestRunner.VerifyAsync<OptionsPropertyAccessibilityAnalyzer>(Stubs + """
+            class Setup
+            {
+                void Configure(Microsoft.Extensions.Configuration.IConfiguration config)
+                {
+                    new Microsoft.Extensions.Options.OptionsBuilder<MyOptions>()
+                        .Bind(config.GetSection("My"), binder => binder.BindNonPublicProperties = true);
+                }
+            }
+
+            public class MyOptions
+            {
+                internal string Secret { get; set; } = string.Empty;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenConfigurePassesABinderOptionsAction()
+    {
+        return AnalyzerTestRunner.VerifyAsync<OptionsPropertyAccessibilityAnalyzer>(Stubs + """
+            class Setup
+            {
+                void Configure(object services, Microsoft.Extensions.Configuration.IConfiguration config)
+                {
+                    Microsoft.Extensions.DependencyInjection.OptionsConfigurationServiceCollectionExtensions
+                        .Configure<MyOptions>(services, config, binder => binder.BindNonPublicProperties = true);
+                }
+            }
+
+            public class MyOptions
+            {
+                internal string Secret { get; set; } = string.Empty;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenThePublicPropertyHasAPrivateGetter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<OptionsPropertyAccessibilityAnalyzer>(Stubs + """
+            class Setup
+            {
+                void Configure(Microsoft.Extensions.Configuration.IConfiguration config)
+                {
+                    new Microsoft.Extensions.Options.OptionsBuilder<MyOptions>()
+                        .Bind(config.GetSection("My"));
+                }
+            }
+
+            public class MyOptions
+            {
+                public string {|E128257:Name|} { private get; set; } = string.Empty;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheTypeIsNotBound()
     {
         return AnalyzerTestRunner.VerifyAsync<OptionsPropertyAccessibilityAnalyzer>("""
@@ -194,5 +271,26 @@ public sealed class OptionsPropertyAccessibilityAnalyzerTests
                                }
                            }
                            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheBinderOptionsActionDoesNotEnableNonPublicBinding()
+    {
+        return AnalyzerTestRunner.VerifyAsync<OptionsPropertyAccessibilityAnalyzer>(Stubs + """
+            class Setup
+            {
+                void Configure(Microsoft.Extensions.Configuration.IConfiguration config)
+                {
+                    new Microsoft.Extensions.Options.OptionsBuilder<MyOptions>()
+                        .Bind(config.GetSection("My"), binder => binder.ErrorOnUnknownConfiguration = true);
+                }
+            }
+
+            public class MyOptions
+            {
+                public string {|E128257:Name|} { get; private set; } = string.Empty;
+            }
+            """);
     }
 }

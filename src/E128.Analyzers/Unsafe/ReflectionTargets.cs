@@ -12,9 +12,21 @@ namespace E128.Analyzers.Unsafe;
 /// </summary>
 internal static class ReflectionTargets
 {
+    private const int MaxLocalHops = 8;
+
     internal static bool TryGet(
         ExpressionSyntax? receiver,
         SemanticModel model,
+        CancellationToken cancellationToken,
+        out ITypeSymbol? target)
+    {
+        return TryGet(receiver, model, 0, cancellationToken, out target);
+    }
+
+    private static bool TryGet(
+        ExpressionSyntax? receiver,
+        SemanticModel model,
+        int hops,
         CancellationToken cancellationToken,
         out ITypeSymbol? target)
     {
@@ -36,11 +48,11 @@ internal static class ReflectionTargets
                 ArgumentList.Arguments.Count: 0,
             }:
                 target = model.GetTypeInfo(instance, cancellationToken).Type;
-                break;
+                return target is not null && IsKnowableRuntimeType(target);
 
             case IdentifierNameSyntax identifier
                 when model.GetSymbolInfo(identifier, cancellationToken).Symbol is ILocalSymbol local:
-                return TryGetFromLocal(local, model, cancellationToken, out target);
+                return TryGetFromLocal(local, model, hops, cancellationToken, out target);
 
             default:
                 return false;
@@ -49,13 +61,25 @@ internal static class ReflectionTargets
         return target is not null;
     }
 
+    private static bool IsKnowableRuntimeType(ITypeSymbol type)
+    {
+        return type.SpecialType is not SpecialType.System_Object
+               && type.TypeKind is not (TypeKind.Interface or TypeKind.TypeParameter or TypeKind.Dynamic);
+    }
+
     private static bool TryGetFromLocal(
         ILocalSymbol local,
         SemanticModel model,
+        int hops,
         CancellationToken cancellationToken,
         out ITypeSymbol? target)
     {
         target = null;
+
+        if (hops >= MaxLocalHops)
+        {
+            return false;
+        }
 
         var declarator = local.DeclaringSyntaxReferences
             .Select(reference => reference.GetSyntax(cancellationToken))
@@ -63,6 +87,6 @@ internal static class ReflectionTargets
             .FirstOrDefault();
 
         return declarator?.Initializer?.Value is { } initializer
-               && TryGet(initializer, model, cancellationToken, out target);
+               && TryGet(initializer, model, hops + 1, cancellationToken, out target);
     }
 }
