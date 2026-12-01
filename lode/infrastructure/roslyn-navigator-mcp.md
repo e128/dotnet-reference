@@ -1,5 +1,5 @@
 # Roslyn Navigator MCP
-*Updated: 2026-11-13T12:54:09Z*
+*Updated: 2026-12-01T12:46:25Z*
 
 The `cwm-roslyn-navigator` .NET tool serves a Model Context Protocol server.
 It loads the solution with Roslyn and answers structural questions about the
@@ -85,14 +85,37 @@ project server with `enableAllProjectMcpServers` in
 
 ## Tools
 
-The server exposes tools for project graph reads, symbol lookup, caller and
-reference search, type hierarchy, public API, dead code, circular
-dependencies, diagnostics, anti-pattern detection, and a heuristic test
-coverage map. Read `get_project_graph` first. It confirms that the workspace
-loaded the expected solution.
+The server exposes read-only tools. They cover project graph reads, symbol
+lookup, caller and reference search, type hierarchy, public API, symbol source,
+file outline, dead code, circular dependencies, diagnostics, NuGet packages,
+endpoint maps, dependency injection registrations, anti-pattern detection, and a
+heuristic test coverage map. They also resolve stack traces, analyze change
+impact, preview renames, report the symbol at a file position, report workspace
+health, and report token savings. Read `get_project_graph` first. It confirms
+that the workspace loaded the expected solution.
 
-The server returns `TotalFound` when a result set is capped. Re-query with a
-higher `maxResults` when the count exceeds the returned rows.
+`find_symbol` matches an exact name by default. Set `match` to `prefix`,
+`camelhump`, or `substring` for a partial name. Every symbol tool accepts a
+`SymbolId` as well as a bare, type-qualified, or fully qualified name.
+
+The server returns `TotalFound` and `Truncated` when a result set is capped.
+Re-query with a higher `maxResults`, or follow `NextOffset`, when more rows
+follow. A response over 30,000 characters switches to a compact form unless
+`format` overrides it.
+
+## Load Cache
+
+The server caches each load under `~/Library/Caches/cwm-roslyn-navigator` on
+macOS. A later start restores that cache and confirms it with MSBuild in the
+background. The cache is used only when the solution, project files, shared
+build files, and restore inputs still match. Delete the directory to clear it,
+or pass `--no-load-cache` to skip it.
+
+## Multiple Solutions
+
+The `--solution` argument is repeatable, and `--all-solutions` loads every
+solution under a directory. A shared project loads once across solutions. This
+repository has one solution, so it does not need either flag.
 
 ## Verification
 

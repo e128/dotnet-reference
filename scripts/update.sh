@@ -31,12 +31,45 @@ if [[ "$APPLY" == true ]]; then
     fi
     backup="$(mktemp "${TMPDIR:-/tmp}/dp-backup.XXXXXX")"
     cp "$PROPS" "$backup"
+    # The base analyzer build pins the lowest Roslyn band the package supports.
+    # dotnet-outdated raises that band to the current pin and breaks the split.
+    # Capture the base-band pins, then restore them after the upgrade.
+    base_band=()
+    while IFS= read -r line; do
+        if [[ "$line" == *"!="* ]]; then
+            continue
+        fi
+        pkg=$(printf '%s\n' "$line" | rg -o 'Include="[^"]+"' | head -1 || true)
+        ver=$(printf '%s\n' "$line" | rg -o 'Version="[^"]+"' | head -1 || true)
+        pkg="${pkg#Include=\"}"; pkg="${pkg%\"}"
+        ver="${ver#Version=\"}"; ver="${ver%\"}"
+        if [[ -n "$pkg" && -n "$ver" ]]; then
+            base_band+=("$pkg=$ver")
+        fi
+    done < <(rg 'E128\.Analyzers' "$PROPS" || true)
     info "Updating outdated NuGet packages (version lock: major)..."
     if ! dotnet outdated "$SOLUTION" --upgrade --version-lock Major 2>&1; then
         cp "$backup" "$PROPS"
         rm -f "$backup"
         err "Package update failed. Reverted $PROPS."
         exit 1
+    fi
+    if [[ ${#base_band[@]} -gt 0 ]]; then
+        pin_table=$(printf '%s;' "${base_band[@]}")
+        pin_table="${pin_table%;}"
+        tmp_props=$(mktemp)
+        awk -v pins="$pin_table" '
+            BEGIN { n = split(pins, a, ";"); for (i = 1; i <= n; i++) { split(a[i], kv, "="); map[kv[1]] = kv[2] } }
+            $0 ~ /E128\.Analyzers/ && $0 !~ /!=/ {
+                for (p in map) {
+                    if (index($0, "Include=\"" p "\"") > 0) {
+                        sub(/Version="[^"]*"/, "Version=\"" map[p] "\"")
+                        break
+                    }
+                }
+            }
+            { print }
+        ' "$PROPS" > "$tmp_props" && mv "$tmp_props" "$PROPS"
     fi
     if dotnet restore "$SOLUTION" "${DOTNET_SAFEGUARDS[@]}" >/dev/null 2>&1; then
         # dotnet-outdated drops the trailing newline when it rewrites the file.
