@@ -1,5 +1,5 @@
 # External Analyzer Candidate Sweep
-*Updated: 2026-11-12T01:47:00Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Source: a research scroll on e128.info, snapshotted 2026-11-05. The scroll lists
 thirty defect shapes. Each was checked against the E128 set and six third-party
@@ -27,13 +27,15 @@ The NASA Power of Ten read on 2026-11-05 is a separate source. It seeded three
 rules, E128199 to E128201. The pointer-depth row stays unshipped. See
 [NASA Power of Ten](#nasa-power-of-ten).
 
-The next free ID is **E128218**. E128095, E128130, and E128158 are also free.
-E128022 is retired and stays out of use.
+Take the next free rule ID from `AnalyzerReleases.Shipped.md` and
+`AnalyzerReleases.Unshipped.md` in `src/E128.Analyzers`. E128095, E128130, and
+E128158 appear in neither file and stay free. E128022 is retired and stays out
+of use.
 
 The ownership check reads rule metadata, not a compiled run. Test each candidate
-against the installed analyzer packages before you build it. The installed set
-is AsyncFixer, Meziantou, Roslynator, SharpSource, Sonar, and VS Threading. See
-`Directory.Packages.props` for the current versions.
+against the installed analyzer packages before you build it. See
+`Directory.Packages.props` for the installed analyzer packages and their
+versions.
 
 ## Candidates
 
@@ -55,11 +57,11 @@ E128194, candidate 21 is E128195, and candidate 17 is E128196. Candidate 27 is
 E128197 and candidate 28 is E128198. Candidate 20 extended E128103, candidate
 23 extended E128154, and candidate 5 extended E128159. The detection shape and
 the exclusions live in
-[analyzers/rule-details-reliability.md](analyzers/rule-details-reliability.md),
-[analyzers/rule-details-reliability-concurrency.md](analyzers/rule-details-reliability-concurrency.md),
-[analyzers/rule-details-reliability-resources.md](analyzers/rule-details-reliability-resources.md),
-[analyzers/rule-details-performance.md](analyzers/rule-details-performance.md),
-and [analyzers/rule-details.md](analyzers/rule-details.md).
+[rule-details-reliability.md](../analyzers/rule-details-reliability.md),
+[rule-details-reliability-concurrency.md](../analyzers/rule-details-reliability-concurrency.md),
+[rule-details-reliability-resources.md](../analyzers/rule-details-reliability-resources.md),
+[rule-details-performance.md](../analyzers/rule-details-performance.md),
+and [rule-details.md](../analyzers/rule-details.md).
 
 ## Checked And Rejected
 
@@ -108,9 +110,9 @@ installed analyzer set confirmed every verdict.
 | E128201 | Conditional directive count past a ceiling  | Count `#if` per file. Option `e128_max_conditional_directives`.           | Info |
 
 E128152 reports recursion only when it infers exponential cost. A direct
-self-call with linear cost stayed silent. E128199 reports that call. It reports
-a lambda or a local function that calls the outer method too, because that call
-re-enters the method.
+self-call with linear cost stayed silent. E128199 reports that call. It also
+reports a local function that calls the enclosing method, because that call
+re-enters the method. A call from inside a lambda stays silent.
 
 E128200 covers rule 9 at the type level. `delegate*` appears in a field, a
 parameter, or a local. S6640 reports the enclosing unsafe context, not the

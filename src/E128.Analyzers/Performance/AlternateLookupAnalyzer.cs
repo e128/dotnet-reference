@@ -229,7 +229,8 @@ public sealed class AlternateLookupAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
-        return model.GetSymbolInfo(expression, cancellationToken).Symbol is IPropertySymbol property
+        return ReferenceEquals(expression.SyntaxTree, model.SyntaxTree)
+            && model.GetSymbolInfo(expression, cancellationToken).Symbol is IPropertySymbol property
             && (string.Equals(property.ContainingType.ToDisplayString(), "System.StringComparer", StringComparison.Ordinal)
                 ? string.Equals(property.Name, "Ordinal", StringComparison.Ordinal)
                 : string.Equals(property.Name, "Default", StringComparison.Ordinal)

@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-11-30T12:28:14Z*
+*Updated: 2026-12-01T00:35:11Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -168,8 +168,8 @@ The sample shows the base assembly only. The real csproj also packs the `E128.An
 - **Workflow is idempotent.** The version check queries nuget.org before packing. The workflow skips every later step if the version already exists. Bump `<Version>` in csproj to publish a new release.
 - **A rule change needs a version bump before merge.** CI runs
   `scripts/internal/analyzer-release-check.sh --base <pull-request-base>` on every pull
-  request. An analyzer source change with no `<Version>` change fails the gate, because the
-  publish workflow skips a version that already exists.
+  request. The CI job installs `ripgrep` before this gate. An analyzer source change
+  with no `<Version>` change fails the gate, because the publish workflow skips an existing version.
 - **API key expires in 1 hour.** Request immediately before `dotnet nuget push`, not at workflow start.
 - **One token = one API key.** Each OIDC token exchange yields exactly one key.
 - **Remove old API keys after migration.** Stored secrets can interfere with trusted publishing.

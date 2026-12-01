@@ -297,3 +297,5 @@ E128.Analyzers.Security.DecompressionWithoutBoundAnalyzer
 E128.Analyzers.Security.DecompressionWithoutBoundAnalyzer.DecompressionWithoutBoundAnalyzer() -> void
 E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer
 E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer.WeakSymmetricKeySourceAnalyzer() -> void
+E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer
+E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer.CrossTreeSemanticModelAnalyzer() -> void

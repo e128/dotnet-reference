@@ -10,7 +10,7 @@ description: >
   Triggers on: code overhaul, modernize codebase, .NET modernization, overhaul loop, overhaul pass,
   fix all warnings, language modernization, primary constructors, collection expressions, overhaul solution.
 argument-hint: "[solution-file or directory]"
-allowed-tools: Read, Glob, Grep, Bash, Edit, Write, Agent
+allowed-tools: Read, Glob, Grep, Bash, Edit, Write, Agent, AskUserQuestion
 ---
 
 # .NET Overhaul
@@ -35,7 +35,7 @@ Steps 3-7 produce findings for user approval before any code changes. Steps 2 an
 
 Scope is a solution file (`.sln`/`.slnx`) or directory. Resolution order:
 1. **Solution file given** -> use directly
-2. **Directory given** -> Glob for `.slnx`, then `.sln`. If one found use it. If multiple, ask. If none, search parent directories
+2. **Directory given** -> Glob for `.slnx`, then `.sln`. If one found use it. If multiple, use `AskUserQuestion` to ask which. If none, search parent directories
 3. **No scope** -> treat as `.`
 
 In-scope once solution is resolved: all `.cs` files, `.csproj` files, Dockerfiles, CI/CD workflows,
@@ -121,7 +121,7 @@ Detect the test framework (xUnit/NUnit/MSTest) and category convention by greppi
 runner, category attribute, exact filter command, and test count. Steps 1 and 9 read this file.
 never re-derive the filter from memory.
 
-- **Found:** Report and proceed. **Not found:** Ask user to choose: (1) add category attributes, (2) different value, (3) run unfiltered.
+- **Found:** Report and proceed. **Not found:** Use `AskUserQuestion` to ask the user to choose: add category attributes, use a different value, or run unfiltered.
 
 ---
 
@@ -130,7 +130,7 @@ never re-derive the filter from memory.
 **CI tests:** Use the exact `scripts/test.sh` invocation recorded in `.claude/tmp/overhauler/test-convention.md`.
 Do not hardcode a filter: always read the convention file from Step 0.
 Record: total, passed, failed, skipped, pre-existing failures.
-Stop if failures: user decides whether to proceed with a broken baseline.
+Stop if failures: use `AskUserQuestion` to ask whether to proceed with a broken baseline.
 
 **Persist baseline to disk immediately after recording:**
 Write `.claude/tmp/overhauler/baseline.md`:
@@ -222,5 +222,6 @@ fix patterns → `conventions.md`. False positives and compiler edge cases → `
 - **Minimal fixes**: do not refactor surrounding code. Just fix the finding
 - **Always build+test**: verify after every batch of fixes
 - **Acknowledge intentional patterns**: mark as INFO, not as issues
-- **Ignore `ConfigureAwait(false)`**: enforced by analyzers. Not a finding for this skill
+- **ConfigureAwait policy**: every ConfigureAwait rule stays at `severity = none` repo-wide. Report no missing `ConfigureAwait` call as a finding. Never enable one of these rules or change source to satisfy it
+- **Ask with `AskUserQuestion`**: put each approval, choice, or scope question in a structured `AskUserQuestion` call, never inline
 - **Apply conventions**: if `conventions.md` exists, follow its coding standards. If absent, match the existing code style.

@@ -1,8 +1,8 @@
 # .NET 11 Conversion Sweep
 confidence: high
-*Updated: 2026-11-17T16:25:35Z*
+*Updated: 2026-12-01T03:51:52Z*
 
-Five rule shapes convert code that already works to a mechanism the .NET 11 band carries. The net11-upgrade close on 2026-11-13 supplied the call-site evidence for each shape. All five ship. Scores follow [scoring-rubric.md](../../infrastructure/scoring-rubric.md). The rules live in [catalog.md](catalog.md), and the plan is [net11-conversion-rules](../../../plans/net11-conversion-rules/net11-conversion-rules-plan.md).
+Five rule shapes convert code that already works to a mechanism the .NET 11 band carries. The net11-upgrade close on 2026-11-13 supplied the call-site evidence for each shape. All five ship. Scores follow [scoring-rubric.md](../../infrastructure/scoring-rubric.md). The rules and their release evidence live in [catalog.md](catalog.md).
 
 A shape scored under 3 sits in [skipped-decisions.md](skipped-decisions.md) with its reason. E128219 to E128221 already ship the union half of the band.
 

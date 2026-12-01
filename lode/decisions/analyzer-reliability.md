@@ -1,5 +1,5 @@
 # Analyzer Decisions: Reliability
-*Updated: 2026-11-21T21:17:18Z*
+*Updated: 2026-12-01T02:28:04Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -70,6 +70,17 @@ Read this page before you change or delete the matching check.
 - GetSection is an interface member, while GetRequiredSection is an extension method on ConfigurationExtensions. IsSectionCall must accept both declaring shapes.
 - The added-keys option adds keys on top of a parsed settings file and never activates the rule by itself. Without a parsed file the rule cannot distinguish a missing key from a source it cannot see.
 
+## CrossTreeSemanticModelAnalyzer
+- A symbol that is not a local can declare itself in another file. Its declaring reference then holds a node from another syntax tree. A model method throws for such a node.
+- A local, parameter, or range variable symbol stays silent. Each lives in the tree of its use, so the guard has no work to do.
+- A method that takes a model but never reads it stays silent. OptionsBindInitAnalyzer reads declaration syntax for a location only, and a location from another tree is valid.
+- A context parameter counts only when the member reads its model or passes the context on. The context type is found by its public SemanticModel property, so one rule covers every analysis context.
+- Any member access named SyntaxTree in the containing type silences the rule. The guard can sit in a caller, as in RecursiveDeleteRootAnalyzer. The cost is a missed report in a type that reads SyntaxTree for another reason.
+- A foreach loop reports once, at the first call on the loop variable. Fix All would otherwise insert one guard per call into the same block.
+- A lambda parameter that receives the reference, as in a Select over the declaring references, is not read. A later pass can add that shape.
+- The rule needs ISymbol, SyntaxReference, and SemanticModel in the compilation. A consumer without Microsoft.CodeAnalysis never reports.
+- The 2026-12-01 probe ran the rule over the three analyzer source trees. It reported six sites, and five were true defects that the guard now covers. The sixth was OptionsBindInitAnalyzer, which led to the model-use requirement above. A rerun after the narrowing reported nothing.
+
 ## DiskIoCatalog
 - FileMethodKinds is the single source for File method membership, and every predicate in DiskIoCatalog derives from that map. A change to the map therefore updates every rule that reads it.
 
@@ -79,6 +90,11 @@ Read this page before you change or delete the matching check.
 - A lambda or local function runs on its own schedule. As a result, it forms a scope boundary. An assignment inside one is not a per-iteration write of the enclosing loop.
 - Only a dispose inside the same loop releases the value the previous iteration stored. A dispose before the loop releases only the first value.
 - A dispose later in the same iteration releases the value the assignment stored. As a result, the next iteration overwrites a disposed value. An exit statement before the dispose skips it on some paths. As a result, the leak still occurs there.
+
+## DivisionGuardOrderAnalyzer
+- The analyzer tests every constant beside an equality operator for zero. Many of those constants have nothing to do with a divisor.
+- A conversion to decimal throws for NaN, an infinity, and a double or float outside the decimal range. The analyzer then crashes on a sentinel compare such as value == double.MaxValue.
+- Each numeric type compares with its own zero literal instead. As a result, no constant can throw, and an integral or decimal divisor guard still reports.
 
 ## DuplicateJsonPropertyNameAnalyzer
 - One symbol action covers every declaration of a partial type because Roslyn merges partial declarations into one symbol. The rule therefore collects candidates once per merged type.
@@ -113,7 +129,7 @@ Read this page before you change or delete the matching check.
 ## GeneratedRegexHelpers
 - An atomic group never gives back text it matched. As a result, an inner quantifier cannot re-enter it. The group cannot backtrack exponentially and is excluded from the nested-quantifier rule.
 - A body that leads with a separator atom different from its trailing atom consumes text the inner quantifier cannot revisit. Every repetition is then disjoint and the group cannot backtrack exponentially.
-- A repeated group backtracks exponentially only when its first consuming atom can also match its last. FirstAtomCanAlsoBeLast reads atoms by pattern text, parses a class against a literal, and keeps the flag whenever disjointness is unprovable.
+- A repeated group whose iterations always consume disjoint text cannot backtrack exponentially. The nested-quantifier scan therefore requires that its first consuming atom can also match its last. FirstAtomCanAlsoBeLast reads atoms by pattern text, parses a class against a literal, and keeps the flag whenever disjointness is unprovable. Two shapes skip that test. A group with an optional last atom moves the iteration boundary even when the first and last atoms are disjoint. Overlapping alternatives compare the first atom of each branch pair and never read the last atom.
 - A shorthand escape and a plain character overlap whenever the shorthand contains the character. A shorthand against a longer atom relies on the class and text comparison paths instead.
 - A character class compared against a literal character proves disjointness exactly. Against a dot, a shorthand, or another class the text comparison cannot prove it. As a result, the group stays flagged.
 - ClassMatchesChar parses negation, ranges, and escapes, and reports a match for any class shape it cannot model. Reporting a match keeps the caller conservative by leaving the group flagged.

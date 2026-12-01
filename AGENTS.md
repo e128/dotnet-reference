@@ -40,6 +40,20 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 - Update matching Lode files when code, configuration, scripts, or structure changes. Remove content when its subject disappears.
 - Follow `prompts/SystemPrompt.txt` for the Lode method. `lode/` is the authoritative project memory.
 
+## Automatic Defect Repair
+
+An audit must lead to verified repairs, not only findings and repeated review passes.
+
+- Verify each finding against the code before you apply a fix.
+- Fix confirmed defects in the requested scope without a separate approval prompt.
+- Add regression tests before implementation. Run the affected checks after the final edit.
+- Check each repeated defect for an analyzer opportunity. Record its evidence, score, and existing owners in the candidate register.
+- New analyzers and detection widenings are preapproved when verified defects justify them and no installed rule already owns the shape.
+- Prefer a safe code fix with each analyzer. Offer no fix when legal states, policy, or semantics require a human decision.
+- Keep public-contract changes, suppressions, permission changes, destructive operations, and external actions under their existing approval rules.
+- An explicit review-only request stays read-only. Apply findings afterward only when the request also authorizes repairs.
+- Report fixed, deferred, and rejected findings separately. Do not claim completion before the affected checks pass.
+
 ## .NET Constraints
 
 - Target .NET 11 and later. Analyzer assemblies also support `netstandard2.0`. The base analyzer build loads in a .NET 10.0 host, and the union build needs the .NET 11.0 host.

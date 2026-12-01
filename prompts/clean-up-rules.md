@@ -1,3 +1,3 @@
-let's review claude.md and other rules for contradictions to resolve. suggest up to 5. use the askusertool to ask me how to resolve each one.
+Review `CLAUDE.md` and the other rules for contradictions to resolve. Report each contradiction you find. Use the `AskUserQuestion` tool to ask me how to resolve each one.
 
-let's review claude.md and other rules to trim some. suggest 5 things to remove
+Review `CLAUDE.md` and the other rules for content to trim. Report each item you would remove.

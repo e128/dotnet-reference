@@ -306,4 +306,31 @@ public sealed class ParallelForEachAsyncCapAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheOptionsFieldIsDeclaredInAnotherFile()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ParallelForEachAsyncCapAnalyzer>(
+            [
+                """
+                using System.Collections.Generic;
+                using System.Threading.Tasks;
+                partial class C
+                {
+                    Task M()
+                    {
+                        return Parallel.ForEachAsync(new List<int>(), Options, (item, token) => default);
+                    }
+                }
+                """,
+                """
+                using System.Threading.Tasks;
+                partial class C
+                {
+                    static readonly ParallelOptions Options = new ParallelOptions();
+                }
+                """
+            ]);
+    }
 }

@@ -71,7 +71,7 @@ It returns `kind`, `target`, `base`, `files`, `file_count`, `empty`, `agents`, `
 1. Stop and say so when `empty` is true.
 2. Say so and continue with care when `shallow` is true. History is incomplete and the base may be a graft boundary.
 3. Pass `target`, `base`, and `files` to every reviewer unchanged.
-4. Run each name in `agents` as a vendored reviewer (see Vendor a Reviewer) with `subagent_type: "general-purpose"`. Never pass an agent name as `subagent_type`, and never invoke a `devex:` agent or skill, including `devex:code-reviewer` and `devex:security-reviewer`. Run the skills in `skills` through the Skill tool. Run no other reviewer.
+4. Run each name in `agents` except `adversarial-review` as a vendored reviewer subagent (see Vendor a Reviewer) with `subagent_type: "general-purpose"`. Run `adversarial-review` once in the main context. Never pass an agent name as `subagent_type`, and never invoke a `devex:` agent or skill, including `devex:code-reviewer` and `devex:security-reviewer`. Run each skill in `skills` once through the Skill tool. Run no other reviewer.
 5. Take the diff with `diff_command`. Deliver it through `scripts/internal/cr-diff-deliver.sh <difffile>`. Follow the strategy it prints. Never paste a large diff into more prompts than the strategy names.
 6. Carry `perf`, `test_quality`, `no_plan`, and `critical_only` into the phases that use them.
 
@@ -81,9 +81,9 @@ A returned `kind` of `path` is component mode. It has no diff. Group the returne
 
 ## Run the Reviewers
 
-1. Send every vendored reviewer call in one message so they run in parallel. Ask each for severity-rated findings with `file:line` references.
-2. Invoke each skill in `skills` with the Skill tool and the target description. Start `adversarial-review` first, because it is the longest.
-3. Invoke `code-review` with the effort level `high` and the target. Never pass `--comment` or `--fix`, because this skill reviews only.
+1. Send every vendored subagent reviewer call (`security-reviewer` and `code-reviewer`) in one message so they run in parallel. Ask each for severity-rated findings with `file:line` references.
+2. Run `adversarial-review` once in the main context. Read `references/adversarial-review.md` and follow it with the target, `base`, `files`, and the delivered diff path. Start it right after step 1, because it is the longest.
+3. Invoke each skill in `skills` once with the Skill tool and the target description. For `code-review`, pass effort `high`. Never pass `--comment` or `--fix`, because this skill reviews only.
 4. Pass `perf` and `test_quality` from the record to `mr-sparkle-dotnet`. That skill owns the performance lens and the test rubric. It runs the Roslyn vector on every dispatch.
 5. When a plugin reviewer does not resolve, because the plugin is absent or renamed, skip it, note it in Reviewer Notes, and continue. A vendored reviewer is always present.
 

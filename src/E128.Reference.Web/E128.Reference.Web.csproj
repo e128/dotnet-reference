@@ -4,6 +4,7 @@
     <IsAotCompatible>true</IsAotCompatible>
     <!-- The delegate MapGet and MapPost overloads need generated request delegates to pass the AOT analyzer. -->
     <EnableRequestDelegateGenerator>true</EnableRequestDelegateGenerator>
+    <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
   </PropertyGroup>
 
   <ItemGroup>

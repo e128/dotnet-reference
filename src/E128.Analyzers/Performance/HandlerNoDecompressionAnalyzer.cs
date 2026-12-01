@@ -169,6 +169,11 @@ public sealed class HandlerNoDecompressionAnalyzer : DiagnosticAnalyzer
     {
         foreach (var reference in containingType.DeclaringSyntaxReferences)
         {
+            if (!ReferenceEquals(reference.SyntaxTree, context.SemanticModel.SyntaxTree))
+            {
+                return true;
+            }
+
             if (DeclarationAssignsFieldOrDecompression(
                     reference.GetSyntax(context.CancellationToken),
                     field,

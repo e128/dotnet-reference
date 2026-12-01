@@ -2,7 +2,7 @@
 name: tech-debt-audit
 description: >
   Tech debt and architecture audit for .NET repos. Produces plans/TECH_DEBT_AUDIT.md with file-cited
-  findings, severity, and effort ratings. Supports module scoping and focused-mode shortcuts
+  findings, severity, and effort ratings. Focused modes write plans/TECH_DEBT_AUDIT-{mode}.md. Supports module scoping and focused-mode shortcuts
   (crap, dead-code, duplicates, suppressions, solid) for single-dimension audits. Does not auto-invoke.
   Use for tech debt or code-health audits and single-dimension scans: CRAP test risk, dead code,
   duplication, pragma and suppression review, and SOLID.
@@ -22,7 +22,7 @@ Everything above the last `---` divider is the protocol Claude executes. The sec
 
 ## Focused Modes
 
-When a mode argument is provided, skip Phase 1 orientation and Phase 2 full audit. Run only the specified dimension, produce findings in the standard output format, and write to `plans/TECH_DEBT_AUDIT.md`.
+When a focused mode is provided, skip Phase 1 orientation and Phase 2 full audit. Run the specified dimension and write findings to `plans/TECH_DEBT_AUDIT-{mode}.md`. Do not overwrite the full audit file. Repeat-run mode applies only to the full audit. Treat `all` as a full audit.
 
 | Mode           | Dimension                        | What it finds                                              |
 | -------------- | -------------------------------- | ---------------------------------------------------------- |
@@ -107,12 +107,12 @@ Only evaluate dimensions the script reports as `ACTIVE`. See [references/dotnet-
 
 ## Phase 3: Deliverable
 
-Write to `plans/TECH_DEBT_AUDIT.md` with this structure:
+Write the full audit to `plans/TECH_DEBT_AUDIT.md` with this structure:
 
-- **Executive summary** — max 10 bullets, ranked by severity (CRITICAL → HIGH → MEDIUM → LOW).
+- **Executive summary** — bullets ranked by severity (CRITICAL → HIGH → MEDIUM → LOW). Include each material finding group and nothing else.
 - **Architectural mental model** — your understanding of the system as it actually is.
-- **Findings table** — columns: `ID | Category | File:Line | Severity | Effort | Description | Recommendation`. Aim for 30–80 findings; padding past that is noise.
-- **Top 5 "if you fix nothing else, fix these"** — with concrete diff sketches or refactor outlines, not vague advice.
+- **Findings table** — columns: `ID | Category | File:Line | Severity | Effort | Description | Recommendation`. Report every verified finding. Never pad the table to reach a count.
+- **Highest-priority fixes ("if you fix nothing else, fix these")** — the findings that carry the most risk, with concrete diff sketches or refactor outlines, not vague advice.
 - **Quick wins** — Low effort × Medium+ severity, as a checklist.
 - **Things that look bad but are actually fine** — calls you considered flagging and chose not to, with reasoning. **This section is required.** If it's empty, you didn't look hard enough.
 - **Open questions for the maintainer** — things you couldn't tell were debt vs. intentional.
@@ -156,7 +156,7 @@ If a tool isn't installed, note it in the audit and move on rather than blocking
 
 If the repo is >50k LOC or has >5 top-level projects, dispatch subagents (Agent tool) in parallel — one per module — and synthesize their reports. Serial reading on a large repo eats the context window before findings can be written.
 
-Each subagent gets: scope (one module), the dimensions list above, the citation requirement, and a 200-finding cap. The main agent merges, dedupes, and ranks.
+Each subagent gets: scope (one module), the dimensions list above, and the citation requirement. The main agent merges, dedupes, and ranks.
 
 ## Repeat-run mode
 

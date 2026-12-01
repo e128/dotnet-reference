@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Globalization;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -121,15 +120,35 @@ public sealed class DivisionGuardOrderAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     True only for a numeric zero. A string, char, or bool constant is not a divisor check,
-    ///     and <c lang="csharp">Convert.ToDecimal</c> throws
-    ///     <c lang="csharp">FormatException</c> on a string constant, so the gate runs before the
-    ///     conversion. An enum member arrives as its underlying integral value.
+    ///     True only for a numeric zero. A string, char, or bool constant is not a divisor check.
+    ///     Each numeric type compares with its own zero, so a NaN, an infinity, or a value outside
+    ///     the decimal range never throws. An enum member arrives as its underlying integral value.
     /// </summary>
     private static bool IsNumericZero(object? value)
     {
-        return value is IConvertible and not (string or char or bool)
-            && Convert.ToDecimal(value, CultureInfo.InvariantCulture) is 0m;
+        return value switch
+        {
+            double number => number is 0d,
+            float number => number is 0f,
+            decimal number => number is 0m,
+            _ => IsIntegralZero(value)
+        };
+    }
+
+    private static bool IsIntegralZero(object? value)
+    {
+        return value switch
+        {
+            byte number => number is 0,
+            sbyte number => number is 0,
+            short number => number is 0,
+            ushort number => number is 0,
+            int number => number is 0,
+            uint number => number is 0,
+            long number => number is 0,
+            ulong number => number is 0,
+            _ => false
+        };
     }
 
     private static bool TryGetStorageSymbol(

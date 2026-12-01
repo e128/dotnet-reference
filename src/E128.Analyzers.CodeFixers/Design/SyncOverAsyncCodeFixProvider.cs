@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using E128.Analyzers.Reliability;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
@@ -54,7 +55,9 @@ public sealed class SyncOverAsyncCodeFixProvider : E128CodeFixProviderBase
             .WithTriviaFrom(nodeToReplace)
             .WithAdditionalAnnotations(annotation);
 
-        var newRoot = root.ReplaceNode(nodeToReplace, awaitExpression);
+        var newRoot = root.ReplaceNode(
+            nodeToReplace,
+            AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver(awaitExpression, nodeToReplace));
 
         if (newRoot.GetAnnotatedNodes(annotation).FirstOrDefault() is not AwaitExpressionSyntax insertedAwait)
         {

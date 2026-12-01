@@ -127,15 +127,7 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        var symbol = context.SemanticModel.GetSymbolInfo(expression, context.CancellationToken).Symbol;
-        if (symbol is null || symbol.DeclaringSyntaxReferences.Length is not 1)
-        {
-            return null;
-        }
-
-        var declaration = symbol.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken);
-
-        return declaration switch
+        return GetSameTreeDeclaration(expression, context) switch
         {
             VariableDeclaratorSyntax { Initializer.Value: { } initializer } =>
                 ResolveOptionsExpression(initializer, context, depth + 1),
@@ -144,6 +136,23 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
             MethodDeclarationSyntax method => ResolveMethodReturn(method, context, depth),
             _ => null
         };
+    }
+
+    private static SyntaxNode? GetSameTreeDeclaration(
+        ExpressionSyntax expression,
+        SyntaxNodeAnalysisContext context)
+    {
+        var symbol = context.SemanticModel.GetSymbolInfo(expression, context.CancellationToken).Symbol;
+        if (symbol is null || symbol.DeclaringSyntaxReferences.Length is not 1)
+        {
+            return null;
+        }
+
+        var reference = symbol.DeclaringSyntaxReferences[0];
+
+        return ReferenceEquals(reference.SyntaxTree, context.SemanticModel.SyntaxTree)
+            ? reference.GetSyntax(context.CancellationToken)
+            : null;
     }
 
     private static ExpressionSyntax? ResolveMethodReturn(

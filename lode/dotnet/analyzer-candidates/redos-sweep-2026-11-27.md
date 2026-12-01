@@ -1,5 +1,5 @@
 # ReDoS Sweep
-*Updated: 2026-11-29T15:29:02Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 This sweep reads the ReDoS prevention checklist supplied on 2026-11-27, plus
 the three security shapes that the earlier checklist left open. It maps every
@@ -33,7 +33,7 @@ error under E128123 and MA0110, so the author converts it to `[GeneratedRegex]`,
 where E128013 and E128014 run. A constant pattern therefore reaches the pattern
 rules without a second analyzer. Only a non-constant pattern escapes.
 
-## New Rule: Overlapping Alternation In A Quantified Group
+## Shipped Rule: E128264 Overlapping Alternation In A Quantified Group
 
 **Score**: 3/5. Frequency 0, coverage gap 1, expressibility 1, value 1.
 
@@ -51,19 +51,18 @@ Detection reads the pattern literal of a `[GeneratedRegex]` attribute:
 4. Compare the first atom of each branch pair. Report when two branches can
    match the same first character.
 
-`GeneratedRegexHelpers` already supplies `HasTopLevelAlternation`,
-`TryReadFirstAtomSpan`, and `AtomsCanMatchSameText`, so the rule is a short
-extension of the shipped pattern parser.
+`GeneratedRegexHelpers` supplies `TryReadFirstAtomSpan` and
+`AtomsCanMatchSameText`, so the rule is a short extension of the shipped pattern
+parser.
 
-The code fix sorts the branches by atom length, longest first. That order makes
-the greedy branch take the longest match first and removes the split for the
-common `(a|ab)` shape. A branch pair that stays ambiguous after the sort gets
-the diagnostic only, because the safe rewrite depends on the language the
-pattern accepts.
+The rule ships without a code fix. The checklist rewrite, sorting the branches
+longest first, does not hold for every branch pair, and the safe rewrite depends
+on the language the pattern accepts. The shipped detection shape lives in
+[rule-details-security.md](../analyzers/rule-details-security.md).
 
 The pugworks tree holds no site. The score stays at 3 because frequency is 0.
 
-## Detection Gap: Optional Last Atom In A Repeated Group
+## Shipped Widening: E128014 Optional Last Atom In A Repeated Group
 
 **Score**: 3/5. Frequency 0, coverage gap 1, expressibility 1, value 1.
 
@@ -71,20 +70,23 @@ The pugworks tree holds no site. The score stays at 3 because frequency is 0.
 characters, because the trailing `[-.]?` may match nothing. The engine then
 tries 2^n splits on `"aaaa...!"`.
 
-E128014 does not report it. `FirstAtomCanAlsoBeLast` compares the first and last
-atom of the group body and stays silent when they cannot match the same text. In
-`(\w+[-.]?)` the last atom is `[-.]`, which never matches a word character, so
-the overlap test fails and the split goes unreported.
+The nested-quantifier scan alone misses it. `FirstAtomCanAlsoBeLast` compares the
+first and last atom of the group body and stays silent when they cannot match
+the same text. In `(\w+[-.]?)` the last atom is `[-.]`, which never matches a
+word character, so the overlap test fails and the split goes unreported.
 
 The fix belongs in E128014, not in a new rule. A second condition covers it: the
 group carries an unbounded quantifier, the body holds an unbounded quantifier,
 and the last atom is optional (`?`, `*`, or a bounded `{0,n}`). The boundary can
 then move between iterations, which is the same defect the rule exists to catch.
+E128014 reports the shape through `HasOptionalLastAtomInRepeatedGroup`. The
+shipped detection shape lives in
+[rule-details-reliability.md](../analyzers/rule-details-reliability.md).
 
-A group whose last atom is optional but whose body holds no quantifier stays
-silent, as in `(ab?)+`, because the split count stays linear.
+A group whose only quantifier is a trailing `?` stays silent, as in `(ab?)+`,
+because the split count stays linear.
 
-## New Rule: Three Or More Unbounded Wildcards
+## Shipped Widening: E128013 Three Or More Unbounded Wildcards
 
 **Score**: 3/5. Frequency 0, coverage gap 1, expressibility 1, value 1.
 
@@ -93,8 +95,10 @@ scans the rest of the line, and a failing suffix repeats the scan from every
 start. E128013 reads one adjacency only: a `\s*` beside a `.*` or a `.+`.
 
 Detection counts unbounded `.` atoms in the pattern literal, outside a character
-class and outside an atomic group. Three or more reports. Two reports only when
-the pair is adjacent, which E128013 already owns.
+class. Three or more reports, and the count ignores group nesting. Two wildcards stay
+silent unless a `\s` quantifier sits beside one, which E128013 already owned.
+The shipped detection shape lives in
+[rule-details-reliability.md](../analyzers/rule-details-reliability.md).
 
 The safe rewrite replaces each `.*` with a negated class, as in
 `^[^\n]*error[^\n]*timeout`. The rule stays diagnostic only. Under `Singleline`
@@ -104,7 +108,7 @@ The rule keys on three wildcards rather than two because two is the common,
 sound shape for a prefix and a suffix scan. Three is the point where the cost
 becomes polynomial in a way that a crafted line can exploit.
 
-## New Rule: Non-Constant Regex Pattern Without A Bound
+## Shipped Rule: E128265 Non-Constant Regex Pattern Without A Bound
 
 **Score**: 3/5. Frequency 0, coverage gap 1, expressibility 1, value 1.
 
@@ -121,19 +125,21 @@ Detection reports a `Regex` constructor or a static `Regex.Match`, `IsMatch`,
 `Replace`, or `Split` call when all three hold:
 
 1. The pattern argument is not a compile-time constant.
-2. No `TimeSpan` argument and no `matchTimeout` setting applies to the call.
-3. The `RegexOptions` argument does not carry `NonBacktracking`.
+2. No argument has type `TimeSpan`.
+3. No constant `RegexOptions` argument carries `NonBacktracking`.
 
 The pugworks site stays silent. `ContentFilter.BuildCustomPatterns` passes a
 one-second timeout, so the rule respects the mitigation the author chose.
 
 No code fix applies. The intent of the caller decides between `Regex.Escape`, a
-validation of the pattern, and a timeout.
+validation of the pattern, and a timeout. The shipped detection shape lives in
+[rule-details-security.md](../analyzers/rule-details-security.md).
 
-## Open Security Shapes From The Earlier Checklist
+## Shipped Security Shapes From The Earlier Checklist
 
 The 2026-11-27 vulnerability sweep closed its own table. Three shapes in that
-table were open and entered this sweep as rows.
+table entered this sweep as rows. The detection shape for each shipped rule
+lives in [rule-details-security.md](../analyzers/rule-details-security.md).
 
 - **A certificate chain whose `Build` result is ignored, or whose policy drops a
   check.** `chain.Build(certificate)` returns a `bool`, so a bare call statement

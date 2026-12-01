@@ -18,6 +18,11 @@ public sealed class SearchValuesHoistingCodeFixProvider : E128CodeFixProviderBas
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [SearchValuesHoistingAnalyzer.DiagnosticId];
 
+    public override FixAllProvider? GetFixAllProvider()
+    {
+        return null;
+    }
+
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
@@ -106,48 +111,20 @@ public sealed class SearchValuesHoistingCodeFixProvider : E128CodeFixProviderBas
         TypeDeclarationSyntax typeDeclaration,
         MemberDeclarationSyntax field)
     {
-        if (typeDeclaration.Members.Count is 0)
-        {
-            return typeDeclaration.WithMembers(typeDeclaration.Members.Add(field));
-        }
-
         var anchorIndex = LastStaticFieldIndex(typeDeclaration);
-        if (anchorIndex >= 0)
+        if (anchorIndex < 0)
         {
-            return InsertFieldAfter(
+            return FixSyntax.InsertFieldAsFirstMember(
                 typeDeclaration,
-                typeDeclaration.Members[anchorIndex],
-                anchorIndex,
-                field);
+                field,
+                separateFromFollowingMember: typeDeclaration.Members.FirstOrDefault() is not FieldDeclarationSyntax);
         }
 
-        var firstMember = typeDeclaration.Members[0];
-        var indent = FixSyntax.MemberIndentation(firstMember);
-
-        var leading = firstMember.GetLeadingTrivia();
-        var index = 0;
-        var lineBreak = "\n";
-
-        for (; index < leading.Count && leading[index].IsKind(SyntaxKind.EndOfLineTrivia); index++)
-        {
-            lineBreak = leading[index].ToString();
-        }
-
-        var fieldWithIndent = field
-            .WithLeadingTrivia(SyntaxFactory.Whitespace(indent))
-            .WithTrailingTrivia(SyntaxFactory.EndOfLine(lineBreak));
-
-        var gap = firstMember is FieldDeclarationSyntax
-            ? SyntaxFactory.TriviaList()
-            : SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(lineBreak));
-
-        var firstMemberWithBlankLine = firstMember.WithLeadingTrivia(gap.AddRange(leading.Skip(index)));
-
-        var members = typeDeclaration.Members
-            .Replace(firstMember, firstMemberWithBlankLine)
-            .Insert(0, fieldWithIndent);
-
-        return typeDeclaration.WithMembers(members);
+        return InsertFieldAfter(
+            typeDeclaration,
+            typeDeclaration.Members[anchorIndex],
+            anchorIndex,
+            field);
     }
 
     private static int LastStaticFieldIndex(TypeDeclarationSyntax typeDeclaration)

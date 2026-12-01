@@ -12,7 +12,7 @@ and tests pass, and proceed to Step 3.
 Glob for `.sln` files. If found:
 1. Convert: `dotnet sln migrate`
 2. Verify `.slnx` was created and contains all projects
-3. Ask for approval, then delete the old `.sln` file (deleting a file outside `lode/` needs approval, `.claude/rules/auto-approvals.md`)
+3. Use `AskUserQuestion` to ask for approval, then delete the old `.sln` file (deleting a file outside `lode/` needs approval, `.claude/rules/auto-approvals.md`)
 4. `scripts/build.sh`: confirm solution loads and compiles
 5. `scripts/test.sh --all`: confirm no regressions
 
@@ -127,12 +127,19 @@ because a severity downgrade needs approval:
 
 ```ini
 dotnet_diagnostic.s4055.severity = none     # Literals as localized parameters — no L10N
-dotnet_diagnostic.vsthrd111.severity = none # Add ConfigureAwait — VS extension model only
+dotnet_diagnostic.ca2007.severity = none    # ConfigureAwait policy: repo-wide none
+dotnet_diagnostic.ma0004.severity = none    # ConfigureAwait policy: repo-wide none
+dotnet_diagnostic.xUnit1030.severity = none # ConfigureAwait policy: repo-wide none
+dotnet_diagnostic.rcs1090.severity = none   # ConfigureAwait policy: repo-wide none
+dotnet_diagnostic.s3216.severity = none     # ConfigureAwait policy: repo-wide none
+dotnet_diagnostic.vsthrd111.severity = none # ConfigureAwait policy: repo-wide none
 ```
+
+Never enable a ConfigureAwait rule and never change source to satisfy one.
 
 **After changes:**
 1. `scripts/build.sh`: expect new errors from previously unenforced rules. These are pre-existing issues, not regressions
-2. If new errors: **fix inline first**, these are real pre-existing issues now surfaced. If <= 10 errors and each is fixable in under 2 minutes, fix them now. When more than 10 errors exist or a fix needs an architectural decision, ask the user before you add any temporary suppression. Track each approved suppression as a finding to resolve in Steps 3-8
+2. If new errors: **fix inline first**, these are real pre-existing issues now surfaced. If there are 10 or fewer errors and each fix stays local to one file with no design decision, fix them now. When more than 10 errors exist or a fix needs an architectural decision, ask the user before you add any temporary suppression. Track each approved suppression as a finding to resolve in Steps 3-8
 
 **Child `.editorconfig` files** (e.g., in test projects) that suppress CA1707, CA1515, etc. for test
 conventions are expected: do not remove them.

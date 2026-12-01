@@ -1,5 +1,5 @@
 # Performance Rule Details: ASP.NET Core
-*Updated: 2026-11-17T23:58:14Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Detection shape for the ASP.NET Core allocation rules E128229 to E128231. The
 rest of the performance rules live in
@@ -55,5 +55,5 @@ culture decision that the loop does not state.
 - [rule-details-performance.md](rule-details-performance.md): the earlier
   performance rules and the E128135 and E128084 extensions
 - [rule-details-performance-tier2.md](rule-details-performance-tier2.md): the
-  waiting Tier 2 performance rules
+  detection shape for E128211 to E128217
 - [rule-details.md](rule-details.md): the remaining rule details

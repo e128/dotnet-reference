@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-11-25T22:37:43Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -23,7 +23,7 @@ Uses `RegisterCompilationStartAction` to pre-resolve O(1) type symbols, then `Re
 
 ### E128067: String concatenation in loop
 
-Overlaps S1643 and SS058 (see [redundant-rules.md](redundant-rules.md)). Flags `string +=` inside loops. Each iteration allocates a new string, creating O(n²) total allocations. Registers on `SyntaxKind.AddAssignmentExpression` and checks `SpecialType.System_String`. Code fix is a placeholder (string-to-StringBuilder refactoring is too invasive for automation).
+Overlaps S1643 and SS058 (see [redundant-rules.md](redundant-rules.md)). Flags `string +=` inside loops. Each iteration allocates a new string, creating O(n²) total allocations. Registers on `SyntaxKind.AddAssignmentExpression` and checks `SpecialType.System_String`. The code fix "Use a StringBuilder" applies when the target is a local string that an earlier statement in the same block set to `""` or `string.Empty`. It declares a `var` builder before the loop and replaces every `+=` on that local in the loop with `Append`. It then assigns `local = builder.ToString()` after the loop and adds `using System.Text;`. The builder name is the first free name of `sb`, `stringBuilder`, `builder`, and `accumulator`. The fix is absent when the loop contains `return`, `throw`, `yield`, or `goto`. It is also absent when the loop reads the local anywhere except the left side of a `+=`. A field or property target gets no fix, and neither does a method with all four names taken. The provider offers no fix-all, because two loops in one method would pick the same builder name.
 
 ### E128068: Sort in loop (O(n² log n))
 

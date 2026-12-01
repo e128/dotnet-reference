@@ -1,5 +1,5 @@
 # Code Generation Quality with Claude Code
-*Updated: 2026-11-12T00:54:46Z*
+*Updated: 2026-12-01T02:02:21Z*
 
 Mechanisms in this repo that drive better AI code generation, ranked by impact.
 
@@ -44,7 +44,7 @@ The `dotnet-overhaul` skill breaks complex tasks into discrete steps with explic
 
 ## 8. Approval Policy and Immutability Rules
 
-`.claude/rules/auto-approvals.md` states what runs without a prompt and what needs approval. The immutability table in `lode/practices.md` gives concrete conversion rules rather than vague "prefer immutability." Concrete tables outperform abstract principles for code generation.
+`.claude/rules/auto-approvals.md` states what runs without a prompt and what needs approval. The Design Principles bullet list in `lode/practices.md` gives concrete conversion rules rather than vague "prefer immutability." Concrete rules outperform abstract principles for code generation.
 
 ## 9. Lode as Domain Knowledge
 
@@ -72,6 +72,10 @@ The repo is a **compiler-enforced style guide**: Claude iterates against errors,
 A review finds a defect after the code exists. The rule that prevents the
 defect must reach the generating step before the next code exists. Run this
 loop after every review finding.
+`AGENTS.md` owns the automatic repair and analyzer approval policy.
+Repair a verified defect before you start another review of that defect.
+Check the candidate register and installed analyzers before you add a prevention rule.
+Prefer a safe code fix. When the remedy needs policy or domain decisions, report without a fix.
 
 1. Name the defect class. One bad line is not a class. "The fix provider read
    an ungated table" is a class.

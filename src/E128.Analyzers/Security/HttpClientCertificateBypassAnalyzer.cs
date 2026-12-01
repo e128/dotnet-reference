@@ -218,6 +218,11 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
         foreach (var reference in symbol.DeclaringSyntaxReferences)
         {
+            if (!ReferenceEquals(reference.SyntaxTree, model.SyntaxTree))
+            {
+                continue;
+            }
+
             if (GetDeclarationSource(reference.GetSyntax(cancellationToken)) is { } source)
             {
                 return source;

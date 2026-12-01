@@ -18,6 +18,7 @@ Commands:
   register   Record a test file or test case, optionally approving its baseline.
   analyze    Run tests (or read TRX), classify failures, and update the ledger.
   report     Show regression statistics and a prompt-ready markdown summary.
+  close      Resolve an open event by hand, for example after a test rename.
   classify   Classify a prepared JSON input. Used by the test suite.
 
 register:
@@ -38,6 +39,10 @@ analyze:
   --markdown             Print a markdown summary for a CI job summary.
   --quiet                Print nothing except errors.
   -- ARGS...             Forward ARGS to scripts/test.sh.
+
+close:
+  --test KEY             Open event to resolve. KEY is PATH::NAME, a full name, or a bare name.
+  --reason TEXT          Required reason for the manual close.
 
 report:
   --json                 Print structured statistics.
@@ -77,6 +82,35 @@ ensure_layout() {
     if [[ ! -f "$STATE" ]]; then
         printf '%s\n' '{"schema_version":1,"open_events":{}}' > "$STATE"
     fi
+}
+
+lock_ledger() {
+    local lock="$TDD_DIR/ledger.lock"
+    local owner=""
+
+    if ! mkdir "$lock" 2>/dev/null; then
+        owner="$(cat "$lock/pid" 2>/dev/null || true)"
+        if [[ -z "$owner" ]]; then
+            # A crash between mkdir and the PID write can leave an empty lock.
+            sleep 0.2
+            owner="$(cat "$lock/pid" 2>/dev/null || true)"
+        fi
+        # Reclaim only when no process owns the lock. A killed run must not block
+        # every later writer until someone removes the directory by hand.
+        if [[ -n "$owner" ]] && ps -p "$owner" > /dev/null 2>&1; then
+            err "TDD ledger is locked by pid $owner: $lock"
+            return 1
+        fi
+        rm -f "$lock/pid"
+        rmdir "$lock" 2>/dev/null || true
+        if ! mkdir "$lock" 2>/dev/null; then
+            err "TDD ledger is locked: $lock"
+            return 1
+        fi
+    fi
+
+    printf '%s\n' "$$" > "$lock/pid"
+    trap 'rm -f "$TDD_DIR/ledger.lock/pid"; rmdir "$TDD_DIR/ledger.lock" 2>/dev/null || true' EXIT
 }
 
 head_sha() {
@@ -330,7 +364,8 @@ def failure_kind($text):
     | failure_kind($text) as $kind
     | (($entry.origin) // ($files[$tf].origin) // "human-written") as $origin
     | (($entry.verified_baseline // false) == true) as $verified
-    | (if $r.outcome != "Failed" then "passed"
+    | (if $r.outcome == "Passed" then "passed"
+       elif $r.outcome != "Failed" then "not_passed"
        elif $kind == "environment" then "harness_or_env_error"
        elif ($verified | not) then "unverified_red"
        elif (($prod | length) == 0) and (($changed_tests | length) > 0)
@@ -338,6 +373,7 @@ def failure_kind($text):
        elif ($prod | length) > 0 then "confirmed_regression"
        else "harness_or_env_error" end) as $class
     | (if $class == "passed" then "passed"
+       elif $class == "not_passed" then "outcome_not_passed"
        elif $kind == "environment" then "environment_failure"
        elif ($verified | not) then "no_verified_baseline"
        elif (($prod | length) == 0) and (($changed_tests | length) > 0)
@@ -376,8 +412,9 @@ def test_key: ((.test_file // "") + "::" + (.test_name // ""));
      if $e.event_type == "caught" then .[($e | test_key)] = $e
      elif $e.event_type == "resolved" then del(.[($e | test_key)])
      else . end)) as $ledger_open
-| (reduce ($ledger_open | keys_unsorted[]) as $k ($state_open;
-     if has($k) then .
+| (reduce ($ledger_open | keys_unsorted[]) as $k ({};
+     if $state_open[$k].event_id == $ledger_open[$k].event_id then
+       .[$k] = $state_open[$k]
      else .[$k] = {
        event_id: $ledger_open[$k].event_id,
        caught_at: $ledger_open[$k].timestamp,
@@ -658,6 +695,7 @@ cmd_analyze() {
 
     ensure_layout
     require_tools
+    lock_ledger
     index_test_files
     head="$(head_sha)"
     base="$(base_sha)"
@@ -925,10 +963,17 @@ cmd_report() {
 
     if [[ "$markdown" == true ]]; then
         local open_json lines
-        open_json="$(jq -c '.open_events // {}' "$STATE")"
+        open_json="$(jq -s -c '
+            (reduce .[] as $e ({};
+                if $e.event_type == "caught" then .[($e.test_file // "") + "::" + ($e.test_name // "")] = $e
+                elif $e.event_type == "resolved" then del(.[($e.test_file // "") + "::" + ($e.test_name // "")])
+                else . end))' "$LEDGER")"
         lines="$(jq -r --argjson files "$files_json" --argjson open "$open_json" \
             --argjson limit "$limit" '
-            def touches($files):
+            ([.[] | select(.event_type == "resolved"
+                           and .resolution_details.closed_manually == true)
+              | .resolution_details.caught_event_id]) as $manual
+            | def touches($files):
               . as $event
               | if ($files | length) == 0 then true
                 else (($files | index($event.test_file // "")) != null)
@@ -943,7 +988,9 @@ cmd_report() {
             | .[] as $event
             | "- \($event.timestamp[0:10]) `\($event.test_name)` (\($event.test_origin)), "
               + (if $open[($event.test_file // "") + "::" + $event.test_name] != null
-                 then "open" else "resolved" end)
+                 then "open"
+                 elif ($manual | index($event.event_id)) != null then "closed manually"
+                 else "resolved" end)
               + ". \($event.failure_summary.kind // "failure"): "
               + ($event.failure_summary.message // "")
               + (if (($event.changed_prod_files // []) | length) > 0
@@ -960,12 +1007,17 @@ cmd_report() {
     fi
 
     local stats
-    stats="$(jq -n --slurpfile events "$LEDGER" --slurpfile state "$STATE" '
-        ($state[0].open_events // {}) as $open
-        | ($events) as $all
+    stats="$(jq -n --slurpfile events "$LEDGER" '
+        ($events) as $all
+        | (reduce $all[] as $e ({};
+            if $e.event_type == "caught" then .[($e.test_file // "") + "::" + ($e.test_name // "")] = $e
+            elif $e.event_type == "resolved" then del(.[($e.test_file // "") + "::" + ($e.test_name // "")])
+            else . end)) as $open
         | {
             caught_total: ([$all[] | select(.event_type == "caught")] | length),
             resolved_total: ([$all[] | select(.event_type == "resolved")] | length),
+            closed_manually_total: ([$all[] | select(.event_type == "resolved"
+                                      and .resolution_details.closed_manually == true)] | length),
             open_total: ($open | length),
             by_origin: ([$all[] | select(.event_type == "caught")]
               | group_by(.test_origin)
@@ -977,7 +1029,8 @@ cmd_report() {
               | sort_by(-.count) | .[0:10]),
             avg_iterations_to_green: ([$all[]
               | select(.event_type == "resolved")
-              | .resolution_details.iterations_to_green]
+              | .resolution_details.iterations_to_green
+              | select(. != null)]
               | if length == 0 then 0 else (add / length) end)
           }')"
 
@@ -988,13 +1041,89 @@ cmd_report() {
 
     jq -r '
         "Confirmed regressions caught: \(.caught_total)",
-        "Resolved: \(.resolved_total), open: \(.open_total)",
+        "Resolved: \(.resolved_total) (\(.closed_manually_total) closed manually), open: \(.open_total)",
         "Average iterations to green: \(.avg_iterations_to_green)",
         "By origin: " + (.by_origin
           | if length == 0 then "none"
             else to_entries | map("\(.key)=\(.value)") | join(", ") end),
         "Hotspots:",
         (.hotspots[] | "  \(.file): \(.count)")' <<<"$stats"
+}
+
+cmd_close() {
+    local test_key=""
+    local reason=""
+    local head ts matches count event state_tmp
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --test) test_key="${2:-}"; shift ;;
+            --reason) reason="${2:-}"; shift ;;
+            -h|--help) usage; exit 0 ;;
+            *) err "Unknown argument: $1"; exit 1 ;;
+        esac
+        shift
+    done
+
+    if [[ -z "$test_key" || -z "${reason//[[:space:]]/}" ]]; then
+        err "Usage: tdd-track.sh close --test KEY --reason TEXT"
+        exit 1
+    fi
+
+    ensure_layout
+    require_tools
+    lock_ledger
+    head="$(head_sha)"
+    ts="$(iso_timestamp)"
+
+    matches="$(jq -s -c --arg key "$test_key" '
+        def test_key: ((.test_file // "") + "::" + (.test_name // ""));
+        (reduce .[] as $e ({};
+            if $e.event_type == "caught" then .[($e | test_key)] = $e
+            elif $e.event_type == "resolved" then del(.[($e | test_key)])
+            else . end))
+        | [to_entries[] | select(.key == $key or .value.test_name == $key
+                                 or (.value.test_name | endswith("." + $key)))]
+    ' "$LEDGER")"
+    count="$(jq 'length' <<<"$matches")"
+    if ((count == 0)); then
+        err "No open event matches: $test_key"
+        exit 1
+    fi
+    if ((count > 1)); then
+        err "More than one open event matches: $test_key (use PATH::NAME)"
+        exit 1
+    fi
+
+    test_key="$(jq -r '.[0].key' <<<"$matches")"
+    event="$(jq -c --arg ts "$ts" --arg head "$head" --arg reason "$reason" '
+        .[0].value as $c
+        | {
+            event_id: ($c.event_id + "-closed"),
+            timestamp: $ts,
+            event_type: "resolved",
+            base_commit: $c.base_commit,
+            current_commit: $head,
+            test_file: $c.test_file,
+            test_name: $c.test_name,
+            test_origin: $c.test_origin,
+            changed_prod_files: [],
+            failure_summary: $c.failure_summary,
+            resolution_details: {
+              caught_event_id: $c.event_id,
+              fix_commit: null,
+              iterations_to_green: null,
+              changed_prod_files: [],
+              closed_manually: true,
+              reason: $reason
+            }
+          }' <<<"$matches")"
+
+    printf '%s\n' "$event" >> "$LEDGER"
+    state_tmp="$(mktemp "$STATE.XXXXXX")"
+    jq --arg k "$test_key" '.open_events |= del(.[$k])' "$STATE" > "$state_tmp"
+    mv "$state_tmp" "$STATE"
+    ok "Closed open event: $test_key"
 }
 
 cmd_classify() {
@@ -1020,6 +1149,7 @@ main() {
         register) cmd_register "$@" ;;
         analyze) cmd_analyze "$@" ;;
         report) cmd_report "$@" ;;
+        close) cmd_close "$@" ;;
         classify) cmd_classify "$@" ;;
         *) err "Unknown command: $command"; usage; exit 1 ;;
     esac

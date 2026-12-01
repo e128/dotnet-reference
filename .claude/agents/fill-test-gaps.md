@@ -34,7 +34,7 @@ stop and return the question in your final report. Otherwise proceed immediately
    - Similar service tests for mock/fake patterns
    - Integration tests that may already exercise the class indirectly
 3. **Generate the test class** following the templates below
-4. **Build and test**: `scripts/build.sh --json` then `scripts/test.sh --all --json`
+4. **Verify**: run `scripts/check.sh` after the final C# edit.
 
 ### Multi-Class Mode (3+ classes)
 
@@ -47,7 +47,7 @@ When given a list of classes, parallelize the research phase:
    Return: public API surface, constructor deps, error paths, local test naming patterns."
    ```
 2. **Collect results**, then generate all test classes in a batch
-3. **Single build + test** at the end: never build between individual test files
+3. **Verify** with `scripts/check.sh` after the final C# edit.
 
 ## Test Patterns and Conventions
 
@@ -57,10 +57,6 @@ tests to match the local style before generating.
 
 ## Verification
 
-```bash
-scripts/build.sh --json
-scripts/test.sh --all --json
-```
-
-Both must pass with zero warnings (TreatWarningsAsErrors is enabled).
+Run `scripts/check.sh` after the final C# edit. The check must pass.
+Report the test count and any failures or skipped tests.
 

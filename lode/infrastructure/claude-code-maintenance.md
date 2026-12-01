@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-11-24T12:57:16Z*
+*Updated: 2026-12-01T02:02:21Z*
 
 ## Instruction Loads
 
@@ -43,7 +43,10 @@ Keep that subset consistent with the core rules. Do not remove it merely as dupl
 
 ## Task Reference Ownership
 
-The `AGENTS.md` task pointers select these references:
+The `AGENTS.md` task pointers select these references.
+Its Automatic Defect Repair section preapproves verified repairs, analyzer additions, and detection widenings.
+Public-contract changes, suppressions, permission changes, destructive operations, and external actions keep their existing approval rules.
+The review-to-rule method lives in [Code Generation Quality](code-generation-quality.md).
 
 - `lode/practices.md`: design principles, module ownership, interface depth, and chat style.
 - `lode/dotnet/csharp-conventions.md`: C# idioms, time and HTTP contracts, async rules, and reuse searches.

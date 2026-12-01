@@ -75,12 +75,13 @@ internal static class FixSyntax
     }
 
     /// <summary>
-    ///     Inserts the field as the first member of the type, with the indentation of the member
-    ///     that follows it. A blank line separates the two members.
+    ///     Inserts the field as the first member of the type, with the indentation and the line
+    ///     break of the member that follows it. A blank line separates the two members when requested.
     /// </summary>
     internal static TypeDeclarationSyntax InsertFieldAsFirstMember(
         TypeDeclarationSyntax typeDecl,
-        MemberDeclarationSyntax fieldDecl)
+        MemberDeclarationSyntax fieldDecl,
+        bool separateFromFollowingMember = true)
     {
         if (!typeDecl.Members.Any())
         {
@@ -88,17 +89,30 @@ internal static class FixSyntax
         }
 
         var firstMember = typeDecl.Members[0];
-        var firstMemberLeadingTrivia = firstMember.GetLeadingTrivia();
-        var fieldWithIndent = fieldDecl
-            .WithLeadingTrivia(SyntaxFactory.Whitespace(MemberIndentation(firstMember)));
+        var leading = firstMember.GetLeadingTrivia();
+        var lineBreak = LineBreak(firstMember);
+        var skipped = 0;
+        for (var i = 0; i < leading.Count && leading[i].Kind() is SyntaxKind.EndOfLineTrivia or SyntaxKind.WhitespaceTrivia; i++)
+        {
+            if (leading[i].IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                lineBreak = leading[i].ToString();
+                skipped = i + 1;
+            }
+        }
 
-        var firstMemberWithBlankLine = firstMember.WithLeadingTrivia(
-            firstMemberLeadingTrivia.InsertRange(
-                0,
-                SyntaxFactory.TriviaList(SyntaxFactory.LineFeed, SyntaxFactory.LineFeed)));
+        var endOfLine = SyntaxFactory.EndOfLine(lineBreak);
+        var fieldWithIndent = fieldDecl
+            .WithLeadingTrivia(SyntaxFactory.Whitespace(MemberIndentation(firstMember)))
+            .WithTrailingTrivia(SyntaxFactory.TriviaList());
+
+        var gap = separateFromFollowingMember
+            ? SyntaxFactory.TriviaList(endOfLine, endOfLine)
+            : SyntaxFactory.TriviaList(endOfLine);
+        var firstMemberWithGap = firstMember.WithLeadingTrivia(gap.AddRange(leading.Skip(skipped)));
 
         var updatedMembers = typeDecl.Members
-            .Replace(firstMember, firstMemberWithBlankLine)
+            .Replace(firstMember, firstMemberWithGap)
             .Insert(0, fieldWithIndent);
 
         return typeDecl.WithMembers(updatedMembers);

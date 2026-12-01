@@ -1,5 +1,5 @@
 # Reliability Rule Details
-*Updated: 2026-11-29T15:15:28Z*
+*Updated: 2026-12-01T02:28:04Z*
 
 Behavior notes for the reliability rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -167,6 +167,19 @@ An escaped paren or dot is a literal atom. The scan skips an escaped `(` as a
 group opener, and the last-atom reader accepts an escaped `\)`. A markdown-link
 group with `\(` and `\)` and a repeated group such as `(\w+\))+` stay silent.
 
+E128013 reports a `\s*` or `\s+` beside a wildcard, and it reports a pattern with
+three or more unescaped `.` atoms outside a class, each followed by `*`, `+`, or
+`{n,}`. The count ignores group nesting. Two wildcards stay silent. Only the `\s`
+shape has a code fix.
+
+E128014 also reports a repeated group with an optional last atom. The group must
+be non-atomic with an unbounded outer quantifier and a `*` or `+` at group
+depth 1. The last atom must be a trailing `*`, a `{0,n}` brace, or a `?` that
+follows no quantifier. This path skips the first-atom and last-atom comparison,
+so `(\w+[-.]?)+@` reports even though `\w` and `[-.]` never overlap. A group
+whose only quantifier is a trailing `?`, as in `(ab?)+`, stays silent. The code
+fix does not cover this shape. For E128264, see [rule-details-security.md](rule-details-security.md).
+
 The code fix rewrites a single-atom body only. It removes the outer quantifier,
 or makes the group non-capturing when removal would lose the empty match. A
 multi-atom body has no language-preserving rewrite that clears the report, so
@@ -200,6 +213,31 @@ stays silent, because the class excludes the `\\` separator.
 Both rules have code fixes. The fix helpers reuse the analyzer detection so the
 rewrite targets the reported element. See
 [code-fix-output.md](code-fix-output.md) for the literal rewrite rules.
+
+### E128269: Declaration syntax read without a syntax tree check
+
+Severity: **Warning**. Flags `SyntaxReference.GetSyntax` on an element of
+`ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and
+nothing compares syntax trees. A model method throws `ArgumentException` for a
+node from another tree. The throw shows as AD0001 in the consumer build.
+
+The element comes from a `foreach` variable, an index, `First`, or
+`FirstOrDefault`. The rule stays silent in these cases:
+
+- The symbol has a static type of `ILocalSymbol`, `IParameterSymbol`, or
+  `IRangeVariableSymbol`.
+- The member has no `SemanticModel` parameter, and no context parameter whose
+  model the member reads.
+- The containing type reads `SyntaxTree` anywhere.
+- The compilation has no reference to `Microsoft.CodeAnalysis`.
+
+A `foreach` loop reports once, at the first call on the loop variable. The fix
+inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the
+first loop statement. It registers only for the `foreach` shape with one model
+expression in scope. The decision record lives in
+[CrossTreeSemanticModelAnalyzer](../../decisions/analyzer-reliability.md).
+Overlap evidence lives in
+[session-fix-prevention.md](../analyzer-candidates/session-fix-prevention.md).
 
 ## Related
 

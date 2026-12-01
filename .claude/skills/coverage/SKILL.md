@@ -5,6 +5,7 @@ description: >
   coverage.config.xml for drift. Determines mode from user intent.
   Triggers on: coverage work, coverage gate, coverage config drift.
 argument-hint: "[fix | gate | config-audit]"
+allowed-tools: Bash, Read, Edit, Glob, Grep, Agent, AskUserQuestion
 ---
 
 # Coverage Skill
@@ -17,7 +18,7 @@ Determine mode from user intent, then execute.
 | Add/maintain coverage threshold in CI | **Gate** (below) | coverage gate, coverage threshold, enforce coverage |
 | Audit coverage.config.xml for drift | **Config Audit** (below) | audit coverage config, coverage config drift, coverage.config.xml |
 
-If ambiguous, ask which coverage task they need.
+If ambiguous, use `AskUserQuestion` to ask which coverage task they need.
 
 ---
 
@@ -36,7 +37,7 @@ Accepts three formats (pasted as `$ARGUMENTS` or message body):
 
 1. **Parse input**: extract `(class_name, coverage_percentage)` pairs
 2. **Rank and filter**: sort ascending, remove 100% and test classes, take bottom 15
-3. **Present selection**: show ranked list, ask: "Which classes? (numbers, 'all', or 'top 5')"
+3. **Present selection**: show the ranked list, then use `AskUserQuestion` to ask which classes (options: "All", "Top 5", "Specific numbers" through the free-text answer)
 4. **Locate source files**: `scripts/find.sh --class {ClassName}`
 5. **Dispatch to fill-test-gaps**: spawn agents (up to 3 parallel) for selected classes
 6. **Summary**: report before coverage + tests generated
@@ -94,7 +95,7 @@ Cross-reference `coverage.config.xml` against the project list from `scripts/sol
 3. Classify includes: match against src/ DLLs. Flag **dead entries** (no matching project) and **missing coverage** (no include pattern)
 4. Classify excludes: verify test/benchmark assemblies still exist
 5. Render audit report with missing/dead/valid counts
-6. If issues found, ask once: "Apply suggested fixes?", add missing, remove dead, preserve comments
+6. If issues found, use `AskUserQuestion` once to ask whether to apply the suggested fixes: add missing, remove dead, preserve comments
 
 ### Notes
 

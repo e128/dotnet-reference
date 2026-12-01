@@ -155,7 +155,7 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
         MethodDeclarationSyntax method,
         List<InvocationExpressionSyntax> syncCalls)
     {
-        return method.ReplaceNodes(syncCalls, static (_, rewritten) =>
+        return method.ReplaceNodes(syncCalls, static (original, rewritten) =>
         {
             if (rewritten.Expression is not MemberAccessExpressionSyntax memberAccess)
             {
@@ -173,8 +173,10 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
 
             var newInvocation = rewritten.WithExpression(newMemberAccess);
 
-            return SyntaxFactory.AwaitExpression(newInvocation)
+            var awaitExpression = SyntaxFactory.AwaitExpression(newInvocation)
                 .WithLeadingTrivia(rewritten.GetLeadingTrivia());
+
+            return AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver(awaitExpression, original);
         });
     }
 

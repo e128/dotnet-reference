@@ -1,5 +1,5 @@
 # Rule Detail Notes
-*Updated: 2026-11-24T16:25:37Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Behavior notes for individual E128 rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. This
@@ -154,11 +154,13 @@ the same method. The rule compares `OriginalDefinition`, so a constructed
 generic call still matches. The receiver must be `this` or implicit, so a call
 through another instance of the same type does not report.
 
-The rule reports a local function or a lambda that calls the outer method,
-because that call re-enters the method. It reports one diagnostic per method.
+The rule reports a local function that calls the enclosing method, because that
+call re-enters the method. It reports one diagnostic per method. The rule skips
+every call inside a lambda or anonymous function, because a deferred callback
+does not run during the call.
 
-**Silent**: a call to another method, an overload on another type, and two
-methods that never call themselves. Mutual recursion stays out of scope,
+**Silent**: a call from inside a lambda, a call to another method, an overload
+on another type, and two methods that never call themselves. Mutual recursion stays out of scope,
 because it needs a compilation-wide call graph.
 
 No code fix. The iterative replacement depends on the method contract.

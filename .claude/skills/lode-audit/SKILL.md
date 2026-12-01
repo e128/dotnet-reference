@@ -10,7 +10,7 @@ description: >
   staleness, accuracy.
   Not for: updating a single known lode file (just edit it directly), or checking timestamps
   only (use lode-sync agent).
-allowed-tools: Read, Glob, Grep, Bash, Edit, Write, Agent
+allowed-tools: Read, Glob, Grep, Bash, Edit, Write, Agent, AskUserQuestion
 ---
 
 Audit lode/ documentation for content accuracy against the current codebase.
@@ -106,7 +106,7 @@ Write to state.md: `- Phase 3 (Triage): DONE — user approved {N} files -> appr
 For each approved file, spawn a targeted agent:
 
 ```
-Agent: general-purpose, max_turns: 12
+Agent: general-purpose
 Prompt:
   Audit and update the lode file: {file_path}
 

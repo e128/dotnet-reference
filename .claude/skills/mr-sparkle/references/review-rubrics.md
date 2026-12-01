@@ -16,7 +16,7 @@ SECURITY RULES (include when diff touches controllers/handlers/business logic):
   [HIGH] Mass assignment from input (binding directly to entity)
   [HIGH] Missing input validation
   [HIGH] Multi-step data operations without a transaction
-  [HIGH] No null checks on inputs
+  [HIGH] Untrusted external input used without a null check (trust non-nullable annotations for internal callers)
   [LOW] TODO/HACK/FIXME comment in new code with no ticket
   [MEDIUM] Exceptions without context (generic messages)
   [MEDIUM] Missing audit logging on sensitive operations
@@ -149,7 +149,7 @@ TEST QUALITY RULES (include when diff touches test files):
   [MEDIUM] Implementation coupling — test asserts internal state, private field values,
            or exact method call counts rather than observable behavior
   [MEDIUM] Parameterized scenarios not using Theory/InlineData
-  [MEDIUM] Test method names not following Method_Scenario_Expected pattern
+  [MEDIUM] Test method names not following the MethodName_ExpectedBehavior_WhenCondition pattern
 
   LOW — Nice to have:
   [LOW] Inconsistent naming conventions across test file

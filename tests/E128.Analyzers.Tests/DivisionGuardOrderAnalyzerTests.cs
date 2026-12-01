@@ -255,4 +255,54 @@ public sealed class DivisionGuardOrderAnalyzerTests
             }
             """);
     }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("double", "double.MaxValue")]
+    [InlineData("double", "double.MinValue")]
+    [InlineData("double", "double.NaN")]
+    [InlineData("double", "double.PositiveInfinity")]
+    [InlineData("double", "double.NegativeInfinity")]
+    [InlineData("double", "1e300")]
+    [InlineData("float", "float.MaxValue")]
+    [InlineData("float", "float.NaN")]
+    [InlineData("float", "float.PositiveInfinity")]
+    [InlineData("float", "1e30f")]
+    public Task Silent_ForAFloatingPointConstantOutsideTheDecimalRange(string type, string constant)
+    {
+        return AnalyzerTestRunner.VerifyAsync<DivisionGuardOrderAnalyzer>($$"""
+            class C
+            {
+                bool Equal({{type}} value) => value == {{constant}};
+
+                bool NotEqual({{type}} value) => {{constant}} != value;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAnOverflowingFloatingPointComparisonSharesTheBlock()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DivisionGuardOrderAnalyzer>("""
+            class C
+            {
+                int M(int value, int divisor, double ratio)
+                {
+                    var result = value / divisor;
+                    if (ratio == double.MaxValue)
+                    {
+                        return -1;
+                    }
+
+                    if ({|E128244:divisor == 0|})
+                    {
+                        return 0;
+                    }
+
+                    return result;
+                }
+            }
+            """);
+    }
 }

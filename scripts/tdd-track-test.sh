@@ -55,6 +55,12 @@ run_register() {
         > "$FIX/register.json" 2> "$FIX/register.err" || RC=$?
 }
 
+run_close() {
+    RC=0
+    (cd "$WORK" && ./scripts/tdd-track.sh close "$@") \
+        > "$FIX/close.json" 2> "$FIX/err.txt" || RC=$?
+}
+
 classify_field() {
     jq -r --arg test "$1" --arg field "$2" \
         '.details[] | select(.test_name == $test) | .[$field]' "$FIX/out.json"
@@ -245,6 +251,42 @@ XML
 XML
 }
 
+write_non_passed_trx_fixture() {
+    cat > "$FIXTURES/non-passed.trx" <<'XML'
+<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="00000000-0000-0000-0000-000000000003" name="fixture" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Results>
+    <UnitTestResult testId="t1" testName="Demo.Tests.CalcTests.Add_ReturnsSum" outcome="NotExecuted" />
+    <UnitTestResult testId="t2" testName="Demo.Tests.CalcTests.Multiply_ReturnsWrong" outcome="Timeout" />
+    <UnitTestResult testId="t3" testName="Demo.Tests.CalcTests.Wait_Completes" outcome="Inconclusive" />
+    <UnitTestResult testId="t5" testName="Demo.Tests.CalcTests.Throws_Null" outcome="Passed" />
+    <UnitTestResult testId="t7" testName="Demo.Tests.CalcTests.Quote_Message" outcome="Aborted" />
+    <UnitTestResult testId="t9" testName="Demo.Tests.CalcTests.Fresh_Skipped" outcome="NotExecuted" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Demo.Tests.CalcTests.Add_ReturnsSum" id="t1">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Add_ReturnsSum" />
+    </UnitTest>
+    <UnitTest name="Demo.Tests.CalcTests.Multiply_ReturnsWrong" id="t2">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Multiply_ReturnsWrong" />
+    </UnitTest>
+    <UnitTest name="Demo.Tests.CalcTests.Wait_Completes" id="t3">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Wait_Completes" />
+    </UnitTest>
+    <UnitTest name="Demo.Tests.CalcTests.Throws_Null" id="t5">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Throws_Null" />
+    </UnitTest>
+    <UnitTest name="Demo.Tests.CalcTests.Quote_Message" id="t7">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Quote_Message" />
+    </UnitTest>
+    <UnitTest name="Demo.Tests.CalcTests.Fresh_Skipped" id="t9">
+      <TestMethod codeBase="fixture.dll" className="Demo.Tests.CalcTests" name="Fresh_Skipped" />
+    </UnitTest>
+  </TestDefinitions>
+</TestRun>
+XML
+}
+
 make_classify_fixture() {
     local output="$1"
     local message="$2"
@@ -407,6 +449,47 @@ case_analyze_lifecycle() {
         test "$(rg -c 'resolved' "$FIX/report.md" || true)" = "4"
 }
 
+case_non_passed_outcomes() {
+    make_fixture
+    local ledger="$WORK/.tdd/regression-catches.jsonl"
+    local registry="$WORK/.tdd/test-registry.json"
+    printf 'namespace Demo;\npublic sealed class Calc { public int Add(int a, int b) => a - b; }\n' \
+        > "$WORK/src/Demo/Calc.cs"
+
+    run_analyze --no-run --trx "$FIXTURES/fail.trx" --origin llm-generated --json
+    expect "the setup run opens four regressions" \
+        test "$(jq -r '.open_events | length' "$WORK/.tdd/state.json")" = "4"
+
+    run_analyze --no-run --trx "$FIXTURES/non-passed.trx" --origin llm-generated --json
+    expect "a run with no failed test exits zero" test "$RC" -eq 0
+    expect "a skipped test is not classified passed" \
+        test "$(classify_field "Demo.Tests.CalcTests.Add_ReturnsSum" classification)" = "not_passed"
+    expect "a timed-out test is not classified passed" \
+        test "$(classify_field "Demo.Tests.CalcTests.Multiply_ReturnsWrong" classification)" = "not_passed"
+    expect "an inconclusive test is not classified passed" \
+        test "$(classify_field "Demo.Tests.CalcTests.Wait_Completes" classification)" = "not_passed"
+    expect "an aborted test is not classified passed" \
+        test "$(classify_field "Demo.Tests.CalcTests.Quote_Message" classification)" = "not_passed"
+    expect "a passed test is classified passed" \
+        test "$(classify_field "Demo.Tests.CalcTests.Throws_Null" classification)" = "passed"
+    expect "only the passed test resolves" \
+        test "$(jq -s '[.[] | select(.event_type == "resolved")] | length' "$ledger")" = "1"
+    expect "the resolved event names the passed test" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].test_name' "$ledger")" = "Demo.Tests.CalcTests.Throws_Null"
+    expect "three events stay open" \
+        test "$(jq -r '.open_events | length' "$WORK/.tdd/state.json")" = "3"
+    expect "the skipped test stays open" \
+        test "$(jq -r '.open_events | has("tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Add_ReturnsSum")' "$WORK/.tdd/state.json")" = "true"
+    expect "the timed-out test stays open" \
+        test "$(jq -r '.open_events | has("tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Multiply_ReturnsWrong")' "$WORK/.tdd/state.json")" = "true"
+    expect "the aborted test stays open" \
+        test "$(jq -r '.open_events | has("tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Quote_Message")' "$WORK/.tdd/state.json")" = "true"
+    expect "a skipped new test gets no verified baseline" \
+        test "$(jq -r '.tests["tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Fresh_Skipped"].verified_baseline' "$registry")" = "false"
+    expect "a skipped new test records no first green commit" \
+        test "$(jq -r '.tests["tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Fresh_Skipped"].first_green_commit' "$registry")" = "null"
+}
+
 case_markdown_summary() {
     make_fixture
     printf 'namespace Demo;\npublic sealed class Calc { public int Add(int a, int b) => a - b; }\n' \
@@ -445,6 +528,92 @@ case_register() {
         test "$(jq -r '.tests["tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Brand_New"].verified_baseline' "$WORK/.tdd/test-registry.json")" = "true"
 }
 
+case_close() {
+    make_fixture
+    local ledger="$WORK/.tdd/regression-catches.jsonl"
+    local state="$WORK/.tdd/state.json"
+    local key="tests/Demo/CalcTests.cs::Demo.Tests.CalcTests.Add_ReturnsSum"
+    printf 'namespace Demo;\npublic sealed class Calc { public int Add(int a, int b) => a - b; }\n' \
+        > "$WORK/src/Demo/Calc.cs"
+    run_analyze --no-run --trx "$FIXTURES/fail.trx" --origin llm-generated --json
+    expect "the setup run opens four regressions" \
+        test "$(jq -r '.open_events | length' "$state")" = "4"
+
+    run_close
+    expect "close requires a test" test "$RC" -ne 0
+    run_close --test "Demo.Tests.CalcTests.Unknown_Test" --reason "test renamed"
+    expect "close rejects a test with no open event" test "$RC" -ne 0
+    run_close --test "$key"
+    expect "close requires a reason" test "$RC" -ne 0
+    expect "a rejected close appends nothing" test "$(wc -l < "$ledger" | tr -d ' ')" = "4"
+
+    mkdir "$WORK/.tdd/ledger.lock"
+    printf '%s\n' "$$" > "$WORK/.tdd/ledger.lock/pid"
+    run_close --test "Add_ReturnsSum" --reason "test renamed"
+    expect "close refuses a concurrent ledger writer" test "$RC" -ne 0
+    run_analyze --no-run --trx "$FIXTURES/pass.trx" --origin llm-generated --json
+    expect "analyze refuses a concurrent ledger writer" test "$RC" -ne 0
+    rm -f "$WORK/.tdd/ledger.lock/pid"
+    rmdir "$WORK/.tdd/ledger.lock"
+    run_close --test "Add_ReturnsSum" --reason "test renamed"
+    expect "close accepts a bare test name" test "$RC" -eq 0
+    expect "close appends one resolved event" \
+        test "$(jq -s '[.[] | select(.event_type == "resolved")] | length' "$ledger")" = "1"
+    expect "the resolved event names the closed test" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].test_name' "$ledger")" = "Demo.Tests.CalcTests.Add_ReturnsSum"
+    expect "the resolved event is marked as a manual close" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].resolution_details.closed_manually' "$ledger")" = "true"
+    expect "the resolved event records the reason" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].resolution_details.reason' "$ledger")" = "test renamed"
+    expect "a manual close does not claim a fix commit" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].resolution_details.fix_commit' "$ledger")" = "null"
+    expect "the resolved event links the caught event" \
+        test "$(jq -s -r '[.[] | select(.event_type == "resolved")][0].resolution_details.caught_event_id == [.[] | select(.event_type == "caught" and .test_name == "Demo.Tests.CalcTests.Add_ReturnsSum")][0].event_id' "$ledger")" = "true"
+    expect "close removes the event from the open state" \
+        test "$(jq -r --arg k "$key" '.open_events | has($k)' "$state")" = "false"
+    expect "three events stay open" test "$(jq -r '.open_events | length' "$state")" = "3"
+    expect "close appends no extra caught event" \
+        test "$(jq -s '[.[] | select(.event_type == "caught")] | length' "$ledger")" = "4"
+
+    run_close --test "$key" --reason "already closed"
+    expect "closing a closed event fails" test "$RC" -ne 0
+
+    # Simulate another checkout receiving the updated ledger but retaining its old state.
+    jq --arg k "$key" --slurpfile ledger "$ledger" '
+        .open_events[$k] = ($ledger[0] | {
+            event_id, test_file, test_name, test_origin, base_commit, failure_summary,
+            changed_prod_files, iterations: 1
+        })' "$state" > "$FIX/stale-state.json"
+    cp "$FIX/stale-state.json" "$state"
+
+    (cd "$WORK" && ./scripts/tdd-track.sh report --json) \
+        > "$FIX/report.json" 2> "$FIX/report.err" || true
+    expect "the report counts the manual close as resolved" \
+        test "$(jq -r '.resolved_total' "$FIX/report.json")" = "1"
+    expect "the report shows three open events" test "$(jq -r '.open_total' "$FIX/report.json")" = "3"
+    expect "a manual close does not skew the iteration average" \
+        test "$(jq -r '.avg_iterations_to_green' "$FIX/report.json")" = "0"
+    expect "the report distinguishes a manual close" \
+        test "$(jq -r '.closed_manually_total' "$FIX/report.json")" = "1"
+    (cd "$WORK" && ./scripts/tdd-track.sh report --markdown --files "src/Demo/Calc.cs") \
+        > "$FIX/report.md" 2> "$FIX/report.err" || true
+    expect "the markdown report distinguishes a manual close" \
+        rg -q 'Add_ReturnsSum.*closed manually' "$FIX/report.md"
+    run_analyze --no-run --trx "$FIXTURES/pass.trx" --origin llm-generated --json
+    expect "a later pass does not resolve the manually closed event again" \
+        test "$(jq -s '[.[] | select(.event_type == "resolved" and .test_name == "Demo.Tests.CalcTests.Add_ReturnsSum")] | length' "$ledger")" = "1"
+
+    # A lock left by a killed run must not block the next writer.
+    sh -c 'exit 0' &
+    local dead=$!
+    wait "$dead" 2>/dev/null || true
+    mkdir "$WORK/.tdd/ledger.lock"
+    printf '%s\n' "$dead" > "$WORK/.tdd/ledger.lock/pid"
+    run_analyze --no-run --trx "$FIXTURES/pass.trx" --origin llm-generated --json
+    expect "analyze reclaims a lock left by a killed run" test "$RC" -eq 0
+    expect "the reclaimed lock is removed" test ! -d "$WORK/.tdd/ledger.lock"
+}
+
 run_case() {
     local name="$1"
     shift
@@ -466,10 +635,13 @@ run_case() {
 }
 
 write_trx_fixtures
+write_non_passed_trx_fixture
 run_case "classifier attributes every failure shape" case_classifier
 run_case "analyze catches, deduplicates, resolves, and reports" case_analyze_lifecycle
+run_case "analyze keeps open events open for a non-Passed outcome" case_non_passed_outcomes
 run_case "analyze prints a CI markdown summary" case_markdown_summary
 run_case "register records provenance and approvals" case_register
+run_case "close resolves an open event by hand" case_close
 
 echo
 echo "tests=$TESTS passed=$PASSED failed=$FAILED assertions=$ASSERTS"
