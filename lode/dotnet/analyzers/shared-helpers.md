@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-11-28T15:27:39Z*
+*Updated: 2026-12-01T00:45:42Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -82,7 +82,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `CodeFixRegistration.Register` | Registers an action with its mandatory equivalence key. One overload takes a changed document, the other a changed solution. |
 | `UsingDirectives.AddIfMissing` | Adds a top-level using in sorted position, or returns the root unchanged. |
 | `UsingDirectives.EnsureAddedAsync` | Async form. Fetches the root and applies `AddIfMissing`. |
-| `FixSyntax.InsertFieldAsFirstMember` | Inserts a field at the head of a type with the indent of the following member and one blank line. |
+| `FixSyntax.InsertFieldAsFirstMember` | Inserts a field at the head of a type with the indent and line break of the following member and exactly one blank line. |
 | `FixSyntax.ReplaceStatementFromText` | Parses replacement statement text and keeps the original trivia. |
 | `FixSyntax.BuildFieldName` | Builds a `_lowerSuffix` field name from receiver text, with a fallback when no letter remains. |
 | `FixSyntax.HasMemberNamed` | True when a field, and optionally a property or method, has the name. |

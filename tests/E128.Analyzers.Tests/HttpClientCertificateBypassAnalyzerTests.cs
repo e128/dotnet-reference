@@ -381,4 +381,34 @@ public sealed class HttpClientCertificateBypassAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheCallbackMethodIsDeclaredInAnotherFile()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpClientCertificateBypassAnalyzer>(
+            [
+                """
+                using System.Net.Http;
+                partial class C
+                {
+                    HttpClient M()
+                    {
+                        var handler = new HttpClientHandler();
+                        handler.ServerCertificateCustomValidationCallback = Accept;
+                        return new HttpClient(handler);
+                    }
+                }
+                """,
+                """
+                using System.Net.Http;
+                using System.Net.Security;
+                using System.Security.Cryptography.X509Certificates;
+                partial class C
+                {
+                    static bool Accept(HttpRequestMessage m, X509Certificate2? c, X509Chain? ch, SslPolicyErrors e) => true;
+                }
+                """
+            ]);
+    }
 }

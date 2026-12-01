@@ -1,9 +1,9 @@
 # Podman
-*Updated: 2026-11-24T12:57:23Z*
+*Updated: 2026-12-01T12:16:11Z*
 
 ## Why Podman
 
-Podman is daemonless and rootless by default. It runs no long-running root process and needs no Docker Desktop license. CLI is near drop-in compatible with docker (`podman build/run/rm/rmi` match the docker syntax). The `podman generate kube` and `podman play kube` commands give a closer round-trip to Kubernetes manifests than docker-compose. This suits this repo, because `compose.yaml` already runs the container with K8s-style hardening (`read_only`, `cap_drop: ALL`, `no-new-privileges`). The image runs as a non-root user.
+Podman is daemonless and rootless by default. It runs no long-running root process and needs no Docker Desktop license. CLI is near drop-in compatible with docker (`podman build/run/rm/rmi` match the docker syntax). The `podman generate kube` and `podman play kube` commands give a closer round-trip to Kubernetes manifests than docker-compose. This suits this repo, because `compose.yaml` already runs the container with K8s-style hardening (`read_only`, `cap_drop: ALL`, `no-new-privileges`). The image runs as a non-root user. `compose.yaml` publishes port 8080 on `127.0.0.1` only. Change the host address to allow remote access.
 
 ## This Project
 
@@ -22,7 +22,7 @@ Hardcoded port `58080` could conflict in parallel CI. The tests carry `[Trait("C
 The `Dockerfile` at the repo root has three stages on Resolute images. Podman looks for `Containerfile` first and falls back to `Dockerfile`, so no rename is needed.
 
 1. **restore**: the `sdk` image with the `resolute` tag, copies build infra + the Core and Web csproj files, runs `dotnet restore`
-2. **build**: copies `src/`, runs `dotnet publish --configuration Release` for `E128.Reference.Web`
+2. **build**: copies the analyzer config files and Core source, builds Core, then copies Web source and publishes `E128.Reference.Web` in Release mode. A Web-only edit reuses the restore and Core layers.
 3. **runtime**: the `aspnet` image with the `resolute` tag, installs `curl` (for the healthcheck), non-root user
 
 The .NET major version sits in the `FROM` tags of the `Dockerfile`.
@@ -39,7 +39,7 @@ The file excludes these paths:
 - test and benchmark projects, and `src/E128.Analyzers/`
 - secrets and OS artifacts
 
-Every other `src/` project reaches the build context, since `.dockerignore` names only `src/E128.Analyzers/`. That covers Core, Web, Cli, CodeFixers, and Union. The Dockerfile publishes only `E128.Reference.Web`. Podman checks `.containerignore` first, then falls back to `.dockerignore`. This repo has no `.containerignore`.
+Every other `src/` project reaches the build context, since `.dockerignore` names only `src/E128.Analyzers/`. That covers Core, Web, Cli, CodeFixers, and Union. The Dockerfile copies only the Core and Web project paths, so an edit to any other project changes no layer. The context upload still carries those projects. Podman checks `.containerignore` first, then falls back to `.dockerignore`. This repo has no `.containerignore`.
 
 ## macOS Setup
 

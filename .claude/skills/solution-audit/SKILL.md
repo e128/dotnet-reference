@@ -37,7 +37,7 @@ severity-grouped report with a Mermaid dependency graph.
            + .globalconfig + .editorconfig + suppression scan
   Phase 2: Spawn 3 agents in parallel
     ├─ Agent A: Structure    (D1 dependency graph, D2 solution sync)
-    ├─ Agent B: Packages     (D3 CPM, D4 package health, D9 NuGet config, D13 lock files & pruning)
+    ├─ Agent B: Packages     (D3 CPM, D4 package health, D4b unused PackageReference, D9 NuGet config, D13 lock files & pruning)
     └─ Agent C: Config       (D5 framework, D6 IVT, D7 build, D8 analyzers, D10 suppressions,
     │                         D11 output type & AOT, D12 public API surface)
   Phase 3: Collect results, generate Mermaid, build report
@@ -123,7 +123,7 @@ applies the severity rules for its dimensions from
 | Agent | Dimensions          | Pass to it                                                                                                  |
 | ----- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
 | A     | D1, D2              | Project table, folder map, orphan list, each project's source dir (for the D1 usage grep)                   |
-| B     | D3, D4, D4b, D9, D13| Project table, Directory.Packages.props (with comments), nuget.config, lock files, SDK info, source dirs (D4b grep) |
+| B     | D3, D4, D4b, D9, D13 | Project table, Directory.Packages.props (with comments), nuget.config, lock files, SDK info, source dirs (D4b grep) |
 | C     | D5–D8, D10–D12      | Project table, Directory.Build.props, .globalconfig, .editorconfig, suppression grep, public-type/XML-doc grep, OutputType/AOT props |
 
 Before spawning, run `scripts/deps-graph.sh --orphans --json` to get candidate orphaned

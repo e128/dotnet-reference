@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using E128.Reference.Core.Models;
@@ -9,11 +10,32 @@ namespace E128.Reference.Core.Services;
 /// <summary>
 ///     Default greeting service. Creates greetings and persists them.
 /// </summary>
-public sealed class GreetingService(
-    Greeter greeter,
-    IGreetingRepository repository,
-    TimeProvider timeProvider) : IGreetingService
+public sealed class GreetingService : IGreetingService
 {
+    private readonly Greeter _greeter;
+    private readonly IGreetingRepository _repository;
+    private readonly TimeProvider _timeProvider;
+    private readonly int _maxNameLength;
+
+    public GreetingService(Greeter greeter, IGreetingRepository repository, TimeProvider timeProvider)
+        : this(greeter, repository, timeProvider, new GreetingOptions())
+    {
+    }
+
+    public GreetingService(Greeter greeter, IGreetingRepository repository, TimeProvider timeProvider, GreetingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.MaxNameLength <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "MaxNameLength must be positive.");
+        }
+
+        _greeter = greeter;
+        _repository = repository;
+        _timeProvider = timeProvider;
+        _maxNameLength = options.MaxNameLength;
+    }
+
     /// <inheritdoc />
     public Task<GreetingResult> GreetAsync(GreetingRequest request, CancellationToken cancellationToken)
     {
@@ -29,10 +51,15 @@ public sealed class GreetingService(
             return new GreetingError("A recipient name cannot be blank.");
         }
 
-        var message = greeter.Greet(request.Name);
-        var greeting = new Greeting(message, request.Name ?? greeter.DefaultName, timeProvider.GetUtcNow());
+        if (request.Name is { } name && name.Length > _maxNameLength)
+        {
+            return new GreetingError(string.Create(CultureInfo.InvariantCulture, $"A recipient name cannot exceed {_maxNameLength} characters."));
+        }
 
-        await repository.SaveAsync(greeting, cancellationToken).ConfigureAwait(false);
+        var message = _greeter.Greet(request.Name);
+        var greeting = new Greeting(message, request.Name ?? _greeter.DefaultName, _timeProvider.GetUtcNow());
+
+        await _repository.SaveAsync(greeting, cancellationToken).ConfigureAwait(false);
 
         return greeting;
     }

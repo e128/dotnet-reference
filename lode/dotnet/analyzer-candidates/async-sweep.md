@@ -1,5 +1,5 @@
 # Async Fire-And-Forget Sweep
-*Updated: 2026-11-12T01:47:00Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Closed 2026-11-11. No E128 rule ships from this sweep. A probe of every
 installed rule set found an owner for each async shape, and the two shapes with
@@ -13,7 +13,7 @@ inference from its documented guidance.
 
 The probe measured the shapes in `.claude/tmp/async-probe/` and recorded each
 firing rule id in
-[redundant-rules.md](analyzers/redundant-rules.md#async-drop-family). Read that
+[redundant-rules.md](../analyzers/redundant-rules.md#async-drop-family). Read that
 table before you propose a dropped-task or `async`-lambda rule again.
 
 | Candidate                              | Result                                     |
@@ -49,6 +49,6 @@ diagnostic to `error`, so a fire shows as a build error.
 ## Related
 
 - [index.md](index.md): the open candidate register
-- [redundant-rules.md](analyzers/redundant-rules.md): the probe evidence
-- [rule-details-reliability-concurrency.md](analyzers/rule-details-reliability-concurrency.md):
+- [redundant-rules.md](../analyzers/redundant-rules.md): the probe evidence
+- [rule-details-reliability-concurrency.md](../analyzers/rule-details-reliability-concurrency.md):
   the shipped async rules

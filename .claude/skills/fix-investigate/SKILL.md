@@ -91,7 +91,7 @@ After the fix: `scripts/test.sh {TestClass}`
 ## Common Pitfalls
 
 ### CS0535 cascade
-When implementing interface stubs for CS0535, expression-bodied members do not
-allow parameter references. Use block-bodied methods. Unused nullable params
-need `GC.KeepAlive(param)`, non-nullable ref params need
-`ArgumentNullException.ThrowIfNull(param)`.
+When implementing interface stubs for CS0535, expression-bodied members can
+reference parameters, but the repo style (`csharp_style_expression_bodied_methods = false`)
+asks for block-bodied methods. Unused nullable params need `GC.KeepAlive(param)`.
+Trust nullable annotations: add no null guard for a non-nullable param.

@@ -46,6 +46,37 @@ public sealed class SyncLocalFunctionCallE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_ParenthesizesAwait_WhenResultFeedsMemberAccess()
+    {
+        const string source = """
+                              using System.Threading.Tasks;
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      async Task<string> NameAsync() => await Task.FromResult("a");
+                                      _ = {|E128096:NameAsync()|}.Result.Length;
+                                  }
+                              }
+                              """;
+
+        const string fixedCode = """
+                                 using System.Threading.Tasks;
+                                 class C
+                                 {
+                                     async Task M()
+                                     {
+                                         async Task<string> NameAsync() => await Task.FromResult("a");
+                                         _ = (await NameAsync()).Length;
+                                     }
+                                 }
+                                 """;
+
+        return VerifyFixAsync(source, fixedCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_ReplacesWaitWithAwait()
     {
         const string source = """

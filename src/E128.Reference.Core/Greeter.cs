@@ -35,6 +35,12 @@ public sealed class Greeter
 
     public string Greet(string? name)
     {
-        return name is null ? _defaultGreeting : $"Hello, {name}!";
+        if (name is null)
+        {
+            return _defaultGreeting;
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return $"Hello, {name}!";
     }
 }

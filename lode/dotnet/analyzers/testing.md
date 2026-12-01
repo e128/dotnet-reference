@@ -1,6 +1,6 @@
 # Analyzer Testing
 
-*Updated: 2026-11-26T15:24:23Z*
+*Updated: 2026-12-01T02:28:04Z*
 
 How a test drives an analyzer and a code fix. The harness types live in
 `Microsoft.CodeAnalysis.CSharp.Testing`. The repo wrapper lives in
@@ -138,7 +138,11 @@ confirm the test count in the run output.
 - Route a code fix test through `CodeFixTestRunner.RunAsync` for a fix and
   `CodeFixTestRunner.NoFixAsync` for a decline. `CodeFixTestOptions` carries the
   compiler-diagnostics, test-behavior, equivalence-key, action-index,
-  unsafe-compilation, and fix-all-iteration settings.
+  unsafe-compilation, and fix-all-iteration settings. It also carries
+  `AdditionalReferences`, as `AnalyzerTestOptions` does.
+- A snippet that models analyzer-author code takes `RoslynApiReferences.All`
+  as its additional references. The set holds the host `Microsoft.CodeAnalysis`
+  and `Microsoft.CodeAnalysis.CSharp` assemblies, so no package restore runs.
 - The shared stub types live in `tests/E128.Analyzers.Tests/TestStubs.cs`. The
   shared `ReferenceAssemblies` sets live in `tests/E128.Analyzers.Tests/TestReferences.cs`.
   A test takes its reference set from `TestReferences` instead of declaring a

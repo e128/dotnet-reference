@@ -1,5 +1,5 @@
 # Analyzer Candidates: Capture Ledger
-*Updated: 2026-11-29T13:56:47Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 A capture records a correction before anyone scores it. The same shape counts
 up, and the third capture opens a roadmap item. A C# capture lands here. A
@@ -96,3 +96,17 @@ The open register lives in [index.md](index.md).
 > **Pattern**: Private helpers declare the concrete collection type (List<T>, string[]) instead of IReadOnlyList<T> when one concrete type flows through them
 > **Why**: CA1859 is error-level and fires on an interface-typed return or parameter that only ever sees one concrete type. Record and public surfaces keep IReadOnlyList; private plumbing takes the concrete type so the build stays clean.
 > **Source**: `correction 2026-11-28T02:11:38Z`, occurrence 1 of 3
+
+### Captured: After a plan shrinks a shared test fixture, run every test class that reads it, not only the class the plan's acceptance rows name (1/3): score pending
+> **Key**: `after-a-plan-shrinks-a-shared-test-fixture-run-every-test-cla`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: After a plan shrinks a shared test fixture, run every test class that reads it, not only the class the plan's acceptance rows name
+> **Why**: Hardening caught CycleDetectionTests.AllAssemblies_MatchExpectedCount asserting 16 against a 15-entry fixture; Refine ran only ProjectBoundaryTests and the renderer classes, so a red test survived four phases
+> **Source**: `correction 2026-11-30T03:16:53Z`, occurrence 1 of 3
+
+### Captured: Match the source tool's color metric when porting a fuzz tolerance: compare the combined distance, because a per-channel test accepts any pixel that differs by the full tolerance in every channel (1/3): score pending
+> **Key**: `match-the-source-tool-s-color-metric-when-porting-a-fuzz-tole`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Match the source tool's color metric when porting a fuzz tolerance: compare the combined distance, because a per-channel test accepts any pixel that differs by the full tolerance in every channel
+> **Why**: A per-channel test reaches about 1.7 times farther in color space than ImageMagick's combined fuzz, so a port that keeps the old percentage floods where the original stopped
+> **Source**: `correction 2026-11-30T22:56:50Z`, occurrence 1 of 3

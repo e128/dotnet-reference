@@ -65,7 +65,7 @@ Read: .claude/skills/{skill-name}/SKILL.md
 Glob: .claude/skills/{skill-name}/steps/*.md  (if referenced)
 ```
 
-Read all referenced step files. Do not read any file more than once.
+Read all referenced step files. Follow `.claude/rules/read-before-edit.md` for file freshness.
 
 ### Step 2: Parse the improvement request
 
@@ -107,7 +107,8 @@ If adding a new step, determine whether it belongs:
 
 ### Step 4: Apply the change
 
-Use Edit tool to make targeted, minimal changes:
+Use Edit tool to make targeted, minimal changes. Make one exact replacement per Edit call.
+- **Edit only from a current Read.** Follow `.claude/rules/read-before-edit.md` after an invalidation trigger.
 - **Do not rewrite sections that were not requested**
 - **Preserve all surrounding structure** (headers, indentation, code blocks)
 - **Match the existing formatting style** (bullet depth, code fence language, etc.)
@@ -124,7 +125,7 @@ If the change adds a new use case or trigger:
 
 ### Step 6: Verify the edit
 
-Re-read the modified section. Check:
+Check the final edit against the content already read:
 - Workflow still flows logically (no broken references to removed steps)
 - No instructions now contradict each other
 - Markdown syntax is correct (no unclosed code fences, proper header levels)
@@ -150,7 +151,7 @@ Re-read the modified section. Check:
 
 - **Minimal edits**: change only what was requested. Leave everything else intact
 - **One skill per invocation**: never update multiple skills in one run
-- **Always re-read before editing**: never edit from memory of a previously read file
+- **Edit only from a current Read**: never edit from memory of a file that changed after you read it. A file you read this run and have not changed needs no second Read
 - **Self-referential safety**: if updating this agent's own file, verify the rules section is preserved
 - **No reformatting**: do not change header levels, bullet styles, or code fence language unless the fix specifically requires it
 - **Step files go in steps/**: if a new step exceeds ~30 lines, write it to `steps/` and reference it from the main SKILL.md

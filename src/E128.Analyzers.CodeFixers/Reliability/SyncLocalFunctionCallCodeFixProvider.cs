@@ -52,7 +52,9 @@ public sealed class SyncLocalFunctionCallCodeFixProvider : E128CodeFixProviderBa
             .WithTriviaFrom(nodeToReplace)
             .WithAdditionalAnnotations(annotation);
 
-        var newRoot = root.ReplaceNode(nodeToReplace, awaitExpression);
+        var newRoot = root.ReplaceNode(
+            nodeToReplace,
+            AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver(awaitExpression, nodeToReplace));
 
         if (newRoot.GetAnnotatedNodes(annotation).FirstOrDefault() is not AwaitExpressionSyntax insertedAwait)
         {

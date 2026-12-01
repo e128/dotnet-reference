@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.9.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.10.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -212,6 +212,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128251 | Loop has no exit path                                                                 | No       |
 | E128258 | Service lookup throws a generic exception with no key                                  | No       |
 | E128260 | Retained memory is read after its owner is disposed                                   | No       |
+| E128269 | Declaration syntax read without a syntax tree check                                   | Yes      |
 
 ### Performance
 
@@ -3965,6 +3966,10 @@ Flags a read loop over `GZipStream`, `DeflateStream`, or `BrotliStream` that wri
 ### E128268 &mdash; Symmetric key set from a text encoding
 
 Flags a `SymmetricAlgorithm.Key` assignment whose value comes from `Encoding.UTF8.GetBytes(...)` or another encoding property. A text encoding carries the low entropy and the structure of the source text, with no salt and no work factor. A key from `RandomNumberGenerator`, `Rfc2898DeriveBytes`, or `HKDF` stays silent. No code fix.
+
+### E128269 &mdash; Declaration syntax read without a syntax tree check
+
+Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and the containing type never reads `SyntaxTree`. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
 
 ## Requirements
 

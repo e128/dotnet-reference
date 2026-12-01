@@ -1,10 +1,17 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
+using System.Text;
 using System.Threading.Tasks;
+using E128.Reference.Core;
 using E128.Reference.Core.Models;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 namespace E128.Reference.Tests;
@@ -60,6 +67,137 @@ public sealed class WebAppTests(WebApplicationFactory<Program> factory) : IClass
         // too. A broken request shape would otherwise pass this test.
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         Assert.Contains("A recipient name cannot be blank.", body, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(3, HttpStatusCode.Created)]
+    [InlineData(4, HttpStatusCode.BadRequest)]
+    public async Task Greetings_UsesConfiguredNameLimit(int length, HttpStatusCode expectedStatus)
+    {
+        await using var configuredFactory = CreateLimitedFactory();
+        using var client = configuredFactory.CreateClient();
+        using var response = await client.PostAsJsonAsync("/greetings", new GreetingRequest(new string('a', length)), TestContext.Current.CancellationToken);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        var saved = await client.GetFromJsonAsync<Greeting[]>("/greetings", TestContext.Current.CancellationToken);
+        Assert.NotNull(saved);
+        Assert.Equal(expectedStatus is HttpStatusCode.Created ? 1 : 0, saved.Length);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Greetings_RetainsConfiguredCapacityAndUsesConfiguredDefaultCount()
+    {
+        await using var configuredFactory = CreateLimitedFactory();
+        using var client = configuredFactory.CreateClient();
+        foreach (var name in new[] { "A", "B", "C", "D" })
+        {
+            using var response = await client.PostAsJsonAsync("/greetings", new GreetingRequest(name), TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+
+        var recent = await client.GetFromJsonAsync<Greeting[]>("/greetings?count=3", TestContext.Current.CancellationToken);
+        var defaults = await client.GetFromJsonAsync<Greeting[]>("/greetings", TestContext.Current.CancellationToken);
+
+        Assert.NotNull(recent);
+        Assert.Equal(["D", "C", "B"], recent.Select(static greeting => greeting.RecipientName), StringComparer.Ordinal);
+        Assert.NotNull(defaults);
+        Assert.Equal(["D", "C"], defaults.Select(static greeting => greeting.RecipientName), StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(1, HttpStatusCode.OK)]
+    [InlineData(3, HttpStatusCode.OK)]
+    [InlineData(0, HttpStatusCode.BadRequest)]
+    [InlineData(-1, HttpStatusCode.BadRequest)]
+    [InlineData(4, HttpStatusCode.BadRequest)]
+    [InlineData(int.MaxValue, HttpStatusCode.BadRequest)]
+    public async Task Greetings_RejectsCountsOutsideConfiguredRange(int count, HttpStatusCode expectedStatus)
+    {
+        await using var configuredFactory = CreateLimitedFactory();
+        using var client = configuredFactory.CreateClient();
+        using var response = await client.GetAsync(new Uri("/greetings?count=" + count.ToString(CultureInfo.InvariantCulture), UriKind.Relative), HttpCompletionOption.ResponseHeadersRead, TestContext.Current.CancellationToken);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(128, HttpStatusCode.Created)]
+    [InlineData(129, HttpStatusCode.RequestEntityTooLarge)]
+    public async Task Greetings_EnforcesConfiguredRequestBodyLimitInKestrel(int bodyLength, HttpStatusCode expectedStatus)
+    {
+        await using var configuredFactory = CreateLimitedFactory();
+        configuredFactory.UseKestrel();
+        using var client = configuredFactory.CreateClient();
+        using var content = new StringContent("{}" + new string(' ', bodyLength - 2), Encoding.UTF8, "application/json");
+
+        using var response = await client.PostAsync(new Uri("/greetings", UriKind.Relative), content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(expectedStatus, response.StatusCode);
+        var saved = await client.GetFromJsonAsync<Greeting[]>("/greetings", TestContext.Current.CancellationToken);
+        Assert.NotNull(saved);
+        Assert.Equal(expectedStatus is HttpStatusCode.Created ? 1 : 0, saved.Length);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Greetings_RejectsChunkedBodyOverConfiguredLimitInKestrel()
+    {
+        await using var configuredFactory = CreateLimitedFactory();
+        configuredFactory.UseKestrel();
+        using var client = configuredFactory.CreateClient();
+        using var content = JsonContent.Create(new GreetingRequest(new string('a', 200)));
+
+        using var response = await client.PostAsync(new Uri("/greetings", UriKind.Relative), content, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        var saved = await client.GetFromJsonAsync<Greeting[]>("/greetings", TestContext.Current.CancellationToken);
+        Assert.NotNull(saved);
+        Assert.Empty(saved);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(nameof(GreetingOptions.MaxNameLength))]
+    [InlineData(nameof(GreetingOptions.MaxRetainedGreetings))]
+    [InlineData(nameof(GreetingOptions.MaxRecentCount))]
+    [InlineData(nameof(GreetingOptions.DefaultRecentCount))]
+    [InlineData(nameof(GreetingOptions.MaxRequestBodyLength))]
+    public async Task Startup_RejectsNonPositiveGreetingLimits(string property)
+    {
+        await using var configuredFactory = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + property] = "0" })));
+
+        _ = Assert.Throws<OptionsValidationException>(configuredFactory.StartServer);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Startup_RejectsDefaultCountAboveMaximumCount()
+    {
+        await using var configuredFactory = factory.WithWebHostBuilder(static builder =>
+            builder.ConfigureAppConfiguration(static (_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRecentCount)] = "1" })));
+
+        _ = Assert.Throws<OptionsValidationException>(configuredFactory.StartServer);
+    }
+
+    private WebApplicationFactory<Program> CreateLimitedFactory()
+    {
+        return factory.WithWebHostBuilder(static builder =>
+            builder.ConfigureAppConfiguration(static (_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>(StringComparer.Ordinal)
+                {
+                    [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxNameLength)] = "3",
+                    [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRetainedGreetings)] = "3",
+                    [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRecentCount)] = "3",
+                    [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.DefaultRecentCount)] = "2",
+                    [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRequestBodyLength)] = "128"
+                })));
     }
 
     [Fact]

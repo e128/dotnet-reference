@@ -90,7 +90,7 @@ Return findings as:
 - File: [path:line]
 - Evidence: [brief code snippet or method signature, max 3 lines]
 - Suggested fix: [concrete action]
-- Effort: small (<30 min) | medium (30 min - 2 hours) | large (2+ hours)
+- Effort: small (one file, local change) | medium (several files in one module) | large (cross-module change or design decision)
 
 Do NOT return full file contents. Return only findings with file paths and line numbers.
 ```

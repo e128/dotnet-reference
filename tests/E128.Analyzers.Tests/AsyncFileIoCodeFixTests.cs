@@ -50,6 +50,37 @@ public sealed class AsyncFileIoCodeFixTests
         return VerifyFixAsync(source, fixedCode);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncFileIoCodeFix_ParenthesizesAwait_WhenResultFeedsMemberAccess()
+    {
+        const string source = """
+                              using System.IO;
+                              class C
+                              {
+                                  string M(string path)
+                                  {
+                                      return {|E128092:File.ReadAllText(path)|}.Trim();
+                                  }
+                              }
+                              """;
+
+        const string fixedCode = """
+                                 using System.IO;
+                                 using System.Threading.Tasks;
+
+                                 class C
+                                 {
+                                     async Task<string> M(string path)
+                                     {
+                                         return (await File.ReadAllTextAsync(path)).Trim();
+                                     }
+                                 }
+                                 """;
+
+        return VerifyFixAsync(source, fixedCode);
+    }
+
     /// <summary>
     ///     AC-5: fixing a value-returning sync method promotes it to async Task&lt;T&gt; and awaits the Async sibling.
     /// </summary>

@@ -57,6 +57,37 @@ public sealed class TaskFromResultSyncIoCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_ParenthesizesAwait_WhenSyncCallFeedsMemberAccess()
+    {
+        return VerifyFixAsync(
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+            class C
+            {
+                Task<string> M(string path)
+                {
+                    var text = File.ReadAllText(path).Trim();
+                    return {|E128028:Task.FromResult(text)|};
+                }
+            }
+            """,
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+            class C
+            {
+                async Task<string> M(string path)
+                {
+                    var text = (await File.ReadAllTextAsync(path)).Trim();
+                    return text;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_ConvertsToAsync_WhenFileWriteAllBytes()
     {
         return VerifyFixAsync(

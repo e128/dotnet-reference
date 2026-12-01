@@ -9,7 +9,7 @@ description: >
   Triggers on: error audit, session health, recurring errors, tool approval
   friction, settings.json gaps.
   Not for: fixing a specific one-off error (use /fix).
-allowed-tools: Bash, Read, Edit, Glob, Grep
+allowed-tools: Bash, Read, Edit, Glob, Grep, AskUserQuestion
 ---
 
 Surface recurring tool-error patterns and ranked fix actions.
@@ -115,7 +115,7 @@ Apply these additions? (yes / no)
 
 ### 5e: Apply approved additions
 
-Edit `.claude/settings.json` to add approved commands. Preserve existing entries and formatting.
+Edit `.claude/settings.json` to add approved commands. Editing `.claude/settings.json` needs approval (`.claude/rules/auto-approvals.md`), so confirm it with the `AskUserQuestion` answer from Step 5d. Preserve existing entries and formatting.
 
 ## Step 6: Propose targeted rule additions (if applicable)
 

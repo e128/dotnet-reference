@@ -33,6 +33,7 @@ case "$COMMAND" in
         exec "$NU" "$ROOT/scripts/site/build.nu" "$@"
         ;;
     check)
+        "$NU" "$ROOT/scripts/site/render-test.nu" || exit 1
         "$NU" "$ROOT/scripts/site/payload-check.nu" || exit 1
         "$NU" "$ROOT/scripts/site/markup-check.nu" --all || exit 1
         "$NU" "$ROOT/scripts/site/link-check.nu" || exit 1

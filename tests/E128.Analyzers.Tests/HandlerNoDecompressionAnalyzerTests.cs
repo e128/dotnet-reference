@@ -171,4 +171,30 @@ public sealed class HandlerNoDecompressionAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnotherPartInADifferentFileMayConfigureTheField()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HandlerNoDecompressionAnalyzer>(
+            [
+                """
+                using System.Net.Http;
+                partial class C
+                {
+                    private readonly HttpClientHandler _handler = new HttpClientHandler();
+                }
+                """,
+                """
+                using System.Net;
+                partial class C
+                {
+                    public C()
+                    {
+                        _handler.AutomaticDecompression = DecompressionMethods.GZip;
+                    }
+                }
+                """
+            ]);
+    }
 }

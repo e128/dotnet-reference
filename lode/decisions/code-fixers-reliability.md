@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Reliability
-*Updated: 2026-11-21T21:17:18Z*
+*Updated: 2026-12-01T02:28:04Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -19,6 +19,11 @@ Read this page before you change or delete the matching check.
 
 ## ConcurrencyLimitCodeFixProvider
 - Searches the reported span for the literal zero. The diagnostic can cover a whole creation or invocation, or a literal on the right of an assignment.
+
+## CrossTreeSemanticModelCodeFixProvider
+- Registers a fix only for the foreach shape with exactly one model expression in scope. The analyzer decides this and passes the model expression and loop variable as diagnostic properties.
+- An index, First, or FirstOrDefault reference has no loop to continue. The right early exit differs by method, so no fix is offered.
+- The guard turns a throw into a skipped reference. No path that already ran changes behavior.
 
 ## DiskRoundtripCodeFixProvider
 - Converts only a matching kind, or a text and bytes pair. Any other pair would put a value of the wrong type at the read site.

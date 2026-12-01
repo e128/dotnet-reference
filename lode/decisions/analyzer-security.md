@@ -1,5 +1,5 @@
 # Analyzer Decisions: Security
-*Updated: 2026-11-21T21:17:18Z*
+*Updated: 2026-12-01T02:19:05Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -101,6 +101,7 @@ Read this page before you change or delete the matching check.
 - Accepts DangerousAcceptAnyServerCertificateValidator by name alone because the framework property has no other meaning.
 - Follows a chain of up to five local, field, or method sources. A callback held in a helper local therefore still resolves to its body.
 - Treats a block as unconditional true when every return statement is always true. A block with a false return stays silent.
+- Skips a source declared in another syntax tree. SemanticModel.GetConstantValue throws ArgumentException for a node outside the model tree. A callback or field in another file of a partial type therefore stays silent, and no report replaces an AD0001 crash.
 
 ## InsecureRandomInCryptoContextAnalyzer
 - Matches a fragment that collides with an ordinary word only as a whole word in camelCase or snake_case. A bare "session" is excluded because sessionCount and sessionTimeout are not secrets, while sessionId and session_id are.

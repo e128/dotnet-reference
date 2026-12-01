@@ -10,10 +10,35 @@ namespace E128.Reference.Core.Repositories;
 ///     In-memory implementation for development and testing. Thread-safe, because the
 ///     composition root registers it as a singleton.
 /// </summary>
+/// <remarks>
+///     The list is a ring buffer. It holds the newest <c lang="csharp">Min(Count, capacity)</c> greetings.
+///     Before the list fills, <c lang="csharp">_next</c> is the append slot. Once full, <c lang="csharp">_next</c> is the
+///     oldest slot. The invariant <c lang="csharp">_next == Count % capacity</c> holds in both states.
+///     <c lang="csharp">SaveAsync</c> appends until the list is full, then overwrites the oldest slot.
+///     <c lang="csharp">GetRecentAsync</c> walks back from <c lang="csharp">_next - 1</c> and wraps at zero.
+/// </remarks>
 public sealed class InMemoryGreetingRepository : IGreetingRepository
 {
     private readonly Lock _gate = new();
     private readonly List<Greeting> _greetings = [];
+    private readonly int _capacity;
+    private int _next;
+
+    public InMemoryGreetingRepository()
+        : this(new GreetingOptions())
+    {
+    }
+
+    public InMemoryGreetingRepository(GreetingOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (options.MaxRetainedGreetings <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "MaxRetainedGreetings must be positive.");
+        }
+
+        _capacity = options.MaxRetainedGreetings;
+    }
 
     public ValueTask SaveAsync(Greeting greeting, CancellationToken cancellationToken)
     {
@@ -21,7 +46,16 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
 
         lock (_gate)
         {
-            _greetings.Add(greeting);
+            if (_greetings.Count < _capacity)
+            {
+                _greetings.Add(greeting);
+            }
+            else
+            {
+                _greetings[_next] = greeting;
+            }
+
+            _next = (_next + 1) % _capacity;
         }
 
         return ValueTask.CompletedTask;
@@ -34,13 +68,20 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
         lock (_gate)
         {
             var greetings = _greetings;
-            var last = greetings.Count - 1;
-            var take = Math.Clamp(count, 0, last + 1);
+            var size = greetings.Count;
+            var take = Math.Clamp(count, 0, size);
             recent = new Greeting[take];
+            var index = _next - 1;
 
             for (var i = 0; i < take; i++)
             {
-                recent[i] = greetings[last - i];
+                if (index < 0)
+                {
+                    index = size - 1;
+                }
+
+                recent[i] = greetings[index];
+                index--;
             }
         }
 

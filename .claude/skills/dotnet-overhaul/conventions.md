@@ -88,7 +88,12 @@ to tests.
 | Rule      | Reason                                                                                |
 |-----------|---------------------------------------------------------------------------------------|
 | S4055     | Literals should not be passed as localized parameters, not applicable (no L10N)       |
-| VSTHRD111 | Add ConfigureAwait: VS extension model (JoinableTaskFactory), not relevant here       |
+| CA2007    | ConfigureAwait policy: repo-wide `none`. Never enable it or change source to satisfy it |
+| MA0004    | ConfigureAwait policy: repo-wide `none`                                               |
+| xUnit1030 | ConfigureAwait policy: repo-wide `none`                                               |
+| RCS1090   | ConfigureAwait policy: repo-wide `none`                                               |
+| S3216     | ConfigureAwait policy: repo-wide `none`                                               |
+| VSTHRD111 | ConfigureAwait policy: repo-wide `none`                                               |
 
 ## Test Project Relaxations
 
@@ -97,7 +102,6 @@ Rules that are NOT violations in test code (files under `tests/` or `*Tests*` di
 | Rule | Reason |
 |------|--------|
 | CA1707 | Underscores in test method names |
-| CA2007, MA0004, VSTHRD111 | No ConfigureAwait required in tests |
 | VSTHRD200 | Test methods do not need Async suffix |
 | CA1515 | Test classes can be public |
 | MA0040, xUnit1051 | Ambient CancellationToken not required |

@@ -1,6 +1,6 @@
 # GitHub Pages
 
-*Updated: 2026-11-30T03:34:01Z*
+*Updated: 2026-12-01T12:16:11Z*
 
 The repository publishes consumer documentation for E128.Analyzers at
 `https://e128.github.io/dotnet-reference/`. The site covers install, the rule
@@ -40,6 +40,7 @@ flowchart LR
 | `scripts/site/markup-check.nu` | Audits the HTML against the dracula-tufte contract |
 | `scripts/site/payload-check.nu` | Keeps the renderer the only payload reader |
 | `scripts/site/link-check.nu` | Verifies every internal page link and anchor |
+| `scripts/site/render-test.nu` | Renders hostile fixtures and asserts no injected attribute or script URL |
 | `scripts/site.sh` | Bash entry point for a build and a check |
 | `site/site.css` | Site chrome inserted into the payload style block: header rule, skip link, code guard, reading measure |
 | `.github/workflows/pages.yml` | Builds, checks, uploads, and deploys the site |
@@ -100,13 +101,19 @@ page change starts in the README, the release files, or `content.nu`.
 ## Deploy
 
 The workflow builds and checks the site on a pull request. It builds, checks,
-uploads, and deploys on a push to `main`. The repository must set GitHub Actions
+uploads, and deploys on a push to `main` or a manual run from `main`. A manual run
+from another branch builds and checks only. The repository must set GitHub Actions
 as the Pages source. The package project URL, the GitHub repository homepage,
 the root README, and the analyzer README all point at the site index.
 
 ## Checks
 
-`scripts/site.sh check` runs three checks. The markup check covers table headers,
+`scripts/site.sh check` runs the renderer escaping test and three checks. The
+test covers the fence language, link targets, and image sources. The renderer
+drops a fence language outside `[A-Za-z0-9_+.#-]` and turns the double quote and
+the link, emphasis, and code marks in an attribute value into entities. It
+replaces a target with any other scheme than http, https, or mailto by `#`. The
+markup check covers table headers,
 heading levels, filter labels, and the chart shapes. It also rejects text in
 `<head>` outside an element, so a misplaced stylesheet cannot render as body
 text. The payload check covers the four payload files and hand-rolled styles.

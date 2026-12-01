@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-11-29T15:15:28Z*
+*Updated: 2026-12-01T00:41:06Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md).
 
@@ -216,6 +216,16 @@ URI builder, a `ReadOnlySpan<char>` data-URI payload, and two data-URI round-tri
 tests. The sound shape is the one the rule flagged.
 
 **Source**: `session friction 2026-11-19`, consumer build against 3.5.0.
+
+## Whole-Compilation Duplicate Code Detector
+
+**Pattern**: an analyzer that finds duplicated code fragments across a compilation, with a code fix that extracts the shared code.
+
+**Why skipped**: score 2/5 (frequency 0, coverage gap 1, expressibility 0, value 1). Roslyn shows an analyzer one declaration at a time. Duplicate detection needs a whole-compilation fragment registry, and the fix needs a cross-type extract-method refactor. The repeated shapes in this repository are conventional boilerplate, so the rule would be noisy. The analyzer `Initialize` prologue is one example, because RS1025 and RS1026 require it inline in every analyzer. No offline scan script is planned.
+
+**Evidence**: the 2026-11-26 duplication audit scanned the analyzer, code fixer, union, and test projects with 8-line and 15-line windows. The audit moved the reusable shapes into shared helpers. See [Shared Analyzer Helpers](../analyzers/shared-helpers.md).
+
+**Source**: `session idea`, closed 2026-11-30.
 
 ## Constant `Uri` Allocated Per Call
 

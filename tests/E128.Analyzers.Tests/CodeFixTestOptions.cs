@@ -35,4 +35,6 @@ internal sealed record CodeFixTestOptions
     internal (string Name, string Content)? AnalyzerConfig { get; init; }
 
     internal OutputKind? OutputKind { get; init; }
+
+    internal IEnumerable<MetadataReference>? AdditionalReferences { get; init; }
 }

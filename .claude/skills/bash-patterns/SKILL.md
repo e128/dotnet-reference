@@ -55,12 +55,12 @@ FLAG=false
 JSON=false
 
 while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --flag)    FLAG=true; shift ;;
-    --json)    JSON=true; shift ;;
-    -*)        echo "Unknown flag: $1" >&2; exit 1 ;;
-    *)         SOLUTION="$1"; shift ;;
-  esac
+    case "$1" in
+        --flag)    FLAG=true; shift ;;
+        --json)    JSON=true; shift ;;
+        -*)        echo "Unknown flag: $1" >&2; exit 1 ;;
+        *)         SOLUTION="$1"; shift ;;
+    esac
 done
 
 [[ -z "$SOLUTION" ]] && { echo "Usage: script.sh <arg> [--flag]" >&2; exit 1; }
@@ -73,10 +73,10 @@ done
 Use `jq` for JSON construction and parsing:
 ```bash
 if $JSON; then
-  jq -nc \
-    --arg status "$status" \
-    --argjson count "$count" \
-    '{status: $status, count: $count}'
+    jq -nc \
+        --arg status "$status" \
+        --argjson count "$count" \
+        '{status: $status, count: $count}'
 fi
 ```
 
@@ -106,14 +106,14 @@ trap 'rm -f "$TMP_FILE"' EXIT
 
 ```bash
 check_prerequisites() {
-  local -a missing=()
-  for tool in git dotnet jq; do
-    command -v "$tool" &>/dev/null || missing+=("$tool")
-  done
-  if [[ ${#missing[@]} -gt 0 ]]; then
-    echo "Missing required tools: ${missing[*]}" >&2
-    exit 1
-  fi
+    local -a missing=()
+    for tool in git dotnet jq; do
+        command -v "$tool" &>/dev/null || missing+=("$tool")
+    done
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        echo "Missing required tools: ${missing[*]}" >&2
+        exit 1
+    fi
 }
 ```
 

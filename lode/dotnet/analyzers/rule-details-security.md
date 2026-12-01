@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-11-17T22:44:32Z*
+*Updated: 2026-12-01T03:51:52Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -79,3 +79,73 @@ gets no report.
 The analyzer declares two descriptors with one ID. The test harness cannot infer
 a named markup diagnostic when descriptors share an ID, so the tests supply an
 explicit `DiagnosticResult` with a keyed location.
+
+### E128264: Overlapping Alternatives in a Repeated Group
+
+Severity: **Warning**. Category: `E128-Security`. `GeneratedRegexAnalyzer` reports
+it from the pattern literal of a `[GeneratedRegex]` attribute, in the same pass
+as E128013 and E128014. `GeneratedRegexBacktrackingHelpers.HasOverlappingAlternation`
+finds a non-atomic group with an unbounded outer quantifier (`*`, `+`, or
+`{n,}`), splits its body at top-level `|` characters, and compares the first
+atom of every branch pair with `AtomsCanMatchSameText`. A pair that can match the
+same first text reports, as in `^(a|ab)+$`, `^(a|a?)+$`, and `^(?:foo|foobar)*$`.
+
+The rule stays silent for an atomic group and for a group with a bounded outer
+quantifier. It carries no code fix, because the safe rewrite depends on the
+language the pattern accepts. The attribute pattern must be a string literal.
+
+### E128265: Non-Constant Regex Pattern With No Timeout
+
+Severity: **Warning**. Flags `new Regex(pattern)` and the static `Regex.Match`,
+`IsMatch`, `Replace`, and `Split` calls when all of these hold:
+
+- The argument bound to the `pattern` parameter is not a compile-time string.
+- No argument has type `TimeSpan`.
+- No `RegexOptions` argument is a constant that carries `NonBacktracking`.
+
+A `RegexOptions` value that is not a constant does not count as a mitigation.
+The rule needs `System.Text.RegularExpressions.Regex`. It carries no code fix,
+because the caller decides between `Regex.Escape`, pattern validation, and a
+timeout.
+
+### E128266: Certificate Chain Bypass
+
+Severity: **Warning**. Two shapes report:
+
+- A `Build` call on `X509Chain` used as an expression statement, so the `bool`
+  result is discarded.
+- A simple assignment to `X509ChainPolicy.VerificationFlags` whose constant value
+  includes `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`,
+  `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, or an assignment of
+  `X509RevocationMode.NoCheck` to `RevocationMode`.
+
+A flag value that is not a constant, and a compound assignment such as `|=`,
+stay silent. E128156 owns the validation callback. The rule carries no code fix.
+
+### E128267: Decompression Loop With No Output Bound
+
+Severity: **Warning**. Reports a `while`, `do`, or `for` loop when all of these
+hold:
+
+- The loop body calls `Read` or `ReadAsync` on a receiver typed `GZipStream`,
+  `DeflateStream`, or `BrotliStream`, or on a subtype that inherits the called
+  method from a base type.
+- The loop body calls `Write`, `WriteAsync`, `CopyTo`, or `CopyToAsync` on a
+  receiver typed `MemoryStream`.
+- No comparison in the loop condition or in an `if` inside the loop uses `<`,
+  `<=`, `>`, or `>=` against a `.Length` or `.Position` member access or an
+  identifier whose name contains `max`, `limit`, `cap`, or `bound`.
+
+A `foreach` loop and a `ZipArchive` entry stream typed as `Stream` stay silent.
+The bound test reads names, so a comparison against `buffer.Length` counts as a
+bound. The rule carries no code fix, because the cap is a caller decision.
+
+### E128268: Symmetric Key From a Text Encoding
+
+Severity: **Warning**. Flags an assignment to the `Key` property of a
+`SymmetricAlgorithm` type when the right side is
+`Encoding.UTF8.GetBytes(...)`, or the same call on `ASCII`, `Unicode`, `UTF32`,
+or `Latin1`. The receiver must resolve to `System.Text.Encoding`, so a user type
+with the same member names stays silent. A key from a local variable, a
+`Rfc2898DeriveBytes` call, or a random generator stays silent. The rule carries
+no code fix.
