@@ -91,7 +91,7 @@ public sealed class ImmutableArrayCreateToArrayAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol immutableArrayType,
+        ImmutableArray<INamedTypeSymbol> immutableArrayTypes,
         HashSet<ISymbol> freshOwners)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
@@ -107,7 +107,7 @@ public sealed class ImmutableArrayCreateToArrayAnalyzer : DiagnosticAnalyzer
         }
 
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
-            || !SymbolEqualityComparer.Default.Equals(method.ContainingType, immutableArrayType))
+            || !MetadataTypes.Contains(immutableArrayTypes, method.ContainingType))
         {
             return;
         }

@@ -21,6 +21,9 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
     private const int MaxStackBytes = 1024;
     private const int PointerSize = 8;
     private const int MaxFieldAlignment = 8;
+    private const int ExplicitLayoutKind = 2;
+    private const string InlineArrayAttributeName = "System.Runtime.CompilerServices.InlineArrayAttribute";
+    private const string StructLayoutAttributeName = "System.Runtime.InteropServices.StructLayoutAttribute";
     private const int MathMinArity = 2;
 
     private static readonly Dictionary<SpecialType, int> PrimitiveSizes = new()
@@ -208,7 +211,7 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
         foreach (var ancestor in node.Ancestors())
         {
             if (GetCondition(ancestor) is { } condition
-                && condition != child
+                && IsGuardedBranch(ancestor, child)
                 && TryGetCap(condition, size, model, cancellationToken, out var count)
                 && Fits(count, elementSize))
             {
@@ -255,6 +258,16 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
         var constant = model.GetConstantValue(expression, cancellationToken);
         value = constant.HasValue && constant.Value is int number ? number : 0;
         return constant.HasValue && constant.Value is int;
+    }
+
+    private static bool IsGuardedBranch(SyntaxNode ancestor, SyntaxNode child)
+    {
+        return ancestor switch
+        {
+            ConditionalExpressionSyntax conditional => conditional.WhenTrue == child,
+            IfStatementSyntax ifStatement => ifStatement.Statement == child,
+            _ => false
+        };
     }
 
     private static ExpressionSyntax? GetCondition(SyntaxNode ancestor)
@@ -418,41 +431,48 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
 
     private static bool TryGetSize(ITypeSymbol type, out int size)
     {
-        return TryGetSize(type, new HashSet<ISymbol>(SymbolEqualityComparer.Default), out size);
+        return TryGetSize(type, new HashSet<ISymbol>(SymbolEqualityComparer.Default), out size, out _);
     }
 
-    private static bool TryGetSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size)
+    private static bool TryGetSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size, out int alignment)
     {
         size = 0;
+        alignment = 1;
 
         if (type is IPointerTypeSymbol)
         {
             size = PointerSize;
+            alignment = PointerSize;
             return true;
         }
 
         if (PrimitiveSizes.TryGetValue(type.SpecialType, out size))
         {
+            alignment = Math.Min(size, MaxFieldAlignment);
             return true;
         }
 
         return type.TypeKind is TypeKind.Enum
-            ? TryGetEnumSize(type, visiting, out size)
-            : TryGetStructSize(type, visiting, out size);
+            ? TryGetEnumSize(type, visiting, out size, out alignment)
+            : TryGetStructSize(type, visiting, out size, out alignment);
     }
 
-    private static bool TryGetEnumSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size)
+    private static bool TryGetEnumSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size, out int alignment)
     {
         size = 0;
+        alignment = 1;
         return type is INamedTypeSymbol { EnumUnderlyingType: { } underlying }
-               && TryGetSize(underlying, visiting, out size);
+               && TryGetSize(underlying, visiting, out size, out alignment);
     }
 
-    private static bool TryGetStructSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size)
+    private static bool TryGetStructSize(ITypeSymbol type, HashSet<ISymbol> visiting, out int size, out int alignment)
     {
         size = 0;
+        alignment = 1;
 
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named || !named.IsUnmanagedType)
+        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named
+            || !named.IsUnmanagedType
+            || HasCustomLayout(named))
         {
             return false;
         }
@@ -462,16 +482,44 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var measured = TryMeasure(named, visiting, out size);
+        var measured = TryMeasure(named, visiting, out size, out alignment);
         _ = visiting.Remove(type);
         return measured;
     }
 
-    private static bool TryMeasure(INamedTypeSymbol type, HashSet<ISymbol> visiting, out int size)
+    private static bool HasCustomLayout(INamedTypeSymbol type)
+    {
+        foreach (var attribute in type.GetAttributes())
+        {
+            var name = attribute.AttributeClass?.ToDisplayString();
+
+            if (string.Equals(name, InlineArrayAttributeName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            if (string.Equals(name, StructLayoutAttributeName, StringComparison.Ordinal)
+                && (attribute.ConstructorArguments.Any(static argument => argument.Value is ExplicitLayoutKind)
+                    || attribute.NamedArguments.Any(static named => IsSizingArgument(named.Key))))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsSizingArgument(string name)
+    {
+        return string.Equals(name, "Size", StringComparison.Ordinal)
+               || string.Equals(name, "Pack", StringComparison.Ordinal);
+    }
+
+    private static bool TryMeasure(INamedTypeSymbol type, HashSet<ISymbol> visiting, out int size, out int alignment)
     {
         size = 0;
+        alignment = 1;
         var offset = 0;
-        var alignment = 1;
         var hasField = false;
 
         foreach (var field in type.GetMembers().OfType<IFieldSymbol>())
@@ -481,18 +529,40 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (!TryGetSize(field.Type, visiting, out var fieldSize))
+            if (!TryGetFieldSize(field, visiting, out var fieldSize, out var fieldAlignment))
             {
                 return false;
             }
 
-            var fieldAlignment = Math.Min(fieldSize, MaxFieldAlignment);
             alignment = Math.Max(alignment, fieldAlignment);
             offset = Align(offset, fieldAlignment) + fieldSize;
             hasField = true;
         }
 
         size = hasField ? Align(offset, alignment) : 1;
+        return true;
+    }
+
+    private static bool TryGetFieldSize(
+        IFieldSymbol field,
+        HashSet<ISymbol> visiting,
+        out int size,
+        out int alignment)
+    {
+        if (!field.IsFixedSizeBuffer || field.Type is not IPointerTypeSymbol buffer)
+        {
+            return TryGetSize(field.Type, visiting, out size, out alignment);
+        }
+
+        size = 0;
+
+        if (!TryGetSize(buffer.PointedAtType, visiting, out var elementSize, out alignment)
+            || (long)field.FixedSize * elementSize > int.MaxValue)
+        {
+            return false;
+        }
+
+        size = field.FixedSize * elementSize;
         return true;
     }
 

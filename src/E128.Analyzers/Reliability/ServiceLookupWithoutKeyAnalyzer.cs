@@ -24,6 +24,11 @@ public sealed class ServiceLookupWithoutKeyAnalyzer : DiagnosticAnalyzer
 
     private const string GetServicesName = "GetServices";
 
+    private const string GetKeyedServicesName = "GetKeyedServices";
+
+    private const string KeyedServiceProviderExtensionsMetadataName =
+        "Microsoft.Extensions.DependencyInjection.ServiceProviderKeyedServiceExtensions";
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Service lookup throws a generic exception with no key",
@@ -49,14 +54,15 @@ public sealed class ServiceLookupWithoutKeyAnalyzer : DiagnosticAnalyzer
         {
             var enumerable = start.Compilation.GetTypeByMetadataName(EnumerableMetadataName);
             var serviceProviderExtensions = start.Compilation.GetTypeByMetadataName(ServiceProviderExtensionsMetadataName);
+            var keyedExtensions = start.Compilation.GetTypeByMetadataName(KeyedServiceProviderExtensionsMetadataName);
 
-            if (enumerable is null || serviceProviderExtensions is null)
+            if (enumerable is null || (serviceProviderExtensions is null && keyedExtensions is null))
             {
                 return;
             }
 
             start.RegisterSyntaxNodeAction(
-                node => Analyze(node, enumerable, serviceProviderExtensions),
+                node => Analyze(node, enumerable, serviceProviderExtensions, keyedExtensions),
                 SyntaxKind.InvocationExpression);
         });
     }
@@ -64,14 +70,15 @@ public sealed class ServiceLookupWithoutKeyAnalyzer : DiagnosticAnalyzer
     private static void Analyze(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol enumerable,
-        INamedTypeSymbol serviceProviderExtensions)
+        INamedTypeSymbol? serviceProviderExtensions,
+        INamedTypeSymbol? keyedExtensions)
     {
         if (context.Node is not InvocationExpressionSyntax syntax
             || context.SemanticModel.GetSymbolInfo(syntax, context.CancellationToken).Symbol is not IMethodSymbol method
             || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumerable)
             || !TryGetReplacement(method.Name, out var replacement)
-            || syntax.Expression is not MemberAccessExpressionSyntax memberAccess
-            || !IsGetServicesCall(memberAccess.Expression, context, serviceProviderExtensions))
+            || GetSource(syntax, method) is not { } source
+            || !IsGetServicesCall(source, context, enumerable, serviceProviderExtensions, keyedExtensions))
         {
             return;
         }
@@ -99,15 +106,51 @@ public sealed class ServiceLookupWithoutKeyAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static ExpressionSyntax? GetSource(InvocationExpressionSyntax syntax, IMethodSymbol method)
+    {
+        return method.ReducedFrom is not null && syntax.Expression is MemberAccessExpressionSyntax access
+            ? access.Expression
+            : syntax.ArgumentList.Arguments.Count > 0
+                ? syntax.ArgumentList.Arguments[0].Expression
+                : null;
+    }
+
+    private static bool IsLookup(IMethodSymbol method, string name, INamedTypeSymbol? extensions)
+    {
+        return extensions is not null
+               && string.Equals(method.Name, name, StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(method.ContainingType, extensions);
+    }
+
     private static bool IsGetServicesCall(
         ExpressionSyntax expression,
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol serviceProviderExtensions)
+        INamedTypeSymbol enumerable,
+        INamedTypeSymbol? serviceProviderExtensions,
+        INamedTypeSymbol? keyedExtensions)
     {
-        return expression is InvocationExpressionSyntax invocation
-               && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method
-               && string.Equals(method.Name, GetServicesName, StringComparison.Ordinal)
-               && SymbolEqualityComparer.Default.Equals(method.ContainingType, serviceProviderExtensions);
+        var current = ExpressionUnwrapper.Parentheses(expression);
+
+        while (current is InvocationExpressionSyntax invocation
+               && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method)
+        {
+            if (IsLookup(method, GetServicesName, serviceProviderExtensions)
+                || IsLookup(method, GetKeyedServicesName, keyedExtensions))
+            {
+                return true;
+            }
+
+            if (!string.Equals(method.Name, "Where", StringComparison.Ordinal)
+                || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumerable)
+                || GetSource(invocation, method) is not { } source)
+            {
+                return false;
+            }
+
+            current = ExpressionUnwrapper.Parentheses(source);
+        }
+
+        return false;
     }
 
 }

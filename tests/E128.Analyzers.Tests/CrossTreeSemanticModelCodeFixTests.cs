@@ -253,6 +253,99 @@ public sealed class CrossTreeSemanticModelCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Foreach_WithAnEscapedKeywordVariable_GetsAGuard()
+    {
+        return FixAsync(
+            """
+            using System.Threading;
+            using Microsoft.CodeAnalysis;
+
+            class C
+            {
+                static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                {
+                    foreach (var @ref in symbol.DeclaringSyntaxReferences)
+                    {
+                        _ = model.GetDeclaredSymbol({|E128269:@ref.GetSyntax(token)|});
+                    }
+                }
+            }
+            """,
+            """
+            using System.Threading;
+            using Microsoft.CodeAnalysis;
+
+            class C
+            {
+                static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                {
+                    foreach (var @ref in symbol.DeclaringSyntaxReferences)
+                    {
+                        if (@ref.SyntaxTree != model.SyntaxTree)
+                        {
+                            continue;
+                        }
+
+                        _ = model.GetDeclaredSymbol(@ref.GetSyntax(token));
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Foreach_WithTheModelInsideALambda_GetsNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<CrossTreeSemanticModelAnalyzer, CrossTreeSemanticModelCodeFixProvider>(
+            """
+            using System;
+            using Microsoft.CodeAnalysis;
+            using Microsoft.CodeAnalysis.Diagnostics;
+
+            class C
+            {
+                static void Run(ISymbol symbol, Action<Action<SyntaxNodeAnalysisContext>> register)
+                {
+                    foreach (var reference in symbol.DeclaringSyntaxReferences)
+                    {
+                        register(ctx => _ = ctx.SemanticModel.GetDeclaredSymbol({|E128269:reference.GetSyntax(ctx.CancellationToken)|}));
+                    }
+                }
+            }
+            """,
+            Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Foreach_WhoseVariableHasAnotherUse_GetsNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<CrossTreeSemanticModelAnalyzer, CrossTreeSemanticModelCodeFixProvider>(
+            """
+            using System.Threading;
+            using Microsoft.CodeAnalysis;
+
+            class C
+            {
+                static int Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                {
+                    var total = 0;
+                    foreach (var reference in symbol.DeclaringSyntaxReferences)
+                    {
+                        total += reference.Span.Length;
+                        _ = model.GetDeclaredSymbol({|E128269:reference.GetSyntax(token)|});
+                    }
+
+                    return total;
+                }
+            }
+            """,
+            Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Foreach_WithTwoModelsInScope_GetsNoFix()
     {
         return CodeFixTestRunner.NoFixAsync<CrossTreeSemanticModelAnalyzer, CrossTreeSemanticModelCodeFixProvider>(

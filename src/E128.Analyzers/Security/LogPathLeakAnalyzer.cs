@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -7,6 +8,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 namespace E128.Analyzers.Security;
 
@@ -24,6 +26,8 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
 
     internal const string NamePropertyName = "Name";
 
+    internal const string FixablePropertyName = "Fixable";
+
     private const string LoggerExtensionsMetadataName = "Microsoft.Extensions.Logging.LoggerExtensions";
 
     private const string LoggerMetadataName = "Microsoft.Extensions.Logging.ILogger";
@@ -35,6 +39,17 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
     private const string PathMetadataName = "System.IO.Path";
 
     private const string GetFullPathName = "GetFullPath";
+
+    private static readonly string[] SanitizingPathMethods =
+    [
+        "GetFileName",
+        "GetFileNameWithoutExtension",
+        "GetRelativePath",
+        "GetExtension",
+    ];
+
+    private static readonly ImmutableDictionary<string, string?> FixableProperties =
+        ImmutableDictionary<string, string?>.Empty.Add(FixablePropertyName, "true");
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -76,8 +91,10 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
             var path = start.Compilation.GetTypeByMetadataName(PathMetadataName);
             var loggerMessageAttribute = start.Compilation.GetTypeByMetadataName(LoggerMessageAttributeName);
 
+            var scan = new PathScan(fileSystemInfo, path);
+
             start.RegisterSyntaxNodeAction(
-                node => Analyze(node, loggerExtensions, logger, fileSystemInfo, path, loggerMessageAttribute),
+                node => Analyze(node, loggerExtensions, logger, loggerMessageAttribute, scan),
                 SyntaxKind.InvocationExpression);
         });
     }
@@ -86,9 +103,8 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol? loggerExtensions,
         INamedTypeSymbol? logger,
-        INamedTypeSymbol? fileSystemInfo,
-        INamedTypeSymbol? path,
-        INamedTypeSymbol? loggerMessageAttribute)
+        INamedTypeSymbol? loggerMessageAttribute,
+        PathScan scan)
     {
         if (context.Node is not InvocationExpressionSyntax syntax
             || context.SemanticModel.GetSymbolInfo(syntax, context.CancellationToken).Symbol is not IMethodSymbol method
@@ -97,46 +113,152 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        ScanLeaks(context, syntax, fileSystemInfo, path);
-        ScanStagedLocals(context, syntax, fileSystemInfo, path);
+        ScanLeaks(context, syntax, scan, staged: false);
+        ScanStagedLocals(context, syntax, scan);
     }
 
     private static void ScanLeaks(
         SyntaxNodeAnalysisContext context,
-        SyntaxNode syntax,
-        INamedTypeSymbol? fileSystemInfo,
-        INamedTypeSymbol? path)
+        SyntaxNode scanRoot,
+        PathScan scan,
+        bool staged)
     {
-        foreach (var node in syntax.DescendantNodesAndSelf())
+        foreach (var node in scanRoot.DescendantNodesAndSelf())
         {
-            if (IsInsideNameOf(node))
+            if (IsInsideNameOf(node) || IsInsideSanitizer(node, scanRoot, context, scan.Path))
             {
                 continue;
             }
 
-            if (node is MemberAccessExpressionSyntax access
-                && IsFullPathProperty(access, context.SemanticModel, fileSystemInfo, context.CancellationToken))
+            if (FindLeak(node, scanRoot, staged, context, scan) is { } leak)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, access.GetLocation(), access.ToString()));
-            }
-            else if (node is InvocationExpressionSyntax invocation
-                     && IsGetFullPath(invocation, context.SemanticModel, path, context.CancellationToken))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), invocation.ToString()));
-            }
-            else if (node is InvocationExpressionSyntax toString
-                     && IsFileSystemInfoToString(toString, context.SemanticModel, fileSystemInfo, context.CancellationToken))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, toString.GetLocation(), toString.ToString()));
+                Report(context, leak.Node, scan, staged, leak.Fixable);
             }
         }
+    }
+
+    private static (SyntaxNode Node, bool Fixable)? FindLeak(
+        SyntaxNode node,
+        SyntaxNode scanRoot,
+        bool staged,
+        SyntaxNodeAnalysisContext context,
+        PathScan scan)
+    {
+        var model = context.SemanticModel;
+        var cancellationToken = context.CancellationToken;
+
+        if (node is MemberAccessExpressionSyntax access
+            && IsFullPathProperty(access, model, scan.FileSystemInfo, cancellationToken))
+        {
+            return (access, IsDirect(access, scanRoot));
+        }
+
+        if (node is InvocationExpressionSyntax invocation
+            && (IsGetFullPath(invocation, model, scan.Path, cancellationToken)
+                || IsFileSystemInfoToString(invocation, model, scan.FileSystemInfo, cancellationToken)))
+        {
+            return (invocation, false);
+        }
+
+        return PassedFileSystemInfo(node, scanRoot, staged, context, scan.FileSystemInfo) is { } passed
+            ? (passed, false)
+            : null;
+    }
+
+    private static void Report(
+        SyntaxNodeAnalysisContext context,
+        SyntaxNode node,
+        PathScan scan,
+        bool staged,
+        bool fixable)
+    {
+        if (staged && !scan.Reported.TryAdd((node.SyntaxTree, node.Span), 0))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            Rule,
+            node.GetLocation(),
+            fixable && !staged ? FixableProperties : null,
+            node.ToString()));
+    }
+
+    private static ExpressionSyntax? PassedFileSystemInfo(
+        SyntaxNode node,
+        SyntaxNode scanRoot,
+        bool staged,
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol? fileSystemInfo)
+    {
+        var expression = node switch
+        {
+            ArgumentSyntax argument when !staged && ReferenceEquals(argument.Parent?.Parent, scanRoot) => argument.Expression,
+            InterpolationSyntax interpolation when IsDirect(interpolation, scanRoot) => interpolation.Expression,
+            _ => null,
+        };
+
+        return expression is not null
+               && fileSystemInfo is not null
+               && TypeSymbols.DerivesFrom(
+                   context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type,
+                   fileSystemInfo)
+            ? expression
+            : null;
+    }
+
+    private static bool IsDirect(SyntaxNode node, SyntaxNode scanRoot)
+    {
+        foreach (var ancestor in node.Ancestors())
+        {
+            if (ReferenceEquals(ancestor, scanRoot))
+            {
+                return true;
+            }
+
+            if (ancestor is InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsInsideSanitizer(
+        SyntaxNode node,
+        SyntaxNode scanRoot,
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol? path)
+    {
+        if (path is null)
+        {
+            return false;
+        }
+
+        foreach (var ancestor in node.Ancestors())
+        {
+            if (ancestor is InvocationExpressionSyntax invocation
+                && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method
+                && SymbolEqualityComparer.Default.Equals(method.ContainingType, path)
+                && Array.IndexOf(SanitizingPathMethods, method.Name) >= 0)
+            {
+                return true;
+            }
+
+            if (ReferenceEquals(ancestor, scanRoot))
+            {
+                break;
+            }
+        }
+
+        return false;
     }
 
     private static void ScanStagedLocals(
         SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax syntax,
-        INamedTypeSymbol? fileSystemInfo,
-        INamedTypeSymbol? path)
+        PathScan scan)
     {
         foreach (var argument in syntax.ArgumentList.Arguments)
         {
@@ -149,12 +271,12 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
             var declarator = local.DeclaringSyntaxReferences
                 .Select(reference => reference.GetSyntax(context.CancellationToken))
                 .OfType<VariableDeclaratorSyntax>()
-                .FirstOrDefault();
+                .FirstOrDefault(candidate => ReferenceEquals(candidate.SyntaxTree, syntax.SyntaxTree));
 
             if (declarator?.Initializer?.Value is { } initializer
                 && !syntax.Span.Contains(initializer.Span))
             {
-                ScanLeaks(context, initializer, fileSystemInfo, path);
+                ScanLeaks(context, initializer, scan, staged: true);
             }
         }
     }
@@ -220,6 +342,15 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    private sealed class PathScan(INamedTypeSymbol? fileSystemInfo, INamedTypeSymbol? path)
+    {
+        internal INamedTypeSymbol? FileSystemInfo { get; } = fileSystemInfo;
+
+        internal INamedTypeSymbol? Path { get; } = path;
+
+        internal ConcurrentDictionary<(SyntaxTree Tree, TextSpan Span), byte> Reported { get; } = new();
     }
 
     private static bool IsFileSystemInfoToString(

@@ -65,12 +65,6 @@ internal static class SyntaxWriteChecks
             current = parenthesized;
         }
 
-        if (current.Parent is MemberAccessExpressionSyntax { Expression: var receiver } access
-            && receiver == current)
-        {
-            current = access;
-        }
-
         return current;
     }
 }

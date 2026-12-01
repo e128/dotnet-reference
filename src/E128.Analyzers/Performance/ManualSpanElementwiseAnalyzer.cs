@@ -95,7 +95,7 @@ public sealed class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
             var element = compilation.GetSpecialType(specialType);
 
             if (element.TypeKind is not TypeKind.Error
-                && HasElementwise(tensors, readOnlySpan.Construct(element), span.Construct(element), operation))
+                && HasElementwise(tensors, element, readOnlySpan, span, operation))
             {
                 types.Add(element);
             }
@@ -106,12 +106,18 @@ public sealed class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
 
     private static bool HasElementwise(
         INamedTypeSymbol tensors,
-        INamedTypeSymbol readOnlySpan,
-        INamedTypeSymbol span,
+        ITypeSymbol element,
+        INamedTypeSymbol readOnlySpanDefinition,
+        INamedTypeSymbol spanDefinition,
         string operation)
     {
+        var readOnlySpan = readOnlySpanDefinition.Construct(element);
+        var span = spanDefinition.Construct(element);
+
         return tensors.GetMembers(operation)
             .OfType<IMethodSymbol>()
+            .Where(static method => method.TypeParameters.Length <= 1)
+            .Select(method => method.TypeParameters.Length is 1 ? method.Construct(element) : method)
             .Any(method => method.Parameters.Length is ElementwiseParameterCount
                            && SymbolEqualityComparer.Default.Equals(method.Parameters[FirstSourceParameter].Type, readOnlySpan)
                            && SymbolEqualityComparer.Default.Equals(method.Parameters[SecondSourceParameter].Type, readOnlySpan)

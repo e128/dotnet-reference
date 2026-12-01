@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -32,13 +33,7 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
     private const string NoCheckName = "NoCheck";
 
-    private static readonly string[] WeakeningFlags =
-    [
-        "AllowUnknownCertificateAuthority",
-        "IgnoreNotTimeValid",
-        "IgnoreWrongUsage",
-        "IgnoreCtlNotTimeValid",
-    ];
+    private const string ChainStatusName = "ChainStatus";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -80,17 +75,19 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
             start.RegisterSyntaxNodeAction(
                 node => AnalyzeAssignment(node, policy, flags, revocation),
-                SyntaxKind.SimpleAssignmentExpression);
+                SyntaxKind.SimpleAssignmentExpression,
+                SyntaxKind.OrAssignmentExpression);
         });
     }
 
     private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol chain)
     {
         if (context.Node is not InvocationExpressionSyntax invocation
-            || invocation.Parent is not ExpressionStatementSyntax
+            || !IsResultDiscarded(invocation, context)
             || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
             || !string.Equals(method.Name, BuildName, StringComparison.Ordinal)
-            || !SymbolEqualityComparer.Default.Equals(method.ContainingType, chain))
+            || !SymbolEqualityComparer.Default.Equals(method.ContainingType, chain)
+            || ReadsChainStatusLater(invocation, context))
         {
             return;
         }
@@ -101,6 +98,56 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
             "The certificate chain Build result is discarded"));
     }
 
+    private static bool IsResultDiscarded(InvocationExpressionSyntax invocation, SyntaxNodeAnalysisContext context)
+    {
+        return invocation.Parent switch
+        {
+            ExpressionStatementSyntax => true,
+            ConditionalAccessExpressionSyntax conditional => conditional.Parent is ExpressionStatementSyntax,
+            AssignmentExpressionSyntax assignment => assignment.Parent is ExpressionStatementSyntax
+                                                     && ReferenceEquals(assignment.Right, invocation)
+                                                     && context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol is IDiscardSymbol,
+            _ => false,
+        };
+    }
+
+    private static bool ReadsChainStatusLater(InvocationExpressionSyntax invocation, SyntaxNodeAnalysisContext context)
+    {
+        if (ChainReceiver(invocation) is not { } receiver
+            || context.SemanticModel.GetSymbolInfo(receiver, context.CancellationToken).Symbol is not { } chainSymbol
+            || invocation.FirstAncestorOrSelf<MemberDeclarationSyntax>() is not { } member)
+        {
+            return false;
+        }
+
+        return member.DescendantNodes()
+            .OfType<MemberAccessExpressionSyntax>()
+            .Any(access => IsChainStatusRead(access, invocation, chainSymbol, context));
+    }
+
+    private static ExpressionSyntax? ChainReceiver(InvocationExpressionSyntax invocation)
+    {
+        return invocation.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Expression,
+            MemberBindingExpressionSyntax => (invocation.Parent as ConditionalAccessExpressionSyntax)?.Expression,
+            _ => null,
+        };
+    }
+
+    private static bool IsChainStatusRead(
+        MemberAccessExpressionSyntax access,
+        InvocationExpressionSyntax invocation,
+        ISymbol chainSymbol,
+        SyntaxNodeAnalysisContext context)
+    {
+        return access.SpanStart >= invocation.Span.End
+               && string.Equals(access.Name.Identifier.ValueText, ChainStatusName, StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(
+                   context.SemanticModel.GetSymbolInfo(access.Expression, context.CancellationToken).Symbol,
+                   chainSymbol);
+    }
+
     private static void AnalyzeAssignment(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol? policy,
@@ -108,8 +155,7 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? revocation)
     {
         if (context.Node is not AssignmentExpressionSyntax assignment
-            || assignment.Left is not MemberAccessExpressionSyntax access
-            || context.SemanticModel.GetSymbolInfo(access, context.CancellationToken).Symbol is not IPropertySymbol property
+            || context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol is not IPropertySymbol property
             || policy is null
             || !SymbolEqualityComparer.Default.Equals(property.ContainingType, policy))
         {
@@ -138,7 +184,7 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
             VerificationFlagsName => WeakenedFlags(assignment.Right, context, flags) is { } weakened
                 ? $"The chain policy ignores the '{weakened}' check"
                 : null,
-            RevocationModeName => IsNoCheck(assignment.Right, context, revocation)
+            RevocationModeName when assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) => IsNoCheck(assignment.Right, context, revocation)
                 ? "The chain policy disables revocation checking"
                 : null,
             _ => null,
@@ -157,14 +203,20 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
         var constant = context.SemanticModel.GetConstantValue(expression, context.CancellationToken);
 
-        if (!constant.HasValue || constant.Value is not int value)
+        if (!constant.HasValue || constant.Value is not int value || value is 0)
         {
             return null;
         }
 
-        return Array.Find(
-            WeakeningFlags,
-            name => FlagValue(flags, name) is { } flag && (value & flag) is not 0);
+        foreach (var field in flags.GetMembers().OfType<IFieldSymbol>())
+        {
+            if (field.HasConstantValue && field.ConstantValue is int flag && flag is not 0 && (value & flag) is not 0)
+            {
+                return field.Name;
+            }
+        }
+
+        return VerificationFlagsName;
     }
 
     private static bool IsNoCheck(

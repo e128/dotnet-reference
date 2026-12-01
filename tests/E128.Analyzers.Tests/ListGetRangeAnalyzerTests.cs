@@ -185,6 +185,33 @@ public sealed class ListGetRangeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenCollectionsMarshalDeclaredInSourceAndReferences()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ListGetRangeAnalyzer>(
+            """
+            #nullable enable
+            using System.Collections.Generic;
+            namespace System.Runtime.InteropServices
+            {
+                public static class CollectionsMarshal
+                {
+                }
+            }
+            class C
+            {
+                void M()
+                {
+                    var list = new List<int> { 1, 2, 3, 4, 5 };
+                    IReadOnlyList<int> range = {|#0:list.GetRange(1, 3)|};
+                }
+            }
+            """,
+            [new DiagnosticResult("E128084", DiagnosticSeverity.Warning).WithLocation(0)],
+            new AnalyzerTestOptions { SuppressedDiagnosticIds = ["CS0436"] });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheLoopVariableHasAnotherUse()
     {
         return AnalyzerTestRunner.VerifyAsync<ListGetRangeAnalyzer>("""

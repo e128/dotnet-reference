@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -39,17 +40,48 @@ public sealed class ManualSpanElementwiseCodeFixProvider : E128CodeFixProviderBa
             return;
         }
 
+        if (!AreArrays(semanticModel, match, context.CancellationToken))
+        {
+            return;
+        }
+
         CodeFixRegistration.Register(
             context,
             diagnostic,
             "Use TensorPrimitives." + match.Operation,
             nameof(ManualSpanElementwiseCodeFixProvider),
-            cancellationToken => FixSyntax.ReplaceLoopAsync(
-                context.Document,
-                forStatement,
-                SyntaxFactory.ParseStatement(BuildStatement(match)),
-                "System.Numerics.Tensors",
-                cancellationToken));
+            cancellationToken => ReplaceAsync(context.Document, forStatement, match, cancellationToken));
+    }
+
+    private static async Task<Document> ReplaceAsync(
+        Document document,
+        ForStatementSyntax forStatement,
+        ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
+        CancellationToken cancellationToken)
+    {
+        var replaced = await FixSyntax.ReplaceLoopAsync(
+            document,
+            forStatement,
+            SyntaxFactory.ParseStatement(BuildStatement(match)),
+            "System.Numerics.Tensors",
+            cancellationToken).ConfigureAwait(false);
+
+        if (await replaced.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false) is not { } root)
+        {
+            return replaced;
+        }
+
+        return replaced.WithSyntaxRoot(UsingDirectives.AddIfMissing(root, "System"));
+    }
+
+    private static bool AreArrays(
+        SemanticModel semanticModel,
+        ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
+        CancellationToken cancellationToken)
+    {
+        return semanticModel.GetTypeInfo(match.First, cancellationToken).Type is IArrayTypeSymbol
+               && semanticModel.GetTypeInfo(match.Second, cancellationToken).Type is IArrayTypeSymbol
+               && semanticModel.GetTypeInfo(match.Destination, cancellationToken).Type is IArrayTypeSymbol;
     }
 
     private static string BuildStatement(ManualSpanElementwiseAnalyzer.ElementwiseMatch match)
@@ -57,7 +89,8 @@ public sealed class ManualSpanElementwiseCodeFixProvider : E128CodeFixProviderBa
         var first = match.First.ToString();
         var second = match.Second.ToString();
         var destination = match.Destination.ToString();
+        var slice = second + ".AsSpan(0, " + first + ".Length)";
 
-        return "TensorPrimitives." + match.Operation + "(" + first + ", " + second + ", " + destination + ");";
+        return "TensorPrimitives." + match.Operation + "(" + first + ", " + slice + ", " + destination + ");";
     }
 }

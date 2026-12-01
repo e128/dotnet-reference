@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using static E128.Analyzers.Reliability.GeneratedRegexHelpers;
@@ -7,32 +8,104 @@ namespace E128.Analyzers.Reliability;
 internal static class GeneratedRegexBacktrackingHelpers
 {
     private const int ThreeWildcards = 3;
+    private const int MaxLeadingAtoms = 3;
+    private const int ZeroWidthEscapeLength = 2;
+    private const string PatternMetaCharacters = "\\.[](){}*+?|^$ #\t\r\n";
+    private const string ZeroWidthEscapes = "bBAzZG";
 
     internal static bool HasThreeUnboundedDots(string pattern)
     {
         var inClass = BuildCharacterClassMask(pattern);
-        var count = 0;
+        var scanner = new DotScanner();
 
-        for (var i = 0; i < pattern.Length - 1; i++)
+        for (var i = 0; i < pattern.Length; i++)
         {
-            if (inClass[i] || pattern[i] is not '.' || IsEscaped(pattern, i))
-            {
-                continue;
-            }
-
-            if (UnboundedQuantifierLength(pattern, i + 1) is 0)
-            {
-                continue;
-            }
-
-            count++;
-            if (count >= ThreeWildcards)
+            if (!inClass[i] && !IsEscaped(pattern, i) && scanner.Visit(pattern, i))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private sealed class DotScanner
+    {
+        private static readonly string[] LookaroundPrefixes = ["(?=", "(?!", "(?<=", "(?<!"];
+
+        private readonly Stack<DotScope> _parents = new();
+        private DotScope _current = new(0, false);
+
+        internal bool Visit(string pattern, int index)
+        {
+            switch (pattern[index])
+            {
+                case '(':
+                    _parents.Push(_current);
+                    _current = _current.Open(IsLookaroundGroup(pattern, index) || IsAtomicGroup(pattern, index));
+                    return false;
+                case ')':
+                    _current = _parents.Count > 0 ? _current.Close(_parents.Pop()) : _current;
+                    return false;
+                case '|':
+                    _current.Alternate();
+                    return false;
+                case '.':
+                    return UnboundedQuantifierLength(pattern, index + 1) is not 0 && _current.AddDot() >= ThreeWildcards;
+                default:
+                    return false;
+            }
+        }
+
+        private static bool IsLookaroundGroup(string pattern, int openIndex)
+        {
+            return Array.Exists(LookaroundPrefixes, prefix => string.CompareOrdinal(pattern, openIndex, prefix, 0, prefix.Length) is 0);
+        }
+    }
+
+    private sealed class DotScope
+    {
+        private readonly int _baseCount;
+        private readonly bool _isolated;
+        private int _count;
+        private int _max;
+
+        internal DotScope(int baseCount, bool isolated)
+        {
+            _baseCount = baseCount;
+            _isolated = isolated;
+            _count = baseCount;
+            _max = baseCount;
+        }
+
+        internal DotScope Open(bool isolated)
+        {
+            return new DotScope(isolated ? 0 : _count, isolated);
+        }
+
+        internal DotScope Close(DotScope parent)
+        {
+            parent.Merge(_isolated ? parent._count : _max);
+            return parent;
+        }
+
+        internal void Alternate()
+        {
+            _count = _baseCount;
+        }
+
+        internal int AddDot()
+        {
+            _count++;
+            _max = Math.Max(_max, _count);
+            return _count;
+        }
+
+        private void Merge(int count)
+        {
+            _count = Math.Max(_count, count);
+            _max = Math.Max(_max, _count);
+        }
     }
 
     internal static bool HasOptionalLastAtomInRepeatedGroup(string pattern)
@@ -104,6 +177,11 @@ internal static class GeneratedRegexBacktrackingHelpers
     {
         var index = closeIndex - 1;
         if (index <= openIndex)
+        {
+            return false;
+        }
+
+        if (IsEscaped(pattern, index))
         {
             return false;
         }
@@ -238,8 +316,97 @@ internal static class GeneratedRegexBacktrackingHelpers
         (int Start, int End) first,
         (int Start, int End) second)
     {
-        return TryReadFirstAtomSpan(pattern, first.Start, first.End, out var firstStart, out var firstEnd)
-               && TryReadFirstAtomSpan(pattern, second.Start, second.End, out var secondStart, out var secondEnd)
-               && AtomsCanMatchSameText(pattern, firstStart, firstEnd, secondStart, secondEnd);
+        if (IsPlainLiteral(pattern, first) && IsPlainLiteral(pattern, second))
+        {
+            return IsLiteralPrefix(pattern, first, second);
+        }
+
+        var firstAtoms = ReadLeadingAtoms(pattern, first);
+        var secondAtoms = ReadLeadingAtoms(pattern, second);
+
+        foreach (var (firstStart, firstEnd) in firstAtoms)
+        {
+            foreach (var (secondStart, secondEnd) in secondAtoms)
+            {
+                if (AtomsCanMatchSameText(pattern, firstStart, firstEnd, secondStart, secondEnd))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsPlainLiteral(string pattern, (int Start, int End) branch)
+    {
+        if (branch.End <= branch.Start)
+        {
+            return false;
+        }
+
+        for (var i = branch.Start; i < branch.End; i++)
+        {
+            if (PatternMetaCharacters.IndexOf(pattern[i]) >= 0)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsLiteralPrefix(string pattern, (int Start, int End) first, (int Start, int End) second)
+    {
+        var length = Math.Min(first.End - first.Start, second.End - second.Start);
+
+        return string.CompareOrdinal(pattern, first.Start, pattern, second.Start, length) is 0;
+    }
+
+    private static List<(int Start, int End)> ReadLeadingAtoms(string pattern, (int Start, int End) branch)
+    {
+        var atoms = new List<(int Start, int End)>();
+        var index = branch.Start;
+
+        while (atoms.Count < MaxLeadingAtoms)
+        {
+            index = SkipZeroWidthTokens(pattern, index, branch.End);
+            if (!TryReadFirstAtomSpan(pattern, index, branch.End, out var start, out var end))
+            {
+                break;
+            }
+
+            atoms.Add((start, end));
+            if (end >= branch.End || pattern[end] is not ('?' or '*'))
+            {
+                break;
+            }
+
+            index = end + 1;
+            index += index < branch.End && pattern[index] is '?' ? 1 : 0;
+        }
+
+        return atoms;
+    }
+
+    private static int SkipZeroWidthTokens(string pattern, int index, int limit)
+    {
+        while (index < limit)
+        {
+            if (pattern[index] is '^' or '$')
+            {
+                index++;
+            }
+            else if (pattern[index] is '\\' && index + 1 < limit && ZeroWidthEscapes.IndexOf(pattern[index + 1]) >= 0)
+            {
+                index += ZeroWidthEscapeLength;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return index;
     }
 }

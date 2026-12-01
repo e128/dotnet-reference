@@ -26,6 +26,8 @@ public sealed class RetainedMemoryAfterDisposeAnalyzer : DiagnosticAnalyzer
 
     private const string SliceMethodName = "Slice";
 
+    private const string ToArrayMethodName = "ToArray";
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Retained memory is read after its owner is disposed",
@@ -134,32 +136,73 @@ public sealed class RetainedMemoryAfterDisposeAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    private static List<ILocalSymbol> FindRetainedLocals(
+    private static HashSet<ILocalSymbol> FindRetainedLocals(
         StatementSyntax body,
         BlockSyntax block,
         ISymbol owner,
         SyntaxNodeAnalysisContext context)
     {
         var candidates = LocalsDeclaredBefore(block, body, context);
-        var retained = new List<ILocalSymbol>();
+        var retained = new HashSet<ILocalSymbol>(SymbolEqualityComparer.Default);
 
         foreach (var node in body.DescendantNodesAndSelf())
         {
             if (node is not AssignmentExpressionSyntax assignment
                 || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                || !IsOwnerMemory(assignment.Right, owner, context))
+                || context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol is not ILocalSymbol local
+                || !candidates.Contains(local))
             {
                 continue;
             }
 
-            if (context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol is ILocalSymbol local
-                && candidates.Contains(local))
-            {
-                retained.Add(local);
-            }
+            Track(retained, assignment, local, body, owner, context);
         }
 
         return retained;
+    }
+
+    private static void Track(
+        HashSet<ILocalSymbol> retained,
+        AssignmentExpressionSyntax assignment,
+        ILocalSymbol local,
+        StatementSyntax body,
+        ISymbol owner,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (IsOwnerMemory(assignment.Right, owner, context))
+        {
+            _ = retained.Add(local);
+            return;
+        }
+
+        if (!IsUnconditionalStatement(assignment, body)
+            || !ClearsAlias(assignment.Right))
+        {
+            return;
+        }
+
+        _ = retained.Remove(local);
+    }
+
+    private static bool IsUnconditionalStatement(AssignmentExpressionSyntax assignment, StatementSyntax body)
+    {
+        return assignment.Parent is ExpressionStatementSyntax statement
+               && (ReferenceEquals(statement, body) || ReferenceEquals(statement.Parent, body));
+    }
+
+    private static bool ClearsAlias(ExpressionSyntax right)
+    {
+        var value = ExpressionUnwrapper.Parentheses(right);
+
+        return value is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access }
+                   && string.Equals(access.Name.Identifier.ValueText, ToArrayMethodName, StringComparison.Ordinal)
+               || value is LiteralExpressionSyntax
+                   or DefaultExpressionSyntax
+                   or ObjectCreationExpressionSyntax
+                   or ImplicitObjectCreationExpressionSyntax
+                   or ArrayCreationExpressionSyntax
+                   or ImplicitArrayCreationExpressionSyntax
+                   or CollectionExpressionSyntax;
     }
 
     private static HashSet<ILocalSymbol> LocalsDeclaredBefore(
@@ -242,7 +285,7 @@ public sealed class RetainedMemoryAfterDisposeAnalyzer : DiagnosticAnalyzer
     private static void ReportFirstUse(
         BlockSyntax block,
         UsingStatementSyntax usingStatement,
-        List<ILocalSymbol> retained,
+        HashSet<ILocalSymbol> retained,
         SyntaxNodeAnalysisContext context)
     {
         var start = usingStatement.Span.End;
@@ -254,10 +297,8 @@ public sealed class RetainedMemoryAfterDisposeAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var symbol = context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol;
-            var local = retained.Find(candidate => SymbolEqualityComparer.Default.Equals(candidate, symbol));
-
-            if (local is null)
+            if (context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol is not ILocalSymbol local
+                || !retained.Contains(local))
             {
                 continue;
             }
@@ -275,9 +316,23 @@ public sealed class RetainedMemoryAfterDisposeAnalyzer : DiagnosticAnalyzer
 
     private static bool IsWrite(IdentifierNameSyntax identifier)
     {
-        return identifier.Parent switch
+        if (identifier.Parent is ArgumentSyntax argument
+            && argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword))
         {
-            AssignmentExpressionSyntax assignment => ReferenceEquals(assignment.Left, identifier),
+            return true;
+        }
+
+        SyntaxNode target = identifier;
+
+        while (target.Parent is ArgumentSyntax { Parent: TupleExpressionSyntax tuple }
+               && tuple.Parent is not null)
+        {
+            target = tuple;
+        }
+
+        return target.Parent switch
+        {
+            AssignmentExpressionSyntax assignment => ReferenceEquals(assignment.Left, target),
             VariableDeclaratorSyntax => true,
             PrefixUnaryExpressionSyntax => true,
             PostfixUnaryExpressionSyntax => true,

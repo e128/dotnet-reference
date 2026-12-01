@@ -25,6 +25,11 @@ internal static class MetadataTypes
         return candidate is not null && types.Any(type => SymbolEqualityComparer.Default.Equals(type, candidate));
     }
 
+    internal static bool ContainsOriginalDefinition(ImmutableArray<INamedTypeSymbol> types, ITypeSymbol? candidate)
+    {
+        return candidate is not null && Contains(types, candidate.OriginalDefinition);
+    }
+
     /// <summary>
     ///     Registers the syntax action once per type that carries the metadata name. An ambiguous
     ///     name registers every match, so the rule still runs. A report cannot duplicate, because
@@ -55,21 +60,29 @@ internal static class MetadataTypes
         Action<SyntaxNodeAnalysisContext, ImmutableArray<INamedTypeSymbol>> action,
         params SyntaxKind[] syntaxKinds)
     {
-        return TryRegisterForTypes(context, [metadataName], action, syntaxKinds);
+        var types = Find(context.Compilation, metadataName);
+        if (types.IsEmpty)
+        {
+            return false;
+        }
+
+        context.RegisterSyntaxNodeAction(nodeContext => action(nodeContext, types), syntaxKinds);
+        return true;
     }
 
     /// <summary>
-    ///     Registers one syntax action with all types whose metadata names resolve, and returns
-    ///     true. Returns false and registers nothing when any name has no match, so a rule that
-    ///     needs several types skips them together.
+    ///     Registers one syntax action with one group of types per metadata name, in name order,
+    ///     and returns true. A name that resolves more than once fills its own group, so index
+    ///     <c lang="csharp">n</c> always holds the matches of name <c lang="csharp">n</c>. Returns false and registers nothing
+    ///     when any name has no match, so a rule that needs several types skips them together.
     /// </summary>
     internal static bool TryRegisterForTypes(
         CompilationStartAnalysisContext context,
         string[] metadataNames,
-        Action<SyntaxNodeAnalysisContext, ImmutableArray<INamedTypeSymbol>> action,
+        Action<SyntaxNodeAnalysisContext, ImmutableArray<ImmutableArray<INamedTypeSymbol>>> action,
         params SyntaxKind[] syntaxKinds)
     {
-        var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+        var builder = ImmutableArray.CreateBuilder<ImmutableArray<INamedTypeSymbol>>(metadataNames.Length);
         foreach (var metadataName in metadataNames)
         {
             var types = Find(context.Compilation, metadataName);
@@ -78,10 +91,10 @@ internal static class MetadataTypes
                 return false;
             }
 
-            builder.AddRange(types);
+            builder.Add(types);
         }
 
-        var resolved = builder.ToImmutable();
+        var resolved = builder.MoveToImmutable();
         context.RegisterSyntaxNodeAction(nodeContext => action(nodeContext, resolved), syntaxKinds);
         return true;
     }

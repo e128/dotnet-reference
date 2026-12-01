@@ -16,6 +16,11 @@ public sealed class ServiceLookupWithoutKeyAnalyzerTests
             {
                 public static System.Collections.Generic.IEnumerable<T> GetServices<T>(this System.IServiceProvider provider) => null;
             }
+
+            public static class ServiceProviderKeyedServiceExtensions
+            {
+                public static System.Collections.Generic.IEnumerable<T> GetKeyedServices<T>(this System.IServiceProvider provider, object serviceKey) => null;
+            }
         }
 
         """;
@@ -60,6 +65,68 @@ public sealed class ServiceLookupWithoutKeyAnalyzerTests
                 void Run(System.IServiceProvider provider)
                 {
                     var client = [|provider.GetServices<object>().First()|];
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenFirstFiltersKeyedServices()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ServiceLookupWithoutKeyAnalyzer>(Stubs + """
+            class C
+            {
+                void Run(System.IServiceProvider provider)
+                {
+                    var client = [|provider.GetKeyedServices<object>("key").First()|];
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenFirstIsCalledAsAStaticMethod()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ServiceLookupWithoutKeyAnalyzer>(Stubs + """
+            class C
+            {
+                void Run(System.IServiceProvider provider)
+                {
+                    var client = [|Enumerable.First(provider.GetServices<object>())|];
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenWhereSitsBetweenTheLookupAndFirst()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ServiceLookupWithoutKeyAnalyzer>(Stubs + """
+            class C
+            {
+                void Run(System.IServiceProvider provider)
+                {
+                    var client = [|provider.GetServices<object>().Where(candidate => candidate is not null).First()|];
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenWhereAndFirstFollowAnotherSource()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ServiceLookupWithoutKeyAnalyzer>(Stubs + """
+            class C
+            {
+                void Run()
+                {
+                    var items = new object[] { new object() };
+                    var first = items.Where(candidate => candidate is not null).First();
+                    var second = Enumerable.First(items);
                 }
             }
             """);

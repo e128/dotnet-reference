@@ -51,7 +51,7 @@ public sealed class StringBuilderPoolAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeObjectCreation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol stringBuilderType)
+        ImmutableArray<INamedTypeSymbol> stringBuilderTypes)
     {
         if (IsInsidePoolImplementation(context.Node))
         {
@@ -64,7 +64,7 @@ public sealed class StringBuilderPoolAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!SymbolEqualityComparer.Default.Equals(typeInfo, stringBuilderType))
+        if (!MetadataTypes.Contains(stringBuilderTypes, typeInfo))
         {
             return;
         }

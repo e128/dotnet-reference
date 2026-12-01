@@ -68,12 +68,12 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    private static void AnalyzeLoop(SyntaxNodeAnalysisContext context, INamedTypeSymbol listType)
+    private static void AnalyzeLoop(SyntaxNodeAnalysisContext context, ImmutableArray<INamedTypeSymbol> listTypes)
     {
         if (!TryMatchIndexerLoop(
                 (ForStatementSyntax)context.Node,
                 context.SemanticModel,
-                listType,
+                listTypes,
                 context.CancellationToken,
                 out _,
                 out _))
@@ -92,7 +92,7 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
     internal static bool TryMatchIndexerLoop(
         ForStatementSyntax loop,
         SemanticModel model,
-        INamedTypeSymbol listType,
+        ImmutableArray<INamedTypeSymbol> listTypes,
         CancellationToken cancellationToken,
         out ExpressionSyntax? list,
         out ImmutableArray<ElementAccessExpressionSyntax> reads)
@@ -100,7 +100,7 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
         list = null;
         reads = [];
 
-        if (!TryMatchHeader(loop, model, listType, cancellationToken, out var owner, out var declaration)
+        if (!TryMatchHeader(loop, model, listTypes, cancellationToken, out var owner, out var declaration)
             || owner is null
             || declaration is null)
         {
@@ -133,7 +133,7 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
     private static bool TryMatchHeader(
         ForStatementSyntax loop,
         SemanticModel model,
-        INamedTypeSymbol listType,
+        ImmutableArray<INamedTypeSymbol> listTypes,
         CancellationToken cancellationToken,
         out ExpressionSyntax? owner,
         out VariableDeclarationSyntax? declaration)
@@ -156,9 +156,9 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        if (!TypeSymbols.MatchesOriginalDefinition(
-                model.GetTypeInfo(boundOwner, cancellationToken).Type,
-                listType))
+        if (!MetadataTypes.ContainsOriginalDefinition(
+                listTypes,
+                model.GetTypeInfo(boundOwner, cancellationToken).Type))
         {
             return false;
         }
@@ -343,13 +343,13 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    private static bool IsListMethod(IMethodSymbol methodSymbol, INamedTypeSymbol listType)
+    private static bool IsListMethod(IMethodSymbol methodSymbol, ImmutableArray<INamedTypeSymbol> listTypes)
     {
         return methodSymbol.ContainingType is INamedTypeSymbol { IsGenericType: true } containingType
-               && TypeSymbols.MatchesOriginalDefinition(containingType, listType);
+               && MetadataTypes.ContainsOriginalDefinition(listTypes, containingType);
     }
 
-    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol listType)
+    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, ImmutableArray<INamedTypeSymbol> listTypes)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
@@ -359,14 +359,14 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
         }
 
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol methodSymbol
-            || !IsListMethod(methodSymbol, listType))
+            || !IsListMethod(methodSymbol, listTypes))
         {
             return;
         }
 
         var convertedType = context.SemanticModel.GetTypeInfo(invocation, context.CancellationToken).ConvertedType;
         if (convertedType is INamedTypeSymbol converted
-            && TypeSymbols.MatchesOriginalDefinition(converted, listType))
+            && MetadataTypes.ContainsOriginalDefinition(listTypes, converted))
         {
             return;
         }

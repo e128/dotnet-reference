@@ -1,5 +1,5 @@
 # Analyzer Decisions: Security
-*Updated: 2026-12-01T02:19:05Z*
+*Updated: 2026-12-01T19:12:55Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -112,6 +112,12 @@ Read this page before you change or delete the matching check.
 ## PfxImportEphemeralKeySetAnalyzer
 - Stays off when either type is absent. This holds because it has no symbol to match and will not fall back to a name.
 
+## PathContainmentPrefixAnalyzer
+- Reads only declarations in the syntax tree of the test. RS1030 forbids Compilation.GetSemanticModel inside an analyzer, and a model method throws ArgumentException for a node from another tree. A root field declared in another file counts as unverified, so the rule reports it.
+- Scans another part of a partial type by identifier name only. A part that mentions the member or the method name makes the member unverified. A generated part that never names it does not.
+- Traces the callers of a private method only. An internal method can have callers in files the rule does not read.
+- Searches the whole function body for the last separator append, because an append in an outer block still applies to a use in an inner block.
+
 ## RecursiveDeleteRootAnalyzer
 - Requires both System.IO types before it runs. When either type is absent, the members belong to some other type.
 - Applies a syntactic gate before overload resolution because most invocations are not a delete.
@@ -178,7 +184,7 @@ Read this page before you change or delete the matching check.
 ## UnsafeAsPointerEscapeAnalyzer
 - Accepts a pointer to a plain local or by-value parameter because the stack never moves.
 - Rejects a pointer from an async member because the state machine lives on the heap and moves during a collection.
-
+- Counts an escape only when the pointer value, after parentheses and casts, is returned or stored in a field, property, element, or pointer target. A pointer that only feeds a call argument does not escape.
 ## UnsafeAsToBitCastAnalyzer
 - Stays silent when Unsafe.BitCast is absent. This holds because earlier targets have no replacement to offer.
 

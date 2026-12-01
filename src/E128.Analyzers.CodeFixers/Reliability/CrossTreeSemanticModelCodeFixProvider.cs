@@ -37,7 +37,7 @@ public sealed class CrossTreeSemanticModelCodeFixProvider : E128CodeFixProviderB
         var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
         var loop = node.AncestorsAndSelf()
             .OfType<ForEachStatementSyntax>()
-            .FirstOrDefault(candidate => string.Equals(candidate.Identifier.ValueText, variable, System.StringComparison.Ordinal));
+            .FirstOrDefault(candidate => string.Equals(candidate.Identifier.Text, variable, System.StringComparison.Ordinal));
 
         if (loop is null)
         {

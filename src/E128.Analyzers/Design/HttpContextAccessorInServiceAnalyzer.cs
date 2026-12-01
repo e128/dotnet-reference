@@ -36,6 +36,7 @@ public sealed class HttpContextAccessorInServiceAnalyzer : DiagnosticAnalyzer
 
     private static readonly string[] AllowedInterfaceNames =
     [
+        "Microsoft.AspNetCore.Authorization.IAuthorizationHandler",
         "Microsoft.AspNetCore.Http.IMiddleware",
         "Microsoft.AspNetCore.Http.IEndpointFilter",
         "Microsoft.Extensions.Hosting.IHostedService",
@@ -49,6 +50,8 @@ public sealed class HttpContextAccessorInServiceAnalyzer : DiagnosticAnalyzer
         "Microsoft.AspNetCore.Mvc.Filters.IAsyncAuthorizationFilter",
         "Microsoft.AspNetCore.Mvc.Filters.IResourceFilter",
         "Microsoft.AspNetCore.Mvc.Filters.IAsyncResourceFilter",
+        "Microsoft.AspNetCore.Mvc.Filters.IPageFilter",
+        "Microsoft.AspNetCore.Mvc.Filters.IAsyncPageFilter",
     ];
 
     private static readonly DiagnosticDescriptor Rule = new(

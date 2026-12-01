@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -24,19 +25,16 @@ public sealed class WeakSymmetricKeySourceAnalyzer : DiagnosticAnalyzer
 
     private const string GetBytesName = "GetBytes";
 
-    private static readonly string[] EncodingNames =
-    [
-        "UTF8",
-        "ASCII",
-        "Unicode",
-        "UTF32",
-        "Latin1",
-    ];
+    private const string CreateEncryptorName = "CreateEncryptor";
+
+    private const string CreateDecryptorName = "CreateDecryptor";
+
+    private const string KeyParameterName = "rgbKey";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Symmetric key is set from a text encoding",
-        "Symmetric key is set from 'Encoding.{0}': use a random generator or a key derivation function",
+        "Symmetric key is set from '{0}': use a random generator or a key derivation function",
         "E128-Security",
         DiagnosticSeverity.Warning,
         true,
@@ -65,70 +63,112 @@ public sealed class WeakSymmetricKeySourceAnalyzer : DiagnosticAnalyzer
             }
 
             start.RegisterSyntaxNodeAction(
-                node => Analyze(node, symmetricAlgorithm, encoding),
+                node => AnalyzeAssignment(node, symmetricAlgorithm, encoding),
                 SyntaxKind.SimpleAssignmentExpression);
+
+            start.RegisterSyntaxNodeAction(
+                node => AnalyzeInvocation(node, symmetricAlgorithm, encoding),
+                SyntaxKind.InvocationExpression);
         });
     }
 
-    private static void Analyze(
+    private static void AnalyzeAssignment(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol symmetricAlgorithm,
         INamedTypeSymbol encoding)
     {
         if (context.Node is not AssignmentExpressionSyntax assignment
-            || assignment.Left is not MemberAccessExpressionSyntax left
-            || !string.Equals(left.Name.Identifier.ValueText, KeyPropertyName, StringComparison.Ordinal)
-            || context.SemanticModel.GetSymbolInfo(left, context.CancellationToken).Symbol is not IPropertySymbol property
+            || context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol is not IPropertySymbol property
+            || !string.Equals(property.Name, KeyPropertyName, StringComparison.Ordinal)
             || !TypeSymbols.DerivesFrom(property.ContainingType, symmetricAlgorithm)
-            || !TryGetEncodingSource(assignment.Right, context, encoding, out var encodingName))
+            || !TryGetEncodingSource(assignment.Right, context, encoding, out var source))
         {
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, assignment.GetLocation(), encodingName));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, assignment.GetLocation(), source));
+    }
+
+    private static void AnalyzeInvocation(
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol symmetricAlgorithm,
+        INamedTypeSymbol encoding)
+    {
+        if (context.Node is not InvocationExpressionSyntax invocation
+            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || !IsTransformFactory(method)
+            || !TypeSymbols.DerivesFrom(method.ContainingType, symmetricAlgorithm)
+            || KeyArgument(invocation) is not { } key
+            || !TryGetEncodingSource(key.Expression, context, encoding, out var source))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), source));
+    }
+
+    private static bool IsTransformFactory(IMethodSymbol method)
+    {
+        return string.Equals(method.Name, CreateEncryptorName, StringComparison.Ordinal)
+               || string.Equals(method.Name, CreateDecryptorName, StringComparison.Ordinal);
+    }
+
+    private static ArgumentSyntax? KeyArgument(InvocationExpressionSyntax invocation)
+    {
+        var arguments = invocation.ArgumentList.Arguments;
+
+        return arguments.FirstOrDefault(static argument => string.Equals(
+                   argument.NameColon?.Name.Identifier.ValueText,
+                   KeyParameterName,
+                   StringComparison.Ordinal))
+               ?? (arguments.Count > 0 && arguments[0].NameColon is null ? arguments[0] : null);
     }
 
     private static bool TryGetEncodingSource(
         ExpressionSyntax expression,
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol encoding,
-        out string encodingName)
+        out string source)
     {
-        encodingName = string.Empty;
+        source = string.Empty;
 
-        if (expression is not InvocationExpressionSyntax
+        if (ResolveStagedLocal(expression, context) is not InvocationExpressionSyntax
             {
                 Expression: MemberAccessExpressionSyntax
                 {
-                    Name.Identifier.ValueText: GetBytesName,
-                    Expression: MemberAccessExpressionSyntax source
-                }
-            })
+                    Name.Identifier.ValueText: GetBytesName
+                } getBytes
+            }
+            || !TypeSymbols.DerivesFrom(
+                context.SemanticModel.GetTypeInfo(getBytes.Expression, context.CancellationToken).Type,
+                encoding))
         {
             return false;
         }
 
-        if (!IsEncodingName(source.Name.Identifier.ValueText)
-            || context.SemanticModel.GetTypeInfo(source.Expression, context.CancellationToken).Type is not { } sourceType
-            || !SymbolEqualityComparer.Default.Equals(sourceType, encoding))
-        {
-            return false;
-        }
-
-        encodingName = source.Name.Identifier.ValueText;
+        source = getBytes.Expression.ToString();
         return true;
     }
 
-    private static bool IsEncodingName(string name)
+    private static ExpressionSyntax ResolveStagedLocal(
+        ExpressionSyntax expression,
+        SyntaxNodeAnalysisContext context)
     {
-        foreach (var candidate in EncodingNames)
+        if (ExpressionUnwrapper.Parentheses(expression) is not IdentifierNameSyntax identifier
+            || context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol is not ILocalSymbol local)
         {
-            if (string.Equals(name, candidate, StringComparison.Ordinal))
+            return expression;
+        }
+
+        foreach (var reference in local.DeclaringSyntaxReferences)
+        {
+            if (ReferenceEquals(reference.SyntaxTree, expression.SyntaxTree)
+                && reference.GetSyntax(context.CancellationToken) is VariableDeclaratorSyntax { Initializer.Value: { } initializer })
             {
-                return true;
+                return initializer;
             }
         }
 
-        return false;
+        return expression;
     }
 }

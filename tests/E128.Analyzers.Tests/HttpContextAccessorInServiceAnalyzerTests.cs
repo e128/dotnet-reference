@@ -28,6 +28,8 @@ public sealed class HttpContextAccessorInServiceAnalyzerTests
         namespace Microsoft.AspNetCore.Mvc.Filters
         {
             public interface IActionFilter { }
+            public interface IPageFilter { }
+            public interface IAsyncPageFilter { }
         }
 
         namespace Microsoft.AspNetCore.SignalR
@@ -38,6 +40,9 @@ public sealed class HttpContextAccessorInServiceAnalyzerTests
         namespace Microsoft.AspNetCore.Authorization
         {
             public abstract class AuthorizationHandler<T> where T : class { }
+            public interface IAuthorizationHandler { }
+            public abstract class AuthorizationHandler<TRequirement, TResource> : IAuthorizationHandler
+                where TRequirement : class { }
         }
 
         """;
@@ -166,6 +171,54 @@ public sealed class HttpContextAccessorInServiceAnalyzerTests
             sealed class MyHandler : Microsoft.AspNetCore.Authorization.AuthorizationHandler<object>
             {
                 public MyHandler(Microsoft.AspNetCore.Http.IHttpContextAccessor accessor) { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheTypeIsAResourceAuthorizationHandler()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpContextAccessorInServiceAnalyzer>(Stubs + """
+            sealed class MyHandler : Microsoft.AspNetCore.Authorization.AuthorizationHandler<object, object>
+            {
+                public MyHandler(Microsoft.AspNetCore.Http.IHttpContextAccessor accessor) { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheTypeImplementsTheAuthorizationHandlerInterface()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpContextAccessorInServiceAnalyzer>(Stubs + """
+            sealed class MyHandler : Microsoft.AspNetCore.Authorization.IAuthorizationHandler
+            {
+                public MyHandler(Microsoft.AspNetCore.Http.IHttpContextAccessor accessor) { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheTypeIsAPageFilter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpContextAccessorInServiceAnalyzer>(Stubs + """
+            sealed class MyFilter : Microsoft.AspNetCore.Mvc.Filters.IPageFilter
+            {
+                public MyFilter(Microsoft.AspNetCore.Http.IHttpContextAccessor accessor) { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheTypeIsAnAsyncPageFilter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpContextAccessorInServiceAnalyzer>(Stubs + """
+            sealed class MyFilter : Microsoft.AspNetCore.Mvc.Filters.IAsyncPageFilter
+            {
+                public MyFilter(Microsoft.AspNetCore.Http.IHttpContextAccessor accessor) { }
             }
             """);
     }

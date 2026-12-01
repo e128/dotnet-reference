@@ -45,8 +45,8 @@ public sealed class HttpClientResponseHeadersReadAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol httpClientType,
-        INamedTypeSymbol completionOptionType)
+        ImmutableArray<INamedTypeSymbol> httpClientTypes,
+        ImmutableArray<INamedTypeSymbol> completionOptionTypes)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
@@ -67,12 +67,12 @@ public sealed class HttpClientResponseHeadersReadAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!SymbolEqualityComparer.Default.Equals(methodSymbol.ContainingType, httpClientType))
+        if (!MetadataTypes.Contains(httpClientTypes, methodSymbol.ContainingType))
         {
             return;
         }
 
-        if (methodSymbol.Parameters.Any(p => SymbolEqualityComparer.Default.Equals(p.Type, completionOptionType)))
+        if (methodSymbol.Parameters.Any(p => MetadataTypes.Contains(completionOptionTypes, p.Type)))
         {
             return;
         }

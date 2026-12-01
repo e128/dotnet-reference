@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Security;
+using Microsoft.CodeAnalysis.Testing;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -343,4 +344,162 @@ public sealed class LogPathLeakAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenFullNameIsReducedToTheFileName()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file)
+                               {
+                                   logger.LogInformation("Reading {File}", Path.GetFileName(file.FullName));
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenFullNameIsReducedToARelativePath()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file, string root)
+                               {
+                                   logger.LogInformation("Reading {File}", Path.GetRelativePath(root, file.FullName));
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAStagedLocalIsReducedToTheFileName()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file)
+                               {
+                                   var name = Path.GetFileName(file.FullName);
+                                   logger.LogInformation("Reading {File}", name);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenFullNameSitsInANonSanitizingCall()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file)
+                               {
+                                   logger.LogInformation("Reading {File}", Path.GetDirectoryName({|E128256:file.FullName|}));
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheStagedLocalAlsoFeedsAnotherCall()
+    {
+        return CodeFixTestRunner.NoFixAsync<LogPathLeakAnalyzer, LogPathLeakCodeFixProvider>(
+            LoggerStub + """
+            class C
+            {
+                void Run(ILogger logger, FileInfo file)
+                {
+                    var full = {|E128256:file.FullName|};
+                    logger.LogInformation("Reading {File}", full);
+                    var text = File.ReadAllText(full);
+                }
+            }
+            """,
+            behaviors: CodeFixTestBehaviors.SkipLocalDiagnosticCheck);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenFullNameIsNestedInAnotherCall()
+    {
+        return CodeFixTestRunner.NoFixAsync<LogPathLeakAnalyzer, LogPathLeakCodeFixProvider>(LoggerStub + """
+            class C
+            {
+                void Run(ILogger logger, FileInfo file)
+                {
+                    logger.LogInformation("Reading {File}", Path.GetDirectoryName({|E128256:file.FullName|}));
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAFileSystemInfoIsPassedDirectly()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file)
+                               {
+                                   logger.LogInformation("Reading {File}", {|E128256:file|});
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAFileSystemInfoSitsInAnInterpolationHole()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, DirectoryInfo directory)
+                               {
+                                   logger.LogInformation($"Scanning {[|directory|]}");
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_OncePerInitializerWhenAStagedLocalFeedsTwoLoggerCalls()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LogPathLeakAnalyzer>(LoggerStub + """
+                           class C
+                           {
+                               void Run(ILogger logger, FileInfo file)
+                               {
+                                   var full = [|file.FullName|];
+                                   logger.LogInformation("Reading {File}", full);
+                                   logger.LogInformation("Read {File}", full);
+                               }
+                           }
+                           """);
+    }
+
+    private const string LoggerStub = """
+        using System.IO;
+        using Microsoft.Extensions.Logging;
+
+        namespace Microsoft.Extensions.Logging
+        {
+            public interface ILogger { }
+            public static class LoggerExtensions
+            {
+                public static void LogInformation(this ILogger logger, string message, params object[] args) { }
+            }
+        }
+
+
+        """;
 }
