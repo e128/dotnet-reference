@@ -1,5 +1,5 @@
 # Dependency Policy
-*Updated: 2026-11-24T12:57:20Z*
+*Updated: 2026-12-01T12:54:48Z*
 
 ## Selection Criteria
 
@@ -31,6 +31,8 @@ All versions are managed centrally in `Directory.Packages.props` (CPM). Individu
 ## Manual Updates
 
 `scripts/update.sh --apply` runs `dotnet outdated --upgrade --version-lock Major`. That command rewrites the central `PackageVersion` lines in `Directory.Packages.props`. The major lock stops a jump to a new .NET major.
+
+The script protects the base analyzer band. The base and fixer projects pin the lowest Roslyn band the package supports, while every other project takes the current pin. `dotnet outdated` raises both lines to the current pin. Before the upgrade, the script records every package whose base-band line names `E128.Analyzers`. After the upgrade, it rewrites those lines back to the recorded version. The current-pin lines still update normally. A base-band change stays a deliberate edit.
 
 The script snapshots `Directory.Packages.props`, then runs `dotnet restore` with `DOTNET_SAFEGUARDS` from `scripts/lib.sh`, so no build server outlives the command. When restore fails, the script copies the snapshot back and exits with a failure. `dotnet outdated` can propose a version whose own dependency does not exist, so the restore gate decides, not the version check. `scripts/update.sh --json` reports one count per unique outdated package.
 
