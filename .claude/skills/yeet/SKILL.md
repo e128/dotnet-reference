@@ -113,11 +113,11 @@ If `drift` is true:
 - Repad the table so every column shares one width (`.claude/rules/common-gotchas.md`)
 
 **C.3) Version bump:**
-Only if staged or unstaged `.cs` files changed under `<AnalyzerProject>`.
+Run this when any file changed under the analyzer source scope: `<AnalyzerProject>`, `E128.Analyzers.Union`, or `E128.Analyzers.CodeFixers`. Package metadata counts, so a `.csproj` change alone needs the bump.
 ```bash
 scripts/internal/version-bump.sh <AnalyzerProject>
 ```
-The script picks the level (major, minor, or patch) from commit subjects and from rules added to `AnalyzerReleases.Unshipped.md`. It computes the target from the merge base with `main`, so a second run changes nothing. Pass `major`, `minor`, or `patch` to override. Skip with "Analyzer version bump skipped, no analyzer source changes" if no `.cs` files changed.
+The script picks the level (major, minor, or patch) from commit subjects and from rules added to `AnalyzerReleases.Unshipped.md`. It computes the target from the merge base with `main`, so a second run changes nothing. Pass `major`, `minor`, or `patch` to override. Skip with "Analyzer version bump skipped, no analyzer source changes" only when the scope has no changed file. The CI gate `scripts/internal/analyzer-release-check.sh` fails the push for an in-scope change with a version equal to the base.
 
 If the version was bumped, re-read the csproj before any subsequent edits.
 
