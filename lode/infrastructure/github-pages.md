@@ -1,6 +1,6 @@
 # GitHub Pages
 
-*Updated: 2026-12-02T12:51:30Z*
+*Updated: 2026-12-02T12:52:52Z*
 
 The repository publishes consumer documentation for E128.Analyzers at
 `https://e128.github.io/dotnet-reference/`. The site covers install, the rule
@@ -100,9 +100,11 @@ page change starts in the README, the release files, or `content.nu`.
 
 ## Deploy
 
-The workflow builds, checks, uploads, and deploys the site on a push to `main`
-or a manual run from `main`. A manual run from another branch builds and checks
-only. The repository must set GitHub Actions
+The workflow starts when the CI workflow completes on `main`. It builds,
+checks, uploads, and deploys only when the CI conclusion is success, and it
+checks out the commit that CI tested. Pages runs in parallel with Publish and
+does not wait for it. A manual run from `main` deploys, and a manual run from
+another branch builds and checks only. The repository must set GitHub Actions
 as the Pages source. The package project URL, the GitHub repository homepage,
 the root README, and the analyzer README all point at the site index.
 
