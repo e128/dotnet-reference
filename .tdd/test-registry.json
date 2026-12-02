@@ -4440,6 +4440,18 @@
       "verified_baseline": false,
       "registered_at": "2026-12-02T11:38:22Z",
       "registered_commit": "27258e61b3415eaed9c8399d34c9b194163f380d"
+    },
+    "tests/E128.Analyzers.Tests/MemoryStreamRoundTripCopyAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-02T14:20:16Z",
+      "registered_commit": "6616592627fec793bd09d739104110faf8afd24c"
+    },
+    "tests/E128.Analyzers.Tests/PooledBufferLeakAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-02T14:20:16Z",
+      "registered_commit": "6616592627fec793bd09d739104110faf8afd24c"
     }
   },
   "tests": {

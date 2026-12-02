@@ -1,5 +1,5 @@
 # C# Conventions
-*Updated: 2026-11-12T00:54:46Z*
+*Updated: 2026-12-02T14:14:16Z*
 
 Write these idioms on the first pass. `.editorconfig` and the analyzer set
 cover most C# style. This file covers the gaps, the constructs to avoid, and
@@ -29,6 +29,20 @@ The null-forgiving operator ban lives in
 - Read a collection count from `.Count`, `.Length`, or a lookup property.
 - Never loop or sum to derive a count that the collection already exposes.
 - Use the count directly to presize a collection or to initialize an array.
+
+## Buffers and Spans
+
+Choose buffer storage by size and lifetime. Do not pool only to avoid an allocation. A 16-byte buffer is often cheaper on the heap than in a pool.
+
+- Give every rented `ArrayPool<T>` buffer one owner. Return it from a `finally` block, and zero it first. E128110 and E128270 enforce this.
+- Do not let a rented buffer outlive the method unless ownership moves with an explicit `return`. E128111 reports a use after `Return`.
+- Cap the rental size. Define a fallback for input above the cap, because the pool keeps the largest array it ever handed out.
+- Use `stackalloc` for a small fixed size outside a loop. No universal cap is safe, because recursion multiplies it. E128109 enforces a 1024-byte cap and rejects a loop.
+- Never pass an unbounded external length to `stackalloc`.
+- A `Span<T>` cannot cross an `await`. Use `Memory<T>` for bytes that outlive the method.
+- A span avoids a copy only while the source stays valid and unchanged. Copy when the caller keeps the bytes.
+- For a tiny fixed buffer, measure both forms. Pooling adds rent and return work. E128070 caps a rent, but it does not make the rent faster.
+- Look for hidden copies: `ToArray`, `Encoding.GetBytes`, and `MemoryStream.ToArray`. Prefer a destination-span overload. E128271 reports a `MemoryStream` round trip that copies an array.
 
 ## Formatting
 
@@ -92,5 +106,6 @@ The partial-property contract and example live in
 - [Practices](../practices.md): design principles and code style choices
 - [SOLID](../coding-standards/solid.md): design order and module depth
 - [Analyzers](analyzers.md): the rules that enforce these idioms
+- [Pooled Buffer Rules](analyzers/pooled-buffer-rules.md): buffer and `stackalloc` detection shapes
 - [Analyzer Authoring](analyzers/authoring.md): rules for writing an analyzer
 - [Shell Authoring](../infrastructure/shell-authoring.md): the shell script gate

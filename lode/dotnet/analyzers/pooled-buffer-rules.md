@@ -1,8 +1,8 @@
 # Pooled Buffer and stackalloc Rules
-*Updated: 2026-11-03T03:09:24Z*
+*Updated: 2026-12-02T14:14:16Z*
 
 Reliability analyzers guard buffer memory. All report at Warning. E128109 and
-E128110 ship a code fix. E128111 ships no code fix.
+E128110 ship a code fix. E128111 and E128270 ship no code fix.
 See also [code-fix-patterns.md](code-fix-patterns.md) and the E128070 section in
 [analyzers.md](../analyzers.md).
 
@@ -59,3 +59,22 @@ finally
     ArrayPool<byte>.Shared.Return(buffer);
 }
 ```
+
+## E128270: Rented Buffer Never Returned
+
+`PooledBufferLeakAnalyzer` flags a local variable assigned from `ArrayPool<T>.Rent(...)`
+when the enclosing member, local function, or lambda holds no `Return` call for it
+and does not return it. The scan covers the whole enclosing declaration, including
+nested lambdas and local functions.
+
+Silent cases:
+
+- The rent result is passed inline and never stored in a local.
+- The result is stored in a field or a property.
+- The `Rent` call binds to a pool type other than `ArrayPool<T>`.
+
+Limit: the rule matches the buffer symbol by equality. A `Return` through an alias
+such as `var copy = buffer; Return(copy);` does not clear the report.
+
+No code fix. The return placement, and whether ownership moves to a caller, is a
+caller decision.
