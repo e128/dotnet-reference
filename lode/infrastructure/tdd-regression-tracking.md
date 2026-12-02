@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-12-01T12:35:37Z*
+*Updated: 2026-12-02T12:51:30Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
@@ -159,8 +159,8 @@ scripts/tdd-track.sh analyze -- --all
 git add .tdd/test-registry.json
 ```
 
-The CI checkout uses `fetch-depth: 2`. `HEAD~1` gives the PR base for a merge
-ref and the previous commit on `main`. `dotnet test` writes the TRX files and
+The CI checkout uses `fetch-depth: 2`. `HEAD~1` gives the previous commit on
+`main`. `dotnet test` writes the TRX files and
 the analysis JSON under `test-results/`, which the existing coverage artifact
 uploads.
 

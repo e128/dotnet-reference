@@ -1,5 +1,5 @@
 # Secret Scanning
-*Updated: 2026-11-24T12:56:58Z*
+*Updated: 2026-12-02T12:51:30Z*
 
 The repository scans for secrets with gitleaks in two places: locally before each commit, and in CI over the full git history. Both use the default gitleaks ruleset plus the allowlist in `.gitleaks.toml`.
 
@@ -22,7 +22,7 @@ flowchart LR
     A[Staged diff] -->|precommit.sh| B{gitleaks installed?}
     B -->|yes| C[Scan staged diff]
     B -->|no| D[Warn and skip]
-    E[Pull request] -->|lint job| F[Scan full history]
+    E[Push to main] -->|lint job| F[Scan full history]
 ```
 
 ## Allowlist

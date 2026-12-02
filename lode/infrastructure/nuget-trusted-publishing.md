@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-12-01T00:35:11Z*
+*Updated: 2026-12-02T12:51:30Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -32,16 +32,16 @@ New policies for private repos are **active 7 days**. First successful OIDC toke
 
 The sample simplifies `.github/workflows/publish.yml`. The real workflow also sets `env` values, restores a NuGet cache, and writes a job summary.
 
+Publishing waits for CI. The `workflow_run` trigger runs once the CI workflow completes on `main`, and the job condition drops a failed run. The checkout uses the commit that CI tested, not the default branch head.
+
 ```yaml
 name: Publish
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'src/E128.Analyzers/**'
-      - 'src/E128.Analyzers.CodeFixers/**'
-      - 'src/E128.Analyzers.Union/**'
 
 permissions:
   contents: read
@@ -49,6 +49,7 @@ permissions:
 jobs:
   publish:
     name: Pack + Push E128.Analyzers
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-26.04
     environment: release          # must match nuget.org policy
     permissions:
@@ -57,6 +58,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@<sha>          # pin to a full-length commit SHA
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Check if version already published
         id: check
@@ -167,8 +170,8 @@ The sample shows the base assembly only. The real csproj also packs the `E128.An
 
 - **Workflow is idempotent.** The version check queries nuget.org before packing. The workflow skips every later step if the version already exists. Bump `<Version>` in csproj to publish a new release.
 - **A rule change needs a version bump before merge.** CI runs
-  `scripts/internal/analyzer-release-check.sh --base <pull-request-base>` on every pull
-  request. The CI job installs `ripgrep` before this gate. An analyzer source change
+  `scripts/internal/analyzer-release-check.sh --base <previous-main-commit>` on every
+  push to `main`. The CI job installs `ripgrep` before this gate. An analyzer source change
   with no `<Version>` change fails the gate, because the publish workflow skips an existing version.
 - **API key expires in 1 hour.** Request immediately before `dotnet nuget push`, not at workflow start.
 - **One token = one API key.** Each OIDC token exchange yields exactly one key.

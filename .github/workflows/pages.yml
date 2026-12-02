@@ -1,19 +1,8 @@
 name: Pages
 
 # The site is generated from the analyzer README, the release files, and the
-# project version. A pull request builds and checks it; a push to main deploys.
+# project version. A push to main builds, checks, and deploys it.
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/E128.Analyzers/README.md'
-      - 'src/E128.Analyzers/AnalyzerReleases.Shipped.md'
-      - 'src/E128.Analyzers/AnalyzerReleases.Unshipped.md'
-      - 'src/E128.Analyzers/E128.Analyzers.csproj'
-      - 'scripts/site/**'
-      - 'scripts/site.sh'
-      - 'site/site.css'
-      - '.github/workflows/pages.yml'
   push:
     branches: [main]
     paths:
@@ -84,13 +73,13 @@ jobs:
         run: nu scripts/site/link-check.nu
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main'
         with:
           path: site/out
 
   deploy:
     name: Deploy Pages
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-26.04
     environment:
