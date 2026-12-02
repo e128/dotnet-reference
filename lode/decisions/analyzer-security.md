@@ -1,5 +1,5 @@
 # Analyzer Decisions: Security
-*Updated: 2026-12-01T19:12:55Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -54,6 +54,8 @@ Read this page before you change or delete the matching check.
 
 ## FipsSymbolHelpers.Assignments
 - Walks each body once to collect every written local. As a result, each later reference is a set lookup.
+- Counts a writable `ref` alias or an address escape as a write. A pointer or alias can change the local, so its initializer is no longer the value.
+- Climbs from a tuple element through every enclosing tuple to the deconstruction target. A nested target such as `(a, (b, local)) = value` writes the local. A tuple on the value side never counts.
 
 ## FipsSymbolHelpers.BufferLength
 - Caps the source-derived text it decodes or scans so a hostile literal cannot inflate analyzer memory and time. An over-cap value falls through to the fail-closed report.

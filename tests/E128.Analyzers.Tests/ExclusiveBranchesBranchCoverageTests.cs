@@ -29,6 +29,18 @@ public sealed class ExclusiveBranchesBranchCoverageTests
     [InlineData("switch (k) { case 1: A(); break; } B();", false)]
     [InlineData("A(); switch (k) { case 1: B(); break; }", false)]
     [InlineData("switch (k) { case 1: case 2: A(); break; case 3: B(); break; }", true)]
+    [InlineData("switch (k) { case 1: A(); goto case 2; case 2: B(); break; }", false)]
+    [InlineData("switch (k) { case 1: A(); goto default; default: B(); break; }", false)]
+    [InlineData("switch (k) { case 1: A(); goto L; case 2: L: B(); break; }", false)]
+    [InlineData("switch (k) { case 1: L: A(); break; case 2: B(); goto L; }", false)]
+    [InlineData("switch (k) { case 1: if (b) { A(); goto case 2; } break; case 2: B(); break; }", false)]
+    [InlineData("switch (k) { case 1: A(); goto L; L: break; case 2: B(); break; }", true)]
+    [InlineData("switch (k) { case 1: A(); break; case 2: switch (b) { case true: goto case false; case false: break; } B(); break; }", true)]
+    [InlineData("switch (k) { case 1: A(); break; case 2: B(); break; } goto end; end: ;", true)]
+    [InlineData("if (b) { A(); } else { B(); } goto end; end: ;", true)]
+    [InlineData("switch (k) { case 1: A(); L: break; case 2: B(); System.Action f = () => { goto L; L: ; }; break; }", true)]
+    [InlineData("while (b) { if (b) { A(); } else { B(); } }", true)]
+    [InlineData("L: if (b) { A(); } else { B(); } if (k > 0) goto L;", true)]
     public void Are_ComparesTheBranchesOfTheSharedStatement(string body, bool expected)
     {
         var calls = Calls(body);
@@ -41,6 +53,21 @@ public sealed class ExclusiveBranchesBranchCoverageTests
     {
         var calls = Calls("switch (k) { case 1: if (b) { A(); } break; case 2: if (b) { B(); } break; }");
         Assert.True(ExclusiveBranches.Are(calls[0], calls[1]));
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("switch (k) { case 1: A(); goto L; case 2: L: B(); break; }", false)]
+    [InlineData("switch (k) { case 1: A(); break; case 2: B(); break; }", true)]
+    public void Are_ReadsTopLevelStatements(string statement, bool expected)
+    {
+        var tree = CSharpSyntaxTree.ParseText(
+            "int k = 0; " + statement + " void A() { } void B() { }",
+            cancellationToken: TestContext.Current.CancellationToken);
+        var calls = tree.GetRoot(TestContext.Current.CancellationToken).DescendantNodes()
+            .OfType<InvocationExpressionSyntax>().ToArray();
+
+        Assert.Equal(expected, ExclusiveBranches.Are(calls[0], calls[1]));
     }
 
     [Fact]

@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -13,21 +11,30 @@ namespace E128.Analyzers.Design;
 
 /// <summary>
 ///     Shared analysis for the rules that suggest the <c lang="csharp">closed</c> modifier on an
-///     internal abstract base whose every derivation lives in the same assembly. E128219 owns the
-///     memberless base, and E128225 owns the base that declares members.
+///     internal abstract base with a derivation in the current compilation. A compilation that grants a
+///     friend assembly internals access is skipped, because the friend can derive from the base too.
+///     E128219 owns the memberless base, and E128225 owns the base that declares members.
 /// </summary>
 internal static class ClosedHierarchy
 {
     private const string ClosedAttributeName = "IsClosedTypeAttribute";
 
-    private const string ClosedAttributeNamespace = "System.Runtime.CompilerServices";
+    private const string CompilerServicesNamespace = "System.Runtime.CompilerServices";
+
+    private const string InternalsVisibleToAttributeName = "InternalsVisibleToAttribute";
 
     internal static void Register(AnalysisContext context, DiagnosticDescriptor rule, bool memberless)
     {
         context.RegisterCompilationStartAction(startContext =>
         {
+            if (startContext.Compilation.Assembly.GetAttributes().Any(static attribute =>
+                    TypeSymbols.IsNamed(attribute.AttributeClass, InternalsVisibleToAttributeName, CompilerServicesNamespace)))
+            {
+                return;
+            }
+
             var candidates = new ConcurrentBag<(INamedTypeSymbol Type, Location Location)>();
-            var derivations = new ConcurrentBag<(INamedTypeSymbol Base, IAssemblySymbol Assembly)>();
+            var derivations = new ConcurrentBag<INamedTypeSymbol>();
 
             startContext.RegisterSymbolAction(
                 symbolContext => CollectCandidates(symbolContext, candidates, memberless),
@@ -57,7 +64,7 @@ internal static class ClosedHierarchy
         }
 
         return type.GetAttributes().Any(static attribute =>
-            TypeSymbols.IsNamed(attribute.AttributeClass, ClosedAttributeName, ClosedAttributeNamespace));
+            TypeSymbols.IsNamed(attribute.AttributeClass, ClosedAttributeName, CompilerServicesNamespace));
     }
 
     private static void CollectCandidates(
@@ -118,7 +125,7 @@ internal static class ClosedHierarchy
 
     private static void CollectDerivations(
         SymbolAnalysisContext context,
-        ConcurrentBag<(INamedTypeSymbol Base, IAssemblySymbol Assembly)> derivations)
+        ConcurrentBag<INamedTypeSymbol> derivations)
     {
         var type = (INamedTypeSymbol)context.Symbol;
 
@@ -128,55 +135,23 @@ internal static class ClosedHierarchy
             return;
         }
 
-        derivations.Add((baseType.OriginalDefinition, type.ContainingAssembly));
+        derivations.Add(baseType.OriginalDefinition);
     }
 
     private static void ReportCandidates(
         CompilationAnalysisContext context,
         DiagnosticDescriptor rule,
         ConcurrentBag<(INamedTypeSymbol Type, Location Location)> candidates,
-        ConcurrentBag<(INamedTypeSymbol Base, IAssemblySymbol Assembly)> derivations)
+        ConcurrentBag<INamedTypeSymbol> derivations)
     {
         foreach (var (type, location) in candidates)
         {
-            var derivedAssemblies = derivations
-                .Where(derivation => SymbolEqualityComparer.Default.Equals(derivation.Base, type))
-                .Select(static derivation => derivation.Assembly)
-                .Distinct(AssemblyComparer.Instance)
-                .ToImmutableArray();
-
-            if (derivedAssemblies.Length is 0)
-            {
-                continue;
-            }
-
-            var singleAssembly = derivedAssemblies.Length is 1
-                                 && AssemblyComparer.Instance.Equals(derivedAssemblies[0], type.ContainingAssembly);
-            if (!singleAssembly)
+            if (!derivations.Any(derivation => SymbolEqualityComparer.Default.Equals(derivation, type)))
             {
                 continue;
             }
 
             context.ReportDiagnostic(Diagnostic.Create(rule, location, type.Name));
-        }
-    }
-
-    private sealed class AssemblyComparer : IEqualityComparer<IAssemblySymbol>
-    {
-        internal static readonly AssemblyComparer Instance = new();
-
-        private AssemblyComparer()
-        {
-        }
-
-        public bool Equals(IAssemblySymbol? x, IAssemblySymbol? y)
-        {
-            return SymbolEqualityComparer.Default.Equals(x, y);
-        }
-
-        public int GetHashCode(IAssemblySymbol obj)
-        {
-            return SymbolEqualityComparer.Default.GetHashCode(obj);
         }
     }
 }

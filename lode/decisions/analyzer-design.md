@@ -1,5 +1,5 @@
 # Analyzer Decisions: Design
-*Updated: 2026-11-20T17:16:51Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -8,7 +8,8 @@ Read this page before you change or delete the matching check.
 - ByteSizeForDataSizeAnalyzer.AnalyzeSymbol returns early when PartialMembers.IsImplementationPart is true. Roslyn raises a symbol action twice for a partial member, once per declaring part. As a result, reporting both would duplicate the diagnostic. Keep the guard so only the defining part reports.
 
 ## ClosedHierarchy
-- Reports a type only when every derived type lives in the same assembly as the base. A derived type in a second assembly means the hierarchy is open, and adding the closed modifier would break that derivation.
+- Reports a type only when the current compilation derives from it. The analysis sees only source types, so every recorded derivation lives in the base assembly.
+- Registers nothing when the assembly carries `InternalsVisibleTo`. A friend assembly can derive from an internal base, and the closed modifier would break that derivation.
 
 ## ConcreteOnlyDiRegistrationAnalyzer
 - Resolves its search scope from the enclosing block and falls back to the compilation unit. Top-level statements have no enclosing block. As a result, the fallback is the only way the forwarding and typed-client checks see them.

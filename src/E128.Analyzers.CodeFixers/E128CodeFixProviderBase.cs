@@ -149,7 +149,7 @@ public abstract class E128CodeFixProviderBase : CodeFixProvider
         }
 
         var diagnostic = context.Diagnostics[0];
-        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie);
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: getInnermostNodeForTie);
 
         if (node is not TNode typed || !canFix(typed))
         {

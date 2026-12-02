@@ -34,6 +34,45 @@ public sealed class ClosedHierarchyBranchCoverageMoreTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheAssemblyGrantsInternalsAccessToAFriend()
+    {
+        return AnalyzerTestRunner.VerifyAsync<AbstractBaseWithMembersAnalyzer>(
+            """
+            [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Friend")]
+
+            internal abstract class Shape
+            {
+                internal string Label() => "shape";
+            }
+
+            internal sealed class Circle : Shape
+            {
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheAssemblyGrantsInternalsAccessToAFriendForAMemberlessBase()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MemberlessAbstractBaseAnalyzer>(
+            """
+            [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Friend")]
+
+            internal abstract class Shape
+            {
+            }
+
+            internal sealed class Circle : Shape
+            {
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenASwitchOverAnEnumEndsInADiscardArm()
     {
         return AnalyzerTestRunner.VerifyAsync<UnionSwitchDiscardArmAnalyzer>(

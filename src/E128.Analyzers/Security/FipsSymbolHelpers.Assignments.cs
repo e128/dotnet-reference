@@ -121,7 +121,7 @@ internal static partial class FipsSymbolHelpers
 
     /// <summary>
     ///     Returns true when no statement in the enclosing body assigns the local, passes it by <c lang="csharp">ref</c> or
-    ///     <c lang="csharp">out</c>, or increments it.
+    ///     <c lang="csharp">out</c>, increments it, exposes its address, or binds a writable <c lang="csharp">ref</c> alias to it.
     /// </summary>
     private static bool IsNeverReassigned(ILocalReferenceOperation reference)
     {
@@ -155,11 +155,49 @@ internal static partial class FipsSymbolHelpers
     {
         return reference.Parent switch
         {
-            IAssignmentOperation assignment => assignment.Target == reference,
-            IIncrementOrDecrementOperation => true,
+            IAssignmentOperation assignment => IsAssignmentWrite(assignment, reference),
+            IVariableInitializerOperation initializer => IsWritableRefAlias(initializer),
+            IConditionalOperation conditional => IsRefConditionalBranch(conditional, reference),
+            _ => IsOtherWrite(reference),
+        };
+    }
+
+    private static bool IsOtherWrite(IOperation reference)
+    {
+        return reference.Parent switch
+        {
+            IAddressOfOperation or IIncrementOrDecrementOperation => true,
             IArgumentOperation argument => argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out,
-            ITupleOperation { Parent: IDeconstructionAssignmentOperation deconstruction } tuple => deconstruction.Target == tuple,
+            ITupleOperation tuple => IsDeconstructionTarget(tuple),
             _ => false,
         };
+    }
+
+    private static bool IsDeconstructionTarget(ITupleOperation tuple)
+    {
+        var outermost = tuple;
+        while (outermost.Parent is ITupleOperation enclosing)
+        {
+            outermost = enclosing;
+        }
+
+        return outermost.Parent is IDeconstructionAssignmentOperation deconstruction
+            && deconstruction.Target == outermost;
+    }
+
+    private static bool IsAssignmentWrite(IAssignmentOperation assignment, IOperation reference)
+    {
+        return assignment.Target == reference ||
+            (assignment is ISimpleAssignmentOperation { IsRef: true } refAssignment && refAssignment.Value == reference);
+    }
+
+    private static bool IsWritableRefAlias(IVariableInitializerOperation initializer)
+    {
+        return initializer.Parent is IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref };
+    }
+
+    private static bool IsRefConditionalBranch(IConditionalOperation conditional, IOperation reference)
+    {
+        return conditional.IsRef && (conditional.WhenTrue == reference || conditional.WhenFalse == reference);
     }
 }
