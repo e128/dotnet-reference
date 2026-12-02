@@ -1,5 +1,5 @@
 # Conversion Rules E128223 to E128226
-*Updated: 2026-11-16T15:41:36Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Detection shape for the .NET 11 conversion family. The rules move working code onto a
 mechanism the band carries. Sources: [net11-conversion-sweep.md](../analyzer-candidates/net11-conversion-sweep.md).
@@ -59,7 +59,8 @@ the report silent. The target types reject a write, so a wrong report would brea
 
 Shares the analysis in `ClosedHierarchy` with E128219. The candidate is an internal
 abstract class that declares members, is not already closed, and has at least one
-derivation. The report fires only when every derivation lives in the same assembly.
+derivation in the compilation. The rule registers nothing when the assembly grants a
+friend `InternalsVisibleTo` access, because the friend can derive from the base.
 
 E128219 covers the memberless base. A record declaration stays silent. The code fix
 replaces `abstract` with `closed` through `MemberlessAbstractBaseCodeFixProvider`.

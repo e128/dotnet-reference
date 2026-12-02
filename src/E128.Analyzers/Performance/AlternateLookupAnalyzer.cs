@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using E128.Analyzers.Security;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -179,47 +180,38 @@ public sealed class AlternateLookupAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     The alternate lookup throws when the comparer is culture aware. Accept only a type whose
-    ///     initializer proves the default or the ordinal comparer.
+    ///     The alternate lookup throws when the comparer is culture aware. Accept only a receiver whose
+    ///     initializer proves the default or the ordinal comparer and that nothing reassigns: a readonly
+    ///     field that no constructor writes, or a local that no assignment, ref or out argument, ref alias,
+    ///     or address escape writes. <see cref="FipsSymbolHelpers.ResolveInitializer" /> owns that proof.
     /// </summary>
     private static bool HasOrdinalComparer(
         IdentifierNameSyntax receiver,
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
-        var declarator = GetDeclarator(receiver, model, cancellationToken);
+        var initializer = FipsSymbolHelpers.ResolveInitializer(model.GetOperation(receiver, cancellationToken));
 
-        return declarator?.Initializer?.Value switch
+        return initializer?.Syntax switch
         {
             null => false,
-            CollectionExpressionSyntax => true,
-            BaseObjectCreationExpressionSyntax creation => IsOrdinalCreation(creation, model, cancellationToken),
+            CollectionExpressionSyntax collection => IsOrdinalArguments(
+                collection.Elements.OfType<WithElementSyntax>().FirstOrDefault()?.ArgumentList.Arguments ?? default,
+                model,
+                cancellationToken),
+            BaseObjectCreationExpressionSyntax creation => IsOrdinalArguments(
+                creation.ArgumentList?.Arguments ?? default,
+                model,
+                cancellationToken),
             _ => false
         };
     }
 
-    private static VariableDeclaratorSyntax? GetDeclarator(
-        IdentifierNameSyntax receiver,
+    private static bool IsOrdinalArguments(
+        SeparatedSyntaxList<ArgumentSyntax> arguments,
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
-        return model.GetSymbolInfo(receiver, cancellationToken).Symbol switch
-        {
-            ILocalSymbol local => local.DeclaringSyntaxReferences.FirstOrDefault()
-                ?.GetSyntax(cancellationToken) as VariableDeclaratorSyntax,
-            IFieldSymbol field => field.DeclaringSyntaxReferences.FirstOrDefault()
-                ?.GetSyntax(cancellationToken) as VariableDeclaratorSyntax,
-            _ => null
-        };
-    }
-
-    private static bool IsOrdinalCreation(
-        BaseObjectCreationExpressionSyntax creation,
-        SemanticModel model,
-        System.Threading.CancellationToken cancellationToken)
-    {
-        var arguments = creation.ArgumentList?.Arguments ?? default;
-
         return arguments.Count is 0
             || (arguments.Count is 1 && IsOrdinalComparer(arguments[0].Expression, model, cancellationToken));
     }

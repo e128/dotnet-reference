@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-01T00:41:06Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md).
 
@@ -83,6 +83,10 @@ allocation is the price of the guard those rules buy.
 `Names.SelectedNames` and `SynthesisOptions.Priors`.
 
 **Source**: Tier 2 register triage, 2026-11-14
+
+## Initializer Value Stability
+
+An analyzer reads an initializer as a later value with no write check. Score 2/5: `FipsSymbolHelpers.ResolveInitializer` owns the check, and E128133 and the FIPS rules call it. Source: the 2026-12-02 invariant audit.
 
 ## Shapes With an Installed Owner
 

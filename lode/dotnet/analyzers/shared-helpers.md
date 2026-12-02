@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-01T00:45:42Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -65,6 +65,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `LoopContext.ContainsWaitCall` | True when the loop body waits between iterations. |
 | `LoopContext.IsUnboundedLoopCall` | True when a member call runs once per iteration with no constant bound and no wait, on the target receiver type. |
 | `FipsSymbolHelpers.IsType` | Delegates to `TypeSymbols.IsNamed`. The FIPS rules keep the name for readability. |
+| `FipsSymbolHelpers.ResolveInitializer` | Returns the initializer that every read sees, or null. It resolves a readonly field that no constructor writes. It also resolves a local that nothing writes through assignment, `ref`, `out`, a writable `ref` alias, or an address escape. E128133 shares it. |
 | `ExceptionScope.IsInsideTryWithCatch` | True when a node sits inside the try block of a try statement whose catch list is not empty. The walk stops before the boundary node. |
 | `LocalTargets.FromCreation` | Resolves the local symbol assigned by an object creation, through either its variable declarator or a simple-assignment parent. |
 | `FileReadMethods.Contains` | True when a `System.IO.File` member reads a file. The TOCTOU and process-output rules share the set. |
