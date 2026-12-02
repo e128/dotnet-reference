@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-01T12:16:11Z*
+*Updated: 2026-12-02T14:14:33Z*
 
 ## Generated Docs
 
@@ -64,6 +64,7 @@
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
+- [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
 - [capture-ledger.md](dotnet/analyzer-candidates/capture-ledger.md): Corrections captured before a score, with repeat counts
 - [guidance-reads.md](dotnet/analyzer-candidates/guidance-reads.md): Each read of the two guidance documents, the document-only rows, and the unshipped idea
 - [net11-conversion-sweep.md](dotnet/analyzer-candidates/net11-conversion-sweep.md): Open .NET 11 conversion shapes with call-site evidence

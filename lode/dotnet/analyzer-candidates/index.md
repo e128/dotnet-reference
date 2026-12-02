@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-02T14:14:33Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -84,6 +84,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
 - [session-fix-prevention.md](session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [skipped-decisions.md](skipped-decisions.md): every declined shape and its reason
+- [pooling-sweep-2026-12-02.md](pooling-sweep-2026-12-02.md): 2026-12-02 pool, stack, and span read, with E128270 and E128271 shipped
 - [guidance-reads.md](guidance-reads.md): each read of the two guidance documents
 - [net11-conversion-sweep.md](net11-conversion-sweep.md): closed .NET 11 conversion sweep, five shipped rules
 - [slopwatch-sweep.md](slopwatch-sweep.md): 2026-11-18 slopwatch read, every shape shipped or declined

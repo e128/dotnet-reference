@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.10.2" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.11.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -213,6 +213,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128258 | Service lookup throws a generic exception with no key                                  | No       |
 | E128260 | Retained memory is read after its owner is disposed                                   | No       |
 | E128269 | Declaration syntax read without a syntax tree check                                   | Yes      |
+| E128270 | Rented pooled buffer is never returned                                                | No       |
 
 ### Performance
 
@@ -273,6 +274,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128223 | Hand-rolled child-process capture (use `Process.RunAndCaptureText`)                                             | No       |
 | E128224 | Read-only `MemoryStream` over a string or byte array                                                            | No       |
 | E128226 | Comparer set built by constructor and `Add` loop                                                                | No       |
+| E128271 | MemoryStream round trip copies a byte array (default: Info)                                                     | No       |
 | E128229 | Middleware binds the `Func<Task>` next delegate                                                                | Yes      |
 | E128230 | Static files served through the runtime pipeline                                                               | No       |
 | E128231 | `string.Split` result enumerated without a stored array                                                        | Yes      |
@@ -1351,6 +1353,7 @@ A conditional expression or an `if` statement counts as a guard only when its co
 expression at 1024 bytes or less. `Math.Min` counts only when one argument is a constant at or under the cap.
 The size of an enum, a pointer, `nint`, `nuint`, and a struct made of known fields counts at its real width.
 The code fix assigns the buffer to `Span<T>` when the pointer is only indexed.
+The 1024-byte cap counts one frame only. Lower the cap in a method that recurses, because every frame keeps its own buffer.
 
 ```csharp
 // Before (warns)
@@ -3981,6 +3984,40 @@ Flags a `SymmetricAlgorithm.Key` assignment, an object initializer, or a `Create
 ### E128269 &mdash; Declaration syntax read without a syntax tree check
 
 Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and the containing type never compares a tree (`==`, `!=`, `is`, `Equals`, `ReferenceEquals`, or `GetSemanticModel`). A `GetSyntax` result that only feeds an `is` type test stays silent. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
+
+### E128270 &mdash; Rented pooled buffer is never returned
+
+Flags a local variable assigned from `ArrayPool<T>.Rent(...)` when the containing member, local function, or lambda holds no pool `Return` call and no `return` of that variable. The rule reads a declared local only. An inline rent expression, a field assignment, and a custom pool type stay silent. A helper that returns the buffer stays silent only when the same scope also calls `Return`. No code fix, because the return placement belongs to the caller.
+
+```csharp
+// Warns: the buffer stays checked out
+var buffer = ArrayPool<byte>.Shared.Rent(32);
+buffer[0] = 1;
+
+// Correct
+var buffer = ArrayPool<byte>.Shared.Rent(32);
+try
+{
+    buffer[0] = 1;
+}
+finally
+{
+    CryptographicOperations.ZeroMemory(buffer);
+    ArrayPool<byte>.Shared.Return(buffer);
+}
+```
+
+### E128271 &mdash; MemoryStream round trip copies a byte array
+
+Flags `new MemoryStream(bytes).ToArray()` when `bytes` is a `byte[]` and the creation carries one argument. `MemoryStream` wraps the array without a copy, and `ToArray` allocates a second array with the same bytes. Use the original array for a read-only view, or `Clone` it when the caller needs an independent copy. A stream held in a local, a creation with more than one argument, and any other `ToArray` source stay silent. The rule reports at info and carries no code fix, because the copy is sometimes the ownership boundary.
+
+```csharp
+// Warns: the copy repeats the array
+byte[] copy = new MemoryStream(bytes).ToArray();
+
+// Correct for a read-only view
+ReadOnlyMemory<byte> view = bytes;
+```
 
 ## Requirements
 
