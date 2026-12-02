@@ -1,5 +1,5 @@
 # Roslyn Analyzer Release Tracking
-*Updated: 2026-11-25T19:15:40Z*
+*Updated: 2026-12-02T15:11:35Z*
 
 ## Overview
 
@@ -85,10 +85,11 @@ The promote script refuses a version that already has a section at the top of
 `Shipped.md`. Bump the version first, then promote. Run it with `--dry-run` to
 see the counts before it writes.
 
-`version-bump.sh` skips a project whose branch changes no `.cs` file. A
-metadata-only change to the analyzer project therefore needs a hand edit of
-`<Version>`, then the release checks. Never leave the version on a number that
-nuget.org already carries, because the publish job skips an existing version.
+`version-bump.sh` bumps for any changed file in the analyzer source scope, and
+package metadata counts. A `.csproj` change alone therefore needs a patch bump,
+because the CI gate fails a push with a version equal to the base. Never leave
+the version on a number that nuget.org already carries, because the publish job
+skips an existing version.
 
 **Pre-first-release:** keep all rules in `Unshipped.md`; `Shipped.md` starts with `; No shipped releases yet.`
 
@@ -177,8 +178,20 @@ that is missing from either file blocks the ship, even on a docs-only change set
 | 3.4.1   | (none)        | `LoopContext.HasConstantBound` accepts a compile-time constant bound, so the five loop-cost rules stay silent on a bound such as `const int MaxHops = 5`. Accuracy fix, no rule set change. |
 | 3.4.2   | (none)        | E128220 and E128221 move to the E128.Analyzers.Union assembly at Roslyn 5.12. The base assemblies build against Roslyn 5.9. The package ships `roslyn5.9` and `roslyn5.12` folders, and E128PKG0001 rejects a host compiler below Roslyn 5.9. No rule set change. |
 | 3.5.0   | E128238-252   | Fifteen rules from the Tier 2 register. The set adds correctness, security, and performance checks. It covers array comparison, stream reads, lock blocking, CORS, antiforgery, list spans, division guards, enum casts, flags, loops, and base64. |
+| 3.5.1   | (none)        | E128252 moved to `### Removed Rules`. No other rule set change. |
+| 3.5.3   | (none)        | No rule set change recorded in `Shipped.md`. |
+| 3.5.6   | (none)        | No rule set change recorded in `Shipped.md`. |
 | 3.6.0   | E128253       | Struct dictionary or set key without `IEquatable<T>`. Performance, Warning. |
 | 3.6.1   | (none)        | E128253 accuracy fix: a value tuple key stays silent, because the tuple type implements `IEquatable` of its underlying tuple type. No rule set change. |
+| 3.7.0   | E128254-255   | Reflection write to a static readonly field, and element-wise float or double span arithmetic that duplicates `TensorPrimitives`. |
+| 3.7.1   | (none)        | No rule set change recorded in `Shipped.md`. |
+| 3.8.0   | E128256-268   | Security and design rules: logger path leak, options visibility, disposed-owner read, root containment, regex, certificate chain, decompression, and key encoding. E128013, E128014, and E128033 gain accuracy changes. |
+| 3.8.1   | (none)        | No rule set change recorded in `Shipped.md`. |
+| 3.9.0   | (none)        | E128014, E128218, and E128263 accuracy changes, recorded as a `Changed Rules` section. |
+| 3.10.0  | E128269       | Declaration syntax read with a `SemanticModel` in scope without a tree check. Reliability, Warning. |
+| 3.10.2  | (none)        | No rule set change recorded in `Shipped.md`. |
+| 3.11.0  | E128270-271   | Pooled buffer leak, and a `MemoryStream` round trip that copies a byte array. |
+| 3.11.1  | (none)        | NuGet package tags only. No rule set change. |
 
 ## Sources
 
