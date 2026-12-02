@@ -9,8 +9,10 @@ using System.Text;
 using System.Threading.Tasks;
 using E128.Reference.Core;
 using E128.Reference.Core.Models;
+using E128.Reference.Web;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Xunit;
 
@@ -166,24 +168,27 @@ public sealed class WebAppTests(WebApplicationFactory<Program> factory) : IClass
     [InlineData(nameof(GreetingOptions.MaxRecentCount))]
     [InlineData(nameof(GreetingOptions.DefaultRecentCount))]
     [InlineData(nameof(GreetingOptions.MaxRequestBodyLength))]
-    public async Task Startup_RejectsNonPositiveGreetingLimits(string property)
+    public void Options_RejectNonPositiveGreetingLimits(string property)
     {
-        await using var configuredFactory = factory.WithWebHostBuilder(builder =>
-            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + property] = "0" })));
-
-        _ = Assert.Throws<OptionsValidationException>(configuredFactory.StartServer);
+        AssertGreetingOptionsRejected(new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + property] = "0" });
     }
 
     [Fact]
     [Trait("Category", "CI")]
-    public async Task Startup_RejectsDefaultCountAboveMaximumCount()
+    public void Options_RejectDefaultCountAboveMaximumCount()
     {
-        await using var configuredFactory = factory.WithWebHostBuilder(static builder =>
-            builder.ConfigureAppConfiguration(static (_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRecentCount)] = "1" })));
+        AssertGreetingOptionsRejected(new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRecentCount)] = "1" });
+    }
 
-        _ = Assert.Throws<OptionsValidationException>(configuredFactory.StartServer);
+    private static void AssertGreetingOptionsRejected(Dictionary<string, string?> overrides)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(overrides).Build();
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<IConfiguration>(configuration);
+        _ = services.AddGreetingOptions();
+        using var provider = services.BuildServiceProvider();
+
+        _ = Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<IOptions<GreetingOptions>>().Value);
     }
 
     private WebApplicationFactory<Program> CreateLimitedFactory()

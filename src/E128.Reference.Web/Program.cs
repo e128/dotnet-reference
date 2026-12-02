@@ -17,15 +17,7 @@ var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
-builder.Services.AddOptions<GreetingOptions>()
-    .BindConfiguration(GreetingOptions.SectionName)
-    .Validate(static options => options.MaxNameLength > 0, "The maximum name length must be positive.")
-    .Validate(static options => options.MaxRetainedGreetings > 0, "The retained greeting capacity must be positive.")
-    .Validate(static options => options.MaxRecentCount > 0, "The maximum query count must be positive.")
-    .Validate(static options => options.DefaultRecentCount > 0 && options.DefaultRecentCount <= options.MaxRecentCount,
-        "The default query count must be positive and at most the maximum query count.")
-    .Validate(static options => options.MaxRequestBodyLength > 0, "The request body size limit must be positive.")
-    .ValidateOnStart();
+builder.Services.AddGreetingOptions();
 builder.Services.AddOptions<KestrelServerOptions>()
     .Configure<IOptions<GreetingOptions>>(static (server, limits) => server.Limits.MaxRequestBodySize = limits.Value.MaxRequestBodyLength);
 builder.Services.AddSingleton<Greeter>();
