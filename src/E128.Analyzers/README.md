@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.10.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.10.2" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -416,6 +416,8 @@ var now = timeProvider.GetUtcNow().UtcDateTime;
 ### E128004 &mdash; IHttpClientFactory
 
 Flags `new HttpClient()`. Direct instantiation leaks sockets and ignores DI-managed handlers.
+
+The code fix replaces the call with `CreateClient()` on an `IHttpClientFactory` field. It reuses a nonnullable factory field only when every constructor assigns that field from a parameter before any other work. A new factory assignment goes first in the constructor body. The fix applies only in an instance member of a class with a supported constructor. It declines a class with a custom base type unless the class is sealed and declares no override or interface implementation. It also declines initializers, static code, structs, records, a name that a local or parameter shadows, and unsupported constructor shapes. Fix All is unavailable.
 
 ### E128005 &mdash; Sealed by default
 
@@ -1589,7 +1591,11 @@ The fix replaces the comparer with `Ordinal` or `OrdinalIgnoreCase`.
 
 Flags a lookup key of the form `new string(span)` on a string-keyed `Dictionary<TKey, TValue>`, `ConcurrentDictionary<TKey, TValue>`, or `HashSet<T>`. The construction allocates a string on every lookup.
 
-The fix reads the collection through `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the initializer proves the default or the ordinal comparer, because the alternate lookup throws for a culture-aware comparer. The fix provider offers no Fix All, since one file can mix both comparer kinds.
+The fix uses `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the comparer is default or ordinal. Culture-aware comparers throw with alternate lookup.
+
+The receiver must be a readonly field without constructor writes, or an unchanged local. A local is unchanged when no assignment, deconstruction, `ref` or `out` argument, writable `ref` alias, or address escape writes to it. A collection expression with a `with(...)` element must pass one ordinal comparer.
+
+The code fix does not offer Fix All. One file can mix comparer kinds.
 
 ### E128134: Use `BitOperations.PopCount` instead of a shift loop
 
@@ -3231,7 +3237,8 @@ the build on a missing case through `CS8509`.
 A base that carries members, a positional record whose parameter list carries
 state, or a base without a derived type stays silent. A public base stays
 silent too, because an assembly outside the compilation may derive from it and
-a `closed` modifier would break that derivation.
+a `closed` modifier would break that derivation. An assembly that grants a
+friend `InternalsVisibleTo` access stays silent for the same reason.
 
 The code fix replaces the `abstract` modifier with `closed`.
 
@@ -3380,7 +3387,7 @@ using var reader = new StreamReader(stream);
 
 Flags an internal `abstract` class that declares members while every type that derives from it lives in the same assembly. The `closed` modifier implies abstract, so a base that declares abstract members keeps them, and the compiler reports `CS8509` on a switch that misses a leaf.
 
-The memberless base belongs to E128219. A public base stays silent, because an assembly outside the compilation may derive from it. A record declaration stays silent, because the compiler synthesizes members from the parameter list and the equality contract.
+The memberless base belongs to E128219. A public base stays silent, because an assembly outside the compilation may derive from it. An assembly that grants a friend `InternalsVisibleTo` access stays silent for the same reason. A record declaration stays silent, because the compiler synthesizes members from the parameter list and the equality contract.
 
 The code fix replaces the `abstract` modifier with `closed`.
 

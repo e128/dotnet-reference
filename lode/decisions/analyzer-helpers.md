@@ -1,5 +1,5 @@
 # Analyzer Decisions: Helpers
-*Updated: 2026-11-20T17:16:51Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -16,6 +16,9 @@ Read this page before you change or delete the matching check.
 
 ## ExclusiveBranches
 - ExclusiveBranches.Are treats nodes in different switch sections as exclusive because an empty section falls through and holds no enumeration. As a result, only non-null sections in different sections qualify.
+- ExclusiveBranches.Are treats no section as exclusive when a `goto case` or `goto default` belongs to that switch. Each such `goto` targets the innermost enclosing switch, so a nested switch never affects the outer one. The jump runs a second section in the same pass.
+- ExclusiveBranches.Are also treats two regions as non-exclusive when a `goto label` and its label sit in different regions of one statement. Both must share a function. A `goto` and a label in one region, or a label outside the statement, leave the regions exclusive.
+- ExclusiveBranches.Are defines a pass as one run of the shared statement. A loop or a backward `goto` that re-enters the statement starts a new pass, so the helper treats both the same way.
 
 ## InModifierHelper
 - Follows the modifier order in the C# language reference. A modifier placed out of order still compiles. As a result, only a reader notices the defect.

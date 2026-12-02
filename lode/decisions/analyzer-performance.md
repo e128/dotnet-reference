@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-12-01T02:19:05Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -10,6 +10,8 @@ Read this page before you change or delete the matching check.
 ## AlternateLookupAnalyzer
 - Reports only a lookup method whose first argument is a key. As a result, ContainsValue and other value-position members never prove the key came from the span. The first-argument position is the contract.
 - Keeps the key-lookup member names in one set because ContainsValue takes a value position, not a key. Adding it would report a value lookup as a span-key allocation.
+- Proves the comparer through `FipsSymbolHelpers.ResolveInitializer`. Only a readonly field that no constructor writes, or a local that nothing writes, keeps its initializer. A reassigned collection can carry a culture-aware comparer, and the alternate lookup then throws.
+- Reads the comparer of a collection expression from its `with(...)` element. A collection expression with no `with` element uses the default comparer. One argument must be an ordinal comparer, and any other argument list stays silent, including a capacity before the comparer.
 - Accepts a comparer argument only when it sits in the analyzed tree. A field declared in another file of a partial type has its initializer outside the model tree, and GetSymbolInfo throws for that node. As a result, the lookup stays silent.
 
 ## ComplexityCeilingAnalyzer

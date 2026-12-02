@@ -1,5 +1,5 @@
 # Rule Detail Notes: Union and Hierarchy Rules
-*Updated: 2026-11-16T14:14:54Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Detection shape for the union rule family E128219 to E128221. The complete
 rule table lives in `src/E128.Analyzers/README.md`. The union language surface
@@ -30,9 +30,9 @@ sealed-by-default rule E128005.
   positional record parameter list. A positional record synthesizes members
   from its parameter list.
 - Derivations: the base type of every named type, collected at symbol level.
-- Report: compilation end, when at least one type derives from the base and
-  every deriving type lives in the base assembly. A second assembly means the
-  hierarchy is open, so the rule stays silent.
+- Report: compilation end, when at least one source type derives from the base.
+- Gate: an assembly that carries `InternalsVisibleTo` registers nothing. A
+  friend assembly can derive from an internal base, so the hierarchy is open.
 - The rule skips a base that already carries the `closed` modifier. The
   `closed` modifier alone implies abstract (`CS0144` on `new`), so a closed
   base is already the target shape.

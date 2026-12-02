@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-11-22T04:00:12Z*
+*Updated: 2026-12-02T12:31:46Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -25,6 +25,16 @@ Read this page before you change or delete the matching check.
 ## DirectHttpClientInstantiationCodeFixProvider
 - Leaves an object initializer untouched. The replacement is a factory call, and BaseAddress or Timeout set in the initializer would be dropped silently.
 - Needs an instance context. The fix adds an instance field and a constructor parameter, which a static member cannot hold and a struct or record cannot take.
+- Declines a field initializer, a property initializer, a constructor initializer, and a static lambda or local function. Each one runs without an instance, so the field is not reachable there.
+- Reuses an existing factory field by symbol, not by type text. A nullable field is not reused, because the call would dereference null.
+- Adds a field only when the name is free and the call sits outside a constructor. The type must also declare one public constructor or none. A second constructor would leave the field unassigned.
+- Offers no fix-all. Two fixes in one type would each add the same field and parameter.
+- Inserts the factory assignment as the first constructor statement. A later position would let an existing constructor statement call the rewritten method on a null field.
+- Reuses an existing factory field only when each declared constructor assigns it from a parameter first. Only an inert assignment to an own field can come before. A constructor that chains with `this(...)` defers to its target. A type with no declared constructor never qualifies. A receiver other than `this` does not count.
+- Declines a class that has a base type other than `object` unless the class is sealed and declares no override and no interface implementation. The base constructor runs before the derived constructor body. Virtual dispatch from it can reach the rewritten method, directly or through a derived class, with a null field.
+- Looks the field name up at the creation site, not at the class brace. A parameter or local with the same name would capture the rewritten call.
+- Declines a constructor that ends in an optional or `params` parameter. A required parameter cannot follow either.
+- Finds the creation with the innermost node of a span tie, so a creation that is an argument or a collection element still matches.
 
 ## EnumIfElseChainCodeFixProvider
 - Maps only an equality chain to case labels. An inequality chain would invert the logic when turned into a switch.
