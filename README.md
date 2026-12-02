@@ -121,7 +121,7 @@ Report the package version, the project count, each rule with its findings, each
 - Packaging: the package ships the base DLLs under `analyzers/dotnet/roslyn5.9/cs` and `analyzers/dotnet/roslyn5.12/cs`, and the union DLL under `analyzers/dotnet/roslyn5.12/cs`.
 - Tests: [`tests/E128.Analyzers.Tests/`](tests/E128.Analyzers.Tests/)
 - Release notes: [`AnalyzerReleases.Shipped.md`](src/E128.Analyzers/AnalyzerReleases.Shipped.md)
-- Publishing: `.github/workflows/publish.yml` pushes the package to nuget.org on each merge to `main` that changes `src/E128.Analyzers*/`
+- Publishing: `.github/workflows/publish.yml` pushes the package to nuget.org after CI passes on a merge to `main`
 
 Report an analyzer defect, or ask for a new rule, in the [issues](https://github.com/e128/dotnet-reference/issues) of this repository.
 
@@ -331,14 +331,14 @@ podman compose down
 
 ## CI/CD
 
-**GitHub Actions** (`.github/workflows/ci.yml`) runs on a pull request to `main`, and on manual dispatch. A push to `main` does not repeat the suite. A concurrency group cancels an in-flight run when the same pull request receives a new push.
+**GitHub Actions** (`.github/workflows/ci.yml`) runs on a push to `main` and on manual dispatch. A feature branch gets no hosted run. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
 
 Two jobs run in parallel:
 
 1. **Format + Build + Test**: format check (`dotnet format --verify-no-changes`), a Release build, a Debug build that feeds coverage, CI-category tests with coverage, and an 80% line and assembly coverage gate
 2. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
 
-**NuGet publishing** (`.github/workflows/publish.yml`) starts on a push to `main` that changes `src/E128.Analyzers/` or `src/E128.Analyzers.CodeFixers/`. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org.
+**NuGet publishing** (`.github/workflows/publish.yml`) starts when the CI workflow completes with success on `main`. A failed CI run skips publishing. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org.
 
 ## dotnet-overhaul Skill
 

@@ -1,9 +1,9 @@
 name: CI
 
-# Pull requests are the only gate. A push to main repeats the suite the PR
-# already ran, so it is omitted and workflow_dispatch covers manual runs.
+# CI runs on a push to main and on a manual run. A feature branch gets no
+# hosted run; verify it locally with scripts/check.sh before the merge.
 on:
-  pull_request:
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -30,18 +30,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # TDD attribution compares HEAD~1 with HEAD. One extra commit is
-          # enough for a PR merge ref and for a main-branch run.
+          # TDD attribution compares HEAD~1 with HEAD, so one extra commit is
+          # enough for a main-branch run.
           fetch-depth: 2
 
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
 
       - name: "Gate: analyzer version bump"
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'push'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.before }}
         run: |
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            echo "No parent commit to compare; skipping the version-bump gate."
+            exit 0
+          fi
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/internal/analyzer-release-check.sh --base "$BASE_SHA"
 
