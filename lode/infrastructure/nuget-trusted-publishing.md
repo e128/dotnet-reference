@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-12-02T12:51:30Z*
+*Updated: 2026-12-02T14:46:58Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -127,7 +127,7 @@ Key properties that differ from a normal library package:
   <Authors>Maintainer name</Authors>
   <Description>Roslyn analyzers enforcing opinionated .NET conventions at compile time.
     <!-- full description maintained in E128.Analyzers.csproj --></Description>
-  <PackageTags>roslyn;analyzer;csharp;code-analysis</PackageTags>
+  <PackageTags>csharp;roslyn;static-analysis;analyzer;code-quality;analyzers;roslyn-analyzers;dotnet;code-fix;roslyn-analyzer</PackageTags>
   <PackageLicenseExpression>MIT</PackageLicenseExpression>
   <PackageReadmeFile>README.md</PackageReadmeFile>
   <RepositoryUrl>https://github.com/e128/dotnet-reference</RepositoryUrl>
