@@ -1,3 +1,12 @@
+## Release 3.11.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128270 | E128-Reliability | Warning | Pooled buffer rented and never returned
+E128271 | E128-Performance | Info | MemoryStream round trip copies a byte array
+
 ## Release 3.10.2
 
 ## Release 3.10.0
