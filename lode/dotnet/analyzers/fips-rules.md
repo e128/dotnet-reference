@@ -1,5 +1,5 @@
 # FIPS Cryptography Rules
-*Updated: 2026-11-12T01:47:00Z*
+*Updated: 2026-12-03T13:51:02Z*
 
 The Security analyzer set enforces organization cryptography policy. All rules
 report an error, so a policy break fails the build by default. E128071 and
@@ -38,6 +38,17 @@ invariants that the rule set shares.
 - TLS is 1.2 or later.
 - Organization policy blocks SHA-3, SHAKE and KMAC. NIST does not block them.
   The rule reports policy, not a NIST prohibition.
+- E128150 reads direct use of SHA-3, SHAKE and KMAC types and hash names. It
+  does not read post-quantum APIs. `MLKem`, `MLDsa`, `SlhDsa` and
+  `CompositeMLDsa` pass, including the SHAKE parameter sets, because the
+  platform provider runs the hash. `PostQuantumProviderCalls_NoReport` pins this.
+  A direct `Shake128` or `Shake256` call still reports, even inside a managed
+  post-quantum scheme. No consumer makes that call, so no exemption exists.
+  Re-score the exemption when a consumer builds a managed scheme that needs
+  SHAKE. NIST defines the schemes in
+  [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final),
+  [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) and
+  [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final).
 - DSA signature generation is blocked. DSA verification of an existing
   signature stays allowed.
 - The E128071 fix maps each blocked hash type to its SHA-2 replacement, so the
