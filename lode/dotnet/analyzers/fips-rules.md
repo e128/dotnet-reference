@@ -1,5 +1,5 @@
 # FIPS Cryptography Rules
-*Updated: 2026-12-03T13:51:02Z*
+*Updated: 2026-12-03T14:48:14Z*
 
 The Security analyzer set enforces organization cryptography policy. All rules
 report an error, so a policy break fails the build by default. E128071 and
@@ -115,6 +115,12 @@ Invariants:
 - E128143, E128145 and E128149 report a key size or work factor the rule
   cannot resolve, because a policy break must fail the build. A hash name the
   rule cannot resolve stays unreported.
+- E128146 reads a mask without reporting it: a comparison, an `is` pattern, a
+  bit test of a member or an OR of members, and a removal with `&=` or
+  `x & ~member`. The complement of allowed members reports, and so does an
+  `&` of two complements, which set every protocol that neither removes.
+- E128144 and E128146 read a cast from another enum by its constant value. A
+  cast from the same enum type is skipped, because the member reports.
 - No rule reads memory or a runtime value.
 
 ## Hash Name Stores

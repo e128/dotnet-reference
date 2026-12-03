@@ -84,7 +84,7 @@ public sealed class FipsCipherModeAnalyzer : DiagnosticAnalyzer
         var conversion = (IConversionOperation)context.Operation;
         if (conversion.IsImplicit ||
             !FipsSymbolHelpers.IsCryptographyType(conversion.Type, "CipherMode") ||
-            conversion.Operand.Type?.TypeKind is TypeKind.Enum ||
+            FipsSymbolHelpers.IsCryptographyType(conversion.Operand.Type, "CipherMode") ||
             conversion.ConstantValue is not { HasValue: true, Value: { } value } ||
             ModeOfValue(Convert.ToInt64(value, CultureInfo.InvariantCulture)) is not { } mode ||
             FipsSymbolHelpers.IsComparison(conversion))

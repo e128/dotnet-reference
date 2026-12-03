@@ -171,4 +171,69 @@ public sealed class FipsTlsVersionAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplementOfAllowedPair_Reports_E128146()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FipsTlsVersionAnalyzer>("""
+                           using System.Security.Authentication;
+                           class C
+                           {
+                               void M()
+                               {
+                                   var all = {|E128146:~(SslProtocols.Tls12 | SslProtocols.Tls13)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplementOfTwoWeakMembers_Reports_E128146()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FipsTlsVersionAnalyzer>("""
+                           using System.Security.Authentication;
+                           class C
+                           {
+                               void M()
+                               {
+                                   var both = ~{|E128146:SslProtocols.Tls11|} & ~{|E128146:SslProtocols.Tls|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MaskTestOfWeakBits_NoReport()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FipsTlsVersionAnalyzer>("""
+                           using System.Security.Authentication;
+                           class C
+                           {
+                               bool M(SslProtocols protocols)
+                               {
+                                   return (protocols & (SslProtocols.Tls | SslProtocols.Tls11)) != 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CastFromAnotherEnum_Reports_E128146()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FipsTlsVersionAnalyzer>("""
+                           using System.Security.Authentication;
+                           enum Legacy { Tls = 192 }
+                           class C
+                           {
+                               void M()
+                               {
+                                   var p = {|E128146:(SslProtocols)Legacy.Tls|};
+                               }
+                           }
+                           """);
+    }
 }
