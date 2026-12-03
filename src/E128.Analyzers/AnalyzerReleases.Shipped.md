@@ -1,3 +1,11 @@
+## Release 3.12.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128272 | E128-Security | Info | Opt-in post-quantum migration review for classical encryption, signing, and key agreement.
+
 ## Release 3.11.2
 
 ## Release 3.11.1

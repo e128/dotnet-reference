@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-02T14:14:16Z*
+*Updated: 2026-12-03T15:13:45Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -141,6 +141,7 @@ ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 | E128269 | cross-tree-semantic-model              | implemented | 4/5   | 2026-12-01 |
 | E128270 | pooled-buffer-never-returned           | implemented | 4/5   | 2026-12-02 |
 | E128271 | memory-stream-round-trip-copy          | implemented | 3/5   | 2026-12-02 |
+| E128272 | post-quantum-migration-review          | implemented | n/a   | 2026-12-03 |
 
 ## ID Maps And Owned Shapes
 
