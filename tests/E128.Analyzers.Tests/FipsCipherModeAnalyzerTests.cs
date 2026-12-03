@@ -74,7 +74,24 @@ public sealed class FipsCipherModeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task ModeEqualsReceiver_NoReport()
+    public Task CastFromAnotherEnum_Reports_E128144()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FipsCipherModeAnalyzer>("""
+                           using System.Security.Cryptography;
+                           enum Legacy { Two = 2 }
+                           class C
+                           {
+                               void M(Aes aes)
+                               {
+                                   aes.Mode = {|E128144:(CipherMode)Legacy.Two|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CastFromSameEnum_ReportsOnce_E128144()
     {
         return AnalyzerTestRunner.VerifyAsync<FipsCipherModeAnalyzer>("""
                            using System.Security.Cryptography;
@@ -82,9 +99,7 @@ public sealed class FipsCipherModeAnalyzerTests
                            {
                                void M(Aes aes)
                                {
-                                   if (CipherMode.ECB.Equals(aes.Mode))
-                                   {
-                                   }
+                                   aes.Mode = (CipherMode){|E128144:CipherMode.ECB|};
                                }
                            }
                            """);

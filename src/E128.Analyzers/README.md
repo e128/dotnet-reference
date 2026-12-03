@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.11.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.11.2" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -1715,7 +1715,7 @@ using var rsa = RSA.Create(3072);
 
 ### E128144: Use an authenticated cipher mode
 
-Flags `CipherMode.ECB`, `CipherMode.OFB` and `CipherMode.CFB`, and the `EncryptEcb`, `DecryptEcb`, `EncryptCfb` and `DecryptCfb` methods. ECB reveals plaintext structure. Use authenticated encryption such as AES-GCM. A comparison reads the mode and is not reported.
+Flags `CipherMode.ECB`, `CipherMode.OFB` and `CipherMode.CFB`, the `EncryptEcb`, `DecryptEcb`, `EncryptCfb` and `DecryptCfb` methods, and a constant cast such as `(CipherMode)2`, including a cast from another enum. ECB reveals plaintext structure. Use authenticated encryption such as AES-GCM. A comparison reads the mode and is not reported.
 
 ```csharp
 // Before (warns)

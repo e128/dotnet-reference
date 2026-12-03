@@ -99,7 +99,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
     private static bool IsMaskTest(IOperation operand)
     {
         var parent = operand.Parent;
-        while (parent is IConversionOperation)
+        while (parent is IConversionOperation or IBinaryOperation { OperatorKind: BinaryOperatorKind.Or })
         {
             parent = parent.Parent;
         }
@@ -121,6 +121,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
     /// <summary>
     ///     Returns true for <c lang="csharp">~SslProtocols.Tls11</c> or <c lang="csharp">~(SslProtocols.Tls | SslProtocols.Tls11)</c> used as an
     ///     <c lang="csharp">&amp;</c> or <c lang="csharp">&amp;=</c> operand, which removes the protocols from a mask instead of enabling them.
+    ///     An <c lang="csharp">&amp;</c> of two complements produces a protocol value, not a removal.
     /// </summary>
     private static bool IsMaskRemoval(IOperation operand)
     {
@@ -141,16 +142,47 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
             outer = outer.Parent;
         }
 
-        return outer is IBinaryOperation { OperatorKind: BinaryOperatorKind.And } or ICompoundAssignmentOperation
-        {
-            OperatorKind: BinaryOperatorKind.And,
-        };
+        return outer is ICompoundAssignmentOperation { OperatorKind: BinaryOperatorKind.And } ||
+            (outer is IBinaryOperation { OperatorKind: BinaryOperatorKind.And } mask && !CombinesComplements(mask));
+    }
+
+    /// <summary>
+    ///     Returns true when both operands of an <c lang="csharp">&amp;</c> are complements, such as
+    ///     <c lang="csharp">~SslProtocols.Tls11 &amp; ~SslProtocols.Tls</c>. The result enables every protocol that neither
+    ///     complement removes, so it is a value and not a mask removal.
+    /// </summary>
+    private static bool CombinesComplements(IBinaryOperation mask)
+    {
+        return IsComplement(mask.LeftOperand) && IsComplement(mask.RightOperand);
+    }
+
+    private static bool IsComplement(IOperation operation)
+    {
+        return FipsSymbolHelpers.Unwrap(operation) is IUnaryOperation { OperatorKind: UnaryOperatorKind.BitwiseNegation };
     }
 
     private static bool IsProtocolType(ITypeSymbol? type)
     {
         return FipsSymbolHelpers.IsType(type, "SslProtocols", "System.Security.Authentication") ||
         FipsSymbolHelpers.IsType(type, "SecurityProtocolType", "System.Net");
+    }
+
+    /// <summary>
+    ///     Returns true when <paramref name="operation" /> is a protocol member that is not forbidden, or an
+    ///     <c lang="csharp">|</c> tree of such members. A forbidden member is reported at that member, so its
+    ///     complement is not reported again.
+    /// </summary>
+    private static bool IsAllowedProtocolValue(IOperation operation)
+    {
+        switch (FipsSymbolHelpers.Unwrap(operation))
+        {
+            case IFieldReferenceOperation field:
+                return IsProtocolType(field.Field.ContainingType) && !ForbiddenMembers.Contains(field.Field.Name);
+            case IBinaryOperation { OperatorKind: BinaryOperatorKind.Or } binary:
+                return IsAllowedProtocolValue(binary.LeftOperand) && IsAllowedProtocolValue(binary.RightOperand);
+            default:
+                return false;
+        }
     }
 
     private static bool HasWeakBits(IOperation operation)
@@ -168,7 +200,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
         var conversion = (IConversionOperation)context.Operation;
         if (conversion.IsImplicit ||
             !IsProtocolType(conversion.Type) ||
-            conversion.Operand.Type?.TypeKind is TypeKind.Enum ||
+            IsProtocolType(conversion.Operand.Type) ||
             !HasWeakBits(conversion) ||
             IsRead(conversion))
         {
@@ -182,18 +214,18 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     Reports <c lang="csharp">~SslProtocols.None</c> and similar complements of an allowed member, which set every weak
-    ///     protocol bit. A complement used as an <c lang="csharp">&amp;</c> mask is not reported.
+    ///     Reports <c lang="csharp">~SslProtocols.None</c> and similar complements of allowed members, which set every weak
+    ///     protocol bit. A complement of a weak member is reported at that member, and a complement used as an
+    ///     <c lang="csharp">&amp;</c> mask is not reported.
     /// </summary>
     private static void AnalyzeNegation(OperationAnalysisContext context)
     {
         var negation = (IUnaryOperation)context.Operation;
         if (negation.OperatorKind is not UnaryOperatorKind.BitwiseNegation ||
             !IsProtocolType(negation.Type) ||
-            FipsSymbolHelpers.Unwrap(negation.Operand) is not IFieldReferenceOperation operand ||
-            ForbiddenMembers.Contains(operand.Field.Name) ||
+            !IsAllowedProtocolValue(negation.Operand) ||
             !HasWeakBits(negation) ||
-            IsMaskRemoval(operand))
+            IsMaskRemoval(negation.Operand))
         {
             return;
         }

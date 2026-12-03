@@ -66,7 +66,7 @@ public sealed class FipsCipherModeBranchCoverageTests
                     aes.Mode = (CipherMode)1;
                     aes.Mode = (CipherMode)5;
                     aes.Mode = (CipherMode)number;
-                    aes.Mode = (CipherMode)PaddingMode.PKCS7;
+                    aes.Mode = {|E128144:(CipherMode)PaddingMode.PKCS7|};
                     var same = aes.Mode == (CipherMode)2;
                     var number2 = (int)CipherMode.CBC;
                 }
