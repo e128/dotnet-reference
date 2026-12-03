@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.11.2" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.12.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -325,6 +325,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128266 | Certificate chain result ignored or policy weakened                            | No       |
 | E128267 | Decompression loop has no output bound                                         | No       |
 | E128268 | Symmetric key set from a text encoding                                         | No       |
+| E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
 
 ### Style
 
@@ -4017,6 +4018,30 @@ byte[] copy = new MemoryStream(bytes).ToArray();
 
 // Correct for a read-only view
 ReadOnlyMemory<byte> view = bytes;
+```
+
+### E128272: Post-Quantum Migration Review
+
+This opt-in rule reports RSA encryption, RSA and ECDSA signing, and ECDH key agreement calls. It suggests `System.Security.Cryptography.MLKem` for key encapsulation and `System.Security.Cryptography.MLDsa` for signatures. The rule reports at info and is disabled by default. To enable it, add this setting to your `.editorconfig`:
+
+```ini
+[*.cs]
+dotnet_diagnostic.E128272.severity = suggestion
+```
+
+The rule reads `Encrypt`, `TryEncrypt`, `SignData`, `TrySignData`, `SignHash`, and `TrySignHash`. For ECDH, it reads `DeriveKeyMaterial`, `DeriveKeyFromHash`, `DeriveKeyFromHmac`, `DeriveKeyTls`, and `DeriveRawSecretAgreement`. The rule matches the framework method symbol, so an override reports and an unrelated method with the same name stays silent. A framework provider overload also reports, such as `RSACryptoServiceProvider.Encrypt(byte[], bool)`. Verification, decryption, key import, key export, key creation, symmetric cryptography, and generated code stay silent.
+
+The rule reports a family only when the compilation exposes a public `GenerateKey` factory on the suggested type. API presence does not prove runtime support. Check `IsSupported` before you use the built-in provider. The [post-quantum platform matrix](https://learn.microsoft.com/dotnet/standard/security/cross-platform-cryptography#post-quantum-cryptography) lists the provider requirements.
+
+No code fix applies. ML-KEM encapsulates a shared secret. It does not encrypt application data as RSA does. A migration needs a protocol design, compatible peers, new keys, and a review of data formats and security policy. Check the experimental diagnostics for your .NET version. E128150 still allows provider-backed post-quantum calls, and this rule changes no FIPS policy rule.
+
+```csharp
+// Reports when enabled
+byte[] signature = ecdsa.SignData(data, HashAlgorithmName.SHA256);
+
+// Review target after protocol and platform checks
+using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
+byte[] pqSignature = key.SignData(data);
 ```
 
 ## Requirements

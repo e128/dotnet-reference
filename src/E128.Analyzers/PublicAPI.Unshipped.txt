@@ -299,3 +299,5 @@ E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer
 E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer.WeakSymmetricKeySourceAnalyzer() -> void
 E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer
 E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer.CrossTreeSemanticModelAnalyzer() -> void
+E128.Analyzers.Security.PostQuantumMigrationAnalyzer
+E128.Analyzers.Security.PostQuantumMigrationAnalyzer.PostQuantumMigrationAnalyzer() -> void
