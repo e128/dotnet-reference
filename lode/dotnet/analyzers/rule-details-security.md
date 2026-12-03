@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-03T15:20:29Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -149,3 +149,27 @@ or `Latin1`. The receiver must resolve to `System.Text.Encoding`, so a user type
 with the same member names stays silent. A key from a local variable, a
 `Rfc2898DeriveBytes` call, or a random generator stays silent. The rule carries
 no code fix.
+
+### E128272: Post-Quantum Migration Review
+
+Severity: **Info**, disabled by default. The rule reports a framework call that
+can need a post-quantum review:
+
+- `RSA.Encrypt` and `RSA.TryEncrypt` suggest `MLKem`.
+- `SignData`, `TrySignData`, `SignHash`, and `TrySignHash` on `RSA` or `ECDsa`
+  suggest `MLDsa`.
+- ECDH secret agreement and key derivation calls suggest `MLKem`.
+
+The rule walks `OverriddenMethod` to the framework declaration. An override
+reports, and a hidden method with the same name stays silent. A framework
+provider subclass in the same assembly also reports, so
+`RSACryptoServiceProvider.Encrypt(byte[], bool)` and
+`RSACryptoServiceProvider.SignData(byte[], object)` report. Verification,
+decryption, key management, symmetric cryptography, and generated code stay
+silent. A family registers only when its suggested type has a public static
+`GenerateKey` method that returns that type.
+
+The rule carries no code fix. ML-KEM is a key encapsulation mechanism, not a
+replacement for RSA data encryption. Platform support also varies by provider.
+See the
+[Microsoft platform matrix](https://learn.microsoft.com/dotnet/standard/security/cross-platform-cryptography#post-quantum-cryptography).
