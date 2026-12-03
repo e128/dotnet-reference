@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-02T14:14:33Z*
+*Updated: 2026-12-03T13:58:43Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -41,6 +41,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | E128045 flags a single-file tool whose whole output is a JSON document | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A tool has no container and no terminal writer, and `ITerminalWriter` would drag `src/Example.Rendering` into a process that prints one JSON body. The ask is a narrow exemption for a machine-readable tool, not a new rule. Seen in the file-based-apps probe on 2026-11-27. |
 | E128218 code fix scaffolds an enum and transition method from the reported co-write cluster | `session friction` | 3/5 | new | Frequency 1, gap 0, expressibility 1, value 1. The rule ships at `error` with no fix because state names are domain decisions. A scaffold that derives candidate names from the bool members, emits the enum, and rewrites the co-write body into one transition removes the mechanical part and leaves the author to name the states. Seen while converting four clusters on 2026-11-29. |
 | A fix substitutes a `SyntaxFactory.AwaitExpression` for a member access receiver with no parentheses | `session fix` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. The parent exists only in the run-time tree, and `AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver` is internal, so no package fix can wrap safely. Hold. Re-score when a fifth await-building site skips the helper, and add a repository test instead of a package rule. See [session-fix-prevention.md](session-fix-prevention.md). |
+| Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 
 ## Disposable Union State
 
