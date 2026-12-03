@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-03T13:58:43Z*
+*Updated: 2026-12-03T15:51:07Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -96,3 +96,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
 - [capture-ledger.md](capture-ledger.md): corrections captured before a score
+
+### Captured: Strip unsupported markup tags such as link= before plain rendering, and route prompts to the status stream (1/3): score pending
+> **Key**: `strip-unsupported-markup-tags-such-as-link-before-plain-rende`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Strip unsupported markup tags such as link= before plain rendering, and route prompts to the status stream
+> **Why**: An unsupported tag leaks literal markup to a pipe, and a prompt on stdout corrupts the redirected result
+> **Source**: `correction 2026-12-03T15:51:07Z`, occurrence 1 of 3
