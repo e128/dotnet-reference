@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-04T04:06:09Z*
+*Updated: 2026-12-04T14:53:21Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -12,8 +12,28 @@ Read this page before you change or delete the matching check.
 - Collapses a single-character search whose replacement does not contain that character into one `Replace` call. No new occurrence can form, so the loop would run once.
 - Declines a replacement that contains the search character, because the loop would not terminate.
 
+## ComparerSetCollectionCodeFixProvider
+- Collapses one declaration and one single-Add loop into `[with(comparer), .. items]`. The set must not escape, and the analyzer already proves that with HasOnlyReadUses.
+- Accepts a foreach whose body is exactly the Add statement and whose Add argument is the plain iteration variable. Extra statements in the body, a for or while fill, and an Add inside a lambda stay unfixed.
+- Reads the language version from the syntax tree options. A compilation below C# 12 has no collection expressions, so the fix registers nothing there.
+- Emits the target type through ToMinimalDisplayString when the declaration uses var. A collection expression has no type of its own, so the declaration needs an explicit type.
+
+## ConcurrentDictionaryTryGetValueCodeFixProvider
+- Requires a key with no invocation and no assignment. The key is evaluated once in the rewritten call, and a second evaluation would change the observable work of the branch.
+- Requires a plain identifier receiver. The receiver appears once in the rewrite and once in each replaced read, and the out local name derives from the identifier.
+- Replaces only the reads that run in the branch itself. A read inside a lambda or local function may run later, when the out local is out of scope, so such a shape stays unfixed.
+- Declines when a member declarator already holds the derived out local name. No numeric fallback exists, because a silent rename would hide the collision.
+- Offers no fix-all. Two reported conditions in one member would each emit the same out local declaration from one snapshot.
+
 ## DllImportToLibraryImportCodeFixProvider
 - Rewrites only attributes whose arguments all translate. LibraryImport has no CharSet, CallingConvention, PreserveSig, ExactSpelling, or BestFitMapping argument.
+
+## FileStreamUseAsyncCodeFixProvider
+- Registers only when the member awaits asynchronous I/O on the receiving local. The signal is an awaited ReadAsync, WriteAsync, CopyToAsync, or FlushAsync call, or an await using statement that names the local. Without that signal, the flip changes open behavior and buys no payoff. The scan stops at a lambda and a local function.
+- Accepts a lower-bound estimate for the awaited-call scan. A call that the rewrite misses leaves a synchronous caller, which keeps the original behavior.
+- Flips a constant false useAsync literal and wraps the FileOptions argument with the Asynchronous bit. The type name comes from ToMinimalDisplayString, so a file without the import writes the qualified form.
+- Appends a named argument only when the bound constructor owns the switch and the call omitted it. No current reported shape reaches that branch, because no FileStream constructor carries a default for useAsync or options.
+- Requires a creation assigned to a local in the member. A field or property target outlives the rewrite, and the awaited-call scan cannot see the caller.
 
 ## HttpClientResponseHeadersReadCodeFixProvider
 - Builds the options argument through the code action generator. The generator attaches the import annotation. As a result, the action adds the using and the simplifier shortens the name.
@@ -40,13 +60,27 @@ Read this page before you change or delete the matching check.
 - Replaces the whole member access when the identifier is its name. `this._items` and `C._items` then rewrite as one node, while a receiver identifier such as `_items` in `_items.Length` rewrites itself.
 - Emits the field type through ToMinimalDisplayString. That keeps the type arguments and qualifies the name only when it is out of scope.
 
+## ReflectionLookupHoistCodeFixProvider
+- Hoists the reported lookup into a var local declared immediately before the loop and replaces the call with that local. The local name derives from the lookup method name with a member-wide collision check and no numeric fallback.
+- Declines when the loop reassigns a value the lookup reads. An out argument in the body counts as a reassignment, because the per-iteration proof of the analyzer reads only assignment statements.
+- Declines a lookup whose statement discards the result. The hoisted local would be unused, so the fix would trade one warning for another.
+- Accepts the shipped hoist trade-off. The lookup then runs before the first iteration, so a metadata exception can fire one iteration earlier than before.
+
 ## RedundantHashSetInFrozenSetCodeFixProvider
 - Rewrites only a bare HashSet creation. A capacity, comparer, or collection initializer carries behavior the rewrite would drop, and a collection expression has no type of its own.
+
+## RegexInstanceHoistCodeFixProvider
+- Moves a creation that initializes a loop local out of the loop together with its declaration. The original variable name survives, and the same value is visible at the declaration point of every iteration.
+- Hoists every other creation into a unique var local declared immediately before the loop and replaces the creation with that local.
+- Declines when the loop reassigns a value the creation reads. An out argument in the body counts as a reassignment, because the per-iteration proof of the analyzer reads only assignment statements.
+- Declines when a lambda or a local function captures the loop local. The hoisted declaration would outlive the loop, and the capture would then read the same instance across iterations.
+- Declines a creation whose statement discards the result. The hoisted local would be unused, so the fix would trade one warning for another.
+- Accepts the shipped hoist trade-off. The creation then runs before the first iteration, and a pattern exception can fire one iteration earlier than before.
 
 ## RuntimeRegexToGeneratedCodeFixProvider
 - Rewrites only a constant pattern and a plain flag list. GeneratedRegex arguments must be compile-time constants.
 - Places `partial` directly before the type keyword. The modifier position is a language requirement.
-- Moves the keyword's leading trivia to `partial` when the type has no other modifiers. The keyword owns the indentation and doc comments.
+- Moves the leading trivia of the keyword to `partial` when the type has no other modifiers. The keyword owns the indentation and doc comments.
 
 ## SearchValuesHoistingCodeFixProvider
 - Inserts the field after the last static field, because static initializers run in textual order. A field placed above a static field that the initializer reads would see the default value.
@@ -58,6 +92,11 @@ Read this page before you change or delete the matching check.
 
 ## StringBuilderPoolCodeFixProvider
 - Drops a capacity hint but never a seed string. Rent takes no seed, and a seed would change the resulting content, while a capacity hint only costs a later resize.
+
+## StringBuilderCapacityCodeFixProvider
+- Inserts the count the analyzer already computed as the initial capacity. The count helper only returns a name chain, so the fix never evaluates a call twice.
+- Records that the house accepts a lower-bound capacity estimate. The count bounds the append iterations, and the builder can still grow once.
+- Recomputes the loop and the count at fix time through the same helpers the analyzer reads. The reported diagnostic carries no count, and a stale count would rewrite a different loop.
 
 ## StringConcatInLoopCodeFixProvider
 - Stays single-diagnostic and offers no fix-all. Two loops in one method would each pick the same builder name, and a batch merge would emit two declarations.
@@ -75,6 +114,22 @@ Read this page before you change or delete the matching check.
 - Registers only for the two shapes that the analyzer reports, so no
   out-of-scope rewrite exists.
 
+## SortHoistCodeFixProvider
+
+- Hoists a statement-position `Sort` on `List<T>` or an array to before the
+  enclosing loop. The analyzer proves the sort runs once per iteration, so the
+  hoist removes the re-sort work without changing the result.
+- Requires the receiver and every sort argument to stay invariant. The scan
+  declines when the loop body mutates the receiver, calls a method on it, passes
+  it as an argument, or aliases it, because any of those makes one sort wrong.
+- Declines a LINQ sort, a sort inside an `if`, and an unbraced loop body. A
+  LINQ sort in expression position has no hoistable statement, and a sort inside
+  a conditional runs on a different schedule.
+- Static `Array.Sort` resolves the scan target from the first argument, because
+  the invocation has no instance receiver.
+- Offers fix-all through the base batch provider. Two hoists in one member are
+  independent statement moves.
+
 ## Declined fixes
 
 Each rule below needs a batch boundary, a policy value, a type switch, or an
@@ -90,8 +145,6 @@ owns it under Performance.
 - E128203: The batch endpoint is an API decision.
 - E128204: The batch command is an application decision.
 - E128206: The wait or exit condition is a caller choice.
-- E128207: The cached factory is a caller decision.
-- E128210: The hoisted cache placement is a caller decision.
 - E128211: The cancellation token source is a caller choice.
 - E128213: The cached factory is a caller decision.
 - E128214: The decompression policy is an application decision.
@@ -103,15 +156,5 @@ owns it under Performance.
 - E128249: The collection replacement is a caller choice.
 - E128253: Implementing equality changes the type contract.
 - E128271: The replacement path is a caller decision.
-
-## Conditional candidates
-
-A later session can promote one of these rules after its gate lands.
-
-- E128068: Needs a first-statement and receiver-unchanged proof.
-- E128208: Needs a side-effect-free key proof, no key writes in the true body,
-  and no out-variable fix-all.
-- E128215: Needs a decision record that accepts a lower-bound estimate.
-- E128226: Needs a single-`Add`-body and no-escape proof.
 
 Related: [Decision Records](summary.md) explains how to use this page.

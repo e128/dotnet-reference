@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -65,7 +65,7 @@ constructor with a capacity or an initial string stays silent.
 The count query and the next-statement walk live in `LoopCount`, shared with
 E128205.
 
-No code fix. The capacity value is an estimate.
+The fix inserts the known count as the capacity argument. The estimate stays a lower bound, and an underestimate only costs a later growth.
 
 ### E128216: Unbounded channel
 

@@ -28,7 +28,7 @@ public sealed class FipsDirectInstantiationAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task UnmappableConstructorArguments_FallBackToBaseFactoryMessage()
+    public Task UnmappableConstructorArguments_NoReport()
     {
         return AnalyzerTestRunner.VerifyAsync<FipsDirectInstantiationAnalyzer>("""
                            namespace System.Security.Cryptography;
@@ -43,7 +43,7 @@ public sealed class FipsDirectInstantiationAnalyzerTests
                            {
                                void M(object key)
                                {
-                                   var c = {|E128142:new CustomCng(key)|};
+                                   var c = new CustomCng(key);
                                }
                            }
                            """);

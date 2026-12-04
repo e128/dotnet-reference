@@ -1,3 +1,5 @@
+## Release 3.12.2
+
 ## Release 3.12.1
 
 ## Release 3.12.0

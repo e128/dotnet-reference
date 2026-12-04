@@ -1,5 +1,5 @@
 # Conversion Rules E128223 to E128226
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Detection shape for the .NET 11 conversion family. The rules move working code onto a
 mechanism the band carries. Sources: [net11-conversion-sweep.md](../analyzer-candidates/net11-conversion-sweep.md).
@@ -10,8 +10,10 @@ The rule text and the examples live in `src/E128.Analyzers/README.md`.
 Each rule reads one method body. A rule reports only the shape it can prove, and it keeps
 silent when the rewrite could change behavior. E128223 and E128224 carry no code fix,
 because the replacement moves error handling or assumes a read-only consumer. E128225
-carries a code fix, because the modifier change is local. E128226 carries no code fix,
-because the rewrite moves a loop into an initializer.
+carries a code fix, because the modifier change is local. E128226 carries a code fix
+that rewrites the declaration and the fill loop into the collection expression. It
+registers only for a single loop whose body is the `Add` call with the iteration
+variable, on a compiler of C# 12 or later.
 
 Scopes come from `BlockScope.GetScope`. A lambda body is the scope for a node inside a
 callback. A field initializer has no scope, so a field declaration stays silent.
