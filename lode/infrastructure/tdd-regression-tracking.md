@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-12-02T12:51:30Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
@@ -193,4 +193,4 @@ TRX. It runs in the CI `lint` job. Run it directly after a script change.
 
 - [Testing](../dotnet/testing.md): MTP, xUnit v3, categories, and test scripts.
 - [Shell Authoring](shell-authoring.md): script prerequisites and the lint gate.
-- [Deterministic Scripts](../../.claude/rules/deterministic-scripts.md): routing.
+- [Script Catalog](/README.md): the script list.

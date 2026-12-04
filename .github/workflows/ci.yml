@@ -151,6 +151,12 @@ jobs:
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh
 
+      - name: Gate instruction-tier prose
+        run: bash scripts/prose-gate.sh
+
+      - name: Test guard hooks
+        run: bash scripts/hook-test.sh
+
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
 

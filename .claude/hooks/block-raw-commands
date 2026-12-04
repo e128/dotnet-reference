@@ -57,4 +57,23 @@ if echo "$cmd" | grep -qE '\bpython3\b'; then
     exit 2
 fi
 
+# The three search tools have no BSD/GNU split and respect .gitignore.
+if echo "$cmd" | grep -qE '\bgrep[[:space:]]+-[a-zA-Z]*[rR][a-zA-Z]*\b'; then
+    echo "BLOCKED: recursive grep is prohibited." >&2
+    echo "Use: rg [--json] PATTERN PATH" >&2
+    exit 2
+fi
+
+if echo "$cmd" | grep -qE '\bfind[[:space:]].*-exec\b'; then
+    echo "BLOCKED: 'find -exec' is prohibited." >&2
+    echo "Use: fd PATTERN | xargs ..." >&2
+    exit 2
+fi
+
+if echo "$cmd" | grep -qE '\bsed[[:space:]]+(-[a-zA-Z]*i|--in-place)\b'; then
+    echo "BLOCKED: in-place sed is prohibited." >&2
+    echo "Use: sd 'find' 'replace' FILE" >&2
+    exit 2
+fi
+
 exit 0

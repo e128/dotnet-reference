@@ -38,6 +38,15 @@ else
     EXIT=1
 fi
 
+# Step 1a2: Instruction tier prose gate
+STEPS+=("prose")
+if "$SCRIPTS/prose-gate.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
 ROOT="$(find_repo_root)"
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 
@@ -58,6 +67,15 @@ if [[ "$ALL" == true ]]; then
             EXIT=1
         fi
     fi
+fi
+
+# Step 1b2: Guard hook behavior
+STEPS+=("hook-test")
+if "$SCRIPTS/hook-test.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
 fi
 
 # Step 1c: Analyzer release files and version bump. The check owns the analyzer
