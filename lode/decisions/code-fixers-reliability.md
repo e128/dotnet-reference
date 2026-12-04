@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Reliability
-*Updated: 2026-12-04T04:06:09Z*
+*Updated: 2026-12-04T13:17:18Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -115,6 +115,40 @@ Read this page before you change or delete the matching check.
   in `finally`.
 - Declines a `goto` that crosses the wrapped region.
 
+## EventUnsubscribeCodeFixProvider
+
+- Appends the unsubscribe statement to each `Dispose`, `DisposeAsync`, and
+  `DisposeAsyncCore` method the subscriber type declares, in one edit. The
+  removal is idempotent, so appending to every dispose method is safe even
+  when one dispose method calls another.
+- Inserts the statement before a trailing `return`, or after the last
+  statement otherwise. A statement after the `return` would be unreachable.
+- Declines a lambda handler. The fix can name only an identifier or a
+  `this.` qualified member access.
+- Declines a publisher receiver that is not a non-static field of the
+  subscriber. The receiver expression must repeat legally inside the dispose
+  method.
+- Declines a type whose declared dispose methods carry no body. An
+  expression-bodied dispose method has no statement list to append to.
+- Returns a null fix-all provider. Two subscriptions in one type each replace
+  the same dispose method body, and the batch merge cannot combine two
+  insertions at one position.
+
+## DeadFieldStoreCodeFixProvider
+
+- Deletes the reported first assignment, and takes its trailing newline
+  trivia, so no blank line remains.
+- Offers a fix when the right side reads only a literal, a local, a
+  parameter, or a field. A getter, an indexer, or a call can carry a side
+  effect, so the fix declines any other shape.
+- The analyzer clears the tracked writes when the overwriting write reads a
+  property or an indexer outside the tracked field. A getter can read the
+  field, so the earlier store is not provably dead. A property or element
+  access on the tracked field itself is a read of the field, and the read
+  handling already removes that tracked write.
+- Supports fix all through the batch provider. Each overwrite step reports
+  its own diagnostic, and each deletion is an independent statement edit.
+
 ## Declined fixes
 
 Each rule below needs a failure branch, a lifetime proof, a control-flow
@@ -128,8 +162,10 @@ page, because `SortInLoopAnalyzer` owns it under Performance.
 - E128103: The registration target is a composition decision.
 - E128111: The remedy moves the use before `Return`, which changes control flow.
 - E128154: The service lifetime change is a composition decision.
+- E128162: Reordering a read before Dispose is a semantic judgment. The
+  analyzer flags members that are legal after dispose, so the fixer cannot
+  tell broken code from working code.
 - E128170: The response to a short split result is a caller choice.
-- E128176: The unsubscribe needs the exact handler and the dispose method.
 - E128177: The immutable replacement type is an API decision.
 - E128178: The resolved JSON property name is a serialization contract decision.
 - E128181: The timeout value is deployment policy.
@@ -138,6 +174,9 @@ page, because `SortInLoopAnalyzer` owns it under Performance.
 - E128186: Moving the await restructures control flow.
 - E128188: The exception filter condition is application policy.
 - E128192: The remedy copies the buffer, which changes the return contract.
+- E128193: The alias-escape proof needs whole-member dataflow. The inserted
+  Dispose call is side-effectful, and an IAsyncDisposable field needs an
+  awaited form the loop may not allow.
 - E128194: The `Lazy<T>` thread-safety mode is a caller choice.
 - E128195: The value and the file are deployment data.
 - E128196: The freeze point and the option values are caller choices.
@@ -145,7 +184,11 @@ page, because `SortInLoopAnalyzer` owns it under Performance.
 - E128198: The corrected bound depends on the intended length rule.
 - E128199: Converting the recursion to iteration changes control flow.
 - E128201: Which conditional directives to remove is a caller decision.
-- E128221: The rewrite introduces a pattern match, which restructures the switch.
+- E128221: The rewrite introduces a pattern match, which restructures the
+  switch. Near miss: the is-pattern one-token deletion (`result.Value is T x`
+  becomes `result is T x`) looks mechanical. Nullable unions block it,
+  because the null path changes from a throw to a false branch, and the
+  analyzer reports every Value read, so a fixer would fix a subset.
 - E128223: The replacement depends on the `Process.RunAndCaptureText` contract.
 - E128234: The stream partitioning scheme is a caller choice.
 - E128239: The remedy uses the returned count, which changes the read loop.
@@ -155,18 +198,15 @@ page, because `SortInLoopAnalyzer` owns it under Performance.
 - E128245: The guard or throw choice is a caller decision.
 - E128246: The corrected flags value is a domain decision.
 - E128248: The integer loop bound is a caller choice.
-- E128250: Removing the assignment may drop a side effect.
 - E128251: The exit condition is application logic.
 - E128258: The exception type and the key are caller choices.
-- E128260: The lifetime proof needs the caller's ownership model.
+- E128260: The lifetime proof needs the ownership model of the caller.
 - E128264: The pattern rewrite depends on the intended language.
 
 ## Conditional candidates
 
 A later session can promote one of these rules after its gate lands.
 
-- E128162: Needs a same-block straight-line proof in the analyzer.
 - E128190: Needs an async-consumption signal in the analyzer.
-- E128193: Needs an alias-escape proof in the analyzer.
 
 Related: [Decision Records](summary.md) explains how to use this page.

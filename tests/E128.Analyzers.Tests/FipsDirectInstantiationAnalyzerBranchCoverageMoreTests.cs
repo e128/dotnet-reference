@@ -8,7 +8,7 @@ public sealed class FipsDirectInstantiationAnalyzerBranchCoverageMoreTests
 {
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_WithTheGenericAdviceWhenTheConstructorTakesTwoArguments()
+    public Task ConstructorWithTwoArguments_NoReport()
     {
         return AnalyzerTestRunner.VerifyAsync<FipsDirectInstantiationAnalyzer>(
             """
@@ -24,7 +24,7 @@ public sealed class FipsDirectInstantiationAnalyzerBranchCoverageMoreTests
             {
                 void M()
                 {
-                    var a = {|E128142:new System.Security.Cryptography.TwinCng(1, 2)|};
+                    var a = new System.Security.Cryptography.TwinCng(1, 2);
                 }
             }
             """);

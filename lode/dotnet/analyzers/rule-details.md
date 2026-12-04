@@ -1,5 +1,5 @@
 # Rule Detail Notes
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Behavior notes for individual E128 rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. This
@@ -86,7 +86,10 @@ name never triggers it.
 The analysis reads the outermost call of a fluent chain. A trailing validation
 call is therefore visible from the registration the rule reports.
 
-No code fix. The validation choice depends on which properties are required.
+The fix appends `.ValidateDataAnnotations().ValidateOnStart()` to the chain. The
+analyzer carries an attributes-present fact on the diagnostic, and the fixer
+registers only when the options type carries a validation attribute and the
+compilation references the hosting extensions.
 
 ### E128184: Recursive delete outside a proven safe root
 

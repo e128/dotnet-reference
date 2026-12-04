@@ -14,6 +14,13 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzer : DiagnosticAnalyze
 {
     internal const string DiagnosticId = "E128208";
 
+    private static readonly ImmutableHashSet<string> MutatingMethodNames = ImmutableHashSet.Create(
+        StringComparer.Ordinal,
+        "TryAdd",
+        "AddOrUpdate",
+        "GetOrAdd",
+        "Clear");
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Concurrent dictionary lookup done twice",
@@ -92,10 +99,15 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzer : DiagnosticAnalyze
             return;
         }
 
+        if (WritesMap(ifStatement.Statement, receiverSymbol, context.SemanticModel, context.CancellationToken))
+        {
+            return;
+        }
+
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), access.Expression.ToString()));
     }
 
-    private static IfStatementSyntax? FindOwningIfStatement(InvocationExpressionSyntax invocation)
+    internal static IfStatementSyntax? FindOwningIfStatement(InvocationExpressionSyntax invocation)
     {
         var condition = (ExpressionSyntax)invocation;
         while (condition.Parent is ParenthesizedExpressionSyntax parenthesized)
@@ -142,7 +154,53 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzer : DiagnosticAnalyze
         return false;
     }
 
-    private static bool KeysMatch(
+    /// <summary>
+    ///     True when the body writes the map at all: a mutating member call with the map as its
+    ///     receiver, or an indexer element access used as a write target. A reported pair that a
+    ///     TryGetValue rewrite cannot repair stays silent, so the rule reports only shapes a
+    ///     code fix can repair.
+    /// </summary>
+    private static bool WritesMap(
+        StatementSyntax body,
+        ISymbol receiver,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        foreach (var invocation in body.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (invocation.Expression is not MemberAccessExpressionSyntax access
+                || !MutatingMethodNames.Contains(access.Name.Identifier.ValueText))
+            {
+                continue;
+            }
+
+            if (SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(access.Expression, cancellationToken).Symbol,
+                    receiver))
+            {
+                return true;
+            }
+        }
+
+        foreach (var elementAccess in body.DescendantNodes().OfType<ElementAccessExpressionSyntax>())
+        {
+            if (!SyntaxWriteChecks.IsWriteTarget(elementAccess))
+            {
+                continue;
+            }
+
+            if (SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(elementAccess.Expression, cancellationToken).Symbol,
+                    receiver))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal static bool KeysMatch(
         ExpressionSyntax candidate,
         ExpressionSyntax key,
         SemanticModel semanticModel,

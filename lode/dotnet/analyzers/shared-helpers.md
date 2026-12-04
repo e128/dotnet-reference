@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-04T14:51:34Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -69,6 +69,8 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `ExceptionScope.IsInsideTryWithCatch` | True when a node sits inside the try block of a try statement whose catch list is not empty. The walk stops before the boundary node. |
 | `LocalTargets.FromCreation` | Resolves the local symbol assigned by an object creation, through either its variable declarator or a simple-assignment parent. |
 | `FileReadMethods.Contains` | True when a `System.IO.File` member reads a file. The TOCTOU and process-output rules share the set. |
+| `HttpContentChain.RootName` | The leftmost receiver identifier of a content chain. `HttpBodyReadWithoutSizeBoundAnalyzer` and its fixer share it. |
+| `CryptoFactorySuggestion` | The structured factory rewrite for E128142. One implementation serves the message and the fix. |
 | `EnclosingBody`, `StatementExits`, `ExclusiveBranches`, `DisposeCalls`, `LoopCount`, `InModifierHelper` | Body, control-flow, disposal, count, and modifier queries. |
 
 ## Code Fix Helpers
@@ -103,6 +105,10 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `DiRegistrationFix.RewriteToGenericAsync` | Rewrites a DI registration to the two-type-argument overload. A null method name keeps the existing name. |
 | `RegexLiteralFix.TryGetPattern` | Reads the pattern value from the first positional string argument of a `GeneratedRegex` attribute. |
 | `RegexLiteralFix.ApplyRewriteAsync` | Applies a pattern rewrite to a `GeneratedRegex` literal and re-emits it with quotes and escapes. |
+| `LoopHoistHelper.TryHoistExpression` | Hoists one loop-invariant expression into a unique `var` local before the loop and rewrites the expression to the identifier. Declines a non-block loop parent, a discarded result, a read local written inside the loop, and a name that cannot be freed. |
+| `LoopHoistHelper.TryHoistDeclaration` | Moves a single-variable local declaration from inside the loop to before it, keeping the variable name. Declines a reassigned or captured local and a colliding name. |
+| `LoopHoistHelper.PickUniqueName` | Returns the first base name that no member declarator, parameter, or in-scope symbol holds. No numeric fallback. |
+| `CryptoFactorySuggestion.ForCreation` | The structured factory rewrite for E128142. `Display` builds the message text, so report and fix cannot drift. |
 
 ## Invariants
 

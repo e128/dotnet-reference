@@ -18,7 +18,9 @@ namespace E128.Analyzers.Performance;
 /// <remarks>
 ///     The rule reads one method body. A collection initializer, a field declaration, a set that
 ///     escapes to another method, and a set with a call outside the read-only set keep the report
-///     silent. The rule carries no fix, because the rewrite moves the loop into the initializer.
+///     silent. The fix rewrites the declaration and the fill loop into the collection
+///     expression. It registers only for a single loop whose body is the Add call with the
+///     iteration variable, on a compiler of C# 12 or later.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer

@@ -83,18 +83,12 @@ public sealed class FipsDirectInstantiationAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (IsRijndaelName(name))
-        {
-            Report(context, creation, name, "Aes.Create()");
-            return;
-        }
-
-        if (!IsFactoryReplaceable(name, creation))
+        if (CryptoFactorySuggestion.ForCreation(name, creation) is not { } rewrite)
         {
             return;
         }
 
-        Report(context, creation, name, SuggestFactory(name, creation) ?? "the abstract base factory's Create()");
+        Report(context, creation, name, CryptoFactorySuggestion.Display(rewrite, creation));
     }
 
     private static void ReportRijndaelOutsideCryptographyNamespace(
@@ -102,48 +96,14 @@ public sealed class FipsDirectInstantiationAnalyzer : DiagnosticAnalyzer
         IObjectCreationOperation creation,
         ITypeSymbol type)
     {
-        if (!IsRijndaelName(type.Name) ||
-            !FipsSymbolHelpers.DerivesFromCryptographyType(type, "SymmetricAlgorithm"))
+        if (!CryptoFactorySuggestion.IsRijndaelName(type.Name) ||
+            !FipsSymbolHelpers.DerivesFromCryptographyType(type, "SymmetricAlgorithm") ||
+            CryptoFactorySuggestion.ForCreation(type.Name, creation) is not { } rewrite)
         {
             return;
         }
 
-        Report(context, creation, type.Name, "Aes.Create()");
-    }
-
-    private static bool IsRijndaelName(string name)
-    {
-        return string.Equals(name, "Rijndael", StringComparison.Ordinal) ||
-               string.Equals(name, "RijndaelManaged", StringComparison.Ordinal);
-    }
-
-    private static bool IsFactoryReplaceable(string name, IObjectCreationOperation creation)
-    {
-        return name.EndsWith("Managed", StringComparison.Ordinal) ||
-               (name.EndsWith("Cng", StringComparison.Ordinal) && !UsesCngKeyStorage(creation.Constructor));
-    }
-
-    /// <summary>
-    ///     Returns true for a Cng constructor that takes a <c lang="csharp">CngKey</c> or a <c lang="csharp">CngProvider</c>.
-    ///     Those constructors open a persisted or hardware-backed key, which the abstract factory cannot do.
-    /// </summary>
-    private static bool UsesCngKeyStorage(IMethodSymbol? constructor)
-    {
-        if (constructor is null)
-        {
-            return false;
-        }
-
-        foreach (var parameter in constructor.Parameters)
-        {
-            if (FipsSymbolHelpers.IsCryptographyType(parameter.Type, "CngKey") ||
-                FipsSymbolHelpers.IsCryptographyType(parameter.Type, "CngProvider"))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        Report(context, creation, type.Name, CryptoFactorySuggestion.Display(rewrite, creation));
     }
 
     private static void Report(OperationAnalysisContext context, IOperation operation, string typeName, string suggestion)
@@ -155,56 +115,4 @@ public sealed class FipsDirectInstantiationAnalyzer : DiagnosticAnalyzer
             suggestion));
     }
 
-    /// <summary>
-    ///     Best-effort factory suggestion: AesManaged becomes Aes.Create(), SHA256Cng becomes SHA256.Create(),
-    ///     <c lang="csharp">new RSACng(3072)</c> becomes <c lang="csharp">RSA.Create(3072)</c> and
-    ///     <c lang="csharp">new ECDsaCng(curve)</c> becomes <c lang="csharp">ECDsa.Create(curve)</c>.
-    ///     Returns null when the constructor takes arguments that no factory overload accepts.
-    /// </summary>
-    private static string? SuggestFactory(string typeName, IObjectCreationOperation creation)
-    {
-        var baseName = StripFactorySuffix(typeName);
-        if (creation.Arguments.Length is 0)
-        {
-            return baseName.Length is 0 ? "the abstract base factory's Create()" : baseName + ".Create()";
-        }
-
-        if (creation.Arguments.Length is not 1 || creation.Arguments[0].Parameter?.Type is not { } parameterType)
-        {
-            return null;
-        }
-
-        return KeepsFactoryArgument(baseName, parameterType)
-            ? baseName + ".Create(" + creation.Arguments[0].Value.Syntax + ")"
-            : null;
-    }
-
-    private static string StripFactorySuffix(string typeName)
-    {
-        if (typeName.EndsWith("Managed", StringComparison.Ordinal))
-        {
-            return typeName.Substring(0, typeName.Length - "Managed".Length);
-        }
-
-        if (typeName.EndsWith("Cng", StringComparison.Ordinal))
-        {
-            return typeName.Substring(0, typeName.Length - "Cng".Length);
-        }
-
-        return typeName;
-    }
-
-    private static bool KeepsFactoryArgument(string baseName, ITypeSymbol parameterType)
-    {
-        var keepsKeySize =
-            (string.Equals(baseName, "RSA", StringComparison.Ordinal) ||
-             string.Equals(baseName, "DSA", StringComparison.Ordinal)) &&
-            parameterType.SpecialType is SpecialType.System_Int32;
-        var keepsCurve =
-            (string.Equals(baseName, "ECDsa", StringComparison.Ordinal) ||
-             string.Equals(baseName, "ECDiffieHellman", StringComparison.Ordinal)) &&
-            FipsSymbolHelpers.IsCryptographyType(parameterType, "ECCurve");
-
-        return keepsKeySize || keepsCurve;
-    }
 }

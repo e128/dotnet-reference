@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,12 +15,13 @@ namespace E128.Analyzers.Reliability;
 ///     overwrites it before any read.
 /// </summary>
 /// <remarks>
-///     The rule tracks simple assignments in one statement list. Any call, object creation, or
-///     control-flow statement clears the tracked writes, because it can read the field or skip the
-///     next write. A read of the field also clears its tracked write. The final write of a block
-///     stays silent, because the field lives after the method returns. A compound assignment and a
-///     field that another type declares stay out. The rule carries no code fix, because the first
-///     right side can carry a side effect.
+///     The rule tracks simple assignments in one statement list. Any call, object creation,
+///     property read, element read, or control-flow statement clears the tracked writes, because
+///     it can read the field or skip the next write. A read of the field also clears its tracked
+///     write. The final write of a block stays silent, because the field lives after the method
+///     returns. A compound assignment and a field that another type declares stay out. The fix
+///     removes the first assignment when its right side is a literal, an identifier, or a field
+///     or parameter access chain.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class DeadFieldStoreAnalyzer : DiagnosticAnalyzer
@@ -115,7 +117,7 @@ public sealed class DeadFieldStoreAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (ContainsCall(assignment.Right))
+        if (ContainsCall(assignment.Right) || HasPropertyOrElementRead(assignment.Right, field, context))
         {
             pending.Clear();
             pending[field] = assignment;
@@ -189,6 +191,49 @@ public sealed class DeadFieldStoreAnalyzer : DiagnosticAnalyzer
     {
         return node.DescendantNodesAndSelf().Any(static descendant =>
             descendant is InvocationExpressionSyntax or ObjectCreationExpressionSyntax);
+    }
+
+    /// <summary>
+    ///     True when the right side reads a property or an indexer outside the tracked field. A
+    ///     getter can carry a side effect, so the tracked writes stop being provably dead. A
+    ///     property or element access on the tracked field itself is a read of the field, and the
+    ///     read handling removes that tracked write.
+    /// </summary>
+    private static bool HasPropertyOrElementRead(
+        ExpressionSyntax right,
+        IFieldSymbol field,
+        SyntaxNodeAnalysisContext context)
+    {
+        var model = context.SemanticModel;
+        var token = context.CancellationToken;
+
+        foreach (var node in right.DescendantNodesAndSelf())
+        {
+            if (node is ElementAccessExpressionSyntax element
+                && !ReadsTrackedField(element.Expression, field, model, token))
+            {
+                return true;
+            }
+
+            if (node is MemberAccessExpressionSyntax access
+                && !ReadsTrackedField(access.Expression, field, model, token)
+                && model.GetSymbolInfo(access.Name, token).Symbol is IPropertySymbol)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ReadsTrackedField(
+        ExpressionSyntax receiver,
+        IFieldSymbol field,
+        SemanticModel model,
+        CancellationToken token)
+    {
+        return model.GetSymbolInfo(receiver, token).Symbol is IFieldSymbol read
+               && SymbolEqualityComparer.Default.Equals(read, field);
     }
 
     private static IEnumerable<ISymbol> ReadFields(SyntaxNode node, SyntaxNodeAnalysisContext context)

@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-01T19:12:55Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -27,7 +27,7 @@ Overlaps S1643 and SS058 (see [redundant-rules.md](redundant-rules.md)). Flags `
 
 ### E128068: Sort in loop (O(n² log n))
 
-Flags `.Sort()` (on `List<T>` or `System.Array`), `.OrderBy()`, `.OrderByDescending()`, `.ThenBy()`, `.ThenByDescending()` (on `System.Linq.Enumerable`) inside loops. Sorting on every iteration is almost always a bug. Sort once before the loop or use a sorted collection. No code fix (remediation is context-specific).
+Flags `.Sort()` (on `List<T>` or `System.Array`), `.OrderBy()`, `.OrderByDescending()`, `.ThenBy()`, `.ThenByDescending()` (on `System.Linq.Enumerable`) inside loops. Sorting on every iteration is almost always a bug. Sort once before the loop or use a sorted collection. The fix hoists a statement-position `Sort` before the loop when the receiver stays invariant and the loop body never mutates, calls, passes, or aliases it. A LINQ sort, a sort inside an `if`, and an unbraced loop body get no fix.
 
 ### E128069: List.Insert(0, ...) in loop (O(n²))
 
@@ -99,7 +99,7 @@ or constant without the `Asynchronous` bit.
 - A user type named `FileStream`.
 - A `FileStreamOptions` argument, which the rule does not model.
 
-No code fix. The buffer size and the async flag are caller choices.
+The fix flips the `useAsync` literal, ors `FileOptions.Asynchronous` into the options value, or appends a named `useAsync: true` argument. It registers only when the member awaits an asynchronous call on the same stream local.
 
 ### E128203: HTTP request inside a loop
 
@@ -167,7 +167,7 @@ methods.
 
 Exclusions: a `for` loop with a compile-time constant bound.
 
-No code fix. The hoisted declaration needs a caller-chosen name.
+The fix hoists the lookup into a unique local before the loop and offers no fix-all. It declines a loop body that writes any local the lookup reads.
 
 ### E128208: `ContainsKey` then indexer on a `ConcurrentDictionary`
 
@@ -180,7 +180,7 @@ literal key. It reads `ConcurrentDictionary<TKey,TValue>` only. CA1854 covers
 `Dictionary<K,V>`. An indexer write stays silent, because `TryGetValue` is not
 the remedy for a write.
 
-No code fix. The replacement depends on the `if` body and the fallback value.
+The fix rewrites the condition to `TryGetValue` and replaces each indexer read in the body with the out local. It declines a body that writes the map, a read inside a lambda, and a taken out-local name. It offers no fix-all.
 
 ### E128209: `GetBytes` length inside a loop
 
@@ -204,8 +204,8 @@ reference a value that changes per iteration, because a hoist is then wrong. A
 local declared in the loop body and a call in the pattern both count as
 per-iteration values.
 
-No code fix. The hoisted field name and the `GeneratedRegex` shape are caller
-choices.
+The fix hoists the construction into a local before the loop and offers no
+fix-all. It declines a loop body that writes any local the creation reads.
 
 ### E128135 and E128084 extensions
 

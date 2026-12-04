@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-04T04:14:07Z*
+*Updated: 2026-12-04T12:38:07Z*
 
 Unplanned work awaiting a plan.
 
@@ -11,15 +11,19 @@ shape lives in
 
 ## Active
 
-No active roadmap item.
+- **Code fixer promotions** (2026-12-04): seventeen fixers promoted by the
+  2026-12-04 re-review of the fixerless set. Plan and tasks live in
+  [code-fixer-promotions/](code-fixer-promotions/code-fixer-promotions-plan.md).
 
 ## Waiting
 
-### Conditional fixer candidates
-- **Added:** 2026-12-03T22:51:22Z
-- **Source:** the same audit. Each rule can carry a fixer once one gate
-  lands, listed in the Deferred Candidates table of the plan: E128208, E128215,
-  E128142, E128227, E128267, E128179, E128162, E128193, E128068, E128190,
-  E128226.
-- **Trigger:** promote candidates one at a time, each with its own analyzer
-  addition and decision record.
+### Conditional fixer candidate
+- **Added:** 2026-12-04T12:38:07Z
+- **Source:** the 2026-12-04 re-review. E128200 (`delegate*` in a field,
+  parameter, return, or local) can carry a fixer once the rule proves the
+  pointer never reaches native code, because a delegate at a native boundary
+  recreates the E128128 unrooted-delegate hazard. The prior eleven
+  candidates are settled: nine promoted into the active plan, E128162 and
+  E128193 demoted to declines.
+- **Trigger:** promote when the analyzer gains a native-escape proof, each
+  with its own decision record.

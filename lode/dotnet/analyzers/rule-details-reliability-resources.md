@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -134,8 +134,10 @@ type that removes the subscription in another file is therefore covered. Any
 `-=` on the same event inside a method named `Dispose` or `DisposeAsync`
 clears the report, because handler identity is not part of the check.
 
-No code fix. The removal needs a stored delegate field, and the field shape
-depends on the class.
+The fix appends the removal to every declared `Dispose`, `DisposeAsync`, and
+`DisposeAsyncCore` method. The removal is idempotent. A lambda handler, a
+static-field publisher, and a type with no declared dispose method get no fix.
+The provider offers no fix-all.
 
 ### E128181: `HttpClient.Timeout` set to an infinite value
 

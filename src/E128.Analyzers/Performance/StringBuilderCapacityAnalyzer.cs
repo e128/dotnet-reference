@@ -12,7 +12,7 @@ public sealed class StringBuilderCapacityAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128215";
 
-    private static readonly ImmutableArray<string> AppendMethods = ["Append", "AppendLine"];
+    internal static readonly ImmutableArray<string> AppendMethods = ["Append", "AppendLine"];
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,

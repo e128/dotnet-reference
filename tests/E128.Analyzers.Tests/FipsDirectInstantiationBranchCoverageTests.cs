@@ -28,10 +28,10 @@ public sealed class FipsDirectInstantiationBranchCoverageTests
                     var f = {|E128142:new ECDsaCng(curve)|};
                     var g = {|E128142:new ECDiffieHellmanCng(curve)|};
                     var h = {|E128142:new DSACng(2048)|};
-                    var i = {|E128142:new AesCng(name)|};
+                    var i = new AesCng(name);
                     var j = {|E128142:new RSACng(size)|};
                     var k = {|E128142:new RSACng()|};
-                    var l = {|E128142:new ECDsaCng(size)|};
+                    var l = new ECDsaCng(size);
                 }
             }
             """);
@@ -81,7 +81,7 @@ public sealed class FipsDirectInstantiationBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_AManagedNamedTypeWithNoBaseNameUsingTheGenericFactoryAdvice()
+    public Task Reports_AManagedNamedTypeWithNoBaseNameAndDeclinesTheIntArgument()
     {
         return VerifyAsync("""
             namespace System.Security.Cryptography
@@ -101,7 +101,7 @@ public sealed class FipsDirectInstantiationBranchCoverageTests
                 void M()
                 {
                     var a = {|E128142:new System.Security.Cryptography.Managed()|};
-                    var b = {|E128142:new System.Security.Cryptography.Cng(1)|};
+                    var b = new System.Security.Cryptography.Cng(1);
                 }
             }
             """);

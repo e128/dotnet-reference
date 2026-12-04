@@ -24,8 +24,9 @@ namespace E128.Analyzers.Security;
 ///     <c lang="csharp">null</c> for a chunked response and the guard passes through. A
 ///     <c lang="csharp">MaxResponseContentBufferSize</c> setting does not bound a direct content
 ///     read, because it caps client buffering only. An in-memory content type needs no bound,
-///     because its size is already known. The rule carries no code fix, because the cap value is
-///     a caller decision.
+///     because its size is already known. The fix inserts the bound the rule names: the cap comes
+///     from the e128_http_body_max_bytes option, so an oversized body throws instead of
+///     exhausting the heap.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
@@ -604,37 +605,7 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static string RootName(ExpressionSyntax? expression)
     {
-        var current = expression;
-        while (true)
-        {
-            switch (current)
-            {
-                case MemberAccessExpressionSyntax member:
-                    current = member.Expression;
-                    continue;
-
-                case ConditionalAccessExpressionSyntax conditional:
-                    current = conditional.Expression;
-                    continue;
-
-                case ParenthesizedExpressionSyntax parenthesized:
-                    current = parenthesized.Expression;
-                    continue;
-
-                case PostfixUnaryExpressionSyntax postfix when postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression):
-                    current = postfix.Operand;
-                    continue;
-
-                case IdentifierNameSyntax identifier:
-                    return identifier.Identifier.ValueText;
-
-                case ThisExpressionSyntax:
-                    return "this";
-
-                default:
-                    return string.Empty;
-            }
-        }
+        return HttpContentChain.RootName(expression);
     }
 
     private static ExpressionSyntax? Unwrap(ExpressionSyntax? expression)
