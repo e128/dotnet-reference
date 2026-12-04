@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-01T02:02:21Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 ## Instruction Loads
 
@@ -26,7 +26,7 @@ Each requirement has one owner. Entry points link to the owner instead of copyin
 
 - `AGENTS.md`: session startup, task pointers, test execution order, supported targets, design questions, and git workflow.
 - `CLAUDE.md`: `AskUserQuestion`, project configuration placement, Claude hook locations, and TDD regression tracking commands.
-- `deterministic-scripts.md`: command-to-script routing and flags.
+- `keyword-shortcuts.md`: user phrase to script triggers.
 - `keyword-shortcuts.md`: phrase triggers.
 - `auto-approvals.md`: action approval and harness permission precedence.
 - `quality-gates.md`: format, build, tests, shell checks, suppression approval, and nullable diagnostics.

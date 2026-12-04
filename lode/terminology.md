@@ -1,5 +1,5 @@
 # Terminology
-*Updated: 2026-11-28T20:04:25Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
 - **ReferenceTrimmer**: Analyzer and MSBuild task that reports a removable `Reference`, `ProjectReference`, or `PackageReference`. The build runs it through a `GlobalPackageReference` in `Directory.Packages.props`.
@@ -30,6 +30,6 @@
 - **TOCTOU**: Time-Of-Check To Time-Of-Use. A race condition where a file changes between a check and a later use. Analyzer `E128056` flags this pattern.
 - **FIPS**: Federal Information Processing Standards. A cryptography compliance target. The rules E128071, E128075, and E128142 to E128151 enforce the policy. The container's stock Ubuntu Resolute OpenSSL package ships no FIPS provider.
 - **gitleaks**: An open source secret scanner. `scripts/internal/precommit.sh` runs it on the staged diff, and the CI `lint` job runs it on the full history. See `lode/infrastructure/secret-scanning.md`.
-- **Deterministic Script**: A `scripts/*.sh` wrapper that replaces an ad hoc command with a repeatable, token-free operation. See `.claude/rules/deterministic-scripts.md` for the full routing table.
+- **Deterministic Script**: A `scripts/*.sh` wrapper that replaces an ad hoc command with a repeatable, token-free operation. See `scripts/README.md` for the script catalog.
 - **Shell Lint**: The check over tracked shell scripts. `scripts/lint-shell.sh` owns it. See [Shell Authoring](infrastructure/shell-authoring.md).
 - **Documentation Site**: The generated GitHub Pages site for E128.Analyzers. The build writes it to `site/out/`. See [GitHub Pages](infrastructure/github-pages.md).

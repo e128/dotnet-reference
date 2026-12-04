@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-11-24T12:57:16Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -7,8 +7,7 @@ This file records the mapping and the current coverage.
 
 The capability map lives in
 [claude-code-maintenance.md](claude-code-maintenance.md). The approval policy
-lives in `.claude/rules/auto-approvals.md`. The deterministic script routing
-that these guardrails protect lives in `.claude/rules/deterministic-scripts.md`.
+lives in `.claude/rules/auto-approvals.md`. The script contracts that these guardrails protect live in `scripts/README.md`.
 
 ## Plugin Location
 
@@ -42,11 +41,11 @@ not exist. A renamed script cannot silently disable a guardrail.
 
 ## Blocking Guardrails
 
-| Hook                 | opencode permission action | Tool name passed | Rules it carries                        |
-| -------------------- | ------------------------- | ---------------- | --------------------------------------- |
-| `block-raw-git`      | `shell`                   | `Bash`           | Raw git commands with a script          |
-| `block-raw-commands` | `shell`                   | `Bash`           | Raw dotnet commands and bare `python3`  |
-| `pre-tool-use-guard` | `edit`                    | `Edit`           | Writing `settings.json`                 |
+| Hook                 | opencode permission action | Tool name passed | Rules it carries                                                      |
+| -------------------- | -------------------------- | ---------------- | --------------------------------------------------------------------- |
+| `block-raw-git`      | `shell`                    | `Bash`           | Raw git commands with a script                                        |
+| `block-raw-commands` | `shell`                    | `Bash`           | Raw dotnet, `python3`, recursive `grep`, `find -exec`, in-place `sed` |
+| `pre-tool-use-guard` | `edit`                     | `Edit`           | Writing `settings.json`                                               |
 
 ## Nonblocking Guardrails
 

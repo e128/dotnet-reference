@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-11-28T20:04:25Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -105,6 +105,5 @@ reports an unchanged finding as new. See the verification steps in
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog
-- [deterministic-scripts.md](../../.claude/rules/deterministic-scripts.md): the
-  command routing table
+- [scripts/README.md](/README.md): the script catalog
 - [C# Conventions](../dotnet/csharp-conventions.md): C# idioms and the format gate

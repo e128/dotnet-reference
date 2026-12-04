@@ -1,5 +1,5 @@
 # Instruction File Maintenance
-*Updated: 2026-11-24T12:57:16Z*
+*Updated: 2026-12-04T16:35:22Z*
 
 `AGENTS.md` and `CLAUDE.md` are a memory of failures. A line earns a place only
 when a model failed once and the line stops the repeat. This file owns the
@@ -19,6 +19,35 @@ live in [claude-code-maintenance.md](claude-code-maintenance.md).
 ```text
 [ran tests from the wrong dir, PR #212]
 ```
+
+## Discovery Beats Restatement
+
+A route list in the always-loaded tier changes behavior without changing
+quality. A measured ablation on 2026-12-04 compared the full tier, a tier
+without the two routing files, and a tier with only `AGENTS.md` plus
+`CLAUDE.md`. Three replicates per condition, one analyzer task, probes on the
+diff. Every replicate in all three conditions scored the maximum.
+
+The full tier used routes that appear only in the routing files in all three
+replicates. The two smaller tiers each used one such route in one replicate.
+So the table does teach routes. The taught routes were auxiliary tooling
+(`build-budget.sh`, `readme-audit.sh`), and they added turns. The root-only
+tier needed the fewest turns at the median.
+
+Read the result as: a route table buys discovery of optional helpers, and the
+task outcome does not depend on those helpers.
+
+The tier therefore holds no command routing table. `keyword-shortcuts.md`
+stays, because a user phrase to intent map has no mechanical substitute.
+
+Apply these rules when the tier grows:
+
+- Keep a route out of the tier when a hook enforces it. The hook message is the
+  instruction, and it arrives when the command is wrong.
+- Keep a route out of the tier when `scripts/help.sh` or `scripts/README.md`
+  already lists it. One `ls scripts` costs less than a maintained copy.
+- Put a rule in a check, not in prose, when a check can decide it.
+  `scripts/prose-gate.sh` and `scripts/hook-test.sh` show the pattern.
 
 ## Passes
 

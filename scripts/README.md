@@ -73,6 +73,8 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `lint-yaml.sh`         | Validate YAML syntax                                          |
 | `lint-shell.sh`        | Lint shell scripts with shellcheck                            |
 | `comment-scan.sh`      | Ban non-doc comments in src/ above the baseline count         |
+| `prose-gate.sh`        | Gate the instruction tier for prose style                     |
+| `hook-test.sh`         | Test the PreToolUse guard hooks                               |
 | `sdk-version.sh`       | Read SDK version from global.json                             |
 | `build-budget.sh`      | Per-session build cycle budget enforcer                       |
 | `format-invalidate.sh` | List .cs files modified by last format run                    |
