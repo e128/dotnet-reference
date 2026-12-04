@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-04T14:51:09Z*
+*Updated: 2026-12-04T19:03:15Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -17,7 +17,7 @@ Flags linear-time methods (`.Contains`, `.Any`, `.IndexOf`, `.Remove`, `.Exists`
 - Constant-bound `for` loops (for example `for (int i = 0; i < 10; i++)`): compile-time constant bound means total work is bounded
 - Also detects `.Where(...).Count()` chains (linear scan + count = O(n) per call)
 
-**Code fix**: For `.Contains` and `.Any`, inserts `var xSet = x.ToHashSet();` before the enclosing loop and rewrites the receiver. Other methods lack automatic fixes (remediation is context-specific). Ensures `using System.Linq;` is present.
+**Code fix**: For `.Contains` and `.Any`, inserts `var xSet = x.ToHashSet();` before the enclosing loop and rewrites the receiver. The fix registers only for a plain identifier receiver and a loop that sits in a statement list. Other methods lack automatic fixes (remediation is context-specific). Ensures `using System.Linq;` is present.
 
 Uses `RegisterCompilationStartAction` to pre-resolve O(1) type symbols, then `RegisterSyntaxNodeAction` on `InvocationExpression`. Falls back to `CandidateSymbols[0]` when `GetSymbolInfo().Symbol` is null (overloaded methods).
 

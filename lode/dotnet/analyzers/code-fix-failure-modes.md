@@ -1,9 +1,27 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-04T18:45:00Z*
+*Updated: 2026-12-04T19:27:28Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
 carries a test obligation.
+
+## Registered No-Op Actions
+
+An action that registers must change the document. A gate that runs inside the
+action and returns the same document registers a visible fix that does nothing.
+A developer selects the fix, sees no change, and loses trust in every fix in
+the package.
+
+The linear lookup fixer checked the receiver and the loop inside its apply
+method. A qualified receiver such as `this.items.Contains(item)` passed
+registration and then returned the unchanged document.
+
+Rule: run every precondition before `RegisterCodeFix`. Pass the resolved nodes
+into the action. Inside the action, return the document unchanged only when the
+syntax root is null.
+
+Test: one no-fix test per precondition, including a qualified receiver and a
+braceless loop.
 
 ## All-or-Nothing Declines
 
@@ -31,12 +49,20 @@ The HTTP body bound fixer inserted a statement before the innermost statement.
 A read in a braceless `if` body made the insert target a non-list parent.
 `RemoveNode` on the same shape throws `ArgumentNullException`. The weak TLS,
 chain verification, and certificate bypass fixers each removed a statement
-without a list check.
+without a list check. The comparer set fixer removed a braceless fill loop and
+threw the same exception. The decompression bound fixer inserted two statements
+after a write that was the body of a braceless `if`, and the insert threw.
+
+A fix that removes the only catch of a try must also check the result. The
+swallowed assertion fixer removed the only `catch` from a braceless try and
+left a `try` block with no handler, which does not compile. A multi-statement
+try under a braceless body cannot be unwrapped either.
 
 Rule: test the target with `FixSyntax.IsInStatementList`, or insert into the
 enclosing list, or add braces as part of the fix.
 
-Test: one braceless body shape asserts no fix, or asserts the braced rewrite.
+Test: one braceless body shape asserts no fix, or asserts the braced rewrite. A
+loop under a braceless body counts as one of these shapes.
 
 ## Instance and Static State
 
@@ -68,6 +94,21 @@ Rule: name the direction and keep it. A helper that climbs the tree says
 Test: call the helper with a doubly parenthesized expression, or cover the
 fixer branch that calls it.
 
+## Dropped Source Text
+
+A replacement node replaces the whole reported node, so any child the fix does not
+re-emit is lost. An object initializer hangs off the creation it initializes. A
+factory call is an invocation and cannot carry an initializer.
+
+The crypto factory fixer replaced `new RSACng { KeySize = 3072 }` with
+`RSA.Create()` and dropped the key size.
+
+Rule: when the replacement changes the node kind, check every child of the
+reported node against the replacement text. Decline when a child has no place in
+the new shape.
+
+Test: one case per child kind the rewrite cannot carry.
+
 ## Report and Repair Parity
 
 An analyzer remark and a fixer remark must agree on the reported set. Either
@@ -88,6 +129,7 @@ Before you register a fix action, answer these questions:
   test?
 - Does a mixed collection shape assert no fix?
 - Does every insertion target sit in a statement list?
+- Does the replacement re-emit every child of the reported node?
 - Does the generated statement match the instance or static context of every
   method that receives it?
 - Does every helper navigate in the direction its name states?

@@ -88,6 +88,7 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
 
         var loop = TryMatchFillLoop(adds[0], scope, semanticModel, cancellationToken);
         if (loop is null
+            || !FixSyntax.IsInStatementList(loop.Value.Loop)
             || BuildReplacementStatement(declaration, creation, loop.Value.Source, semanticModel, cancellationToken)
                 is not { } replacement)
         {

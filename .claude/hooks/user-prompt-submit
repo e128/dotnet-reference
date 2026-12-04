@@ -5,8 +5,9 @@
 # Read the full prompt from stdin
 prompt=$(cat)
 
-# Build output — start with original prompt
-output="$prompt"
+# Keep stdout to hint text only. Echoing the prompt back makes an inline JSON
+# snippet look like the hook's own JSON payload, which the host rejects.
+output=""
 
 # Check for exit-intent phrases
 exit_pattern='^\s*(exit|done|wrap up|[iI]'"'"'m done|bye|end session|save progress|I'"'"'m leaving|call it|that'"'"'s it)\s*$'
@@ -62,7 +63,9 @@ fi
 clean_prompt=$(echo "$prompt" | sed '/<task-notification>/,/<\/task-notification>/d' | sed '/<system-reminder>/,/<\/system-reminder>/d')
 word_count=$(echo "$clean_prompt" | wc -w)
 if [ "$word_count" -gt 50 ]; then
-    output="$output\n\nNote: This prompt is $(echo $word_count | tr -d ' ') words. Is the desired outcome clear? Consider starting with the end goal."
+    output="${output}
+
+Note: This prompt is $(echo $word_count | tr -d ' ') words. Is the desired outcome clear? Consider starting with the end goal."
 fi
 
 # Hint 2: If 8+ tool calls, suggest sub-agent
@@ -71,7 +74,9 @@ if [ "$tool_calls" -ge 8 ]; then
     if echo "$prompt" | grep -qiE '"name":\s*"(Grep|Read|Glob|Explore|WebSearch|WebFetch|Task)"'; then
         : # skip — exploratory work
     else
-        output="$output\n\nOptimization hint: Consider using a sub-agent for parallel work to preserve context."
+        output="${output}
+
+Optimization hint: Consider using a sub-agent for parallel work to preserve context."
     fi
 fi
 
@@ -88,7 +93,11 @@ PCT=$(echo "$prompt" | jq -r '
     else "0" end
   ) catch "0"' 2>/dev/null || echo "0")
 if [ "$PCT" -gt 75 ] 2>/dev/null; then
-    output="$output\n\nContext at ${PCT}% — consider /compact before continuing to avoid losing session state."
+    output="${output}
+
+Context at ${PCT}% — consider /compact before continuing to avoid losing session state."
 fi
 
-echo -e "$output"
+if [ -n "$output" ]; then
+    printf '%s\n' "$output"
+fi

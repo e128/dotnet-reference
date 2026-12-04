@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-04T13:12:03Z*
+*Updated: 2026-12-04T19:27:28Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -96,7 +96,7 @@ public contract, invent caller text, or pick an application value.
 - E128046: Flattening the hierarchy changes the public type graph.
 - E128167: The work-item reference is caller text that the fix cannot invent.
 - E128169: The obsolete message states the migration path, which the maintainer owns.
-- E128172: Rethrow, log, or narrow is a policy choice for a catch with a body. The empty-catch subset unwraps through SwallowedAssertionCodeFixProvider.
+- E128172: Rethrow, log, or narrow is a policy choice for a catch with a body. The empty-catch subset unwraps through SwallowedAssertionCodeFixProvider. That fixer declines when the only catch wraps a try whose parent is not a statement list. Removing the handler there would leave a try with no catch and no finally.
 - E128173: The justification text is caller data that the fix cannot supply.
 - E128174: Splitting the constructor changes the public signature.
 - E128218: Splitting the state into a type changes the public surface.

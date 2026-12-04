@@ -222,6 +222,30 @@ public sealed class DecompressionBoundCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenAWriteSitsInABracelessBody()
+    {
+        return VerifyNoFixAsync("""
+                                using System.IO;
+                                using System.IO.Compression;
+
+                                class C
+                                {
+                                    void Run(Stream source)
+                                    {
+                                        var memory = new MemoryStream();
+                                        var buffer = new byte[1024];
+                                        var gzip = new GZipStream(source, CompressionMode.Decompress);
+                                        int read;
+                                        {|E128267:while ((read = gzip.Read(buffer, 0, buffer.Length)) > 0)
+                                            if (read > 512)
+                                                memory.Write(buffer, 0, read);|}
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheWriteCountIsNotAnIdentifierOrLiteral()
     {
         return VerifyNoFixAsync("""

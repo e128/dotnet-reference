@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Reliability
-*Updated: 2026-12-04T18:07:20Z*
+*Updated: 2026-12-04T19:38:14Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -7,6 +7,7 @@ Read this page before you change or delete the matching check.
 ## ArrayPoolSqliteParameterSizeCodeFixProvider
 - Keeps a second copy of the call only when the statement reads the parameter elsewhere. A statement that only performs the call moves it into the declaration.
 - Declines an ambiguous name. Two declarators of one name can sit in different scopes, and a reassigned buffer can hold a different length at the call.
+- Registers only when the reported call sits in a statement inside a block. The fix turns one statement into two, and a braceless `if`, loop, or `using` body holds no statement list, so the gate runs before registration.
 
 ## AsyncSiblingCodeFixHelper
 - Accepts only an ordinary enclosing method. PromoteContainingMethod understands MethodDeclarationSyntax alone, and promoting a local function, constructor, or lambda would put an await outside an async body.
@@ -115,6 +116,17 @@ Read this page before you change or delete the matching check.
   in `finally`.
 - Declines a `goto` that crosses the wrapped region.
 
+## LazyFieldThreadSafetyCodeFixProvider
+
+- Removes the argument that selects the unsynchronized mode, so the constructor
+  uses its thread-safe default. The reported argument is the
+  `LazyThreadSafetyMode.None` value or the `isThreadSafe: false` flag.
+- Binds the argument by constructor parameter, so a positional and a named
+  form both match. The analyzer reports only a constant mode or flag value,
+  and the fix removes exactly that argument.
+- Supports fix all through the batch provider. Each removed argument is an
+  independent edit inside one initializer.
+
 ## EventUnsubscribeCodeFixProvider
 
 - Appends the unsubscribe statement to each `Dispose`, `DisposeAsync`, and
@@ -179,7 +191,6 @@ page, because `SortInLoopAnalyzer` owns it under Performance.
 - E128193: The alias-escape proof needs whole-member dataflow. The inserted
   Dispose call is side-effectful, and an IAsyncDisposable field needs an
   awaited form the loop may not allow.
-- E128194: The `Lazy<T>` thread-safety mode is a caller choice.
 - E128195: The value and the file are deployment data.
 - E128196: The freeze point and the option values are caller choices.
 - E128197: The calendar arithmetic depends on the intended date rules.

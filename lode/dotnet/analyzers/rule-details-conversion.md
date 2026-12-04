@@ -1,5 +1,5 @@
 # Conversion Rules E128223 to E128226
-*Updated: 2026-12-04T14:51:09Z*
+*Updated: 2026-12-04T19:03:15Z*
 
 Detection shape for the .NET 11 conversion family. The rules move working code onto a
 mechanism the band carries. Sources: [net11-conversion-sweep.md](../analyzer-candidates/net11-conversion-sweep.md).
@@ -81,6 +81,9 @@ Reports `new HashSet<T>(comparer)` in a local when the creation is target typed
 4. Every other use of the local is `Contains`, `TryGetValue`, or `Count`.
 
 A field initializer, an escaping set, and an `Add` outside the loop stay silent.
+The code fix removes the fill loop, so it registers only when that loop sits in
+a statement list. A loop under a braceless `if`, `for`, `using`, or `lock` body
+gets no fix.
 
 ## Verification
 

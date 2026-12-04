@@ -29,7 +29,10 @@ public sealed class SwallowedAssertionCodeFixProvider : E128CodeFixProviderBase
         var diagnostic = context.Diagnostics[0];
         var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
 
-        if (node.FirstAncestorOrSelf<CatchClauseSyntax>() is not { } catchClause || HoldsCode(catchClause))
+        if (node.FirstAncestorOrSelf<CatchClauseSyntax>() is not { } catchClause
+            || HoldsCode(catchClause)
+            || catchClause.Parent is not TryStatementSyntax tryStatement
+            || !CanRepair(tryStatement))
         {
             return Task.CompletedTask;
         }
@@ -79,12 +82,22 @@ public sealed class SwallowedAssertionCodeFixProvider : E128CodeFixProviderBase
             : document.WithSyntaxRoot(root.ReplaceNode(tryStatement, withoutClause));
     }
 
+    /// <summary>
+    ///     True when the fix leaves a valid try statement. A single catch with no finally must be
+    ///     unwrapped, so its parent must hold a statement list. Removing the only handler instead
+    ///     would leave a try with no catch and no finally.
+    /// </summary>
+    private static bool CanRepair(TryStatementSyntax tryStatement)
+    {
+        return tryStatement.Catches.Count is not 1
+               || tryStatement.Finally is not null
+               || CanUnwrap(tryStatement);
+    }
+
     private static bool CanUnwrap(TryStatementSyntax tryStatement)
     {
-        var statements = tryStatement.Block.Statements;
-
-        return statements.Count is 1
-               || (statements.Count is not 0 && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax);
+        return tryStatement.Block.Statements.Count is not 0
+               && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax;
     }
 
     private static Document UnwrapTryStatement(

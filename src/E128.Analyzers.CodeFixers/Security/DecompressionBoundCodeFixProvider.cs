@@ -126,6 +126,11 @@ public sealed class DecompressionBoundCodeFixProvider : E128CodeFixProviderBase
                 continue;
             }
 
+            if (!FixSyntax.IsInStatementList(statement))
+            {
+                return [];
+            }
+
             if (CountText(invocation.ArgumentList.Arguments[CountArgumentIndex].Expression) is not { } countText)
             {
                 return [];

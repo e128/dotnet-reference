@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-04T14:53:21Z*
+*Updated: 2026-12-04T19:03:15Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -17,6 +17,7 @@ Read this page before you change or delete the matching check.
 - Accepts a foreach whose body is exactly the Add statement and whose Add argument is the plain iteration variable. Extra statements in the body, a for or while fill, and an Add inside a lambda stay unfixed.
 - Reads the language version from the syntax tree options. A compilation below C# 12 has no collection expressions, so the fix registers nothing there.
 - Emits the target type through ToMinimalDisplayString when the declaration uses var. A collection expression has no type of its own, so the declaration needs an explicit type.
+- Declines a fill loop that sits outside a statement list, such as a braceless `if` body. Removing the loop needs a statement list parent, and the gate runs before registration.
 
 ## ConcurrentDictionaryTryGetValueCodeFixProvider
 - Requires a key with no invocation and no assignment. The key is evaluated once in the rewritten call, and a second evaluation would change the observable work of the branch.
@@ -40,6 +41,10 @@ Read this page before you change or delete the matching check.
 
 ## ImmutableArrayCreateToArrayCodeFixProvider
 - Leaves a call with an explicit type argument unfixed. An explicit argument can widen the result, and the rewrite infers the element type from the array.
+
+## LinearLookupInLoopCodeFixProvider
+- Resolves every precondition in the registration hook and passes the loop statement into the action. A qualified receiver, such as `this.items`, and a loop outside a statement list register nothing, so a developer never sees a no-op action.
+- Names the set local from the receiver identifier plus `Set`. The receiver must be a plain identifier, so the name always derives from one symbol.
 
 ## LoggerArgumentGuardCodeFixProvider
 - Requires a receiver that contains no call. The receiver appears twice in the rewritten code, and a call would run twice.
