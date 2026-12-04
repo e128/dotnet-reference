@@ -158,6 +158,22 @@ public sealed class CryptoFactoryCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheCreationCarriesAnObjectInitializer()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Security.Cryptography;
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var rsa = {|E128142:new RSACng { KeySize = 3072 }|};
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheCreationPassesThroughAConcreteParameter()
     {
         return VerifyNoFixAsync("""

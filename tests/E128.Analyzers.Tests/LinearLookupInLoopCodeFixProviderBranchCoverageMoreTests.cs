@@ -15,10 +15,9 @@ namespace E128.Analyzers.Tests;
 public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
 {
     /// <summary>
-    ///     Applies the offered action directly and returns the resulting text. The test framework
-    ///     rejects a fix that is offered and changes nothing.
+    ///     Asserts that the provider offers no action for the reported diagnostic.
     /// </summary>
-    private static async Task<string> ApplyOfferedFixAsync(string source)
+    private static async Task AssertNoFixOfferedAsync(string source)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var references = await ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, cancellationToken);
@@ -41,17 +40,12 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
         var context = new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), cancellationToken);
         await new LinearLookupInLoopCodeFixProvider().RegisterCodeFixesAsync(context);
 
-        var operations = await Assert.Single(actions).GetOperationsAsync(cancellationToken);
-        var changedDocument = Assert.Single(operations.OfType<ApplyChangesOperation>())
-            .ChangedSolution.GetDocument(document.Id);
-        Assert.NotNull(changedDocument);
-
-        return (await changedDocument.GetTextAsync(cancellationToken)).ToString();
+        Assert.Empty(actions);
     }
 
     [Fact]
     [Trait("Category", "CI")]
-    public async Task Fix_LeavesTheCodeWhenTheReceiverIsAMemberAccess()
+    public Task NoFix_WhenTheReceiverIsAMemberAccess()
     {
         const string Code = """
             using System.Collections.Generic;
@@ -69,12 +63,12 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        Assert.Equal(Code, await ApplyOfferedFixAsync(Code));
+        return AssertNoFixOfferedAsync(Code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
-    public async Task Fix_LeavesTheCodeWhenTheLookupLambdaIsAFieldInitializer()
+    public Task NoFix_WhenTheLookupLambdaIsAFieldInitializer()
     {
         const string Code = """
             using System.Collections.Generic;
@@ -87,6 +81,6 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        Assert.Equal(Code, await ApplyOfferedFixAsync(Code));
+        return AssertNoFixOfferedAsync(Code);
     }
 }

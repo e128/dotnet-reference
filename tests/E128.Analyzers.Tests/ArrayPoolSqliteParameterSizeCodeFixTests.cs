@@ -190,4 +190,23 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixTests
                        }
                        """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheStatementIsABracelessIfBody()
+    {
+        return CodeFixTestRunner.NoFixAsync<ArrayPoolSqliteParameterSizeAnalyzer, ArrayPoolSqliteParameterSizeCodeFixProvider>(
+            Preamble + """
+                       class C
+                       {
+                           void M(bool flag)
+                           {
+                               var buffer = ArrayPool<byte>.Shared.Rent(1024);
+                               var cmd = new SqliteCommand();
+                               if (flag)
+                                   _ = {|E128086:cmd.Parameters.AddWithValue("@p", buffer)|};
+                           }
+                       }
+                       """);
+    }
 }

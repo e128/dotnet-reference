@@ -240,4 +240,47 @@ public sealed class LinearLookupInLoopE128CodeFixTests
 
         return VerifyFixAsync(source, source, 0);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task QualifiedReceiver_NoFixOffered()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              class C
+                              {
+                                  private readonly List<int> items = new();
+
+                                  void M(List<int> source)
+                                  {
+                                      foreach (var item in source)
+                                      {
+                                          if ({|E128066:this.items.Contains(item)|}) { }
+                                      }
+                                  }
+                              }
+                              """;
+
+        return CodeFixTestRunner.NoFixAsync<LinearLookupInLoopAnalyzer, LinearLookupInLoopCodeFixProvider>(source);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BracelessLoop_NoFixOffered()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+                              class C
+                              {
+                                  void M(List<int> source, List<int> lookup, bool flag)
+                                  {
+                                      if (flag)
+                                          foreach (var item in source)
+                                              if ({|E128066:lookup.Contains(item)|}) { }
+                                  }
+                              }
+                              """;
+
+        return CodeFixTestRunner.NoFixAsync<LinearLookupInLoopAnalyzer, LinearLookupInLoopCodeFixProvider>(source);
+    }
 }

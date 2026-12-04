@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-12-04T14:51:09Z*
+*Updated: 2026-12-04T19:38:14Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -70,6 +70,10 @@ constructor parameter, so positional and named forms both bind.
 - A non-constant mode.
 - A local, a parameter, or a property initializer.
 - A factory method initializer.
+
+The code fix removes the `LazyThreadSafetyMode.None` argument, or the
+`isThreadSafe: false` argument, so the constructor uses its thread-safe
+default.
 - A user type that shadows `Lazy<T>`.
 
 No code fix. The mode is a caller policy.

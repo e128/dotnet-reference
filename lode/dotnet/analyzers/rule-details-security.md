@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-04T19:00:00Z*
+*Updated: 2026-12-04T19:27:28Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -149,7 +149,9 @@ bound. The fix introduces a running total before the loop, adds the chunk count
 after each write, and throws past the cap. The cap comes from the
 `e128_decompression_max_output_bytes` option. The `CopyTo` shape gets no fix.
 A write count that is not an identifier or literal declines the whole fix,
-because a partial bound leaves another write unbounded.
+because a partial bound leaves another write unbounded. A write statement that
+is not in a statement list, such as the body of a braceless `if`, also
+declines the whole fix.
 
 ### E128268: Symmetric Key From a Text Encoding
 

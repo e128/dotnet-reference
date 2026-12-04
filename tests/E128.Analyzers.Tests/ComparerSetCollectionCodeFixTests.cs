@@ -151,4 +151,25 @@ public sealed class ComparerSetCollectionCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheFillLoopIsBraceless()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                void M(string[] items, bool flag)
+                {
+                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    if (flag)
+                        foreach (var item in items)
+                            set.Add(item);
+                }
+            }
+            """);
+    }
 }
