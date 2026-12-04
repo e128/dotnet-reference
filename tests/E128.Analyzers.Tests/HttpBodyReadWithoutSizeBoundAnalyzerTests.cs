@@ -158,6 +158,33 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenTheNullBranchStopsOnOnlyOnePath()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpBodyReadWithoutSizeBoundAnalyzer>("""
+                           using System;
+                           using System.Net.Http;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               async Task M(HttpResponseMessage response, bool stop)
+                               {
+                                   if (response.Content.Headers.ContentLength is null)
+                                   {
+                                       if (stop)
+                                       {
+                                           return;
+                                       }
+                                   }
+
+                                   _ = await {|E128227:response.Content.ReadAsStringAsync()|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenALengthLocalIsCheckedWithANullSafePattern()
     {
         return AnalyzerTestRunner.VerifyAsync<HttpBodyReadWithoutSizeBoundAnalyzer>("""

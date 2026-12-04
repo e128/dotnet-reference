@@ -69,15 +69,26 @@ public sealed class ChainVerificationFlagsCodeFixProvider : E128CodeFixProviderB
             return;
         }
 
-        if (assignment.Parent is ExpressionStatementSyntax statement)
+        RegisterCompoundRemoval(context, diagnostic, assignment);
+    }
+
+    private static void RegisterCompoundRemoval(
+        CodeFixContext context,
+        Diagnostic diagnostic,
+        AssignmentExpressionSyntax assignment)
+    {
+        if (assignment.Parent is not ExpressionStatementSyntax { } statement
+            || !FixSyntax.IsInStatementList(statement))
         {
-            CodeFixRegistration.Register(
-                context,
-                diagnostic,
-                "Remove the weakened flags",
-                nameof(ChainVerificationFlagsCodeFixProvider),
-                ct => RemoveStatementAsync(context.Document, statement, ct));
+            return;
         }
+
+        CodeFixRegistration.Register(
+            context,
+            diagnostic,
+            "Remove the weakened flags",
+            nameof(ChainVerificationFlagsCodeFixProvider),
+            ct => RemoveStatementAsync(context.Document, statement, ct));
     }
 
     private static bool TryResolveProperty(

@@ -128,7 +128,7 @@ public sealed class DecompressionBoundCodeFixProvider : E128CodeFixProviderBase
 
             if (CountText(invocation.ArgumentList.Arguments[CountArgumentIndex].Expression) is not { } countText)
             {
-                return writes.ToImmutable();
+                return [];
             }
 
             writes.Add(new WriteTarget(statement, countText));

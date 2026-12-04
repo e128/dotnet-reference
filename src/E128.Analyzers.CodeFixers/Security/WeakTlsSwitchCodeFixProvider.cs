@@ -38,7 +38,8 @@ public sealed class WeakTlsSwitchCodeFixProvider : E128CodeFixProviderBase
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
         if (semanticModel?.GetOperation(invocation, context.CancellationToken) is not IInvocationOperation operation
             || !IsWeakSwitch(operation)
-            || invocation.Parent is not ExpressionStatementSyntax statement)
+            || invocation.Parent is not ExpressionStatementSyntax { } statement
+            || !FixSyntax.IsInStatementList(statement))
         {
             return;
         }

@@ -18,6 +18,26 @@ public sealed class HttpClientCertificateBypassCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheAssignmentIsTheWholeBracelessIfBody()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Net.Http;
+            class C
+            {
+                HttpClient M(bool weak)
+                {
+                    var handler = new HttpClientHandler();
+                    if (weak)
+                        {|E128156:handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true|};
+                    return new HttpClient(handler);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_RemovesTheInitializerAssignment()
     {
         return VerifyFixAsync(

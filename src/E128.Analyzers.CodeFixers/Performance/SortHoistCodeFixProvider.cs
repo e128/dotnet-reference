@@ -309,7 +309,7 @@ public sealed class SortHoistCodeFixProvider : E128CodeFixProviderBase
     {
         while (node is ParenthesizedExpressionSyntax parenthesized)
         {
-            node = parenthesized.Parent;
+            node = parenthesized.Expression;
         }
 
         return node;

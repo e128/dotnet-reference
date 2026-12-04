@@ -158,7 +158,7 @@ internal static class LoopHoistHelper
     {
         var reads = new List<ISymbol>();
 
-        foreach (var identifier in expression.DescendantNodes().OfType<IdentifierNameSyntax>())
+        foreach (var identifier in expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
         {
             var symbol = semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol;
             if (symbol is ILocalSymbol or IParameterSymbol or IFieldSymbol or IPropertySymbol)

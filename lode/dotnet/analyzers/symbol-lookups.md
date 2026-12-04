@@ -1,6 +1,6 @@
 # Symbol and Semantic Lookups
 
-*Updated: 2026-11-17T16:37:41Z*
+*Updated: 2026-12-04T19:00:00Z*
 
 Recipes for the question the rule asks once the syntax shape passed. The
 binding rules live in [new-analyzer-checklist.md](new-analyzer-checklist.md)
@@ -119,6 +119,11 @@ if (!dataFlow.Succeeded)
 
 `CapturedInside` is the cheapest answer to "does this lambda close over a
 local". Use it instead of an ancestry walk.
+
+A branch terminates only when every path exits. A descendant `return` or
+`throw` inside a nested conditional proves nothing. Test the branch's top-level
+statements, and accept an `if` only when both arms exit. The HTTP body bound
+rule reads a null-length guard with this test.
 
 ## Language Version
 
