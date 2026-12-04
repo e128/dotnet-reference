@@ -1,5 +1,5 @@
 # FIPS Cryptography Rules
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 The Security analyzer set enforces organization cryptography policy. All rules
 report an error, so a policy break fails the build by default. E128071,
@@ -106,6 +106,12 @@ Invariants:
 - A name that appears more than once at one call site or one store reports once.
 - A collection probe such as `Equals` or `Contains` on a framework type is
   skipped. A method that application code declares is not skipped.
+- E128142 computes the factory suggestion once in `CryptoFactorySuggestion`,
+  which serves the message text and the code fix. The report covers only the
+  parameterless and keepable-argument shapes, so the fixable set matches the
+  reported set.
+- E128146 and E128149 carry a fixer: E128146 deletes a constant-true weak-TLS
+  switch, and E128149 moves a literal tag size or tag buffer to 16 bytes.
 - A buffer length resolves from an array creation, a collection expression, a
   `stackalloc`, `Encoding.GetBytes` and `Convert.FromBase64String` or
   `Convert.FromHexString` with a constant argument.

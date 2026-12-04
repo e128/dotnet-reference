@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Testing and Security
-*Updated: 2026-12-04T04:16:54Z*
+*Updated: 2026-12-04T13:12:03Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -23,6 +23,13 @@ Read this page before you change or delete the matching check.
 
 ## MissingTraitCategoryCodeFixProvider
 - Copies only the indentation from the method's leading trivia. That trivia also holds the doc comment, and copying all of it would duplicate the comment.
+
+## SwallowedAssertionCodeFixProvider
+- Offers the unwrap only when the catch body holds no statements and no comment trivia. A body or a comment records a policy choice, and the fix must not delete it.
+- Unwraps the whole try when the reported clause is the only catch clause and no finally clause follows. With another catch clause or a finally, the fix drops only the reported clause and keeps the rest.
+- Unwraps a multi-statement try only inside a block or a switch section. A try in an embedded statement position can hold one hoisted statement, so the fix unwraps a single-statement try anywhere and declines the rest.
+- Skips the alternative remedy of a `throw;` catch body. The unwrap and the rethrow answer the same policy question, and a second equivalence key would double the fix-all surface for one decision.
+- Merges two unwraps through the batch fixer. Two reported empty clauses on one try are a known limit. Each single fix drops its own clause, and a merged fix-all can leave a try with no catch.
 
 ## TempDirCleanupCodeFixProvider
 - Adds an interface member only when the type does not declare it. A second method with the same signature is CS0111.

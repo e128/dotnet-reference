@@ -1,6 +1,6 @@
 # Analyzer Configuration
 
-*Updated: 2026-11-12T00:54:46Z*
+*Updated: 2026-12-04T14:51:34Z*
 
 How a rule reads a configuration value. The project-level file split lives in
 [Analyzers](../analyzers.md) § Configuration Split. This file covers the
@@ -36,6 +36,21 @@ package publishes a `Net110` band.
 The code fix reaches the same surface through
 `document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider`. Read the value
 there, never from a second copy of the configuration.
+
+## Fixer Option Keys
+
+Three fixers read a cap option fixer-side with a safe default. The cap keeps
+the rewrite mechanical: the option owner picks the value, the fixer never does.
+
+| Key | Default | Fixer | Rule |
+| --- | --- | --- | --- |
+| `e128_pool_rent_max_capacity` | 1,048,576 | `PoolRentCapacityGuardCodeFixProvider` | E128070 |
+| `e128_http_body_max_bytes` | 134,217,728 | `HttpBodyBoundCodeFixProvider` | E128227 |
+| `e128_decompression_max_output_bytes` | 1,073,741,824 | `DecompressionBoundCodeFixProvider` | E128267 |
+
+All three read `GetOptions(SyntaxTree)` per tree, parse the value with the
+invariant culture, and accept a positive value only. A missing or invalid key
+falls back to the default.
 
 ## Key Naming
 

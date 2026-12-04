@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-04T04:16:54Z*
+*Updated: 2026-12-04T13:12:03Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -74,6 +74,15 @@ Read this page before you change or delete the matching check.
 ## UnionSwitchDiscardArmCodeFixProvider
 - Declines a `var` arm and a `when`-guarded arm. A var arm binds a value, and a guarded arm would keep its guard on the null arm. As a result, the rewrite would break the arm expression.
 
+## OptionsValidationCodeFixProvider
+- Keeps the report on every shape. The attributes-present fact enables the fix only, so a registration without attributes keeps its warning.
+- Carries the attributes-present fact on the diagnostic properties. The analyzer computes it once, and the fixer reads it instead of walking the options type again.
+- Registers only when the options type carries an attribute derived from ValidationAttribute. ValidateDataAnnotations checks exactly those attributes, so the appended call is never decorative.
+- Resolves the DataAnnotations and the hosting extension types by metadata name and requires the generic extension members. A compilation without the packages gets no fix instead of code that does not compile.
+- Appends the two calls only when the last chain call produces an OptionsBuilder. A Configure registration returns the service collection, and the appended calls would fail to bind there.
+- Binds the appended chain speculatively before it registers. A missing using directive or a shadowing method then means no fix instead of broken code.
+- Adds no using directive. A file that registers options without importing Microsoft.Extensions.Options keeps its report.
+
 ## UnusedInterfaceParamCodeFixProvider
 - Applies renames in sequence through SequentialRenameFixAllProvider. A batch fixer loses one of two edits in the same document when a rename touches the whole solution.
 - Skips an underscore-prefixed name in the single-fix path. The fix-all path skips that name too. As a result, a single fix must not offer a rename to the same text.
@@ -87,7 +96,7 @@ public contract, invent caller text, or pick an application value.
 - E128046: Flattening the hierarchy changes the public type graph.
 - E128167: The work-item reference is caller text that the fix cannot invent.
 - E128169: The obsolete message states the migration path, which the maintainer owns.
-- E128172: Rethrow, log, or narrow is a policy choice for the catch.
+- E128172: Rethrow, log, or narrow is a policy choice for a catch with a body. The empty-catch subset unwraps through SwallowedAssertionCodeFixProvider.
 - E128173: The justification text is caller data that the fix cannot supply.
 - E128174: Splitting the constructor changes the public signature.
 - E128218: Splitting the state into a type changes the public surface.
@@ -97,12 +106,5 @@ public contract, invent caller text, or pick an application value.
 - E128257: Changing the property accessibility alters the public contract.
 - E128259: The rename needs a name that only the maintainer can approve.
 - E128262: The remedy moves the HTTP concern to the caller, which changes the design.
-
-## Conditional candidates
-
-A later session can promote this rule after its gate lands.
-
-- E128179: Needs an existing-validation-attributes check in the analyzer. The
-  validation attributes also depend on the domain rules.
 
 Related: [Decision Records](summary.md) explains how to use this page.

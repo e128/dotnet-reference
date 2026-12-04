@@ -1,0 +1,104 @@
+using System.Collections.Immutable;
+using System.Composition;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Formatting;
+
+namespace E128.Analyzers.Testing;
+
+/// <summary>
+///     Code fix for E128172: unwraps a reported catch clause that holds no statements. A catch
+///     with a body keeps the policy decline, because rethrow, log, or narrow is a choice.
+/// </summary>
+[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(SwallowedAssertionCodeFixProvider))]
+[Shared]
+public sealed class SwallowedAssertionCodeFixProvider : E128CodeFixProviderBase
+{
+    private const string Title = "Unwrap the try/catch";
+
+    public override ImmutableArray<string> FixableDiagnosticIds =>
+        [SwallowedAssertionAnalyzer.DiagnosticId];
+
+    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    {
+        var diagnostic = context.Diagnostics[0];
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
+
+        if (node.FirstAncestorOrSelf<CatchClauseSyntax>() is not { } catchClause || HoldsCode(catchClause))
+        {
+            return Task.CompletedTask;
+        }
+
+        CodeFixRegistration.Register(
+            context,
+            diagnostic,
+            Title,
+            nameof(SwallowedAssertionCodeFixProvider),
+            ct => UnwrapAsync(context.Document, catchClause, ct));
+
+        return Task.CompletedTask;
+    }
+
+    private static bool HoldsCode(CatchClauseSyntax catchClause)
+    {
+        return catchClause.Block.Statements.Count is not 0
+               || catchClause.DescendantTrivia().Any(static trivia => !IsWhitespaceLike(trivia));
+    }
+
+    private static bool IsWhitespaceLike(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+               || trivia.IsKind(SyntaxKind.EndOfLineTrivia);
+    }
+
+    private static async Task<Document> UnwrapAsync(
+        Document document,
+        CatchClauseSyntax catchClause,
+        CancellationToken cancellationToken)
+    {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        if (root is null || catchClause.Parent is not TryStatementSyntax tryStatement)
+        {
+            return document;
+        }
+
+        if (tryStatement.Catches.Count is 1 && tryStatement.Finally is null && CanUnwrap(tryStatement))
+        {
+            return UnwrapTryStatement(document, root, tryStatement);
+        }
+
+        var withoutClause = tryStatement.RemoveNode(catchClause, SyntaxRemoveOptions.KeepNoTrivia);
+
+        return withoutClause is null
+            ? document
+            : document.WithSyntaxRoot(root.ReplaceNode(tryStatement, withoutClause));
+    }
+
+    private static bool CanUnwrap(TryStatementSyntax tryStatement)
+    {
+        var statements = tryStatement.Block.Statements;
+
+        return statements.Count is 1
+               || (statements.Count is not 0 && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax);
+    }
+
+    private static Document UnwrapTryStatement(
+        Document document,
+        SyntaxNode root,
+        TryStatementSyntax tryStatement)
+    {
+        var hoisted = tryStatement.Block.Statements
+            .Select(static statement => statement.WithAdditionalAnnotations(Formatter.Annotation))
+            .ToArray();
+        var newRoot = root.ReplaceNode(tryStatement, hoisted);
+
+        return newRoot is null
+            ? document
+            : document.WithSyntaxRoot(newRoot);
+    }
+}

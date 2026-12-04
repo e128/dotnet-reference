@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.12.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.12.2" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -177,21 +177,21 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128163 | ImmutableArray field left at its default                                              | Yes      |
 | E128170 | `Split(...)[n]` index with no length guard                                            | No       |
 | E128171 | Committed `Assert.Fail` red-phase stub                                                | No       |
-| E128172 | `catch` swallows an assertion failure                                                 | No       |
+| E128172 | `catch` swallows an assertion failure                                                 | Yes      |
 | E128173 | `[SuppressMessage]` or `[ExcludeFromCodeCoverage]` with no justification              | No       |
 | E128174 | Constructor past the `e128_max_ctor_dependencies` ceiling                             | No       |
 | E128175 | `SemaphoreSlim` wait with no `finally` release guarantee                              | Yes      |
-| E128176 | Event subscription that keeps the subscriber alive                                    | No       |
+| E128176 | Event subscription that keeps the subscriber alive                                    | Yes      |
 | E128177 | Report a record member with a mutable collection type                                 | No       |
 | E128178 | Report two members that map to one JSON property name (default: Error)                | No       |
-| E128179 | Options type bound from configuration with no validation call                         | No       |
+| E128179 | Options type bound from configuration with no validation call                         | Yes      |
 | E128181 | HttpClient.Timeout set to an infinite value hangs the caller                          | No       |
 | E128182 | IAsyncEnumerable value enumerated twice                                               | No       |
 | E128183 | Task.WhenAny result is never awaited                                                  | No       |
 | E128186 | Await inside a finally block                                                          | No       |
 | E128188 | Exception filter reads the message text                                               | No       |
 | E128189 | GCHandle with no Free call                                                            | Yes      |
-| E128190 | FileStream created without asynchronous I/O                                           | No       |
+| E128190 | FileStream created without asynchronous I/O                                           | Yes      |
 | E128192 | GetBuffer on a MemoryStream with a hidden buffer                                      | No       |
 | E128193 | Disposable field overwritten in a loop without a dispose                              | No       |
 | E128194 | Lazy<T> field without thread safety                                                   | No       |
@@ -208,7 +208,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128245 | Enum cast outside the member set                                                      | No       |
 | E128246 | Flags member value is not a power of two                                              | No       |
 | E128248 | Loop counter is a `float` or `double`                                                 | No       |
-| E128250 | Private field assignment overwritten before a read                                    | No       |
+| E128250 | Private field assignment overwritten before a read                                    | Yes      |
 | E128251 | Loop has no exit path                                                                 | No       |
 | E128258 | Service lookup throws a generic exception with no key                                  | No       |
 | E128260 | Retained memory is read after its owner is disposed                                   | No       |
@@ -228,7 +228,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128029 | Replace multi-string OR-chain with `HashSet.Contains`                                                            | Yes      |
 | E128066 | Linear lookup inside loop creates O(n²) complexity                                                               | Yes      |
 | E128067 | String concatenation in loop creates O(n²) allocations                                                           | Yes      |
-| E128068 | Sort operation inside loop creates O(n² log n) complexity                                                        | No       |
+| E128068 | Sort operation inside loop creates O(n² log n) complexity                                                        | Yes      |
 | E128069 | `List.Insert(0, ...)` in loop creates O(n²) complexity                                                           | No       |
 | E128072 | Prefer `SHA256.HashData()` over `SHA256.Create()` (default: Info)                                                | Yes      |
 | E128081 | Use `StringBuilderPool` instead of `new StringBuilder()` (default: Info)                                         | Yes      |
@@ -260,20 +260,20 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128204 | Database command inside a loop runs one round trip per iteration                                                 | No       |
 | E128205 | Collection filled in a loop has a known final count                                                              | Yes      |
 | E128206 | Empty loop body spins the CPU                                                                                    | No       |
-| E128207 | Reflection lookup inside a loop                                                                                  | No       |
-| E128208 | `ContainsKey` then indexer on a `ConcurrentDictionary`                                                           | No       |
+| E128207 | Reflection lookup inside a loop                                                                                  | Yes      |
+| E128208 | `ContainsKey` then indexer on a `ConcurrentDictionary`                                                           | Yes      |
 | E128209 | `GetBytes(...).Length` inside a loop allocates a byte array for its length                                       | Yes      |
-| E128210 | `new Regex` inside a loop with a loop-invariant pattern                                                          | No       |
+| E128210 | `new Regex` inside a loop with a loop-invariant pattern                                                          | Yes      |
 | E128211 | `Task.Delay` in a loop has no cancellation token                                                                | No       |
 | E128212 | `ToCharArray` result used only for indexing or iteration                                                        | Yes      |
 | E128213 | `Activator.CreateInstance` inside a loop                                                                        | No       |
 | E128214 | HTTP handler does not enable automatic decompression                                                            | No       |
-| E128215 | `StringBuilder` created without capacity for a known append count                                               | No       |
+| E128215 | `StringBuilder` created without capacity for a known append count                                               | Yes      |
 | E128216 | Unbounded channel can grow without limit                                                                        | No       |
 | E128217 | Large struct passed by value                                                                                    | No       |
 | E128223 | Hand-rolled child-process capture (use `Process.RunAndCaptureText`)                                             | No       |
 | E128224 | Read-only `MemoryStream` over a string or byte array                                                            | No       |
-| E128226 | Comparer set built by constructor and `Add` loop                                                                | No       |
+| E128226 | Comparer set built by constructor and `Add` loop                                                                | Yes      |
 | E128271 | MemoryStream round trip copies a byte array (default: Info)                                                     | No       |
 | E128229 | Middleware binds the `Func<Task>` next delegate                                                                | Yes      |
 | E128230 | Static files served through the runtime pipeline                                                               | No       |
@@ -292,14 +292,14 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128071 | Use an approved cryptographic algorithm                                        | Yes      |
 | E128075 | Use `RandomNumberGenerator` instead of `Random` in crypto context              | Yes      |
 | E128091 | Use `ArgumentList` instead of a built `Arguments` string on `ProcessStartInfo` | Yes      |
-| E128142 | Do not instantiate a Managed or CNG cryptography type                          | No       |
+| E128142 | Do not instantiate a Managed or CNG cryptography type                          | Yes      |
 | E128143 | Use an RSA key of at least 3072 bits or an approved curve                      | No       |
 | E128144 | Use an authenticated cipher mode                                               | No       |
 | E128145 | Use a strong PBKDF2 configuration                                              | No       |
-| E128146 | Use TLS 1.2 or later                                                           | No       |
+| E128146 | Use TLS 1.2 or later                                                           | Yes      |
 | E128147 | RNGCryptoServiceProvider is deprecated                                         | Yes      |
 | E128148 | Do not use a cipher excluded by policy                                         | No       |
-| E128149 | Use the full 16-byte AES-GCM tag                                               | No       |
+| E128149 | Use the full 16-byte AES-GCM tag                                               | Yes      |
 | E128150 | Do not use SHA-3, SHAKE or KMAC                                                | Yes      |
 | E128151 | Use an HMAC key at least as long as the hash output                            | No       |
 | E128156 | HttpClient certificate validation accepts every certificate (default: Error)   | Yes      |
@@ -314,7 +314,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128191 | PFX import without EphemeralKeySet                                             | No       |
 | E128202 | Unvalidated JWT claims used as an identity                                     | No       |
 | E128222 | `Path.Combine` of a root `.FullName` and an uncontained leaf                   | Yes      |
-| E128227 | HTTP body read without a size bound                                            | No       |
+| E128227 | HTTP body read without a size bound                                            | Yes      |
 | E128228 | Token validation flag set to constant false                                    | No       |
 | E128241 | CORS policy allows any origin with credentials                                 | No       |
 | E128242 | Antiforgery missing on a state-changing action                                 | Yes      |
@@ -322,8 +322,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128263 | Containment test compares a root with no directory separator                   | Yes      |
 | E128264 | `[GeneratedRegex]` repeated group has overlapping alternatives                 | No       |
 | E128265 | Non-constant regex pattern with no timeout                                     | No       |
-| E128266 | Certificate chain result ignored or policy weakened                            | No       |
-| E128267 | Decompression loop has no output bound                                         | No       |
+| E128266 | Certificate chain result ignored or policy weakened                            | Yes      |
+| E128267 | Decompression loop has no output bound                                         | Yes      |
 | E128268 | Symmetric key set from a text encoding                                         | No       |
 | E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
 
@@ -1055,6 +1055,8 @@ items.Sort();
 foreach (var batch in batches) { }
 ```
 
+The code fix moves the sort statement before the loop. It applies to a statement-position `Sort()` on a `List<T>` or array. The receiver and every sort argument must stay invariant across iterations. The loop body must never mutate the receiver, call a method on it, pass it as an argument, or alias it. The fix declines a LINQ sort, a sort inside an `if`, an unbraced loop body, and a receiver or argument that reads the loop variable.
+
 ### E128069 &mdash; List.Insert(0, ...) in loop
 
 Flags `list.Insert(0, ...)` inside loops. Each insert at index 0 shifts all existing elements, making the loop O(n²). Use `LinkedList<T>.AddFirst` or collect and reverse.
@@ -1694,6 +1696,8 @@ The rule needs C# 11 or later. The fix emits the bare literal when the target is
 
 Flags a direct `new` of a type whose name ends in `Managed` or `Cng`. A concrete type fixes one implementation. The abstract factory lets the platform select its cryptographic module. A `Cng` constructor that takes a `CngKey` or a `CngProvider` is not reported, because the factory cannot open a persisted key. When no factory overload matches the constructor arguments, the message names the abstract base factory instead of an overload. `Rijndael` and `RijndaelManaged` are reported because AES does not allow their block sizes. Types that E128071 already blocks are skipped.
 
+The code fix replaces the creation with the abstract factory call and keeps an int key-size or `ECCurve` argument. It declines a construction that flows into a concretely typed declaration, a field or property target, and an argument pass-through to a concrete-typed parameter. The rule reports only the shapes the fix can repair.
+
 ```csharp
 // Before (warns)
 using var sha = new SHA256Managed();
@@ -1742,6 +1746,8 @@ using var kdf = new Rfc2898DeriveBytes("pw", salt, 600_000, HashAlgorithmName.SH
 
 Flags `SslProtocols.Ssl2`, `Ssl3`, `Tls`, `Tls11` and `Default`, and the matching `SecurityProtocolType` members. It also flags a numeric cast that sets a weak protocol bit and a complement that enables every weak protocol. A comparison and a mask removal are not reported. `AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto", true)` is reported.
 
+The code fix deletes the constant-true weak-TLS switch statement. It applies only to the two switch names the rule isolates. The literal and cast shapes stay manual, because the compliant protocol choice belongs to the caller.
+
 ```csharp
 // Before (warns)
 var protocols = SslProtocols.Tls11;
@@ -1781,6 +1787,8 @@ using var aes = Aes.Create();
 ### E128149: Use the full 16-byte AES-GCM tag
 
 Flags an `AesGcm` constructor whose `tagSizeInBytes` constant is below 16. It also flags an `Encrypt` or `Decrypt` call whose constant tag buffer is below 16 bytes. A tag size or buffer held in an unreassigned local or a readonly field resolves to its initializer.
+
+The code fix replaces the tag size constant with 16, the API maximum. It also resizes a literal-sized tag buffer argument. It declines a computed size, because the buffer length must then be re-derived at the call sites.
 
 ```csharp
 // Before (warns)
@@ -1953,7 +1961,9 @@ public void ParsesEmptyInput() => Assert.Empty(Parser.Parse(string.Empty));
 
 ### E128172: `catch` swallows an assertion failure
 
-Flags a `catch` clause when its `try` block calls `Xunit.Assert` and the clause catches `Exception`, `XunitException`, or nothing in particular, and holds no `throw`. A failed assertion throws, so the catch turns a failing test into a passing one. A narrow exception type, such as `InvalidOperationException`, is not reported. A catch with a `when` filter is not reported. A catch that calls `Assert.Fail` is not reported. A `throw` inside a lambda or a local function does not count as a rethrow. No code fix.
+Flags a `catch` clause when its `try` block calls `Xunit.Assert` and the clause catches `Exception`, `XunitException`, or nothing in particular, and holds no `throw`. A failed assertion throws, so the catch turns a failing test into a passing one. A narrow exception type, such as `InvalidOperationException`, is not reported. A catch with a `when` filter is not reported. A catch that calls `Assert.Fail` is not reported. A `throw` inside a lambda or a local function does not count as a rethrow.
+
+The code fix unwraps the try/catch and keeps the try statements, so the assertion failure surfaces. It applies only when the catch body is empty apart from whitespace. A catch with a body keeps the manual decision between rethrow, log, and narrowing. Fix All unwraps every reported clause.
 
 ```csharp
 // Before (warns)
@@ -2010,7 +2020,9 @@ finally
 
 ### E128176: Event subscription that keeps the subscriber alive
 
-Flags an event subscription in a disposable type where the handler reads the subscriber instance and no dispose method removes the same event. The publisher holds the delegate, and the delegate holds the subscriber, so the subscriber stays reachable after its owner drops it. A handler that reads only a parameter or a local does not keep the subscriber alive, so the rule skips it. A static handler is skipped for the same reason. A subscription to an event on this instance is skipped, because the publisher dies with the subscriber. So is a subscription to an event on an instance field that `Dispose`, `DisposeAsync`, or `DisposeAsyncCore` disposes. Any `-=` on the same event inside `Dispose`, `DisposeAsync`, or `DisposeAsyncCore` clears the report. The rule does not compare the handler expression. No code fix.
+Flags an event subscription in a disposable type where the handler reads the subscriber instance and no dispose method removes the same event. The publisher holds the delegate, and the delegate holds the subscriber, so the subscriber stays reachable after its owner drops it. A handler that reads only a parameter or a local does not keep the subscriber alive, so the rule skips it. A static handler is skipped for the same reason. A subscription to an event on this instance is skipped, because the publisher dies with the subscriber. So is a subscription to an event on an instance field that `Dispose`, `DisposeAsync`, or `DisposeAsyncCore` disposes. Any `-=` on the same event inside `Dispose`, `DisposeAsync`, or `DisposeAsyncCore` clears the report. The rule does not compare the handler expression.
+
+The code fix appends `publisher.Event -= handler;` to every declared `Dispose`, `DisposeAsync`, and `DisposeAsyncCore` method. The removal is idempotent, so appending to every dispose method is safe. It declines a lambda handler, a static-field publisher, and a type with no declared dispose method.
 
 ```csharp
 // Before (warns)
@@ -2050,7 +2062,9 @@ Flags two members of one type that carry the same `[JsonPropertyName]` value, in
 
 ### E128179: Options type bound from configuration with no validation
 
-Flags `services.AddOptions<T>().Bind(...)`, `AddOptions<T>().BindConfiguration(...)`, and `services.Configure<T>(configuration)` when the same chain carries no `Validate`, `ValidateDataAnnotations`, `ValidateOnStart`, or `ValidateAllProperties` call. A missing or malformed configuration value then reaches the consumer and fails at the point of use. A bare `AddOptions<T>()` and the `Configure<T>(Action<T>)` overload are skipped, because neither reads configuration. The rule matches the registration, the bind, and the validation through the option and DI extension symbols, so a user type with the same method name never triggers it. A separate `services.AddSingleton<IValidateOptions<T>, ...>` registration for the same options type clears the report. No code fix.
+Flags `services.AddOptions<T>().Bind(...)`, `AddOptions<T>().BindConfiguration(...)`, and `services.Configure<T>(configuration)` when the same chain carries no `Validate`, `ValidateDataAnnotations`, `ValidateOnStart`, or `ValidateAllProperties` call. A missing or malformed configuration value then reaches the consumer and fails at the point of use. A bare `AddOptions<T>()` and the `Configure<T>(Action<T>)` overload are skipped, because neither reads configuration. The rule matches the registration, the bind, and the validation through the option and DI extension symbols, so a user type with the same method name never triggers it. A separate `services.AddSingleton<IValidateOptions<T>, ...>` registration for the same options type clears the report.
+
+The code fix appends `.ValidateDataAnnotations().ValidateOnStart()` to the chain. It registers only when the options type carries a DataAnnotations validation attribute and the compilation references the hosting extensions. A type with no attributes keeps the manual decision, because writing attributes invents caller policy.
 
 ```csharp
 // Before (warns)
@@ -2238,7 +2252,9 @@ finally
 
 ### E128190: `FileStream` created without asynchronous I/O
 
-Flags a `FileStream` construction that cannot run asynchronous I/O. The call passes `useAsync: false` or a `FileOptions` value with no `FileOptions.Asynchronous` bit. A constructor that has neither parameter, such as `new FileStream(path, mode, access, share)`, is not reported. An async read then runs as blocking work on a pool thread. A `useAsync` value of `true`, an options value with `FileOptions.Asynchronous`, and a non-constant argument are skipped. The `SafeFileHandle` overload has no asynchronous switch, so the rule skips it. A user type named `FileStream` is skipped. No code fix.
+Flags a `FileStream` construction that cannot run asynchronous I/O. The call passes `useAsync: false` or a `FileOptions` value with no `FileOptions.Asynchronous` bit. A constructor that has neither parameter, such as `new FileStream(path, mode, access, share)`, is not reported. An async read then runs as blocking work on a pool thread. A `useAsync` value of `true`, an options value with `FileOptions.Asynchronous`, and a non-constant argument are skipped. The `SafeFileHandle` overload has no asynchronous switch, so the rule skips it. A user type named `FileStream` is skipped.
+
+The code fix flips the `useAsync` argument to `true`, ors `FileOptions.Asynchronous` into the options value, and appends a named `useAsync: true` argument when the parameter is absent. It registers only when the member awaits an asynchronous call on the same stream local. It declines a creation that is not assigned to a local.
 
 ```csharp
 // Before (warns)
@@ -3023,7 +3039,7 @@ Exclusions:
 - A `for` loop with a compile-time constant bound.
 - A lookup outside a loop. E128090 owns test methods.
 
-No code fix. The hoisted declaration needs a caller-chosen name.
+The code fix hoists the lookup into a local declared before the loop and rewrites the call to read the local. The derived local name is unique in the member. It declines when the loop body assigns any local that the lookup reads. It offers no fix-all.
 
 ### E128208: `ContainsKey` then indexer on a `ConcurrentDictionary`
 
@@ -3040,7 +3056,7 @@ return map.TryGetValue(key, out int value) ? value : 0;
 The rule reads `ConcurrentDictionary<TKey,TValue>` only. CA1854 covers
 `Dictionary<K,V>`.
 
-No code fix. The replacement depends on the `if` body and the fallback value.
+The code fix rewrites the condition to `TryGetValue` and replaces each indexer read in the `if` body with the out local. The key must carry no call, so it is not evaluated twice with different behavior. The fix declines a body that writes the map, a read inside a lambda or local function, and a body that already declares the derived local name. It offers no fix-all.
 
 ### E128209: `GetBytes` length inside a loop
 
@@ -3063,8 +3079,7 @@ constant pattern. The creation must not reference a value that changes per
 iteration, because a hoist is then wrong. A local declared in the loop body and
 a call inside the pattern both count as per-iteration values.
 
-No code fix. The hoisted field name and the `GeneratedRegex` shape are caller
-choices.
+The code fix hoists the construction into a local declared before the loop and rewrites the creation to read the local. It declines when the loop body assigns any local that the creation reads. It offers no fix-all.
 
 ### E128211: `Task.Delay` in a loop without a token
 
@@ -3137,7 +3152,7 @@ append inside a lambda or local function does not run during the loop, so it
 does not count. A constructor with a capacity or an initial string stays silent,
 and so does a capacity set in an object initializer.
 
-No code fix. The capacity value is an estimate.
+The code fix inserts the known count as the capacity argument. The count expression is the pure member chain the rule already computed. The estimate stays a lower bound, and an underestimate only costs a later growth.
 
 ### E128216: Unbounded channel
 
@@ -3423,7 +3438,9 @@ internal closed class Shape
 
 Flags a `HashSet<T>` that a comparer constructor creates and a later loop fills. The collection expression `[with(StringComparer.X), .. items]` passes the comparer as an argument and fills the set in one statement.
 
-A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent. The rule carries no code fix, because the rewrite moves the loop into the initializer.
+A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent.
+
+The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 12.
 
 ```csharp
 // Before (warns)
@@ -3441,7 +3458,9 @@ HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase), .. items];
 
 Flags an `HttpContent.ReadAsStringAsync` or `HttpContent.ReadAsByteArrayAsync` call that buffers the whole body with no cap. An untrusted server can answer with a body large enough to exhaust the heap.
 
-The rule resolves the read and the bound by symbol, not by name. A bound must precede the read. A bound is a resolved `HttpContent.LoadIntoBufferAsync` call with the `long` cap overload, with or without a trailing `CancellationToken`, or a null-safe `ContentLength` comparison on the same content chain. A plain greater-than guard does not bound the read, because `ContentLength` is `null` for a chunked response and the guard passes through. A `MaxResponseContentBufferSize` setting does not bound a direct content read, because it caps the client buffer only. An in-memory content type (`StringContent`, `ByteArrayContent`, `ReadOnlyMemoryContent`, `JsonContent`) needs no bound, because its size is already known. The rule carries no code fix, because the cap value is a caller decision.
+The rule resolves the read and the bound by symbol, not by name. A bound must precede the read. A bound is a resolved `HttpContent.LoadIntoBufferAsync` call with the `long` cap overload, with or without a trailing `CancellationToken`, or a null-safe `ContentLength` comparison on the same content chain. A plain greater-than guard does not bound the read, because `ContentLength` is `null` for a chunked response and the guard passes through. A `MaxResponseContentBufferSize` setting does not bound a direct content read, because it caps the client buffer only. An in-memory content type (`StringContent`, `ByteArrayContent`, `ReadOnlyMemoryContent`, `JsonContent`) needs no bound, because its size is already known.
+
+The code fix inserts `await content.LoadIntoBufferAsync(cap);` before the statement that reads the body. The cap comes from the `e128_http_body_max_bytes` option, which defaults to 134,217,728. An oversized body then throws instead of exhausting the heap. The fix declines a read outside an awaited context, an underivable receiver chain, a field initializer, and a read that already has a bound. It offers no fix-all.
 
 ```csharp
 // Before (warns)
@@ -3848,7 +3867,9 @@ for (var i = 0; i < items.Length; i++)
 
 Flags a simple assignment to a private field that a later statement in the same block overwrites before any read. The first value is never observable.
 
-The rule clears its tracked writes at any call, object creation, or control-flow statement, because those can read the field or skip the next write. A read clears the field's tracked write. The final write of a block stays silent, because the field lives after the method returns. A compound assignment and a field another type declares stay out. The rule carries no code fix, because the first right side can carry a side effect.
+The rule clears its tracked writes at any call, object creation, or control-flow statement, because those can read the field or skip the next write. A read clears the field's tracked write. The final write of a block stays silent, because the field lives after the method returns. A compound assignment and a field another type declares stay out.
+
+The code fix deletes the dead store when its right side is a literal, an identifier, or a field access. A right side that reads a property or indexer can carry a side effect and keeps the manual decision.
 
 ```csharp
 // Before (warns)
@@ -3982,11 +4003,15 @@ Flags a `Regex` constructor or a static `Regex.Match`, `Matches`, `IsMatch`, `Co
 
 ### E128266 &mdash; Certificate chain result ignored or policy weakened
 
-Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. The rule also flags an `|=` assignment, an object initializer, and any other nonzero `VerificationFlags` value. A `Build` result that feeds a branch or a return stays silent, and so does a later read of `ChainStatus` on the same chain. No code fix.
+Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. The rule also flags an `|=` assignment, an object initializer, and any other nonzero `VerificationFlags` value. A `Build` result that feeds a branch or a return stays silent, and so does a later read of `ChainStatus` on the same chain.
+
+The code fix replaces a constant weakening with `X509VerificationFlags.NoFlag` and deletes an `|=` statement. It offers no fix for the `RevocationMode.NoCheck` and discarded-`Build` shapes, because offline revocation checking and a handled failure branch can be intentional.
 
 ### E128267 &mdash; Decompression loop has no output bound
 
-Flags a read loop over `GZipStream`, `DeflateStream`, `BrotliStream`, or `ZLibStream` that writes into a `MemoryStream` with no comparison against a length, a positive literal, or a named cap. A direct `decompressionStream.CopyTo(memoryStream)` call also reports, because it has no bound. A `ThrowIfGreaterThan` call counts as a bound when its first argument is a running total that the loop increments. A loop that checks `memory.Length` or a `max`/`limit`/`cap`/`bound` value stays silent. The rule reads a `MemoryStream` destination only; a `ZipArchiveEntry` stream and a file destination stay silent. No code fix.
+Flags a read loop over `GZipStream`, `DeflateStream`, `BrotliStream`, or `ZLibStream` that writes into a `MemoryStream` with no comparison against a length, a positive literal, or a named cap. A direct `decompressionStream.CopyTo(memoryStream)` call also reports, because it has no bound. A `ThrowIfGreaterThan` call counts as a bound when its first argument is a running total that the loop increments. A loop that checks `memory.Length` or a `max`/`limit`/`cap`/`bound` value stays silent. The rule reads a `MemoryStream` destination only; a `ZipArchiveEntry` stream and a file destination stay silent.
+
+The code fix introduces a running total before the loop, adds the chunk count after each write, and throws with `ArgumentOutOfRangeException.ThrowIfGreaterThan` past the cap. The cap comes from the `e128_decompression_max_output_bytes` option, which defaults to 1,073,741,824. It offers no fix for the `CopyTo` shape and a write count that is not an identifier or a literal. It offers no fix-all.
 
 ### E128268 &mdash; Symmetric key set from a text encoding
 

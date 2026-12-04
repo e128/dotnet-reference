@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-03T15:20:29Z*
+*Updated: 2026-12-04T14:51:09Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -42,8 +42,10 @@ An in-memory content type needs no bound: `ByteArrayContent`, its derived
 their source size is unknown at the read site.
 
 `TextReader.ReadToEndAsync` stays out of scope. A file or console reader has no
-local cap to detect, and every file read would report. The rule carries no code
-fix, because the cap value is a caller decision.
+local cap to detect, and every file read would report. The fix inserts the
+`LoadIntoBufferAsync` bound before the read statement. The cap comes from the
+`e128_http_body_max_bytes` option. A read outside an awaited context, an
+underivable receiver chain, and a read that already has a bound get no fix.
 
 `tests/.globalconfig` and `benchmarks/.globalconfig` set E128227 to `none`. A
 test reads a fixed response from its own app, and a benchmark must not add a
@@ -119,8 +121,10 @@ Severity: **Warning**. Two shapes report:
   `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, or an assignment of
   `X509RevocationMode.NoCheck` to `RevocationMode`.
 
-A flag value that is not a constant, and a compound assignment such as `|=`,
-stay silent. E128156 owns the validation callback. The rule carries no code fix.
+A flag value that is not a constant stays silent. E128156 owns the validation
+callback. The fix replaces a constant weakening with `X509VerificationFlags.NoFlag`
+and deletes an `|=` statement. The `RevocationMode.NoCheck` and
+discarded-`Build` shapes get no fix.
 
 ### E128267: Decompression Loop With No Output Bound
 
@@ -138,7 +142,10 @@ hold:
 
 A `foreach` loop and a `ZipArchive` entry stream typed as `Stream` stay silent.
 The bound test reads names, so a comparison against `buffer.Length` counts as a
-bound. The rule carries no code fix, because the cap is a caller decision.
+bound. The fix introduces a running total before the loop, adds the chunk count
+after each write, and throws past the cap. The cap comes from the
+`e128_decompression_max_output_bytes` option. The `CopyTo` shape and a write
+count that is not an identifier or literal get no fix.
 
 ### E128268: Symmetric Key From a Text Encoding
 

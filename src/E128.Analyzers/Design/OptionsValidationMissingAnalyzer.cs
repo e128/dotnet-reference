@@ -25,12 +25,17 @@ namespace E128.Analyzers.Design;
 ///     receiver chain through the framework extension method symbols, so it stays silent on a user type that
 ///     reuses a method name. A separate <c lang="csharp">IValidateOptions&lt;T&gt;</c> registration for the
 ///     same options type in the same member or file also clears the report, because that validator runs for
-///     the bound options. No code fix.
+///     the bound options. The report covers every shape. The code fixer registers only for an options type
+///     that carries an attribute derived from
+///     <c lang="csharp">System.ComponentModel.DataAnnotations.ValidationAttribute</c>, and the fixer carries
+///     that fact in the diagnostic properties.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128179";
+
+    internal const string HasValidationAttributesPropertyName = "HasValidationAttributes";
 
     private const string ServiceCollectionExtensionsMetadataName = "Microsoft.Extensions.DependencyInjection.OptionsServiceCollectionExtensions";
 
@@ -39,6 +44,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
     private const string ConfigurationMetadataName = "Microsoft.Extensions.Configuration.IConfiguration";
     private const string OptionsBuilderMetadataName = "Microsoft.Extensions.Options.OptionsBuilder`1";
     private const string ValidateOptionsMetadataName = "Microsoft.Extensions.Options.IValidateOptions`1";
+    private const string ValidationAttributeMetadataName = "System.ComponentModel.DataAnnotations.ValidationAttribute";
 
     private static readonly ImmutableArray<string> BuilderExtensionMetadataNames =
     [
@@ -59,6 +65,9 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
         "ValidateOnStart, ValidateEagerly, or ValidateAllProperties call accepts a missing or malformed " +
         "configuration value. The application then fails later, at the point of use. Add a validation call " +
         "to the same registration chain.");
+
+    private static readonly ImmutableDictionary<string, string?> ValidationAttributesProperties =
+        ImmutableDictionary<string, string?>.Empty.Add(HasValidationAttributesPropertyName, "true");
 
     private static readonly ImmutableHashSet<string> RegistrationMethodNames = ImmutableHashSet.Create(
         StringComparer.Ordinal,
@@ -101,6 +110,8 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        var validationAttributeType = context.Compilation.GetTypeByMetadataName(ValidationAttributeMetadataName);
+
         var serviceCollectionType = context.Compilation.GetTypeByMetadataName(ServiceCollectionMetadataName);
         var configurationType = context.Compilation.GetTypeByMetadataName(ConfigurationMetadataName);
         var optionsBuilderType = context.Compilation.GetTypeByMetadataName(OptionsBuilderMetadataName);
@@ -119,11 +130,11 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
             builderExtensionTypes);
 
         context.RegisterSyntaxNodeAction(
-            nodeContext => AnalyzeInvocation(nodeContext, types),
+            nodeContext => AnalyzeInvocation(nodeContext, types, validationAttributeType),
             SyntaxKind.InvocationExpression);
     }
 
-    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, RuleTypes types)
+    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, RuleTypes types, INamedTypeSymbol? validationAttributeType)
     {
         var outermost = (InvocationExpressionSyntax)context.Node;
 
@@ -158,7 +169,52 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(
             Rule,
             registration.GetLocation(),
+            PropertiesFor(HasValidationAttributes(registrationMethod.TypeArguments[0], validationAttributeType)),
             registrationMethod.TypeArguments[0].Name));
+    }
+
+    private static ImmutableDictionary<string, string?> PropertiesFor(bool hasValidationAttributes)
+    {
+        return hasValidationAttributes
+            ? ValidationAttributesProperties
+            : [];
+    }
+
+    /// <summary>
+    ///     True when the options type carries an attribute whose type derives from
+    ///     <c lang="csharp">ValidationAttribute</c>. The fact enables the code fixer, so it travels
+    ///     on the diagnostic instead of a second symbol walk in the fixer.
+    /// </summary>
+    private static bool HasValidationAttributes(ITypeSymbol optionsType, INamedTypeSymbol? validationAttributeType)
+    {
+        if (validationAttributeType is null)
+        {
+            return false;
+        }
+
+        foreach (var attribute in optionsType.GetAttributes())
+        {
+            if (attribute.AttributeClass is { } attributeClass
+                && DerivesFromValidationAttribute(attributeClass, validationAttributeType))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool DerivesFromValidationAttribute(INamedTypeSymbol attributeClass, INamedTypeSymbol validationAttributeType)
+    {
+        for (var current = attributeClass; current is not null; current = current.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(current, validationAttributeType))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

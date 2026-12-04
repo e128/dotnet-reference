@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -33,6 +36,13 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
     private const string OptionsParameterName = "options";
 
     private const string AsynchronousFieldName = "Asynchronous";
+
+    private static readonly ImmutableHashSet<string> AwaitedMethodNames = ImmutableHashSet.Create(
+        StringComparer.Ordinal,
+        "ReadAsync",
+        "WriteAsync",
+        "CopyToAsync",
+        "FlushAsync");
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -202,5 +212,86 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
 
             return operation;
         }
+    }
+
+    /// <summary>
+    ///     True when the member that contains the creation awaits an asynchronous call on the
+    ///     local that receives the creation. An awaited ReadAsync, WriteAsync, CopyToAsync, or
+    ///     FlushAsync call, or an await using statement that names the local, is the signal. A
+    ///     synchronous caller gains nothing from the flip, so the scan stops at a lambda and a
+    ///     local function.
+    /// </summary>
+    internal static bool HasAwaitedConsumption(
+        BaseObjectCreationExpressionSyntax creation,
+        ILocalSymbol local,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        if (HasAwaitUsingAncestor(creation))
+        {
+            return true;
+        }
+
+        var scope = BlockScope.GetScope(creation);
+        if (scope is null)
+        {
+            return false;
+        }
+
+        foreach (var identifier in scope
+                     .DescendantNodes(static node =>
+                         node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+                     .OfType<IdentifierNameSyntax>())
+        {
+            if (!SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol,
+                    local))
+            {
+                continue;
+            }
+
+            if (IsAwaitedUse(identifier))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasAwaitUsingAncestor(BaseObjectCreationExpressionSyntax creation)
+    {
+        if (creation.Ancestors().OfType<UsingStatementSyntax>()
+            .Any(static usingStatement => usingStatement.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword)))
+        {
+            return true;
+        }
+
+        return creation.Ancestors().OfType<LocalDeclarationStatementSyntax>()
+            .Any(static declaration => declaration.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword)
+                && declaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword));
+    }
+
+    private static bool IsAwaitedUse(IdentifierNameSyntax identifier)
+    {
+        if (identifier.Parent is UsingStatementSyntax usingStatement
+            && usingStatement.AwaitKeyword.IsKind(SyntaxKind.AwaitKeyword))
+        {
+            return true;
+        }
+
+        return identifier.Parent is MemberAccessExpressionSyntax { Name.Identifier.ValueText: var methodName }
+            && AwaitedMethodNames.Contains(methodName)
+            && IsDirectlyAwaited(identifier.Parent.Parent);
+    }
+
+    private static bool IsDirectlyAwaited(SyntaxNode? node)
+    {
+        while (node is InvocationExpressionSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
+        {
+            node = node.Parent;
+        }
+
+        return node is AwaitExpressionSyntax;
     }
 }
