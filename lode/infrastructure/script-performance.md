@@ -1,5 +1,5 @@
 # Script Performance
-*Updated: 2026-11-12T00:54:46Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 Rules for the bash scripts in `scripts/`. The scripts run on macOS and on Linux
 CI. Both hosts pay a high price for a new process. The rules below remove that
@@ -241,6 +241,5 @@ when it stops holding.
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog
-- [deterministic-scripts.md](../../.claude/rules/deterministic-scripts.md): the
-  command routing table
+- [scripts/README.md](/README.md): the script catalog
 - [Shell Authoring](shell-authoring.md): the shell linter and gate locations.

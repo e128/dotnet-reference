@@ -1,5 +1,5 @@
 # Code Generation Quality with Claude Code
-*Updated: 2026-12-01T02:02:21Z*
+*Updated: 2026-12-04T16:11:38Z*
 
 Mechanisms in this repo that drive better AI code generation, ranked by impact.
 
@@ -18,7 +18,7 @@ Task-specific reference loads through the conditional pointers in `AGENTS.md`, n
 - `quality-gates.md`: canonical verification, test completion, and diagnostic safety.
 - `security.md`: privacy, configuration boundaries, and pooled-buffer zeroing.
 - `read-before-edit.md`: file-read requirements and invalidation triggers.
-- `deterministic-scripts.md`: command routing and backend script contracts.
+- `keyword-shortcuts.md`: user phrase to script triggers. `scripts/README.md`: backend script contracts.
 - `auto-approvals.md`: approval based on actions rather than wrapper paths.
 - `token-efficiency.md`: result reuse and context economy.
 

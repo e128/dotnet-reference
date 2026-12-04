@@ -31,11 +31,11 @@ Add an entry to `.claude/rules/keyword-shortcuts.md` in the appropriate row.
 
 A script needs no hook when no tool call should be blocked or rewritten.
 
-## 5d. Register in the routing table
+## 5d. Register the script
 
-If the script is a top-level (non-internal) tool, add a row to the table in
-`.claude/rules/deterministic-scripts.md`. Keep `scripts/README.md` in step,
-then confirm with `scripts/help.sh` and `scripts/readme-table-diff.sh`.
+If the script is a top-level (non-internal) tool, add a row to
+`scripts/README.md`. Then confirm with `scripts/help.sh` and
+`scripts/readme-table-diff.sh`.
 
 ## 5e. Update affected agents/skills (--scan-skills mode only)
 

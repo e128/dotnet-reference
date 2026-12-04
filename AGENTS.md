@@ -28,7 +28,7 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 ## Workflow
 
-- Route repeated operations through `.claude/rules/deterministic-scripts.md`. Use `scripts/help.sh` to discover scripts.
+- Route a repeated operation through a script. Run `scripts/help.sh` to list the scripts and read `scripts/README.md` for the contract.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
 - Write no `//` or `/* */` comment in `src/`. Record a non-obvious constraint in `lode/decisions/` instead. `scripts/comment-scan.sh` blocks the rest.
 - Follow `.claude/rules/quality-gates.md` for verification after the final edit.
@@ -71,7 +71,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 
 - Use a `feature/`, `fix/`, or `refactor/` branch.
 - Commit or ship only when requested. Use the `smart-commit` agent for commits and `/yeet` for shipping.
-- On a harness without agents or skills, use the scripts named in the routing table with the same approval policy.
+- On a harness without agents or skills, use the matching script with the same approval policy.
 - Write concise imperative commit summaries.
 - Do not name Claude Code or Anthropic in a commit message or PR body. Add no attribution trailer. `scripts/internal/commit.sh` rejects the phrase.
 - Squash only unpushed commits. Preserve pushed history and ship one clean commit per PR.

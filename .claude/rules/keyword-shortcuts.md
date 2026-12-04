@@ -1,8 +1,8 @@
 # Keyword Shortcuts
 
 These user phrases always invoke the matching script or skill. This file owns
-phrase triggers and the routes of scripts that replace no raw command.
-`deterministic-scripts.md` owns routing for raw commands and the full flag list.
+phrase triggers. Run `scripts/help.sh` for the script list and `scripts/README.md`
+for the flags. A guard hook blocks a raw command that has a script.
 
 | User says                                                           | Invokes                                      |
 | ------------------------------------------------------------------- | -------------------------------------------- |

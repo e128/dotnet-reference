@@ -23,7 +23,7 @@ Claude Code agent frontmatter does not use that permission field.
 
 ## Related
 
-- [Deterministic Scripts](deterministic-scripts.md): backend script routing.
+- [Keyword Shortcuts](keyword-shortcuts.md): user phrase triggers.
 - [Action Approval](auto-approvals.md): approval within scripts, skills, and agents.
 - [Read Before Edit](read-before-edit.md): mandatory invalidation triggers.
 - [Harness Maintenance](../../lode/infrastructure/claude-code-maintenance.md): discovery and generated mirrors.

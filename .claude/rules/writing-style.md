@@ -14,8 +14,8 @@ prose. Session style modes govern chat. The chat style rules live in
 - Use one name for one thing. Never introduce a synonym for a named thing.
 - Choose short common words: use, start, make sure, before, after, show, get.
 - Use American spelling.
-- Ban marketing adjectives: seamless, robust, powerful, cutting-edge,
-  effortless, world-class, next-generation, revolutionary.
+- Ban marketing adjectives: seamless, robust, powerful, cutting-edge, <!-- prose-lint-exempt: names the banned adjectives -->
+  effortless, world-class, next-generation, revolutionary. <!-- prose-lint-exempt: names the banned adjectives -->
 
 ## Verbs
 

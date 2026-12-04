@@ -15,6 +15,8 @@
 # Scope: plain text and markdown. Fenced code blocks, inline code spans and HTML
 # tags are stripped first. Judgment calls stay with the writer. The repo writing rule
 # (.claude/rules/writing-style.md) adds the contraction and semicolon checks.
+# A line that names a banned form carries the marker prose-lint-exempt in an HTML
+# comment. The line is skipped. Use it for the rule text itself, never for prose.
 #
 # Usage:
 #   tech-writing-lint.sh <file>...        check files
@@ -43,13 +45,16 @@ BEGIN {
   n_word = split("allows you to|enables you to|and/or|i.e.|e.g.|etc.|click here|please|simply|the user|in order to|it is worth noting|please note", word_arr, "|");
   n_time = split("currently|now|soon|eventually|presently|as of this writing|newer|latest|at this time", time_arr, "|");
   n_claim = split("seamless|robust|powerful|effortless|revolutionary|cutting-edge|world-class|guarantees|always works|fastest|best", claim_arr, "|");
+  n_contract = split("it\047s|that\047s|what\047s|here\047s|there\047s|who\047s|let\047s|he\047s|she\047s|can\047t|don\047t|doesn\047t|isn\047t|aren\047t|wasn\047t|weren\047t|hasn\047t|haven\047t|hadn\047t|didn\047t|couldn\047t|shouldn\047t|wouldn\047t|won\047t|you\047re|we\047re|they\047re|i\047m|i\047ve|you\047ve|we\047ve|they\047ve|i\047ll|you\047ll|we\047ll|they\047ll", contract_arr, "|");
 }
 {
-  raw = $0; line = raw
+  raw = $0
+  if (raw ~ /^[ \t]*```/) { in_fence = !in_fence; next }
+  if (in_fence) next
+  if (index(raw, "prose-lint-exempt") > 0) next
+  line = raw
   gsub(/`[^`]*`/, " ", line)
   gsub(/<[^>]*>/, " ", line)
-  if (in_fence) { if (line ~ /^```/) in_fence = 0; next }
-  if (line ~ /^```/) { in_fence = 1; next }
   lc = tolower(line)
 
   if (line ~ /\xe2\x80\x94|\xe2\x80\x93|\xe2\x80\x95|\xe2\x88\x92/ || lc ~ /&mdash;|&ndash;|&minus;|&#8212;|&#8211;|&#x2014;|&#x2013;/ || line ~ / -- /) report(FNR, "DASH", raw)
@@ -58,7 +63,7 @@ BEGIN {
   for (i = 1; i <= n_time; i++) if (match(lc, "(^|[^a-z])" time_arr[i] "([^a-z]|$)")) report(FNR, "TIME", time_arr[i])
   for (i = 1; i <= n_claim; i++) if (index(lc, claim_arr[i]) > 0) report(FNR, "CLAIM", claim_arr[i])
 
-  if (lc ~ "[a-z]\047(t|re|ll|ve|d|m|s)([^a-z]|$)") report(FNR, "CONTRACT", raw)
+  for (i = 1; i <= n_contract; i++) if (match(lc, "(^|[^a-z])" contract_arr[i] "([^a-z]|$)")) report(FNR, "CONTRACT", contract_arr[i])
   if (index(line, ";") > 0) report(FNR, "SEMICOLON", raw)
 
   if (lc ~ /(^|[^a-z])(is|are|was|were|be|been|being) [a-z]+ed by /) report(FNR, "PASSIVE?", raw)

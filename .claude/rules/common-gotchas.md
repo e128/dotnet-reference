@@ -3,6 +3,7 @@
 ## File Tools
 
 Use `rg` for content search, `fd` for file discovery, and `sd` for replacements.
+A guard hook blocks recursive `grep`, `find -exec`, and in-place `sed`.
 Before a bulk replacement, preview it with `sd -p`.
 When a path might be a directory, verify it is a file before reading it.
 Apply the same check to a dynamically constructed path.

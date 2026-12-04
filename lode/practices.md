@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-11-24T12:57:16Z*
+*Updated: 2026-12-04T15:14:41Z*
 
 ## Design Principles
 
@@ -70,6 +70,11 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   rules. The skill file lists the judgment checks that the script cannot
   make. The rule applies to lines you write in the current turn. Never
   bulk-rewrite an untouched file to apply it.
+- `scripts/prose-gate.sh` runs that lint over the always-loaded tier:
+  `AGENTS.md`, `CLAUDE.md`, and `.claude/rules/*.md`. A hit fails the gate,
+  so the tier stays clean without a manual review. Lazy-tier files are
+  advisory. A line that names a banned form carries `prose-lint-exempt` in
+  an HTML comment.
 
 ### Chat Style
 
