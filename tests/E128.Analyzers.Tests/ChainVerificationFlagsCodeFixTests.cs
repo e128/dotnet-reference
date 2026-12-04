@@ -18,6 +18,25 @@ public sealed class ChainVerificationFlagsCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheCompoundAssignmentIsTheWholeBracelessIfBody()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Security.Cryptography.X509Certificates;
+            class C
+            {
+                void M(bool weaken)
+                {
+                    var policy = new X509ChainPolicy();
+                    if (weaken)
+                        {|E128266:policy.VerificationFlags |= X509VerificationFlags.AllowUnknownCertificateAuthority|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_RestoresNoFlagOnTheAssignment()
     {
         return VerifyFixAsync(

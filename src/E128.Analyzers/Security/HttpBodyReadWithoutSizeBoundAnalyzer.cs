@@ -340,29 +340,21 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
+    /// <summary>
+    ///     True when every path through the node exits. A conditional return inside the node
+    ///     leaves another path open, so it does not terminate the branch.
+    /// </summary>
     private static bool Terminates(SyntaxNode node)
     {
-        foreach (var child in node.ChildNodes())
+        return node switch
         {
-            if (child is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                continue;
-            }
-
-            if (child.Kind() is SyntaxKind.ThrowStatement or SyntaxKind.ThrowExpression
-                or SyntaxKind.ReturnStatement or SyntaxKind.BreakStatement
-                or SyntaxKind.ContinueStatement)
-            {
-                return true;
-            }
-
-            if (Terminates(child))
-            {
-                return true;
-            }
-        }
-
-        return false;
+            BlockSyntax block => block.Statements.Any(Terminates),
+            ThrowStatementSyntax or ReturnStatementSyntax or BreakStatementSyntax
+                or ContinueStatementSyntax => true,
+            IfStatementSyntax { Else: { } elseClause } ifStatement =>
+                Terminates(ifStatement.Statement) && Terminates(elseClause.Statement),
+            _ => false
+        };
     }
 
     /// <summary>

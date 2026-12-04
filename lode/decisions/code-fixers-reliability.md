@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Reliability
-*Updated: 2026-12-04T13:17:18Z*
+*Updated: 2026-12-04T18:07:20Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -123,6 +123,8 @@ Read this page before you change or delete the matching check.
   when one dispose method calls another.
 - Inserts the statement before a trailing `return`, or after the last
   statement otherwise. A statement after the `return` would be unreachable.
+- Declines a static dispose method. The unsubscribe reads an instance field,
+  so the statement would not compile in a static method.
 - Declines a lambda handler. The fix can name only an identifier or a
   `this.` qualified member access.
 - Declines a publisher receiver that is not a non-static field of the

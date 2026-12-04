@@ -1,5 +1,5 @@
 # New Analyzer Checklist
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-04T18:20:00Z*
 
 Pre-flight checks and common pitfalls when writing new E128.Analyzers rules.
 Registration steps, analysis API choice, code fixes, the package README, and
@@ -28,6 +28,7 @@ changes the registration, not the message text.
 4. Can the code fix repair everything the rule reports? Narrow the report
    until it can. A structural change needs an exclusion for every context that
    forbids it, such as a generic constraint, an override, or a partial type.
+   See [code-fix-failure-modes.md](code-fix-failure-modes.md).
 5. Does the fix read a table that this analyzer owns? Declare the table here
    as `internal static readonly`. Never copy it into the fix provider.
 

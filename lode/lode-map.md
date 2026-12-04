@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-04T04:06:09Z*
+*Updated: 2026-12-04T18:20:00Z*
 
 ## Generated Docs
 
@@ -92,6 +92,7 @@
 - [code-fix-patterns.md](dotnet/analyzers/code-fix-patterns.md): Code fix structure: decision list, code-aware library, AddUsing, span widening, tables, registration
 - [code-fix-output.md](dotnet/analyzers/code-fix-output.md): Text the fix writes and keeps: literals, formatter, inserted members, trivia, rewrite shape guards
 - [code-fix-techniques.md](dotnet/analyzers/code-fix-techniques.md): Fix-all providers, DocumentEditor, speculative bind, error-count guard, generator, attribute update
+- [code-fix-failure-modes.md](dotnet/analyzers/code-fix-failure-modes.md): Defect classes found in shipped fixers and the pre-registration checklist
 - [performance.md](dotnet/analyzers/performance.md): Analyzer hot-path rules: bind late, resolve types once, scan each scope once
 - [package-layout.md](dotnet/analyzers/package-layout.md): three assemblies, NuGet analyzer layout, per-Roslyn folders, build metadata
 - [pooled-buffer-rules.md](dotnet/analyzers/pooled-buffer-rules.md): E128109 stackalloc limits, E128110 pooled buffer zeroing, E128111 use after Return

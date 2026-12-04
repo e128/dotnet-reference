@@ -55,7 +55,12 @@ public sealed class CertificateValidationBypassCodeFixProvider : E128CodeFixProv
 
     private static bool IsRemovableAssignment(AssignmentExpressionSyntax assignment)
     {
-        return assignment.Parent is ExpressionStatementSyntax or InitializerExpressionSyntax;
+        return assignment.Parent switch
+        {
+            ExpressionStatementSyntax statement => FixSyntax.IsInStatementList(statement),
+            InitializerExpressionSyntax => true,
+            _ => false
+        };
     }
 
     private static async Task<ArgumentSyntax?> FindCallbackArgumentAsync(

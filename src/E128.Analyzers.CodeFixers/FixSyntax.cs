@@ -15,6 +15,15 @@ namespace E128.Analyzers;
 internal static class FixSyntax
 {
     /// <summary>
+    ///     True when the statement sits in a statement list. The insert and remove APIs need a
+    ///     list parent, and a braceless body such as an if body is not a list.
+    /// </summary>
+    internal static bool IsInStatementList(StatementSyntax statement)
+    {
+        return statement.Parent is BlockSyntax or SwitchSectionSyntax;
+    }
+
+    /// <summary>
     ///     True when any ancestor declaration is a static type, method, property, or field.
     /// </summary>
     internal static bool IsInStaticMember(SyntaxNode node)

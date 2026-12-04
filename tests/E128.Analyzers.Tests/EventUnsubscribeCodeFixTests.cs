@@ -286,6 +286,62 @@ public sealed class EventUnsubscribeCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_LeavesAStaticDisposeOverloadUntouched()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            class Publisher
+            {
+                public event EventHandler? Changed;
+            }
+            class C : IDisposable
+            {
+                private readonly Publisher _publisher = new();
+                public void Start()
+                {
+                    {|E128176:_publisher.Changed += OnChanged|};
+                }
+                public void Dispose()
+                {
+                }
+                private static void Dispose(bool disposing)
+                {
+                }
+                private void OnChanged(object? sender, EventArgs e)
+                {
+                }
+            }
+            """,
+            """
+            using System;
+            class Publisher
+            {
+                public event EventHandler? Changed;
+            }
+            class C : IDisposable
+            {
+                private readonly Publisher _publisher = new();
+                public void Start()
+                {
+                    _publisher.Changed += OnChanged;
+                }
+                public void Dispose()
+                {
+                    _publisher.Changed -= OnChanged;
+                }
+                private static void Dispose(bool disposing)
+                {
+                }
+                private void OnChanged(object? sender, EventArgs e)
+                {
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheTypeDeclaresNoDisposeMethod()
     {
         return VerifyNoFixAsync(

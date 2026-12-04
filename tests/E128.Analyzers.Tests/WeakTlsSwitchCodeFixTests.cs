@@ -70,6 +70,23 @@ public sealed class WeakTlsSwitchCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheSwitchIsTheWholeBracelessIfBody()
+    {
+        return VerifyNoFixAsync("""
+                                using System;
+                                class C
+                                {
+                                    void M(bool enable)
+                                    {
+                                        if (enable)
+                                            {|E128146:AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto", true)|};
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_ForTheProtocolLiteralShape()
     {
         return VerifyNoFixAsync("""

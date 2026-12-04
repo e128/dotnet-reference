@@ -115,6 +115,25 @@ public sealed class HttpBodyBoundCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheReadSitsInABracelessIfBody()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Net.Http;
+                                using System.Threading.Tasks;
+
+                                class C
+                                {
+                                    async Task M(HttpResponseMessage response, bool ok)
+                                    {
+                                        if (ok)
+                                            _ = await {|E128227:response.Content.ReadAsStringAsync()|};
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheReadIsNotAwaited()
     {
         return VerifyNoFixAsync("""

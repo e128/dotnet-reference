@@ -1,5 +1,5 @@
 # Analyzer Authoring
-*Updated: 2026-11-26T14:59:08Z*
+*Updated: 2026-12-04T18:20:00Z*
 
 Rules for a new or changed rule in `src/E128.Analyzers`. Read
 [new-analyzer-checklist.md](new-analyzer-checklist.md) before you write the
@@ -104,7 +104,9 @@ protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode ro
 ```
 
 For trivia handling and fix-all behavior, see
-[code-fix-patterns.md](code-fix-patterns.md).
+[code-fix-patterns.md](code-fix-patterns.md). The failure modes found in
+practice and the pre-registration checklist live in
+[code-fix-failure-modes.md](code-fix-failure-modes.md).
 
 ## Tests
 
