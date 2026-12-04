@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 ## Strategy: Deny by Default
 
@@ -114,7 +114,7 @@ The analyzer project targets `netstandard2.0` (required for Roslyn analyzers) wh
 
 `src/E128.Analyzers/` is a solution-local Roslyn analyzer project. `Directory.Build.targets` adds it as a `ProjectReference` with `OutputItemType="Analyzer"`. A second `ProjectReference` wires in `E128.Analyzers.Union` the same way. Both apply to every project except the three analyzer projects (each sets `IsRoslynComponent`, which the condition tests). Severity is governed by `.globalconfig` (blanket error by default).
 
-Rules span categories: Design, Reliability, Performance, Unsafe, Maintainability, Security, Style, Testing, and FileSystem. Most rules ship with a code fix. Several rules carry a diagnostic only, because the remediation is context-specific. Examples are `E128045` Direct Console usage, `E128046` Excessive inheritance, E128125 to E128129, and E128136 to E128138. Every rule from E128175 to E128217 is diagnostic only except E128205 and E128209, which ship a code fix. The rules E128154, E128156, and E128162 are diagnostic only. So are the FIPS rules E128142 to E128151. E128071 and E128075 ship a code fix. See `src/E128.Analyzers/README.md` for the complete rule table, code-fix status, and usage examples.
+Rules span categories: Design, Reliability, Performance, Unsafe, Maintainability, Security, Style, Testing, and FileSystem. Most rules ship with a code fix. Several rules carry a diagnostic only, because the remediation is context-specific. Examples are `E128045` Direct Console usage, `E128046` Excessive inheritance, E128125 to E128129, and E128136 to E128138. Every rule from E128175 to E128217 carries a diagnostic. E128175, E128189, E128205, E128209, and E128212 also ship a code fix. The rules E128154 and E128162 are diagnostic only. The FIPS rules E128142 to E128151 are diagnostic only except E128147 and E128150, which ship a code fix. E128071, E128075, and E128156 also ship a code fix. See `src/E128.Analyzers/README.md` for the complete rule table, code-fix status, and usage examples.
 
 E128 rules that overlap a third-party rule stay enabled in `.globalconfig`. One construct can report two diagnostics. See [redundant-rules.md](analyzers/redundant-rules.md). Only E128107 and E128108 stay at `suggestion`, because their code fix deletes tests.
 

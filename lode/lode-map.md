@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-02T14:14:33Z*
+*Updated: 2026-12-04T04:06:09Z*
 
 ## Generated Docs
 
@@ -33,7 +33,8 @@
 - [code-fixers-reliability.md](decisions/code-fixers-reliability.md): Reliability code fix providers
 - [code-fixers-performance.md](decisions/code-fixers-performance.md): Performance code fix providers
 - [code-fixers-style.md](decisions/code-fixers-style.md): Style code fix providers
-- [code-fixers-other.md](decisions/code-fixers-other.md): Testing, security, unsafe, and file-system fixes
+- [code-fixers-security.md](decisions/code-fixers-security.md): Security code fix providers and declined security fixes
+- [code-fixers-other.md](decisions/code-fixers-other.md): Testing, unsafe, and file-system fixes
 - [code-fixers-helpers.md](decisions/code-fixers-helpers.md): Shared fixer syntax helpers
 - [reference.md](decisions/reference.md): Reference CLI, core, and web app decisions
 

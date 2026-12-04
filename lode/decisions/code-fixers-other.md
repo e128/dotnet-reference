@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Testing and Security
-*Updated: 2026-11-20T17:16:51Z*
+*Updated: 2026-12-04T04:16:54Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -40,5 +40,32 @@ Read this page before you change or delete the matching check.
 
 ## UnsafeUnalignedNonBlittableCodeFixProvider
 - Requires a ref, in, or out argument. ReadUnaligned takes a byref.
+
+## Declined fixes: unsafe rules
+
+Each rule below needs author intent, a native-lifetime proof, or a public
+signature change. A mechanical rewrite would be unsafe or wrong.
+
+- E128125: The replacement needs the caller's pinned scope, which the fix cannot place.
+- E128126: The remedy removes the write, which changes behavior.
+- E128127: The safe replacement needs a null check or a different type.
+- E128128: The delegate lifetime depends on the native call scope.
+- E128129: The safe copy depends on the type layout and the ownership rules.
+- E128136: The fix changes a public signature from a pointer and length to a span.
+- E128137: The replacement API depends on the supported public surface.
+- E128138: The replacement source depends on the intent of the emitted IL.
+- E128200: The replacement delegate type changes a public signature.
+- E128254: The remedy needs an explicit setter or a different initialization path.
+- E128261: The safe access needs the field order and the layout contract.
+
+## Declined fixes: testing rules
+
+Each rule below needs the test author's intent. A mechanical rewrite would
+remove a signal without adding the missing one.
+
+- E128104: The replacement operand comes from the test intent.
+- E128105: The skip guard depends on whether the resolver is available.
+- E128168: The work-item reference is caller text that the fix cannot invent.
+- E128171: The real assertions are the test author's work.
 
 Related: [Decision Records](summary.md) explains how to use this page.

@@ -4458,6 +4458,48 @@
       "verified_baseline": false,
       "registered_at": "2026-12-03T15:05:58Z",
       "registered_commit": "e08e19e9b6586ddc0e2d7e8dc92fc6221e5bae96"
+    },
+    "tests/E128.Analyzers.Tests/FipsDeprecatedRngCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/FipsSha3CodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/GcHandleFreeCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/HttpClientCertificateBypassCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/PooledBufferLeakCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/SemaphoreSlimReleaseCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
+    },
+    "tests/E128.Analyzers.Tests/ToCharArrayCopyCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T04:16:58Z",
+      "registered_commit": "de34bd2ceb22ca8fafd8dd56e67129e2c2830e66"
     }
   },
   "tests": {

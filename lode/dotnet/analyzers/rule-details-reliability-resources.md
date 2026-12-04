@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-11-12T14:16:45Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -180,8 +180,8 @@ The body is the nearest method, constructor, local function, accessor, or
 lambda body. A `Free` call anywhere in that body clears the report, including a
 call in a `finally` block.
 
-No code fix. The release site needs a `try`/`finally`, and the shape depends on
-the method.
+Code fix wraps the statements after `Alloc` in a `try` block and adds `Free` in
+`finally`. It declines a `goto` that crosses the wrapped region.
 
 ## Related
 
