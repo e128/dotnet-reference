@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-01T02:19:05Z*
+*Updated: 2026-12-04T04:06:09Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -67,5 +67,51 @@ Read this page before you change or delete the matching check.
 
 ## StringFormatToInterpolationCodeFixProvider
 - Escapes source syntax into the text token and keeps format-string content in the value text. Doubled braces belong to the value text.
+
+## ToCharArrayCodeFixProvider
+
+- Drops the `ToCharArray` call when it is a `foreach` source or an element
+  access receiver. Both shapes keep their behavior.
+- Registers only for the two shapes that the analyzer reports, so no
+  out-of-scope rewrite exists.
+
+## Declined fixes
+
+Each rule below needs a batch boundary, a policy value, a type switch, or an
+exception-timing decision. E128069 appears here because `SortInLoopAnalyzer`
+owns it under Performance.
+
+- E128069: The deque or prepend replacement is a caller choice.
+- E128106: The correct bound is an application invariant.
+- E128153: The deque replacement is a caller choice.
+- E128180: The query shape and the batch boundary are application decisions.
+- E128185: The batch boundary is an application decision.
+- E128187: The degree of parallelism is a deployment policy value.
+- E128203: The batch endpoint is an API decision.
+- E128204: The batch command is an application decision.
+- E128206: The wait or exit condition is a caller choice.
+- E128207: The cached factory is a caller decision.
+- E128210: The hoisted cache placement is a caller decision.
+- E128211: The cancellation token source is a caller choice.
+- E128213: The cached factory is a caller decision.
+- E128214: The decompression policy is an application decision.
+- E128216: The channel capacity is a deployment policy value.
+- E128217: The `ref` or `readonly ref` choice changes the signature.
+- E128224: The replacement stream choice is a caller decision.
+- E128230: The pipeline change is an application decision.
+- E128247: The readonly struct conversion is a type decision.
+- E128249: The collection replacement is a caller choice.
+- E128253: Implementing equality changes the type contract.
+- E128271: The replacement path is a caller decision.
+
+## Conditional candidates
+
+A later session can promote one of these rules after its gate lands.
+
+- E128068: Needs a first-statement and receiver-unchanged proof.
+- E128208: Needs a side-effect-free key proof, no key writes in the true body,
+  and no out-variable fix-all.
+- E128215: Needs a decision record that accepts a lower-bound estimate.
+- E128226: Needs a single-`Add`-body and no-escape proof.
 
 Related: [Decision Records](summary.md) explains how to use this page.

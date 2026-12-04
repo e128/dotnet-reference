@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.12.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.12.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -180,7 +180,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128172 | `catch` swallows an assertion failure                                                 | No       |
 | E128173 | `[SuppressMessage]` or `[ExcludeFromCodeCoverage]` with no justification              | No       |
 | E128174 | Constructor past the `e128_max_ctor_dependencies` ceiling                             | No       |
-| E128175 | `SemaphoreSlim` wait with no `finally` release guarantee                              | No       |
+| E128175 | `SemaphoreSlim` wait with no `finally` release guarantee                              | Yes      |
 | E128176 | Event subscription that keeps the subscriber alive                                    | No       |
 | E128177 | Report a record member with a mutable collection type                                 | No       |
 | E128178 | Report two members that map to one JSON property name (default: Error)                | No       |
@@ -190,7 +190,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128183 | Task.WhenAny result is never awaited                                                  | No       |
 | E128186 | Await inside a finally block                                                          | No       |
 | E128188 | Exception filter reads the message text                                               | No       |
-| E128189 | GCHandle with no Free call                                                            | No       |
+| E128189 | GCHandle with no Free call                                                            | Yes      |
 | E128190 | FileStream created without asynchronous I/O                                           | No       |
 | E128192 | GetBuffer on a MemoryStream with a hidden buffer                                      | No       |
 | E128193 | Disposable field overwritten in a loop without a dispose                              | No       |
@@ -213,7 +213,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128258 | Service lookup throws a generic exception with no key                                  | No       |
 | E128260 | Retained memory is read after its owner is disposed                                   | No       |
 | E128269 | Declaration syntax read without a syntax tree check                                   | Yes      |
-| E128270 | Rented pooled buffer is never returned                                                | No       |
+| E128270 | Rented pooled buffer is never returned                                                | Yes      |
 
 ### Performance
 
@@ -265,7 +265,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128209 | `GetBytes(...).Length` inside a loop allocates a byte array for its length                                       | Yes      |
 | E128210 | `new Regex` inside a loop with a loop-invariant pattern                                                          | No       |
 | E128211 | `Task.Delay` in a loop has no cancellation token                                                                | No       |
-| E128212 | `ToCharArray` result used only for indexing or iteration                                                        | No       |
+| E128212 | `ToCharArray` result used only for indexing or iteration                                                        | Yes      |
 | E128213 | `Activator.CreateInstance` inside a loop                                                                        | No       |
 | E128214 | HTTP handler does not enable automatic decompression                                                            | No       |
 | E128215 | `StringBuilder` created without capacity for a known append count                                               | No       |
@@ -297,12 +297,12 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128144 | Use an authenticated cipher mode                                               | No       |
 | E128145 | Use a strong PBKDF2 configuration                                              | No       |
 | E128146 | Use TLS 1.2 or later                                                           | No       |
-| E128147 | RNGCryptoServiceProvider is deprecated                                         | No       |
+| E128147 | RNGCryptoServiceProvider is deprecated                                         | Yes      |
 | E128148 | Do not use a cipher excluded by policy                                         | No       |
 | E128149 | Use the full 16-byte AES-GCM tag                                               | No       |
-| E128150 | Do not use SHA-3, SHAKE or KMAC                                                | No       |
+| E128150 | Do not use SHA-3, SHAKE or KMAC                                                | Yes      |
 | E128151 | Use an HMAC key at least as long as the hash output                            | No       |
-| E128156 | HttpClient certificate validation accepts every certificate (default: Error)   | No       |
+| E128156 | HttpClient certificate validation accepts every certificate (default: Error)   | Yes      |
 | E128157 | Fixed-time comparison of a secret-derived value                                | Yes      |
 | E128164 | Hardcoded absolute URL in source                                               | No       |
 | E128165 | Hardcoded secret or connection string in source                                | No       |
@@ -1754,6 +1754,8 @@ var protocols = SslProtocols.Tls12;
 
 Flags `new RNGCryptoServiceProvider()` where the target framework marks the type `[Obsolete]`, as on .NET 6 and later. On .NET Framework and netstandard2.0 the type is supported and the rule stays silent.
 
+Code fix replaces the parameterless constructor with `RandomNumberGenerator.Create()`. It declines a construction that flows into a concretely typed declaration, because `Create()` returns the base type.
+
 ```csharp
 // Before (warns)
 using var rng = new RNGCryptoServiceProvider();
@@ -1792,6 +1794,8 @@ using var aes = new AesGcm(key, 16);
 
 Flags the `SHA3_*`, `Shake*`, `HMACSHA3_*` and `Kmac*` types, the `OaepSHA3_*` paddings, and a SHA-3 hash name stored in a variable. NIST SP 800-131A Rev. 2 accepts SHA-3. This rule is organizational policy, not a NIST statement. A read of `IsSupported` is not reported.
 
+Code fix maps `SHA3_*`, `HMACSHA3_*`, and `OaepSHA3_*` to the same-size SHA-2 member. `Shake*` and `Kmac*` have no same-length counterpart, so they get no fix.
+
 ```csharp
 // Before (warns)
 var hash = SHA3_256.HashData(data);
@@ -1815,6 +1819,8 @@ using var hmac = new HMACSHA256(new byte[32]);
 ### E128156: HttpClient certificate validation accepts every certificate
 
 Flags a certificate validation callback that accepts every certificate. The rule reads three callback targets: `HttpClientHandler.ServerCertificateCustomValidationCallback`, `SslClientAuthenticationOptions.RemoteCertificateValidationCallback` (for example `SocketsHttpHandler.SslOptions`), and the `userCertificateValidationCallback` argument of the `SslStream` constructor. The rule reads three accepting shapes: an expression whose constant value is `true` (including `x || true`), the framework `DangerousAcceptAnyServerCertificateValidator` member, and a function that returns such an expression. The function may be a lambda, an anonymous method, or a method, local, or field that resolves to one. A callback that reads the certificate chain or the policy errors is not reported. This rule is an error, so the build fails.
+
+Code fix removes the accepting callback assignment, or drops the `SslStream` callback argument. A setup that accepted a self-signed certificate fails on the next request, which is the purpose of the rule.
 
 ```csharp
 // Before (warns)
@@ -1981,7 +1987,9 @@ e128_max_ctor_dependencies = 5
 
 ### E128175: `SemaphoreSlim` wait with no `finally` release guarantee
 
-Flags a `SemaphoreSlim.Wait` or `WaitAsync` call that no later `try`/`finally` pairs with a `Release` call on the same semaphore. An exception between the wait and the release leaves the permit held. The rule reads the plain overloads only. A timeout overload supports the try-acquire shape, where no permit is held on the false path, so the rule skips it. The rule stays silent when an enclosing `try` already releases. No code fix.
+Flags a `SemaphoreSlim.Wait` or `WaitAsync` call that no later `try`/`finally` pairs with a `Release` call on the same semaphore. An exception between the wait and the release leaves the permit held. The rule reads the plain overloads only. A timeout overload supports the try-acquire shape, where no permit is held on the false path, so the rule skips it. The rule stays silent when an enclosing `try` already releases.
+
+Code fix wraps the statements after the wait in a `try` block and adds `Release` in `finally`. It declines a `goto` that crosses the wrapped region.
 
 ```csharp
 // Before (warns)
@@ -2207,7 +2215,9 @@ catch (HttpRequestException ex) when (ex.InnerException is TimeoutException)
 
 ### E128189: `GCHandle` with no `Free` call
 
-Flags a local that stores a `GCHandle.Alloc` result in the same body and never calls `Free` on it. The handle pins the target object, so a missing `Free` keeps the object reachable and pinned. The rule also reads a later assignment to the same local. A local passed to a method, returned, or stored in a field, a property, another local, or a collection is not reported, because it may leave the method. An allocation assigned directly to a field or an element, and a discarded allocation, are not reported. A bare `Alloc(x)` call that binds through `using static` is read as well. The rule stops when `GCHandle` is absent from the compilation or resolves to a user type. No code fix.
+Flags a local that stores a `GCHandle.Alloc` result in the same body and never calls `Free` on it. The handle pins the target object, so a missing `Free` keeps the object reachable and pinned. The rule also reads a later assignment to the same local. A local passed to a method, returned, or stored in a field, a property, another local, or a collection is not reported, because it may leave the method. An allocation assigned directly to a field or an element, and a discarded allocation, are not reported. A bare `Alloc(x)` call that binds through `using static` is read as well. The rule stops when `GCHandle` is absent from the compilation or resolves to a user type.
+
+Code fix wraps the statements after `Alloc` in a `try` block and adds `Free` in `finally`. It declines a `goto` that crosses the wrapped region.
 
 ```csharp
 // Before (warns)
@@ -3079,7 +3089,7 @@ foreach (char c in value.ToCharArray())
 
 An array assigned to a local or passed to a method stays silent.
 
-No code fix. The span or direct-index shape is a caller choice.
+Code fix drops the call when it is a `foreach` source or an element access receiver.
 
 ### E128213: `Activator.CreateInstance` inside a loop
 
@@ -3988,7 +3998,9 @@ Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSynt
 
 ### E128270 &mdash; Rented pooled buffer is never returned
 
-Flags a local variable assigned from `ArrayPool<T>.Rent(...)` when the containing member, local function, or lambda holds no pool `Return` call and no `return` of that variable. The rule reads a declared local only. An inline rent expression, a field assignment, and a custom pool type stay silent. A helper that returns the buffer stays silent only when the same scope also calls `Return`. No code fix, because the return placement belongs to the caller.
+Flags a local variable assigned from `ArrayPool<T>.Rent(...)` when the containing member, local function, or lambda holds no pool `Return` call and no `return` of that variable. The rule reads a declared local only. An inline rent expression, a field assignment, and a custom pool type stay silent. A helper that returns the buffer stays silent only when the same scope also calls `Return`.
+
+Code fix wraps the statements after `Rent` in a `try` block and zeroes and returns the buffer in `finally`. It emits `CryptographicOperations.ZeroMemory` only when the consumer compilation carries that type. It declines a `goto` that crosses the wrapped region.
 
 ```csharp
 // Warns: the buffer stays checked out

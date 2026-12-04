@@ -1,5 +1,5 @@
 # Reliability Rule Details: Concurrency
-*Updated: 2026-11-21T21:17:18Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 Behavior notes for the reliability rules that cover async and concurrent code.
 The complete rule table, the severity, and the code-fix status live in
@@ -29,8 +29,8 @@ Known gap: a `continue` in a loop body skips a later release, and the rule does
 not report it. Reporting the shape would also report a `break` that exits only a
 nested loop.
 
-No code fix. The repair moves the wait out of a `try` and wraps the rest of the
-block, and the statement range depends on intent.
+Code fix wraps the statements after the wait in a `try` block and adds
+`Release` in `finally`. It declines a `goto` that crosses the wrapped region.
 
 ### E128182: `IAsyncEnumerable` value enumerated twice
 

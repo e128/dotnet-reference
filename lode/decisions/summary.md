@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-11-20T17:16:51Z*
+*Updated: 2026-12-04T04:16:35Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -19,7 +19,8 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 - [code-fixers-reliability.md](code-fixers-reliability.md): Reliability code fix providers.
 - [code-fixers-performance.md](code-fixers-performance.md): Performance code fix providers.
 - [code-fixers-style.md](code-fixers-style.md): Style code fix providers.
-- [code-fixers-other.md](code-fixers-other.md): Testing, security, unsafe, and file-system fixes.
+- [code-fixers-security.md](code-fixers-security.md): Security code fix providers and declined security fixes.
+- [code-fixers-other.md](code-fixers-other.md): Testing, unsafe, and file-system fixes.
 - [code-fixers-helpers.md](code-fixers-helpers.md): Shared fixer syntax helpers.
 - [reference.md](reference.md): Reference CLI, core, and web app decisions.
 
