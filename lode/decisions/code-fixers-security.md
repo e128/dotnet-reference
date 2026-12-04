@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Security
-*Updated: 2026-12-04T18:45:00Z*
+*Updated: 2026-12-04T19:27:28Z*
 
 Rationale removed from source comments. Each section names the type or rule that
 carried it. Read this page before you change or delete the matching check.
@@ -99,6 +99,9 @@ carried it. Read this page before you change or delete the matching check.
 - Declines the CopyTo shape, because a single call has no per-write statement
   to follow. A write count that is not an identifier or a literal declines the
   whole fix, because the total needs the exact written count for every write.
+- Declines a write statement whose parent is not a block or a switch section.
+  A write in a braceless `if`, `for`, or `while` body has no statement list to
+  receive the two inserted statements.
 - Offers no fix-all. The insertions sit inside a loop body, and a batch merge
   needs a dominance guard the provider cannot prove.
 
@@ -114,6 +117,9 @@ carried it. Read this page before you change or delete the matching check.
 - Declines a concretely typed declarator, a pass-through to a concretely
   typed parameter, and a field or property target. The factory returns the
   base type, so the rewrite would stop compiling at those targets.
+- Declines a creation that carries an object initializer. The factory call is
+  an invocation, so it cannot carry the initializer, and dropping the
+  initializer would discard the caller's settings.
 
 ## Declined fixes
 

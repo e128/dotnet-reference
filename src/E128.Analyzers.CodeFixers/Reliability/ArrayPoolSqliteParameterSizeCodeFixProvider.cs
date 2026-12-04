@@ -29,17 +29,24 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixProvider : E128CodeFixPro
         var node = root.FindNode(diagnostic.Location.SourceSpan);
 
         if (node is InvocationExpressionSyntax addWithValue
-            && TryGetRequestedLength(node, GetAddWithValueArgument(addWithValue)) is not null)
+            && TryGetRequestedLength(node, GetAddWithValueArgument(addWithValue)) is not null
+            && HasStatementBlock(addWithValue))
         {
             CodeFixRegistration.Register(context, diagnostic, "Add SqliteParameter.Size assignment", nameof(ArrayPoolSqliteParameterSizeCodeFixProvider) + ".AddWithValue", ct => FixAddWithValueAsync(context.Document, node, ct));
         }
         else if (node is AssignmentExpressionSyntax valueAssignment
-                 && TryGetRequestedLength(node, valueAssignment.Right) is not null)
+                 && TryGetRequestedLength(node, valueAssignment.Right) is not null
+                 && HasStatementBlock(valueAssignment))
         {
             CodeFixRegistration.Register(context, diagnostic, "Add SqliteParameter.Size assignment", nameof(ArrayPoolSqliteParameterSizeCodeFixProvider) + ".Value", ct => FixValueAssignmentAsync(context.Document, node, ct));
         }
 
         return Task.CompletedTask;
+    }
+
+    private static bool HasStatementBlock(SyntaxNode node)
+    {
+        return node.FirstAncestorOrSelf<ExpressionStatementSyntax>() is { Parent: BlockSyntax };
     }
 
     private static async Task<Document> FixAddWithValueAsync(

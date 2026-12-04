@@ -70,6 +70,7 @@ public sealed class CryptoFactoryCodeFixProvider : E128CodeFixProviderBase
     {
         if (CryptoFactorySuggestion.ForCreation(createdType.Name, operation) is not { } rewrite
             || !rewrite.IsRepairable
+            || creation.Initializer is not null
             || PassesThroughConcreteParameter(operation, createdType)
             || TargetsConcreteDeclarator(creation, createdType, semanticModel, cancellationToken)
             || TargetsFieldOrProperty(creation, semanticModel, cancellationToken))

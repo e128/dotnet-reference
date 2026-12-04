@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.12.3" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.12.4" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -194,7 +194,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128190 | FileStream created without asynchronous I/O                                           | Yes      |
 | E128192 | GetBuffer on a MemoryStream with a hidden buffer                                      | No       |
 | E128193 | Disposable field overwritten in a loop without a dispose                              | No       |
-| E128194 | Lazy<T> field without thread safety                                                   | No       |
+| E128194 | Lazy<T> field without thread safety                                                   | Yes      |
 | E128195 | Configuration key absent from the appsettings files                                   | No       |
 | E128196 | JsonSerializerOptions mutated after first use                                         | No       |
 | E128197 | Fixed day count used as a calendar month (default: Info)                              | No       |
@@ -1696,7 +1696,7 @@ The rule needs C# 11 or later. The fix emits the bare literal when the target is
 
 Flags a direct `new` of a type whose name ends in `Managed` or `Cng`. A concrete type fixes one implementation. The abstract factory lets the platform select its cryptographic module. A `Cng` constructor that takes a `CngKey` or a `CngProvider` is not reported, because the factory cannot open a persisted key. When no factory overload matches the constructor arguments, the message names the abstract base factory instead of an overload. `Rijndael` and `RijndaelManaged` are reported because AES does not allow their block sizes. Types that E128071 already blocks are skipped.
 
-The code fix replaces the creation with the abstract factory call and keeps an int key-size or `ECCurve` argument. It declines a construction that flows into a concretely typed declaration, a field or property target, and an argument pass-through to a concrete-typed parameter. The rule reports only the shapes the fix can repair.
+The code fix replaces the creation with the abstract factory call and keeps an int key-size or `ECCurve` argument. It declines a construction that flows into a concretely typed declaration, a field or property target, an argument pass-through to a concrete-typed parameter, and a creation that carries an object initializer. The rule still reports those declined shapes.
 
 ```csharp
 // Before (warns)
@@ -1963,7 +1963,7 @@ public void ParsesEmptyInput() => Assert.Empty(Parser.Parse(string.Empty));
 
 Flags a `catch` clause when its `try` block calls `Xunit.Assert` and the clause catches `Exception`, `XunitException`, or nothing in particular, and holds no `throw`. A failed assertion throws, so the catch turns a failing test into a passing one. A narrow exception type, such as `InvalidOperationException`, is not reported. A catch with a `when` filter is not reported. A catch that calls `Assert.Fail` is not reported. A `throw` inside a lambda or a local function does not count as a rethrow.
 
-The code fix unwraps the try/catch and keeps the try statements, so the assertion failure surfaces. It applies only when the catch body is empty apart from whitespace. A catch with a body keeps the manual decision between rethrow, log, and narrowing. Fix All unwraps every reported clause.
+The code fix unwraps the try/catch and keeps the try statements, so the assertion failure surfaces. It applies only when the catch body is empty apart from whitespace. A catch with a body keeps the manual decision between rethrow, log, and narrowing. It declines a try whose only catch sits in a braceless body, because removing that handler would leave a try with no catch and no finally. Fix All unwraps every reported clause.
 
 ```csharp
 // Before (warns)
@@ -2323,7 +2323,9 @@ foreach (var item in items)
 
 ### E128194: `Lazy<T>` field without thread safety
 
-Flags a `Lazy<T>` field whose initializer passes `LazyThreadSafetyMode.None`. Two threads can then build the value twice, and each caller gets a different instance. The `Lazy<T>(factory, false)` overload means the same thing and is reported too. An omitted mode, `ExecutionAndPublication`, `PublicationOnly`, and a non-constant mode are skipped, because the default is thread safe. The rule reads a field declarator only, so a local, a parameter, and a property initializer are skipped. A user type named `Lazy<T>` is skipped. No code fix.
+Flags a `Lazy<T>` field whose initializer passes `LazyThreadSafetyMode.None`. Two threads can then build the value twice, and each caller gets a different instance. The `Lazy<T>(factory, false)` overload means the same thing and is reported too. An omitted mode, `ExecutionAndPublication`, `PublicationOnly`, and a non-constant mode are skipped, because the default is thread safe. The rule reads a field declarator only, so a local, a parameter, and a property initializer are skipped. A user type named `Lazy<T>` is skipped.
+
+The code fix removes the `LazyThreadSafetyMode.None` argument, or the `isThreadSafe: false` argument, so the constructor uses its thread-safe default. It binds the argument by constructor parameter, so a positional and a named form both match.
 
 ```csharp
 // Before (warns)
@@ -4011,7 +4013,7 @@ The code fix replaces a constant weakening with `X509VerificationFlags.NoFlag` a
 
 Flags a read loop over `GZipStream`, `DeflateStream`, `BrotliStream`, or `ZLibStream` that writes into a `MemoryStream` with no comparison against a length, a positive literal, or a named cap. A direct `decompressionStream.CopyTo(memoryStream)` call also reports, because it has no bound. A `ThrowIfGreaterThan` call counts as a bound when its first argument is a running total that the loop increments. A loop that checks `memory.Length` or a `max`/`limit`/`cap`/`bound` value stays silent. The rule reads a `MemoryStream` destination only; a `ZipArchiveEntry` stream and a file destination stay silent.
 
-The code fix introduces a running total before the loop, adds the chunk count after each write, and throws with `ArgumentOutOfRangeException.ThrowIfGreaterThan` past the cap. The cap comes from the `e128_decompression_max_output_bytes` option, which defaults to 1,073,741,824. It offers no fix for the `CopyTo` shape and a write count that is not an identifier or a literal. It offers no fix-all.
+The code fix introduces a running total before the loop, adds the chunk count after each write, and throws with `ArgumentOutOfRangeException.ThrowIfGreaterThan` past the cap. The cap comes from the `e128_decompression_max_output_bytes` option, which defaults to 1,073,741,824. It offers no fix for the `CopyTo` shape, a write count that is not an identifier or a literal, and a write statement that is not in a statement list, such as the body of a braceless `if`. It offers no fix-all.
 
 ### E128268 &mdash; Symmetric key set from a text encoding
 

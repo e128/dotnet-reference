@@ -35,12 +35,28 @@ public sealed class LinearLookupInLoopCodeFixProvider : E128CodeFixProviderBase
             return Task.CompletedTask;
         }
 
+        if (memberAccess.Expression is not IdentifierNameSyntax receiver
+            || FindEnclosingLoop(invocation) is not { } loopOrLinqNode)
+        {
+            return Task.CompletedTask;
+        }
+
+        var loopStatement = loopOrLinqNode is InvocationExpressionSyntax linqInvocation
+            ? FindContainingStatement(linqInvocation)
+            : loopOrLinqNode as StatementSyntax;
+
+        if (loopStatement is null || !FixSyntax.IsInStatementList(loopStatement))
+        {
+            return Task.CompletedTask;
+        }
+
+        var receiverName = receiver.Identifier.ValueText;
         CodeFixRegistration.Register(
             context,
             diagnostic,
             "Convert to HashSet<T> for O(1) lookup",
             nameof(LinearLookupInLoopCodeFixProvider),
-            ct => ApplyToHashSetFixAsync(context.Document, invocation, memberAccess, ct));
+            ct => ApplyToHashSetFixAsync(context.Document, invocation, memberAccess, receiverName, loopStatement, ct));
 
         return Task.CompletedTask;
     }
@@ -49,31 +65,10 @@ public sealed class LinearLookupInLoopCodeFixProvider : E128CodeFixProviderBase
         Document document,
         InvocationExpressionSyntax invocation,
         MemberAccessExpressionSyntax memberAccess,
+        string receiverName,
+        StatementSyntax loopStatement,
         CancellationToken cancellationToken)
     {
-        var receiverName = memberAccess.Expression is IdentifierNameSyntax id
-            ? id.Identifier.ValueText
-            : null;
-
-        if (receiverName is null)
-        {
-            return document;
-        }
-
-        var loopOrLinqNode = FindEnclosingLoop(invocation);
-        if (loopOrLinqNode is null)
-        {
-            return document;
-        }
-
-        var loopStatement = loopOrLinqNode is InvocationExpressionSyntax
-            ? FindContainingStatement(loopOrLinqNode)
-            : loopOrLinqNode;
-        if (loopStatement is null)
-        {
-            return document;
-        }
-
         var setVarName = receiverName + "Set";
         var setDeclaration = BuildToHashSetDeclaration(receiverName, setVarName, loopStatement);
 

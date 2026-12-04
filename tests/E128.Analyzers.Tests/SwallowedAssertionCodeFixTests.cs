@@ -9,18 +9,18 @@ public sealed class SwallowedAssertionCodeFixTests
 {
     private static readonly ReferenceAssemblies Net100WithXunit = ReferenceAssemblies.Net.Net100
         .AddPackages([
-            new PackageIdentity("xunit.v3.core", "3.2.2"),
-            new PackageIdentity("xunit.v3.assert", "3.2.2")
-        ]);
+                         new PackageIdentity("xunit.v3.core", "3.2.2"),
+                         new PackageIdentity("xunit.v3.assert", "3.2.2")
+                     ]);
 
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, fixedCode, references: Net100WithXunit);
+        return CodeFixTestRunner.RunAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, fixedCode, Net100WithXunit);
     }
 
     private static Task VerifyNoFixAsync(string source)
     {
-        return CodeFixTestRunner.NoFixAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, references: Net100WithXunit);
+        return CodeFixTestRunner.NoFixAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, Net100WithXunit);
     }
 
     [Fact]
@@ -182,6 +182,33 @@ public sealed class SwallowedAssertionCodeFixTests
                 {
                     Assert.True(true);
                     Assert.Equal(1, 2);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheOnlyCatchWrapsABracelessMultiStatementTry()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A(bool ready)
+                {
+                    while (ready)
+                        try
+                        {
+                            Assert.True(true);
+                            _ = ready;
+                        }
+                        {|E128172:catch|} (Exception)
+                        {
+                        }
                 }
             }
             """);

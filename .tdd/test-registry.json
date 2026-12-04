@@ -1076,7 +1076,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ArrayPoolSqliteParameterSizeCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1766,7 +1766,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1784,7 +1784,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LinearLookupInLoopE128CodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4602,6 +4602,12 @@
       "verified_baseline": false,
       "registered_at": "2026-12-04T13:50:48Z",
       "registered_commit": "5c1b7d072d1794eba69eb4d432b58e60875cd740"
+    },
+    "tests/E128.Analyzers.Tests/LazyFieldThreadSafetyCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-04T19:34:12Z",
+      "registered_commit": "aa0d758bd5101e20e08a2b88c5368edd6d68d987"
     }
   },
   "tests": {
