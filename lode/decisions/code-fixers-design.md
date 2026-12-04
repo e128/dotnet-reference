@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-04T04:16:54Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -77,5 +77,32 @@ Read this page before you change or delete the matching check.
 ## UnusedInterfaceParamCodeFixProvider
 - Applies renames in sequence through SequentialRenameFixAllProvider. A batch fixer loses one of two edits in the same document when a rename touches the whole solution.
 - Skips an underscore-prefixed name in the single-fix path. The fix-all path skips that name too. As a result, a single fix must not offer a rename to the same text.
+
+## Declined fixes
+
+Each rule below needs a human decision. A mechanical rewrite would change a
+public contract, invent caller text, or pick an application value.
+
+- E128045: The replacement depends on the logging stack and its dependency.
+- E128046: Flattening the hierarchy changes the public type graph.
+- E128167: The work-item reference is caller text that the fix cannot invent.
+- E128169: The obsolete message states the migration path, which the maintainer owns.
+- E128172: Rethrow, log, or narrow is a policy choice for the catch.
+- E128173: The justification text is caller data that the fix cannot supply.
+- E128174: Splitting the constructor changes the public signature.
+- E128218: Splitting the state into a type changes the public surface.
+- E128232: The replacement type comes from the caller, so the fix cannot infer it.
+- E128236: The signal is the test's own event or task, which the fix cannot invent.
+- E128237: Skip, delete, or repair the test is a maintainer decision.
+- E128257: Changing the property accessibility alters the public contract.
+- E128259: The rename needs a name that only the maintainer can approve.
+- E128262: The remedy moves the HTTP concern to the caller, which changes the design.
+
+## Conditional candidates
+
+A later session can promote this rule after its gate lands.
+
+- E128179: Needs an existing-validation-attributes check in the analyzer. The
+  validation attributes also depend on the domain rules.
 
 Related: [Decision Records](summary.md) explains how to use this page.

@@ -1,9 +1,9 @@
 # FIPS Cryptography Rules
-*Updated: 2026-12-03T14:48:14Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 The Security analyzer set enforces organization cryptography policy. All rules
-report an error, so a policy break fails the build by default. E128071 and
-E128075 are the only rules with a code fix. The rule text lives
+report an error, so a policy break fails the build by default. E128071,
+E128075, E128147, and E128150 are the rules with a code fix. The rule text lives
 in `src/E128.Analyzers/README.md`. This file records the policy values and the
 invariants that the rule set shares.
 

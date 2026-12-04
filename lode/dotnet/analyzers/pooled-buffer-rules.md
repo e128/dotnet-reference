@@ -1,8 +1,8 @@
 # Pooled Buffer and stackalloc Rules
-*Updated: 2026-12-02T14:14:16Z*
+*Updated: 2026-12-04T04:16:30Z*
 
-Reliability analyzers guard buffer memory. All report at Warning. E128109 and
-E128110 ship a code fix. E128111 and E128270 ship no code fix.
+Reliability analyzers guard buffer memory. All report at Warning. E128109,
+E128110, and E128270 ship a code fix. E128111 ships no code fix.
 See also [code-fix-patterns.md](code-fix-patterns.md) and the E128070 section in
 [analyzers.md](../analyzers.md).
 
@@ -76,5 +76,7 @@ Silent cases:
 Limit: the rule matches the buffer symbol by equality. A `Return` through an alias
 such as `var copy = buffer; Return(copy);` does not clear the report.
 
-No code fix. The return placement, and whether ownership moves to a caller, is a
-caller decision.
+Code fix wraps the statements after `Rent` in a `try` block and zeroes and
+returns the buffer in `finally`. It emits the zeroing call only when the
+consumer compilation carries `CryptographicOperations`. It declines a `goto`
+that crosses the wrapped region.

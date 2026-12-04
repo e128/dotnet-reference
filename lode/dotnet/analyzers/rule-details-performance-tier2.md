@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-11-21T21:17:18Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -24,7 +24,8 @@ the receiver of an element access. The copy serves no purpose.
 
 An array assigned to a local or passed to a method stays silent.
 
-No code fix. The span or direct-index shape is a caller choice.
+Code fix drops the call when it is a `foreach` source or an element access
+receiver.
 
 ### E128213: `Activator.CreateInstance` inside a loop
 

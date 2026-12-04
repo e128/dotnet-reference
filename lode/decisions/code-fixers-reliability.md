@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Reliability
-*Updated: 2026-12-01T02:28:04Z*
+*Updated: 2026-12-04T04:06:09Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -91,5 +91,82 @@ Read this page before you change or delete the matching check.
 ## UntimedProcessExitCodeFixProvider
 - Fixes only the no-argument WaitForExit call. That form returns void and is always an ExpressionStatement. As a result, the result has one use.
 - Fixes only WaitForExitAsync with no argument or CancellationToken.None. Neither carries a caller token, and replacing a parameter-sourced token would be a behavior regression.
+
+## PooledBufferReturnCodeFixProvider
+
+- Wraps every statement after the `Rent` through the end of the block in a
+  `try`, and zeroes and returns the buffer in `finally`.
+- Gates the `CryptographicOperations.ZeroMemory` call on the consumer
+  compilation. The type is absent before netstandard2.1.
+- Declines a `goto` that crosses the wrapped region. The jump would skip the
+  `finally` or land inside the `try`.
+
+## SemaphoreReleaseCodeFixProvider
+
+- Wraps the statements after the `Wait` or `WaitAsync` call in a `try`, and
+  releases the semaphore in `finally`.
+- Reads the plain overloads only. A timeout overload holds no permit on the
+  false path.
+- Declines a `goto` that crosses the wrapped region.
+
+## GcHandleFreeCodeFixProvider
+
+- Wraps the statements after `GCHandle.Alloc` in a `try`, and frees the handle
+  in `finally`.
+- Declines a `goto` that crosses the wrapped region.
+
+## Declined fixes
+
+Each rule below needs a failure branch, a lifetime proof, a control-flow
+restructure, or a concurrency contract. E128069 is recorded on the performance
+page, because `SortInLoopAnalyzer` owns it under Performance.
+
+- E128078: The replacement selector depends on the page structure.
+- E128079: The detector markup is application policy.
+- E128089: The fallback behavior on invalid input belongs to the caller.
+- E128090: The replacement public API depends on the test intent.
+- E128103: The registration target is a composition decision.
+- E128111: The remedy moves the use before `Return`, which changes control flow.
+- E128154: The service lifetime change is a composition decision.
+- E128170: The response to a short split result is a caller choice.
+- E128176: The unsubscribe needs the exact handler and the dispose method.
+- E128177: The immutable replacement type is an API decision.
+- E128178: The resolved JSON property name is a serialization contract decision.
+- E128181: The timeout value is deployment policy.
+- E128182: The buffering strategy is a caller choice.
+- E128183: Whether to await or otherwise observe the task changes control flow.
+- E128186: Moving the await restructures control flow.
+- E128188: The exception filter condition is application policy.
+- E128192: The remedy copies the buffer, which changes the return contract.
+- E128194: The `Lazy<T>` thread-safety mode is a caller choice.
+- E128195: The value and the file are deployment data.
+- E128196: The freeze point and the option values are caller choices.
+- E128197: The calendar arithmetic depends on the intended date rules.
+- E128198: The corrected bound depends on the intended length rule.
+- E128199: Converting the recursion to iteration changes control flow.
+- E128201: Which conditional directives to remove is a caller decision.
+- E128221: The rewrite introduces a pattern match, which restructures the switch.
+- E128223: The replacement depends on the `Process.RunAndCaptureText` contract.
+- E128234: The stream partitioning scheme is a caller choice.
+- E128239: The remedy uses the returned count, which changes the read loop.
+- E128240: The async restructure changes the signature and the caller contract.
+- E128243: The remedy copies or reorders, which changes behavior.
+- E128244: Moving the zero guard changes control flow.
+- E128245: The guard or throw choice is a caller decision.
+- E128246: The corrected flags value is a domain decision.
+- E128248: The integer loop bound is a caller choice.
+- E128250: Removing the assignment may drop a side effect.
+- E128251: The exit condition is application logic.
+- E128258: The exception type and the key are caller choices.
+- E128260: The lifetime proof needs the caller's ownership model.
+- E128264: The pattern rewrite depends on the intended language.
+
+## Conditional candidates
+
+A later session can promote one of these rules after its gate lands.
+
+- E128162: Needs a same-block straight-line proof in the analyzer.
+- E128190: Needs an async-consumption signal in the analyzer.
+- E128193: Needs an alias-escape proof in the analyzer.
 
 Related: [Decision Records](summary.md) explains how to use this page.

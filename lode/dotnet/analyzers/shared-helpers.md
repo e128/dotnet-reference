@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-04T04:16:30Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -90,6 +90,8 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `FixSyntax.PromoteContainingMethod` | Adds `async` to the method that holds an await and promotes its return type to `Task` or `Task<T>`. |
 | `FixSyntax.ReplaceLoopAsync` | Replaces the loop and adds the namespace that the replacement needs. |
 | `FixSyntax.WrapInTryCatchAsync` | Wraps a statement in a try block with one typed catch clause and a catch body. |
+| `TryFinallyWrapHelper.TryGetWrapRegion` | Returns the enclosing block and the acquisition index, or false when the block is absent or a `goto` crosses the region. |
+| `TryFinallyWrapHelper.WrapAfterAsync` | Moves every statement after the acquisition into a try block and adds the supplied cleanup statements to a finally clause. |
 | `PragmaDirectives.Build` | Builds a pragma warning directive line for a keyword and an error-code list. |
 | `FixSyntax.LastIndentation` | Returns the last whitespace trivia anywhere in the list, or an empty string. |
 | `FixSyntax.TrailingWhitespace` | Returns the last trivia when it is whitespace, or an empty list. |
