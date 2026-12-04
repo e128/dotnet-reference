@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-04T14:51:09Z*
+*Updated: 2026-12-04T19:00:00Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -25,8 +25,9 @@ name text:
   must precede and dominate the read. A read inside the `then` branch needs a
   condition that is false when `ContentLength` is `null`. A read outside it
   needs a condition that is true when `null` and a `then` branch that throws
-  or exits, so a chunked response fails closed. A plain `>` guard is false
-  when `null`, so it never bounds the read.
+  or exits, so a chunked response fails closed. The branch must exit on every
+  path, so a conditional return inside it does not bound the read. A plain `>`
+  guard is false when `null`, so it never bounds the read.
 - A local whose initializer is a `ContentLength` access on the same chain
   counts as the bound variable.
 
@@ -45,7 +46,9 @@ their source size is unknown at the read site.
 local cap to detect, and every file read would report. The fix inserts the
 `LoadIntoBufferAsync` bound before the read statement. The cap comes from the
 `e128_http_body_max_bytes` option. A read outside an awaited context, an
-underivable receiver chain, and a read that already has a bound get no fix.
+underivable receiver chain, a read that already has a bound, and a read whose
+innermost statement is not in a statement list get no fix. A braceless `if`
+body is the last shape, because the insert needs a list position.
 
 `tests/.globalconfig` and `benchmarks/.globalconfig` set E128227 to `none`. A
 test reads a fixed response from its own app, and a benchmark must not add a
@@ -144,8 +147,9 @@ A `foreach` loop and a `ZipArchive` entry stream typed as `Stream` stay silent.
 The bound test reads names, so a comparison against `buffer.Length` counts as a
 bound. The fix introduces a running total before the loop, adds the chunk count
 after each write, and throws past the cap. The cap comes from the
-`e128_decompression_max_output_bytes` option. The `CopyTo` shape and a write
-count that is not an identifier or literal get no fix.
+`e128_decompression_max_output_bytes` option. The `CopyTo` shape gets no fix.
+A write count that is not an identifier or literal declines the whole fix,
+because a partial bound leaves another write unbounded.
 
 ### E128268: Symmetric Key From a Text Encoding
 

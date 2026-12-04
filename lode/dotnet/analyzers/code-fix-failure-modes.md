@@ -1,0 +1,103 @@
+# Code Fix Failure Modes
+*Updated: 2026-12-04T18:45:00Z*
+
+Each failure mode below came from a real fixer defect in this repository.
+Read this page before you write or change a code fix provider. Every rule
+carries a test obligation.
+
+## All-or-Nothing Declines
+
+A fix that guards a collection must decline the whole diagnostic when one
+member fails a guard. Returning the members collected so far applies a partial
+fix. The partial fix compiles, so a compile check does not catch it.
+
+The decompression bound fixer collects MemoryStream writes and returns the
+writes collected so far when one count is not a nameable expression. The fix
+bounded one write and left another unbounded.
+
+Rule: a decline inside a collection loop returns no action for the whole
+diagnostic, never a prefix of the collection.
+
+Test: pair a usable member with an unusable member and assert no fix.
+
+## Statement List Positions
+
+`InsertNodesBefore`, `InsertNodesAfter`, `ReplaceNode`, and `RemoveNode` on a
+statement need a parent that holds a statement list. `BlockSyntax` and
+`SwitchSectionSyntax` are lists. A braceless `if`, `for`, `while`, `using`, or
+lock body is not a list, and the insert throws.
+
+The HTTP body bound fixer inserted a statement before the innermost statement.
+A read in a braceless `if` body made the insert target a non-list parent.
+`RemoveNode` on the same shape throws `ArgumentNullException`. The weak TLS,
+chain verification, and certificate bypass fixers each removed a statement
+without a list check.
+
+Rule: test the target with `FixSyntax.IsInStatementList`, or insert into the
+enclosing list, or add braces as part of the fix.
+
+Test: one braceless body shape asserts no fix, or asserts the braced rewrite.
+
+## Instance and Static State
+
+Generated code must match the member that receives it. A statement that reads
+an instance field does not compile in a static method. A statement that reads a
+static field is legal in an instance method, so the reverse case is silent but
+still wrong when the instance and static values differ.
+
+The event unsubscribe fixer appended `_publisher.Event -= Handler;` to every
+method named `Dispose`, including a static overload.
+
+Rule: filter candidate members by static-ness and by the receiver that the
+generated statement reads.
+
+Test: a type with both an instance overload and a static overload.
+
+## Helper Direction
+
+An unwrap helper states its direction. Parentheses wrap an expression, so an
+unwrap reads `ParenthesizedExpressionSyntax.Expression`. A walk that reads
+`.Parent` leaves the expression and climbs the tree.
+
+The sort hoist fixer unwrapped by reading `.Parent`, so the helper never
+returned the inner expression.
+
+Rule: name the direction and keep it. A helper that climbs the tree says
+`WalkToParent`, not `Unwrap`.
+
+Test: call the helper with a doubly parenthesized expression, or cover the
+fixer branch that calls it.
+
+## Report and Repair Parity
+
+An analyzer remark and a fixer remark must agree on the reported set. Either
+the analyzer reports only the shapes the fix repairs, or both remarks state
+which shapes stay unrepairable. Drift between the two is a documentation
+defect that later hides a real one.
+
+Rule: after a fixer change, read the analyzer remarks, the fixer remarks, and
+the decision page. Change all three in one edit.
+
+Test: one test per accepted shape and one per declined shape.
+
+## Pre-Registration Checklist
+
+Before you register a fix action, answer these questions:
+
+- Does every accept branch have a fix test, and every decline branch a no-fix
+  test?
+- Does a mixed collection shape assert no fix?
+- Does every insertion target sit in a statement list?
+- Does the generated statement match the instance or static context of every
+  method that receives it?
+- Does every helper navigate in the direction its name states?
+- Do the analyzer remarks, the fixer remarks, and the decision page name the
+  same accepted and declined set?
+- Does `scripts/check.sh` pass after the final edit?
+
+## Related
+
+- [code-fix-patterns.md](code-fix-patterns.md): edit patterns and fix-all rules
+- [code-fix-output.md](code-fix-output.md): emitted text rules
+- [code-fix-techniques.md](code-fix-techniques.md): DocumentEditor and speculative bind
+- [../../decisions/summary.md](../../decisions/summary.md): where the per-fixer rationale lives

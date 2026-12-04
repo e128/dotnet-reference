@@ -1,9 +1,11 @@
 # Code Fix Patterns
-*Updated: 2026-11-17T16:37:46Z*
+*Updated: 2026-12-04T18:20:00Z*
 
 Implementation patterns and gotchas for Roslyn code fix providers in E128.Analyzers.
 The emitted text rules live in [code-fix-output.md](code-fix-output.md). The
 advanced edit APIs live in [code-fix-techniques.md](code-fix-techniques.md).
+The defect classes found in practice live in
+[code-fix-failure-modes.md](code-fix-failure-modes.md).
 
 ## Decide Before You Write the Fix
 

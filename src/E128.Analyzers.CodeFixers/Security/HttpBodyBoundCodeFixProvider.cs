@@ -90,20 +90,17 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
     /// <summary>
     ///     Returns the innermost statement that encloses the read. A field initializer, an
     ///     accessor expression, and an expression-bodied function boundary register nothing,
-    ///     because the statement that encloses the read cannot host the insert.
+    ///     because the statement that encloses the read cannot host the insert. A statement that
+    ///     is the whole body of a braceless construction, such as an if body, registers nothing,
+    ///     because the insert needs a statement list around the statement.
     /// </summary>
     private static StatementSyntax? EnclosingStatement(SyntaxNode node)
     {
         for (var current = node.Parent; current is not null; current = current.Parent)
         {
-            if (current is BlockSyntax)
-            {
-                return null;
-            }
-
             if (current is StatementSyntax statement)
             {
-                return statement;
+                return statement.Parent is BlockSyntax or SwitchSectionSyntax ? statement : null;
             }
 
             if (current is MemberDeclarationSyntax or AnonymousFunctionExpressionSyntax

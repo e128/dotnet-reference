@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Security
-*Updated: 2026-12-04T13:17:53Z*
+*Updated: 2026-12-04T18:45:00Z*
 
 Rationale removed from source comments. Each section names the type or rule that
 carried it. Read this page before you change or delete the matching check.
@@ -11,6 +11,8 @@ carried it. Read this page before you change or delete the matching check.
   code.
 - Accepts the fix only for the constant-true shapes that the analyzer isolates.
   A resolved local or method may change between the analysis and the fix.
+- Declines an assignment that is the whole body of a braceless `if`. The
+  statement is not in a statement list, and `RemoveNode` throws on it.
 - Makes a setup that accepted a self-signed certificate fail on the next
   request. That failure is the purpose of the rule.
 
@@ -43,6 +45,8 @@ carried it. Read this page before you change or delete the matching check.
 - Declines the protocol member, the weak-bit cast, and the complement shapes.
   The correct protocol value is a deployment decision, and a rewrite would
   pick it for the caller.
+- Declines a switch statement that is the whole body of a braceless `if`. The
+  statement is not in a statement list, and `RemoveNode` throws on it.
 
 ## AesGcmTagSizeCodeFixProvider
 
@@ -61,6 +65,8 @@ carried it. Read this page before you change or delete the matching check.
 - Declines a `RevocationMode.NoCheck` assignment and a discarded chain Build
   result. The revocation choice and the follow-up check are caller decisions,
   and no constant restores them.
+- Declines a compound assignment that is the whole body of a braceless `if`.
+  The statement is not in a statement list, and `RemoveNode` throws on it.
 
 ## HttpBodyBoundCodeFixProvider
 
@@ -69,6 +75,8 @@ carried it. Read this page before you change or delete the matching check.
   the same chain, and the statement boundary is the only safe insertion point.
 - Reads the cap from the `e128_http_body_max_bytes` option with a safe default
   of 134_217_728. The cap is a caller decision, so the fix never invents one.
+- Declines a read whose innermost statement is not in a statement list. A
+  braceless `if` body is that shape, and the insert needs a list position.
 - Declines a read that is not awaited, a receiver root that is not derivable,
   a read in a field initializer, and a read inside an expression-bodied
   function. The inserted `await` needs an awaitable context and a statement.
@@ -89,8 +97,8 @@ carried it. Read this page before you change or delete the matching check.
 - Reads the cap from the `e128_decompression_max_output_bytes` option with a
   safe default of 1_073_741_824. The cap is a caller decision.
 - Declines the CopyTo shape, because a single call has no per-write statement
-  to follow. Declines a write count that is not an identifier or a literal,
-  because the total needs the exact written count.
+  to follow. A write count that is not an identifier or a literal declines the
+  whole fix, because the total needs the exact written count for every write.
 - Offers no fix-all. The insertions sit inside a loop body, and a batch merge
   needs a dominance guard the provider cannot prove.
 

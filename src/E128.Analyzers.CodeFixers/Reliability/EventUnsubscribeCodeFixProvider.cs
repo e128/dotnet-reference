@@ -119,6 +119,7 @@ public sealed class EventUnsubscribeCodeFixProvider : E128CodeFixProviderBase
         {
             if (member is MethodDeclarationSyntax method
                 && method.Body is not null
+                && !method.Modifiers.Any(SyntaxKind.StaticKeyword)
                 && IsDisposeName(method.Identifier.ValueText))
             {
                 methods.Add(method);

@@ -22,6 +22,16 @@ Do not call raw `shellcheck` in a gate.
 Shell authoring details live in `lode/infrastructure/shell-authoring.md`.
 After a Lode edit, run `scripts/lode-check.sh` on the changed files.
 
+## Code Fixes
+
+A fixer declares failure the same way for every member of a collection. A guard
+that rejects one member returns no action for the whole diagnostic.
+A generated statement must sit in a statement list and match the instance or
+static context of the method that receives it.
+Every accept branch needs a fix test, and every decline branch a no-fix test.
+The failure-mode list lives in
+[Code Fix Failure Modes](../../lode/dotnet/analyzers/code-fix-failure-modes.md).
+
 ## Test Results
 
 Use `scripts/test.sh ClassName` or `scripts/test.sh --all`. Use `scripts/coverage.sh` for coverage collection.
