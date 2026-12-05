@@ -20,14 +20,14 @@ public sealed class FileSystemPathAnalyzerBranchCoverageGapTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_ForAPathNamedParameterOfAnExpressionBodiedConstructor()
+    public Task Silent_ForAnExpressionBodiedConstructorWithoutFileIo()
     {
         return VerifyAsync("""
             class C
             {
                 string _stored = "";
 
-                C(string {|E128001:path|}) => _stored = path;
+                C(string path) => _stored = path;
             }
             """);
     }
@@ -83,7 +83,7 @@ public sealed class FileSystemPathAnalyzerBranchCoverageGapTests
                 void M(string {|E128001:source|}, string unused)
                 {
                     var copy = source;
-                    File.ReadAllText(copy);
+                    _ = new FileInfo(copy);
                     File.Exists(_external);
                     File.Exists(unused.Trim());
                 }

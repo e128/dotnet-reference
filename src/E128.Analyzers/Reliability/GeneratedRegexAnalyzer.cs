@@ -17,6 +17,7 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
     internal const string OverlappingQuantifierDiagnosticId = "E128013";
     internal const string NestedQuantifierDiagnosticId = "E128014";
     internal const string OverlappingAlternationDiagnosticId = "E128264";
+    internal const string MultilineWhitespaceDiagnosticId = "E128273";
     internal const string MatchTimeoutParameterName = "matchTimeoutMilliseconds";
 
     private const string CompiledOptionName = "Compiled";
@@ -62,8 +63,17 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         true);
 
+    private static readonly DiagnosticDescriptor MultilineWhitespaceRule = new(
+        MultilineWhitespaceDiagnosticId,
+        "Multiline regex uses a whitespace escape across a line boundary",
+        "'\\s' matches a newline, so a Multiline pattern can cross a line boundary. Use '[ \\t]' for horizontal whitespace.",
+        "E128-Reliability",
+        DiagnosticSeverity.Warning,
+        true,
+        "RegexOptions.Multiline matches '^' and '$' at a line boundary. A '\\s' escape also matches '\\r' and '\\n', so a leading '^\\s*' can start a match on the previous line and a trailing '\\s*$' can consume the next line. Use '[ \\t]' for the horizontal whitespace.");
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-        [TimeoutRule, CompiledRule, OverlappingQuantifierRule, NestedQuantifierRule, OverlappingAlternationRule];
+        [TimeoutRule, CompiledRule, OverlappingQuantifierRule, NestedQuantifierRule, OverlappingAlternationRule, MultilineWhitespaceRule];
 
     public override void Initialize(AnalysisContext context)
     {
@@ -75,6 +85,8 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterSyntaxNodeAction(AnalyzeCompilationUnit, SyntaxKind.CompilationUnit);
+        context.RegisterSyntaxNodeAction(AnalyzeRegexCreation, SyntaxKind.ObjectCreationExpression);
+        context.RegisterSyntaxNodeAction(AnalyzeRegexCreation, SyntaxKind.ImplicitObjectCreationExpression);
     }
 
     private static void AnalyzeCompilationUnit(SyntaxNodeAnalysisContext context)
@@ -116,7 +128,125 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(CompiledRule, attribute.GetLocation()));
         }
 
+        ReportMultilineWhitespace(context, attribute);
         ReportQuantifierRules(context, attribute);
+    }
+
+    private static void ReportMultilineWhitespace(SyntaxNodeAnalysisContext context, AttributeSyntax attribute)
+    {
+        if (!HasOption(attribute, context.SemanticModel, "Multiline", context.CancellationToken))
+        {
+            return;
+        }
+
+        if (GetPatternLiteral(attribute) is not { } pattern || !HasWhitespaceEscape(pattern))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(MultilineWhitespaceRule, attribute.GetLocation()));
+    }
+
+    private static void AnalyzeRegexCreation(SyntaxNodeAnalysisContext context)
+    {
+        if (context.Node is not BaseObjectCreationExpressionSyntax creation)
+        {
+            return;
+        }
+
+        if (creation is ObjectCreationExpressionSyntax explicitCreation
+            && GetSimpleTypeName(explicitCreation.Type) is not "Regex")
+        {
+            return;
+        }
+
+        if (!IsRegexConstructor(context, creation)
+            || !HasMultilineWhitespaceEscape(context, creation))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(MultilineWhitespaceRule, creation.GetLocation()));
+    }
+
+    private static bool HasMultilineWhitespaceEscape(
+        SyntaxNodeAnalysisContext context,
+        BaseObjectCreationExpressionSyntax creation)
+    {
+        if (creation.ArgumentList is not { Arguments: var arguments } || arguments.Count is 0)
+        {
+            return false;
+        }
+
+        if (arguments[0].Expression is not LiteralExpressionSyntax pattern
+            || !pattern.IsKind(SyntaxKind.StringLiteralExpression))
+        {
+            return false;
+        }
+
+        if (FindOptionsArgument(arguments) is not { } options
+            || !ExpressionContainsOption(options, context.SemanticModel, "Multiline", context.CancellationToken))
+        {
+            return false;
+        }
+
+        return HasWhitespaceEscape(pattern.Token.ValueText);
+    }
+
+    private static bool IsRegexConstructor(
+        SyntaxNodeAnalysisContext context,
+        BaseObjectCreationExpressionSyntax creation)
+    {
+        return context.SemanticModel.GetSymbolInfo(creation, context.CancellationToken).Symbol is IMethodSymbol constructor
+               && string.Equals(constructor.ContainingType.Name, "Regex", StringComparison.Ordinal)
+               && IsRegularExpressionsNamespace(constructor.ContainingType.ContainingNamespace);
+    }
+
+    private static string? GetSimpleTypeName(TypeSyntax type)
+    {
+        return type switch
+        {
+            IdentifierNameSyntax id => id.Identifier.ValueText,
+            QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+            _ => null
+        };
+    }
+
+    private static ExpressionSyntax? FindOptionsArgument(SeparatedSyntaxList<ArgumentSyntax> arguments)
+    {
+        for (var index = 0; index < arguments.Count; index++)
+        {
+            if (arguments[index].NameColon is { } nameColon
+                && string.Equals(nameColon.Name.Identifier.ValueText, "options", StringComparison.Ordinal))
+            {
+                return arguments[index].Expression;
+            }
+        }
+
+        return arguments.Count > 1 ? arguments[1].Expression : null;
+    }
+
+    private static bool HasWhitespaceEscape(string pattern)
+    {
+        const int EscapeLength = 2;
+        var index = 0;
+        while (index < pattern.Length - 1)
+        {
+            if (pattern[index] != '\\')
+            {
+                index++;
+                continue;
+            }
+
+            if (pattern[index + 1] == 's')
+            {
+                return true;
+            }
+
+            index += EscapeLength;
+        }
+
+        return false;
     }
 
     private static string? GetAttributeName(AttributeSyntax attribute)

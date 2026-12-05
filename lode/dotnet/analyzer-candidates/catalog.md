@@ -45,6 +45,10 @@ checklists against the installed rule sets. It found three shapes with no
 owner. The path containment shape shipped as E128263, so two rows remain. See
 [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md).
 
+The 2026-12-05 pugworks harvest ships E128273 and E128274 in E128.Analyzers
+3.13.0. It also narrows E128001, E128045, and E128093. See
+[pugworks-harvest-2026-12-05.md](pugworks-harvest-2026-12-05.md).
+
 The implicit state machine rule ships as E128218. It also recognizes a
 two-member bool pair, a separate-site lifecycle pair, a nullable union, and a
 nullable-plus-bool pair. See
@@ -142,6 +146,8 @@ ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 | E128270 | pooled-buffer-never-returned           | implemented | 4/5   | 2026-12-02 |
 | E128271 | memory-stream-round-trip-copy          | implemented | 3/5   | 2026-12-02 |
 | E128272 | post-quantum-migration-review          | implemented | n/a   | 2026-12-03 |
+| E128273 | multiline-regex-whitespace-escape      | implemented | 5/5   | 2026-12-05 |
+| E128274 | sync-directory-enumeration-in-async    | implemented | 4/5   | 2026-12-05 |
 
 ## ID Maps And Owned Shapes
 

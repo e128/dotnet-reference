@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -46,6 +47,11 @@ public sealed class ConsoleDirectUseAnalyzer : DiagnosticAnalyzer
     {
         var memberAccess = (MemberAccessExpressionSyntax)context.Node;
 
+        if (IsExempt(context))
+        {
+            return;
+        }
+
         var symbolInfo = context.SemanticModel.GetSymbolInfo(memberAccess, context.CancellationToken);
         var symbol = symbolInfo.Symbol;
         if (symbol is null)
@@ -72,5 +78,36 @@ public sealed class ConsoleDirectUseAnalyzer : DiagnosticAnalyzer
     {
         return string.Equals(type.Name, "Console", StringComparison.Ordinal)
                && Namespaces.Equals(type.ContainingNamespace, "System");
+    }
+
+    private static bool IsExempt(SyntaxNodeAnalysisContext context)
+    {
+        if (context.Node.Ancestors().OfType<GlobalStatementSyntax>().Any())
+        {
+            return true;
+        }
+
+        if (context.ContainingSymbol?.ContainingType is not { } containingType)
+        {
+            return false;
+        }
+
+        return string.Equals(containingType.Name, "Program", StringComparison.Ordinal)
+               || ImplementsTerminalAbstraction(containingType);
+    }
+
+    private static bool ImplementsTerminalAbstraction(INamedTypeSymbol type)
+    {
+        foreach (var @interface in type.AllInterfaces)
+        {
+            if ((string.Equals(@interface.Name, "ITerminalWriter", StringComparison.Ordinal)
+                 || string.Equals(@interface.Name, "ITerminalPrompt", StringComparison.Ordinal))
+                && Namespaces.Equals(@interface.ContainingNamespace, "Pug.Rendering"))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

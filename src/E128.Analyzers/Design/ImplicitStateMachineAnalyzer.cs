@@ -176,10 +176,10 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
 
         var minFlags = ReadMinFlags(options);
         var transitionWrites = CollectTransitionWrites(
-            evidence.Writes,
+            evidence.GetWrites(),
             out var bodyWrites,
             out var bodyLocations);
-        var cluster = BuildCluster(evidence.Candidates, transitionWrites);
+        var cluster = BuildCluster(evidence.GetCandidates(), transitionWrites);
 
         if (cluster.Count < minFlags)
         {
@@ -247,14 +247,14 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
         }
 
         var transitionWrites = CollectTransitionWrites(
-            evidence.Writes,
+            evidence.GetWrites(),
             out var bodyWrites,
             out var bodyLocations);
         var readMembers = CollectReadMembers(reads);
         var flags = new List<ISymbol>();
         var writeBodies = new Dictionary<ISymbol, HashSet<ISymbol>>(SymbolEqualityComparer.Default);
 
-        foreach (var candidate in evidence.Candidates.OrderBy(static member => member.Name, StringComparer.Ordinal))
+        foreach (var candidate in evidence.GetCandidates().OrderBy(static member => member.Name, StringComparer.Ordinal))
         {
             if (IsLifecycleFlag(candidate, transitionWrites, readMembers))
             {
@@ -308,7 +308,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
     private static bool TryFindNullableUnion(TypeEvidence evidence, out StateFinding? finding)
     {
         finding = null;
-        var unionReads = evidence.UnionReads;
+        var unionReads = evidence.GetUnionReads();
         if (unionReads.Length is 0)
         {
             return false;
@@ -337,8 +337,8 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var transitionWrites = CollectTransitionWrites(evidence.Writes, out _, out _);
-        var nullableTransitions = CollectNullableTransitions(evidence.NullableWrites);
+        var transitionWrites = CollectTransitionWrites(evidence.GetWrites(), out _, out _);
+        var nullableTransitions = CollectNullableTransitions(evidence.GetNullableWrites());
 
         foreach (var read in reads.OrderBy(static item => item.Location.SourceSpan.Start))
         {

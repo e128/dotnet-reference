@@ -99,10 +99,28 @@ public sealed class FileSystemPathAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NamePattern_PathParam_NoBody_StillFires()
+    public Task NamePattern_BodylessMember_NoFire()
     {
         return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
-                           interface I { void M(string {|E128001:path|}); }
+                           interface I { void M(string path); }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NamePattern_ExpressionBodiedMethod_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
+                           class C { int M(string path) => path.Length; }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NamePattern_AbstractMember_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
+                           abstract class C { public abstract void M(string path); }
                            """, options: Options);
     }
 

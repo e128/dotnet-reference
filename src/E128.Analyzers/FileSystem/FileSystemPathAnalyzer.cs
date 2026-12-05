@@ -91,7 +91,13 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (body is null || body.Statements.Count is 0)
+        if (body is null)
+        {
+            ReportForBodyless(context, stringParameters);
+            return;
+        }
+
+        if (body is BlockSyntax { Statements.Count: 0 })
         {
             ReportNamePatternMatches(context, stringParameters);
             return;
@@ -117,16 +123,16 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static ParameterListSyntax? GetParameterList(SyntaxNode node, out BlockSyntax? body)
+    private static ParameterListSyntax? GetParameterList(SyntaxNode node, out SyntaxNode? body)
     {
         switch (node)
         {
             case MethodDeclarationSyntax method:
-                body = method.Body;
+                body = method.Body ?? (SyntaxNode?)method.ExpressionBody?.Expression;
                 return method.ParameterList;
 
             case ConstructorDeclarationSyntax ctor:
-                body = ctor.Body;
+                body = ctor.Body ?? (SyntaxNode?)ctor.ExpressionBody?.Expression;
                 return ctor.ParameterList;
 
             case RecordDeclarationSyntax { ParameterList: { } recordParams }:
@@ -137,6 +143,18 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
                 body = null;
                 return null;
         }
+    }
+
+    private static void ReportForBodyless(
+        SyntaxNodeAnalysisContext context,
+        List<ParameterSyntax> stringParameters)
+    {
+        if (context.Node is not RecordDeclarationSyntax)
+        {
+            return;
+        }
+
+        ReportNamePatternMatches(context, stringParameters);
     }
 
     private static void ReportNamePatternMatches(
@@ -156,7 +174,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static Dictionary<string, HashSet<string>> CollectLocalRoots(BlockSyntax body)
+    private static Dictionary<string, HashSet<string>> CollectLocalRoots(SyntaxNode body)
     {
         var roots = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var pathCalls = new List<(string Local, string Source)>();
@@ -232,11 +250,11 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         return set.Add(root);
     }
 
-    private static List<(string ArgName, SuggestedType Suggestion)> CollectIoSites(
+    private static List<(string ArgName, SuggestedType Suggestion, bool IsConstructor)> CollectIoSites(
         SyntaxNodeAnalysisContext context,
-        BlockSyntax body)
+        SyntaxNode body)
     {
-        var sites = new List<(string ArgName, SuggestedType Suggestion)>();
+        var sites = new List<(string ArgName, SuggestedType Suggestion, bool IsConstructor)>();
 
         foreach (var node in body.DescendantNodes())
         {
@@ -256,15 +274,16 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         return sites;
     }
 
-    private static (string ArgName, SuggestedType Suggestion)? FindSiteForParameter(
+    private static (string ArgName, SuggestedType Suggestion, bool IsConstructor)? FindSiteForParameter(
         string paramName,
         Dictionary<string, HashSet<string>> localRoots,
-        List<(string ArgName, SuggestedType Suggestion)> sites)
+        List<(string ArgName, SuggestedType Suggestion, bool IsConstructor)> sites)
     {
         foreach (var site in sites)
         {
-            if (string.Equals(site.ArgName, paramName, StringComparison.Ordinal)
-                || (localRoots.TryGetValue(site.ArgName, out var roots) && roots.Contains(paramName)))
+            if (site.IsConstructor
+                && (string.Equals(site.ArgName, paramName, StringComparison.Ordinal)
+                    || (localRoots.TryGetValue(site.ArgName, out var roots) && roots.Contains(paramName))))
             {
                 return site;
             }
@@ -273,21 +292,13 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         return null;
     }
 
-    private static (string ArgName, SuggestedType Suggestion)? GetInvocationSite(
+    private static (string ArgName, SuggestedType Suggestion, bool IsConstructor)? GetInvocationSite(
         SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation)
     {
-        if (invocation.Expression is not MemberAccessExpressionSyntax memberAccess)
-        {
-            return null;
-        }
-
-        if (memberAccess.Expression is not IdentifierNameSyntax classId)
-        {
-            return null;
-        }
-
-        if (!IoMethodCatalog.TryGetMethodInfo(
+        if (invocation.Expression is not MemberAccessExpressionSyntax memberAccess
+            || memberAccess.Expression is not IdentifierNameSyntax classId
+            || !IoMethodCatalog.TryGetMethodInfo(
                 classId.Identifier.ValueText,
                 memberAccess.Name.Identifier.ValueText,
                 out var info))
@@ -296,12 +307,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         }
 
         var args = invocation.ArgumentList.Arguments;
-        if (info.ArgIndex >= args.Count)
-        {
-            return null;
-        }
-
-        if (args[info.ArgIndex].Expression is not IdentifierNameSyntax argId)
+        if (info.ArgIndex >= args.Count || args[info.ArgIndex].Expression is not IdentifierNameSyntax argId)
         {
             return null;
         }
@@ -310,15 +316,18 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         var isSystemIo = symbolInfo.Symbol is IMethodSymbol methodSymbol
                          && Namespaces.Equals(methodSymbol.ContainingType?.ContainingNamespace, "System.IO");
 
-        return isSystemIo ? ToSite(argId.Identifier.ValueText, info.Suggestion) : null;
+        return isSystemIo ? ToSite(argId.Identifier.ValueText, info.Suggestion, isConstructor: false) : null;
     }
 
-    private static (string ArgName, SuggestedType Suggestion) ToSite(string argName, SuggestedType suggestion)
+    private static (string ArgName, SuggestedType Suggestion, bool IsConstructor) ToSite(
+        string argName,
+        SuggestedType suggestion,
+        bool isConstructor)
     {
-        return (argName, suggestion);
+        return (argName, suggestion, isConstructor);
     }
 
-    private static (string ArgName, SuggestedType Suggestion)? GetCreationSite(
+    private static (string ArgName, SuggestedType Suggestion, bool IsConstructor)? GetCreationSite(
         SyntaxNodeAnalysisContext context,
         ObjectCreationExpressionSyntax creation)
     {
@@ -347,7 +356,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         var isSystemIo = symbolInfo.Symbol is IMethodSymbol ctorSymbol
                          && Namespaces.Equals(ctorSymbol.ContainingType?.ContainingNamespace, "System.IO");
 
-        return isSystemIo ? ToSite(argId.Identifier.ValueText, suggestion) : null;
+        return isSystemIo ? ToSite(argId.Identifier.ValueText, suggestion, isConstructor: true) : null;
     }
 
     private static void AnalyzeOptionCreation(SyntaxNodeAnalysisContext context)
