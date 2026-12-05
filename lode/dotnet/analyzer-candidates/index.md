@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-04T13:23:00Z*
+*Updated: 2026-12-05T15:21:31Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,10 +35,10 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
+| E128076 requires `.ToList()` on a `QuerySelectorAll` loop whose result is a snapshot | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A probe on AngleSharp 1.11.0 removes two `<p>` elements inside a `foreach` over `Document.QuerySelectorAll("p")`, and the collection still reports `Length` 2. The row above records the same snapshot behavior. Only `document.All` and `GetElementsByTagName` are live. The rule flags sound code and forces the allocation the sweep row calls unnecessary. Decide whether to narrow E128076 to the live collections or retire it. Seen in the lode audit on 2026-12-05. |
 | Sonar S6585 rejects a custom `DateTime` format literal that renders a culture-invariant ISO-8601 stamp | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. S6585 already owns the shape, and the `s` standard specifier plus a literal `Z` produces the same text, so the workaround beats a suppression. Decide whether to keep the workaround or tune S6585. Seen in build-time-hotspots on 2026-11-26. |
 | A `bool` guard predicate returns `true` from its `catch` block | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The method name carries the guard contract, so the rule reads `Is`, `Has`, `Can`, `Allow`, `Validate`, and their siblings. No code fix, because the safe answer depends on the caller. |
 | Type activated from a run-time name or bytes | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. Waits for a defect site. |
-| E128045 flags a single-file tool whose whole output is a JSON document | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A tool has no container and no terminal writer, and `ITerminalWriter` would drag `src/Example.Rendering` into a process that prints one JSON body. The ask is a narrow exemption for a machine-readable tool, not a new rule. Seen in the file-based-apps probe on 2026-11-27. |
 | E128218 code fix scaffolds an enum and transition method from the reported co-write cluster | `session friction` | 3/5 | new | Frequency 1, gap 0, expressibility 1, value 1. The rule ships at `error` with no fix because state names are domain decisions. A scaffold that derives candidate names from the bool members, emits the enum, and rewrites the co-write body into one transition removes the mechanical part and leaves the author to name the states. Seen while converting four clusters on 2026-11-29. |
 | A fix substitutes a `SyntaxFactory.AwaitExpression` for a member access receiver with no parentheses | `session fix` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. The parent exists only in the run-time tree, and `AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver` is internal, so no package fix can wrap safely. Hold. Re-score when a fifth await-building site skips the helper, and add a repository test instead of a package rule. See [session-fix-prevention.md](session-fix-prevention.md). |
 | A `.ToList()` used only to enumerate-and-remove over a live `QuerySelectorAll` result | `text-audit-ablation sweep` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. `QuerySelectorAll` returns a static `NodeList`, and the enumerate-remove pattern allocates a `List` only to mutate it. Prefer a descendant walk, or snapshot only when a mutation is genuinely needed. Seen in the sanitizer-workflow sweep on 2026-12-04. |
@@ -96,6 +96,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [async-sweep.md](async-sweep.md): closed async fire-and-forget sweep
 - [unsafe-sweep.md](unsafe-sweep.md): 2026-11-25 unsafe code read, every shape shipped
 - [consumer-review-sweep.md](consumer-review-sweep.md): 2026-11-27 consumer read, three shipped shapes and a closed E128033 gap
+- [consumer-harvest-2026-12-05.md](consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, five open shapes and four declines
 - [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with two open rows and the owned-shape map
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
@@ -107,3 +108,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: Strip unsupported markup tags such as link= before plain rendering, and route prompts to the status stream
 > **Why**: An unsupported tag leaks literal markup to a pipe, and a prompt on stdout corrupts the redirected result
 > **Source**: `correction 2026-12-03T15:51:07Z`, occurrence 1 of 3
+
+### Captured: Keep the null-permitting branch explicit when inverting a guard over a nullable comparison (1/3): score pending
+> **Key**: `keep-the-null-permitting-branch-explicit-when-inverting-a-gua`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Keep the null-permitting branch explicit when inverting a guard over a nullable comparison
+> **Why**: Inverting length > max to length <= max turns a null Content-Length into a failure, because a lifted comparison is false for null
+> **Source**: `correction 2026-12-05T13:09:13Z`, occurrence 1 of 3

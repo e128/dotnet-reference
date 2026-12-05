@@ -1,3 +1,12 @@
+## Release 3.13.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128273 | E128-Reliability | Warning | A `\s` escape in a RegexOptions.Multiline pattern matches a newline. Use `[ \t]` for horizontal whitespace.
+E128274 | E128-Reliability | Warning | Synchronous directory enumeration in an async method blocks the caller. Move it off the async path.
+
 ## Release 3.12.4
 
 ## Release 3.12.3

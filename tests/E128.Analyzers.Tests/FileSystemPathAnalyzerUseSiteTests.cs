@@ -14,13 +14,13 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task UseSite_FileReadAllText_FiresAsFileInfo()
+    public Task UseSite_FileReadAllText_NoFire()
     {
         return VerifyAsync("""
                            using System.IO;
                            class C
                            {
-                               void M(string {|E128001:p|})
+                               void M(string p)
                                {
                                    File.ReadAllText(p);
                                }
@@ -30,13 +30,13 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task UseSite_DirectoryGetFiles_FiresAsDirectoryInfo()
+    public Task UseSite_DirectoryGetFiles_NoFire()
     {
         return VerifyAsync("""
                            using System.IO;
                            class C
                            {
-                               void M(string {|E128001:p|})
+                               void M(string p)
                                {
                                    Directory.GetFiles(p);
                                }
@@ -78,7 +78,7 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task UseSite_PathCombineThenDirectory_FiresOneHop()
+    public Task UseSite_PathCombineThenFileInfo_FiresOneHop()
     {
         return VerifyAsync("""
                            using System.IO;
@@ -87,7 +87,7 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
                                void M(string {|E128001:p|})
                                {
                                    var combined = Path.Combine(p, "sub");
-                                   Directory.GetFiles(combined);
+                                   _ = new FileInfo(combined);
                                }
                            }
                            """);
@@ -115,7 +115,7 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
                             {
                                 void M(string p)
                                 {
-                                    File.ReadAllText(p);
+                                    _ = new FileInfo(p);
                                 }
                             }
                             """;
@@ -141,7 +141,7 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
                                    var first = Path.Combine(p, "a");
                                    var second = Path.Combine(first, "b");
                                    var third = Path.Combine(second, "c");
-                                   Directory.GetFiles(third);
+                                   _ = new FileInfo(third);
                                }
                            }
                            """);

@@ -16,7 +16,8 @@ internal static class AsyncSiblingRules
         SyntaxNodeAnalysisContext context,
         DiagnosticDescriptor rule,
         Func<IMethodSymbol, ITypeSymbol?> resolveReceiver,
-        Func<ITypeSymbol, string, bool> hasAsyncSibling)
+        Func<ITypeSymbol, string, bool> hasAsyncSibling,
+        bool skipSynchronousContract = false)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
@@ -31,6 +32,15 @@ internal static class AsyncSiblingRules
 
         var asyncSiblingName = method.Name + "Async";
         if (!hasAsyncSibling(receiver, asyncSiblingName))
+        {
+            return;
+        }
+
+        if (skipSynchronousContract
+            && AsyncContractGuard.IsSynchronousContractBody(
+                context.SemanticModel,
+                invocation,
+                context.CancellationToken))
         {
             return;
         }

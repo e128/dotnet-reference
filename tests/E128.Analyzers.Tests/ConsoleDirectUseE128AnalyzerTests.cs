@@ -59,6 +59,45 @@ public sealed class ConsoleDirectUseE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task ProgramClass_NoDiagnostic()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConsoleDirectUseAnalyzer>("""
+                           using System;
+
+                           class Program
+                           {
+                               static void Main()
+                               {
+                                   Console.WriteLine("hello");
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task TerminalAdapter_NoDiagnostic()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConsoleDirectUseAnalyzer>("""
+                           using System;
+
+                           namespace Example.Rendering
+                           {
+                               public interface ITerminalPrompt { }
+                           }
+
+                           class Terminal : Example.Rendering.ITerminalPrompt
+                           {
+                               public void M()
+                               {
+                                   Console.WriteLine("hello");
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NonConsoleWriteLine_NoDiagnostic()
     {
         return AnalyzerTestRunner.VerifyAsync<ConsoleDirectUseAnalyzer>("""

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.12.4" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.13.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -214,6 +214,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128260 | Retained memory is read after its owner is disposed                                   | No       |
 | E128269 | Declaration syntax read without a syntax tree check                                   | Yes      |
 | E128270 | Rented pooled buffer is never returned                                                | Yes      |
+| E128273 | Multiline regex uses a whitespace escape across a line boundary                       | No       |
+| E128274 | Synchronous directory enumeration inside an async method                              | No       |
 
 ### Performance
 
@@ -394,14 +396,20 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 
 ### E128001 &mdash; File system path types
 
-Flags `string` parameters, `Option<string>`, and `Argument<string>` that look like file system paths (by name or usage). Suggests `FileInfo` or `DirectoryInfo` instead.
+Flags a `string` parameter that looks like a file system path and reaches a `FileInfo`, `DirectoryInfo`, `StreamReader`, `StreamWriter`, or `FileStream` constructor, directly or through a `Path` call. It also flags a record positional parameter by name. Suggests `FileInfo` or `DirectoryInfo` instead. A bodyless member, an abstract member, and an interface member stay silent, because no body can prove the use. A string that only feeds a `File.*` or `Directory.*` static call stays silent, because those APIs accept no `FileInfo`. An `Option<string>` or `Argument<string>` path option reports by name.
 
 ```csharp
 // Before (warns)
-void Save(string filePath) { }
+void Save(string filePath)
+{
+    var file = new FileInfo(filePath);
+}
 
 // After
-void Save(FileInfo filePath) { }
+void Save(FileInfo file) { }
+
+// Silent: File.ReadAllText accepts no FileInfo
+void Load(string filePath) => File.ReadAllText(filePath);
 ```
 
 ### E128003 &mdash; TimeProvider over DateTime
@@ -744,7 +752,7 @@ Flags types that implement `IAsyncDisposable` but not `IDisposable`. Consumers u
 
 ### E128045 &mdash; Direct System.Console usage
 
-Flags direct use of `System.Console` members. Use `ILogger` for service code or `ITerminalWriter`/`ITerminalPrompt` for CLI code instead. No code fix &mdash; the replacement depends on context.
+Flags direct use of `System.Console` members. Use `ILogger` for service code or `ITerminalWriter`/`ITerminalPrompt` for CLI code instead. The rule stays silent in top-level statements, in a type named `Program`, and in a type that implements `Example.Rendering.ITerminalWriter` or `Example.Rendering.ITerminalPrompt`, because the entry point and the terminal adapter are the two places that own the process streams. No code fix &mdash; the replacement depends on context.
 
 ### E128046 &mdash; Excessive inheritance depth
 
@@ -1329,7 +1337,7 @@ The code fix hoists a `SearchValues<char>` field into the containing type and re
 
 ### E128093 &mdash; Sync DbConnection/DbCommand call with an async sibling
 
-Flags a synchronous `DbConnection`/`DbCommand` call (`Open`, `ExecuteReader`, `ExecuteNonQuery`, `ExecuteScalar`, etc.) that has an `Async` sibling, when the containing method is not already `async`. Resolves the sibling through the base-type chain, so it also fires on provider subclasses that override the sync method but inherit the async one unchanged (e.g. `Microsoft.Data.Sqlite`'s `SqliteConnection`/`SqliteCommand`).
+Flags a synchronous `DbConnection`/`DbCommand` call (`Open`, `ExecuteReader`, `ExecuteNonQuery`, `ExecuteScalar`, etc.) that has an `Async` sibling, when the containing method is not already `async`. Resolves the sibling through the base-type chain, so it also fires on provider subclasses that override the sync method but inherit the async one unchanged (e.g. `Microsoft.Data.Sqlite`'s `SqliteConnection`/`SqliteCommand`). The rule stays silent when the containing method overrides a base member, or implements an interface member, whose type declares no `Async` sibling. A synchronous-only contract such as `BaseExporter<T>.Export` or `IDisposable.Dispose` has no async remedy.
 
 ```csharp
 // Before (warns)
@@ -4081,6 +4089,40 @@ byte[] signature = ecdsa.SignData(data, HashAlgorithmName.SHA256);
 // Review target after protocol and platform checks
 using MLDsa key = MLDsa.GenerateKey(MLDsaAlgorithm.MLDsa65);
 byte[] pqSignature = key.SignData(data);
+```
+
+### E128273 &mdash; Multiline regex whitespace escape
+
+Flags a `\s` escape in a constant pattern that carries `RegexOptions.Multiline`. The escape matches `\r` and `\n`, so a leading `^\s*` can start a match on the previous line and a trailing `\s*$` can consume the next line. Use `[ \t]` for horizontal whitespace. The rule reads a `[GeneratedRegex]` attribute, with a positional or named `options` argument, and a `new Regex(pattern, options)` creation, including the target-typed form. A non-constant pattern, a `\S` escape, and an escaped backslash stay silent. No code fix applies, because the correct character class depends on the intent.
+
+```csharp
+// Before (warns)
+[GeneratedRegex(@"^\s*https?://\S+\s*$", RegexOptions.Multiline, 1000)]
+private static partial Regex UrlLine { get; }
+
+// After
+[GeneratedRegex(@"^[ \t]*https?://\S+[ \t]*$", RegexOptions.Multiline, 1000)]
+private static partial Regex UrlLine { get; }
+```
+
+### E128274 &mdash; Synchronous directory enumeration in an async method
+
+Flags `GetFiles`, `EnumerateFiles`, `GetDirectories`, `EnumerateDirectories`, `GetFileSystemInfos`, `EnumerateFileSystemInfos`, `GetFileSystemEntries`, and `EnumerateFileSystemEntries` on `DirectoryInfo` or `Directory` when the containing method, local function, or lambda is `async`. The two types have no async enumeration sibling, so CA1849 gives no signal. A synchronous call blocks the async path, and the cost grows with the directory size. A call inside a non-async lambda stays silent, so `Task.Run(() => directory.GetFiles())` does not report. No code fix applies, because the safe fix is a caller choice between a thread-pool hop and a streaming walk.
+
+```csharp
+// Before (warns)
+internal async Task<WatchImageDto[]> GetImagesAsync(CancellationToken cancellationToken)
+{
+    var files = imagesDir.GetFiles();
+    var index = await ImageNameIndex.LoadAsync(imagesDir);
+}
+
+// After: move the enumeration off the async path
+internal async Task<WatchImageDto[]> GetImagesAsync(CancellationToken cancellationToken)
+{
+    var files = await Task.Run(() => imagesDir.GetFiles(), cancellationToken);
+    var index = await ImageNameIndex.LoadAsync(imagesDir);
+}
 ```
 
 ## Requirements

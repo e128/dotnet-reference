@@ -75,6 +75,7 @@
 - [async-sweep.md](dotnet/analyzer-candidates/async-sweep.md): Closed async fire-and-forget sweep, every shape already owned
 - [unsafe-sweep.md](dotnet/analyzer-candidates/unsafe-sweep.md): 2026-11-25 unsafe best-practices read, whose two shapes ship as E128260 and E128261
 - [consumer-review-sweep.md](dotnet/analyzer-candidates/consumer-review-sweep.md): 2026-11-27 consumer read, whose three shapes ship as E128256 to E128258, plus the E128033 fix
+- [consumer-harvest-2026-12-05.md](dotnet/analyzer-candidates/consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, with five open shapes and four declines
 - [vulnerability-sweep-2026-11-27.md](dotnet/analyzer-candidates/vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with three new rows and an owned-shape map
 - [redos-sweep-2026-11-27.md](dotnet/analyzer-candidates/redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268 and whose two widenings ship in E128013 and E128014
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
