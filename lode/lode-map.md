@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-05T16:18:40Z*
+*Updated: 2026-12-05T18:45:03Z*
 
 ## Generated Docs
 
@@ -28,6 +28,7 @@
 - [analyzer-testing.md](decisions/analyzer-testing.md): Test-code rule heuristics
 - [analyzer-design.md](decisions/analyzer-design.md): Design and maintainability rule shapes
 - [analyzer-style.md](decisions/analyzer-style.md): Style rule decisions
+- [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Three ported rules, source licenses, and divergences
 - [analyzer-helpers.md](decisions/analyzer-helpers.md): Shared analyzer helpers and union types
 - [code-fixers-design.md](decisions/code-fixers-design.md): Design code fix providers
 - [code-fixers-reliability.md](decisions/code-fixers-reliability.md): Reliability code fix providers
@@ -85,6 +86,7 @@
 - [summary.md](dotnet/analyzers/summary.md): Domain snapshot, reading order, shared invariants
 - [shared-helpers.md](dotnet/analyzers/shared-helpers.md): Shared analyzer and code fix helper inventory and contracts
 - [new-analyzer-checklist.md](dotnet/analyzers/new-analyzer-checklist.md): Pre-flight checks, netstandard2.0 pitfalls, nullable Roslyn API surprises
+- [porting-third-party-rules.md](dotnet/analyzers/porting-third-party-rules.md): Clean-room workflow and tooling for porting a third-party rule into E128
 - [authoring.md](dotnet/analyzers/authoring.md): Analyzer registration, analysis APIs, code fixes, and test snippets
 - [configuration.md](dotnet/analyzers/configuration.md): Option surfaces, key naming, severity keys, MSBuild properties, additional files
 - [symbol-lookups.md](dotnet/analyzers/symbol-lookups.md): Documentation comment IDs, accessibility, interface implementation, data and control flow, scoped registration
@@ -111,6 +113,7 @@
 - [rule-details-conversion.md](dotnet/analyzers/rule-details-conversion.md): Detection shape for the .NET 11 conversion rules E128223 to E128226
 - [rule-details-roadmap.md](dotnet/analyzers/rule-details-roadmap.md): Detection shape for the roadmap rules E128232 to E128237
 - [rule-details-candidates-batch.md](dotnet/analyzers/rule-details-candidates-batch.md): Detection shape for the 2026-11-27 batch E128256 to E128263 and the E128033 fix
+- [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes for the three ported rules E128275 to E128277
 
 ## dotnet-reference/
 

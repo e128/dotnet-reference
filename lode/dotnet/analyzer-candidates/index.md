@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-05T16:26:34Z*
+*Updated: 2026-12-05T18:51:45Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -46,6 +46,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | `SetAction` receives a `Task`-returning lambda whose exit code stays 0 | `text-audit-ablation sweep` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. A failed action still returns exit 0, so a caller reads success from a broken run. Decidable at the `SetAction` call site. Seen in cli-patterns on 2026-12-04. |
 | A DI-registered type carries a non-public explicit constructor | `text-audit-ablation sweep` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The container resolves public constructors only, and S3059 is `none`, so an `internal Name(` constructor throws at resolve time with no build error. An analyzer cannot see the registration list, so an architecture test that builds the real provider with `ValidateOnBuild` owns the shape. Seen in the rules-tier sweep on 2026-12-04. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
+| CA1508 and E128221 reject the obvious read of a union case | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A positive `is` pattern and a switch arm both trip CA1508 as dead code over an exhaustive union, and a cast trips E128221. The `is not` guard reads sound code and needs no suppression. Decide whether CA1508 should exempt a switch over a closed union. Seen in watch-dedupe-and-tooling-hygiene on 2026-12-05. |
 
 ## Disposable Union State
 
@@ -122,3 +123,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: Delete cache and judgement state keyed by a content hash only when no other stored file still carries that hash
 > **Why**: Two exact copies share one classification. Deleting the copy pruned the shared entry and left the keeper unclassified and unjudged
 > **Source**: `correction 2026-12-05T16:26:34Z`, occurrence 1 of 3
+
+### Captured: A triage stream carries a local manual-capture source beside its fetched providers (1/3): score pending
+> **Key**: `a-triage-stream-carries-a-local-manual-capture-source-beside-`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: A triage stream carries a local manual-capture source beside its fetched providers
+> **Why**: The user's own follow-ups must sort in the same list as fetched work, so a stream that only ingests external sources drops the items the user cares most about
+> **Source**: `correction 2026-12-05T18:51:45Z`, occurrence 1 of 3

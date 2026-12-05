@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.13.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.14.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -216,6 +216,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128270 | Rented pooled buffer is never returned                                                | Yes      |
 | E128273 | Multiline regex uses a whitespace escape across a line boundary                       | No       |
 | E128274 | Synchronous directory enumeration inside an async method                              | No       |
+| E128277 | HttpClient BaseAddress path is missing a trailing slash                             | No       |
 
 ### Performance
 
@@ -286,6 +287,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128249 | `Array.Resize` or `Concat` regrows an array inside a loop                                                       | No       |
 | E128253 | Struct dictionary or set key without `IEquatable<T>`                                                            | No       |
 | E128255 | Use `TensorPrimitives.Add`/`Multiply` instead of an element-wise loop                                            | Yes      |
+| E128276 | Use `EventArgs.Empty` instead of a new `EventArgs`                                                              | Yes      |
 
 ### Security
 
@@ -328,6 +330,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128267 | Decompression loop has no output bound                                         | Yes      |
 | E128268 | Symmetric key set from a text encoding                                         | No       |
 | E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
+| E128275 | Authorization result is discarded                                              | No       |
 
 ### Style
 
@@ -4123,6 +4126,48 @@ internal async Task<WatchImageDto[]> GetImagesAsync(CancellationToken cancellati
     var files = await Task.Run(() => imagesDir.GetFiles(), cancellationToken);
     var index = await ImageNameIndex.LoadAsync(imagesDir);
 }
+```
+
+### E128275 &mdash; Authorization result is discarded
+
+Flags a call to `IAuthorizationService.AuthorizeAsync` or to an extension method whose first parameter is `IAuthorizationService` when the returned result is discarded. A denied authorization check returns a result with `Succeeded` set to false, so ignoring the result lets the protected operation run. A bare await statement, a `_ =` discard, and a `.ConfigureAwait(false)` statement all report. A stored result, a declared variable named `_`, and a returned task stay silent. No code fix applies, because the safe response is a caller policy choice.
+
+```csharp
+// Before (warns)
+await authorization.AuthorizeAsync(user, resource, "CanDelete");
+
+// After
+var result = await authorization.AuthorizeAsync(user, resource, "CanDelete");
+if (!result.Succeeded)
+{
+    throw new UnauthorizedAccessException();
+}
+```
+
+### E128276 &mdash; Use `EventArgs.Empty` instead of a new `EventArgs`
+
+Flags a parameterless `System.EventArgs` construction with no object initializer. The base type carries no event data, so the shared `EventArgs.Empty` instance avoids one allocation per raise. The rule covers `new EventArgs()`, a qualified `new System.EventArgs()`, and a target-typed `new()`. A derived event-argument type, a construction with an initializer, and a differently named type alias stay silent. The fix replaces the construction with `EventArgs.Empty` and keeps any written type qualification.
+
+```csharp
+// Before (warns)
+Changed?.Invoke(this, new EventArgs());
+
+// After
+Changed?.Invoke(this, EventArgs.Empty);
+```
+
+### E128277 &mdash; HttpClient BaseAddress path is missing a trailing slash
+
+Flags a `BaseAddress` assignment on `System.Net.Http.HttpClient` when the value is a constant absolute URI with a non-root path that does not end in `/`. A relative request URI replaces the last base path segment, so `https://api.example.com/v1` plus `users` resolves to `https://api.example.com/users`. The root path, a path with a trailing slash, a non-constant value, and a custom `BaseAddress` stay silent. Test code is skipped. No code fix applies, because the base URL is a caller policy value.
+
+```csharp
+// Before (warns)
+client.BaseAddress = new Uri("https://api.example.com/v1");
+await client.GetAsync("users");
+
+// After
+client.BaseAddress = new Uri("https://api.example.com/v1/");
+await client.GetAsync("users");
 ```
 
 ## Requirements
