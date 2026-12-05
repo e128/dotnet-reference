@@ -1,5 +1,5 @@
 # .NET 11 Upgrade Practices
-*Updated: 2026-11-24T12:57:59Z*
+*Updated: 2026-12-05T16:18:40Z*
 
 Rules this repository follows on the `net11.0` band. Each rule came from a probe
 on the GA SDK. See [project-structure.md](project-structure.md)
