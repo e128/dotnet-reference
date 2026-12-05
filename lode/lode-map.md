@@ -1,9 +1,9 @@
 # Lode Map
-*Updated: 2026-12-04T18:20:00Z*
+*Updated: 2026-12-05T16:18:40Z*
 
 ## Generated Docs
 
-- `docs/` — multi-audience wiki (markdown, Mermaid) built by `/repo-map-wiki`. Entry point: `docs/index.md`. Presentation layer only; this lode remains authoritative.
+- `docs/`: multi-audience wiki (markdown, Mermaid) built by `/repo-map-wiki`. Entry point: `docs/index.md`. Presentation layer only. This lode remains authoritative.
 - `site/out/`: generated GitHub Pages documentation site for E128.Analyzers. Build with `scripts/site.sh build`. See [github-pages.md](infrastructure/github-pages.md).
 
 ## Root Files

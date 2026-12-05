@@ -1,9 +1,21 @@
 # C# Conventions
-*Updated: 2026-12-02T14:14:16Z*
+*Updated: 2026-12-05T16:18:40Z*
 
 Write these idioms on the first pass. `.editorconfig` and the analyzer set
 cover most C# style. This file covers the gaps, the constructs to avoid, and
 the search to run before you write a utility.
+
+## Language Version
+
+Projects compile at `LangVersion` `latest` from `Directory.Build.props`. The
+three analyzer projects pin `LangVersion` to `14.0` for the formatter reason.
+See [.NET 11 Upgrade Practices](net11-upgrade.md).
+
+Primary constructors are off. `csharp_style_prefer_primary_constructors` is
+`false`. Collection expressions are on.
+`dotnet_style_prefer_collection_expression` is `true`. Use `var` everywhere.
+Use file-scoped namespaces. See [Practices](../practices.md) Code Style
+Choices.
 
 ## Null Handling
 
