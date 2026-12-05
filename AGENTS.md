@@ -92,6 +92,8 @@ Read a reference when its condition applies. These files sit outside the always-
 
 - Design or architecture review: `lode/practices.md` (Design Principles).
 - C# edits or reviews: `lode/dotnet/csharp-conventions.md`.
+- .NET 11 language, TFM, or SDK-band work: `lode/dotnet/net11-upgrade.md`.
+- Build properties, targets, or solution structure: `lode/dotnet/project-structure.md`.
 - Test authoring or investigation: `lode/dotnet/testing.md`.
 - TDD regression tracking or failure attribution: `lode/infrastructure/tdd-regression-tracking.md`.
 - Analyzer, code fix, or analyzer test work: `lode/dotnet/analyzers/authoring.md`.

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-05T15:21:31Z*
+*Updated: 2026-12-05T16:26:34Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -115,3 +115,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: Keep the null-permitting branch explicit when inverting a guard over a nullable comparison
 > **Why**: Inverting length > max to length <= max turns a null Content-Length into a failure, because a lifted comparison is false for null
 > **Source**: `correction 2026-12-05T13:09:13Z`, occurrence 1 of 3
+
+### Captured: Delete cache and judgement state keyed by a content hash only when no other stored file still carries that hash (1/3): score pending
+> **Key**: `delete-cache-and-judgement-state-keyed-by-a-content-hash-only`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Delete cache and judgement state keyed by a content hash only when no other stored file still carries that hash
+> **Why**: Two exact copies share one classification. Deleting the copy pruned the shared entry and left the keeper unclassified and unjudged
+> **Source**: `correction 2026-12-05T16:26:34Z`, occurrence 1 of 3
