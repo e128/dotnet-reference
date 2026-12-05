@@ -63,16 +63,16 @@ public sealed class FileSystemPathCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NamePattern_NoBody_Interface_FixChangesToFileInfo()
+    public Task NamePattern_RecordPrimaryConstructor_FixChangesToFileInfo()
     {
         const string source = """
-                              interface I { void M(string {|E128001:path|}); }
+                              record R(string {|E128001:path|});
                               """;
 
         const string fixedCode = """
                                  using System.IO;
 
-                                 interface I { void M(FileInfo path); }
+                                 record R(FileInfo path);
                                  """;
 
         return VerifyFixAsync(source, fixedCode,

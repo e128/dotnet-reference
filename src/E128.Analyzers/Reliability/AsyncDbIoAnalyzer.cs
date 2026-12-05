@@ -50,7 +50,8 @@ public sealed class AsyncDbIoAnalyzer : DiagnosticAnalyzer
             static method => method.ReceiverType is { } receiverType && IsDbConnectionOrCommand(receiverType)
                 ? receiverType
                 : null,
-            HasAsyncSibling);
+            HasAsyncSibling,
+            skipSynchronousContract: true);
     }
 
     private static bool IsDbConnectionOrCommand(ITypeSymbol type)

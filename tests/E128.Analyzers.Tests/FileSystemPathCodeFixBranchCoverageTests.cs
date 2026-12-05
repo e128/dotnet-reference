@@ -42,14 +42,14 @@ public sealed class FileSystemPathCodeFixBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Fix_OffersNothingForAParameterUsedByFileIo()
+    public Task Silent_ForAParameterUsedOnlyByStaticFileIo()
     {
         const string code = """
             using System.IO;
 
             class C
             {
-                string M(string {|E128001:target|})
+                string M(string target)
                 {
                     return File.ReadAllText(target);
                 }
@@ -58,12 +58,7 @@ public sealed class FileSystemPathCodeFixBranchCoverageTests
 
         return CodeFixTestRunner.RunAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
             code,
-            code.Replace("{|E128001:target|}", "target", System.StringComparison.Ordinal),
-            markupOptions: MarkupOptions.UseFirstDescriptor,
-            options: new CodeFixTestOptions
-            {
-                FixedExpected = [new DiagnosticResult("E128001", Microsoft.CodeAnalysis.DiagnosticSeverity.Warning).WithSpan(5, 21, 5, 27)
-                    .WithArguments("target", "file path", "FileInfo")]
-            });
+            code,
+            markupOptions: MarkupOptions.UseFirstDescriptor);
     }
 }

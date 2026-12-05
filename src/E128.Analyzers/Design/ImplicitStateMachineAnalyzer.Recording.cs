@@ -736,7 +736,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         TypeEvidence evidence,
         ConcurrentDictionary<ILocalSymbol, RefAlias> aliases)
     {
-        var records = evidence.Reads;
+        var records = evidence.GetReads();
         var resolved = new ReadEvidence[records.Length];
 
         for (var index = 0; index < records.Length; index++)

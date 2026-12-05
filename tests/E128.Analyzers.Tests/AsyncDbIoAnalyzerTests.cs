@@ -39,6 +39,95 @@ public sealed class AsyncDbIoAnalyzerTests
                            """);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncDbIoAnalyzer_DoesNotFire_InSynchronousOnlyOverride()
+    {
+        return VerifyAsync("""
+                           class Exporter
+                           {
+                               public virtual void Export() { }
+                           }
+
+                           class C : Exporter
+                           {
+                               private readonly FakeConnection connection = new();
+
+                               public override void Export()
+                               {
+                                   connection.Open();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncDbIoAnalyzer_Fires_InOverrideWithAsyncSibling()
+    {
+        return VerifyAsync(TestStubs.AsyncDbIoFakeConnectionWithTaskUsing, """
+                           class Exporter
+                           {
+                               public virtual void Export() { }
+
+                               public System.Threading.Tasks.Task ExportAsync() => System.Threading.Tasks.Task.CompletedTask;
+                           }
+
+                           class C : Exporter
+                           {
+                               private readonly FakeConnection connection = new();
+
+                               public override void Export()
+                               {
+                                   {|E128093:connection.Open()|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncDbIoAnalyzer_DoesNotFire_InDisposeImplementation()
+    {
+        return VerifyAsync("""
+                           class C : System.IDisposable
+                           {
+                               private readonly FakeConnection connection = new();
+
+                               public void Dispose()
+                               {
+                                   connection.Open();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncDbIoAnalyzer_Fires_InInterfaceImplementationWithAsyncSibling()
+    {
+        return VerifyAsync(TestStubs.AsyncDbIoFakeConnectionWithTaskUsing, """
+                           interface IExporter
+                           {
+                               void Export();
+
+                               System.Threading.Tasks.Task ExportAsync();
+                           }
+
+                           class C : IExporter
+                           {
+                               private readonly FakeConnection connection = new();
+
+                               public void Export()
+                               {
+                                   {|E128093:connection.Open()|};
+                               }
+
+                               public System.Threading.Tasks.Task ExportAsync() => System.Threading.Tasks.Task.CompletedTask;
+                           }
+                           """);
+    }
+
     /// <summary>
     ///     AC-2: E128093 does not fire when the containing method is already async.
     /// </summary>

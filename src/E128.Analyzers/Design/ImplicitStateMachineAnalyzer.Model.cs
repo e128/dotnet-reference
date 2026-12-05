@@ -704,16 +704,30 @@ public sealed partial class ImplicitStateMachineAnalyzer
 
         internal bool HasInternalWrite => Volatile.Read(ref _hasInternalWrite) is not 0;
 
-        internal ImmutableArray<ISymbol> Candidates => [.. _candidates.Keys];
+        internal ImmutableArray<ISymbol> GetCandidates()
+        {
+            return [.. _candidates.Keys];
+        }
 
-        internal (ISymbol Member, bool? Value, ISymbol Body, Location Location, bool IsInternal)[] Writes =>
-            [.. _writes];
+        internal (ISymbol Member, bool? Value, ISymbol Body, Location Location, bool IsInternal)[] GetWrites()
+        {
+            return [.. _writes];
+        }
 
-        internal NullableWrite[] NullableWrites => [.. _nullableWrites];
+        internal NullableWrite[] GetNullableWrites()
+        {
+            return [.. _nullableWrites];
+        }
 
-        internal ReadRecord[] Reads => [.. _reads];
+        internal ReadRecord[] GetReads()
+        {
+            return [.. _reads];
+        }
 
-        internal UnionRead[] UnionReads => [.. _unionReads];
+        internal UnionRead[] GetUnionReads()
+        {
+            return [.. _unionReads];
+        }
 
         internal void AddCandidate(ISymbol candidate)
         {

@@ -71,7 +71,7 @@ public sealed class FileSystemPathAnalyzerBranchCoverageTests
                     var other = Path.Combine(_external, "y");
                     var a = Path.Combine(root, "x");
                     var b = Path.GetFullPath(a);
-                    File.ReadAllText(b);
+                    _ = new FileInfo(b);
                     File.Exists(other);
                 }
             }
