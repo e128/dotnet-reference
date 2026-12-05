@@ -1,3 +1,13 @@
+## Release 3.14.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128275 | E128-Security | Warning | Ported from SecuritySharp.Analyzers SES1513.
+E128276 | E128-Performance | Warning | Ported from PerformanceSharp.Analyzers PSH1022.
+E128277 | E128-Reliability | Warning | Ported from HttpClient.Resilience.Analyzers HCR087.
+
 ## Release 3.13.0
 
 ### New Rules

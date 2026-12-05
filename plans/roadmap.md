@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-04T12:38:07Z*
+*Updated: 2026-12-05T18:24:24Z*
 
 Unplanned work awaiting a plan.
 
@@ -11,9 +11,10 @@ shape lives in
 
 ## Active
 
-- **Code fixer promotions** (2026-12-04): seventeen fixers promoted by the
-  2026-12-04 re-review of the fixerless set. Plan and tasks live in
-  [code-fixer-promotions/](code-fixer-promotions/code-fixer-promotions-plan.md).
+- **Analyzer package adoption** (2026-12-05): ten third-party analyzer
+  packages across security, performance, and reliability, plus the listing tag
+  refresh. Plan and tasks live in
+  [analyzer-package-adoption/](analyzer-package-adoption/analyzer-package-adoption-plan.md).
 
 ## Waiting
 
