@@ -1,5 +1,5 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-06T16:41:48Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 Eight third-party packages are adopted across three batches. Each entry records
 the version, the license, and the decision. `.globalconfig` holds the active
@@ -135,6 +135,19 @@ names one owner. The new rule is `none` when an installed rule owns the shape.
   MA0042 and S4462 for blocking calls, and E128007, S3168, MA0147, VSTHRD101,
   and MER0051 for async-void methods and delegates.
 - Directory.Build.props and Directory.Packages.props carry no AsyncFixer entry.
+
+## IDisposableAnalyzers 4.0.8 (removed)
+
+- License: MIT. Repository: https://github.com/DotNetAnalyzers/IDisposableAnalyzers
+- The package is no longer referenced. Six ownership shapes are E128 rules:
+  E128286 (created disposable not disposed), E128287 (discarded creation),
+  E128288 (injected parameter disposed), E128289 (returned disposed instance),
+  E128290 (task returned from a using scope), and E128291 (reference type in
+  finalizer context). See [Analyzer Package Ports](analyzer-package-ports.md).
+- The other 20 rules were declined. Fourteen have an E128, CA, or S owner, and
+  six are design or style heuristics.
+- Directory.Build.props and Directory.Packages.props carry no
+  IDisposableAnalyzers entry.
 
 ## HotPathGuard.Analyzers 0.2.0
 

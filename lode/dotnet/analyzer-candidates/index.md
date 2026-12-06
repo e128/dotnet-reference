@@ -51,7 +51,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 ## Disposable Union State
 
 A union field that holds a disposable state value must implement the full
-`IDisposable` pattern on the base type. IDISP003 requires disposing the previous
+`IDisposable` pattern on the base type. E128193 requires disposing the previous
 field value before reassignment, and S3881 and CA2215 require the template
 method once the base implements `IDisposable`. A mutable collection member on a
 state record trips E128177, so the seen-file set is a `FrozenSet`.
