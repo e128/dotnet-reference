@@ -41,7 +41,7 @@ The skip list and the reasons live in
    ownership-transfer exclusions.
 5. Run the parity probes against pugworks. Record every remaining suppression
    and its reason.
-6. Release E128.Analyzers 3.17.0. Remove the package from pugworks, remap the
+6. Release E128.Analyzers 3.17.1. Remove the package from pugworks, remap the
    suppressions, and run the pugworks gate.
 
 ## Success Criteria
