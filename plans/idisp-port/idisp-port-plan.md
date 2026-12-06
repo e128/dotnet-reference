@@ -53,8 +53,8 @@ The skip list and the reasons live in
   IDISP005, 014, 016, and 017 disappear with the package, because E128162 and
   E128004 own two of the shapes and the other two are design or style rules.
 - Pugworks builds green with no `IDisposableAnalyzers` reference.
-- The one remaining ownership suppression is `Terminal.Initialize()`, which
-  names E128287 as the owner.
+- All 28 IDISP suppressions clear. One new E128288 suppression names the view
+  model's transient `IFileWatcher` as owned by the view model.
 
 ## Risks
 
