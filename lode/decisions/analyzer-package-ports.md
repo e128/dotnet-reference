@@ -109,6 +109,82 @@ implementation reads the published rule documentation, not the source code.
 - The rule skips a call inside an `IsDevelopment()`, `IsEnvironment`, or
   `isDevelopment` guard.
 
+## E128286: Created disposable is never disposed
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP001, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP001.md
+- The rule reads a local creation, either an object creation or a factory
+  invocation, and scans the containing method for an ownership transfer.
+- A dispose call, a using statement, a return, a direct argument, a field or
+  local assignment, an initializer, and a capture each clear the report.
+- The narrow shape clears all ten pugworks IDISP001 suppressions, because each
+  local is passed to an owner or disposed in a finally block.
+- IDisposableAnalyzers stays installed, so IDISP001 is `none` with E128286 as
+  the owner.
+
+## E128287: Created disposable is discarded
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP004, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP004.md
+- The rule reports an expression statement whose top-level expression creates a
+  disposable. A creation nested in another call stays silent.
+- The narrow shape clears two of the three pugworks IDISP004 suppressions. The
+  remaining site is `Terminal.Initialize()`, a process-global library instance
+  that the library disposes at exit. The site keeps a suppression under
+  E128287.
+- A creation used as the receiver of another call, such as
+  `new Resource().Use()`, stays silent. The top-level expression is the
+  invocation.
+- IDisposableAnalyzers stays installed, so IDISP004 is `none` with E128287 as
+  the owner.
+
+## E128288: Injected disposable is disposed
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP007, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP007.md
+- The rule reports a direct dispose or a `using` expression on a by-value
+  parameter. A field assigned from a parameter, a local alias, an `out`
+  parameter, and a `ref` parameter stay silent.
+- The narrow shape clears all seven pugworks IDISP007 suppressions, because
+  each disposes a field or a property.
+- IDisposableAnalyzers stays installed, so IDISP007 is `none` with E128288 as
+  the owner.
+
+## E128289: Disposed instance is returned
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP011, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP011.md
+- The rule reports a direct return of a local or parameter that a using scope,
+  a using declaration, or an explicit dispose releases before the caller gets
+  the value.
+- A return inside a nested lambda or local function stays silent. The narrow
+  shape clears all four pugworks IDISP011 suppressions, because each returns
+  from an arrow-bodied local function.
+- IDisposableAnalyzers stays installed, so IDISP011 is `none` with E128289 as
+  the owner.
+
+## E128290: Task returned from a using scope
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP013, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP013.md
+- The rule reports a direct return of a task call whose receiver is the using
+  local. The source rule reports any return inside the scope.
+- An awaited return, a task on another receiver, and a return inside a nested
+  function stay silent.
+- IDisposableAnalyzers stays installed, so IDISP013 is `none` with E128290 as
+  the owner.
+
+## E128291: Reference type in finalizer context
+
+- Source: IDisposableAnalyzers 4.0.8, rule IDISP023, MIT.
+- URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP023.md
+- The rule walks a destructor body, or a `Dispose(bool)` body outside the
+  `if (disposing)` branch.
+- A value-type access, a P/Invoke call, a `Dispose(bool)` call, and a `Marshal`
+  or `NativeMemory` call stay silent.
+- IDisposableAnalyzers stays installed, so IDISP023 is `none` with E128291 as
+  the owner.
+
 ## Related
 
 - [Decision Records](summary.md): how to use this page

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.16.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.17.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -339,6 +339,12 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128283 | Security cookie is weakened                                                    | Yes      |
 | E128284 | Secret stored in appsettings                                                   | No       |
 | E128285 | Password is hardcoded                                                          | No       |
+| E128286 | Created disposable is never disposed                                           | No       |
+| E128287 | Created disposable is discarded                                                | No       |
+| E128288 | Injected disposable is disposed                                                | No       |
+| E128289 | Disposed instance is returned                                                  | No       |
+| E128290 | Task is returned from a using scope                                            | No       |
+| E128291 | Reference type used in finalizer context                                       | No       |
 
 ### Style
 
@@ -4291,6 +4297,119 @@ await users.CreateAsync(user, configuration["SeedPassword"]);
 ```
 
 No code fix applies, because the source of the password is a deployment choice.
+
+### E128286: Created disposable is never disposed
+
+Flags a local that creates a disposable and that no dispose call, return, argument, field assignment, or capture reaches. The creation is an object creation or a factory invocation, including an awaited factory.
+
+The rule stays silent when the local is disposed, used in a `using` statement, returned or yielded, passed as a direct argument, assigned to a field or another local, stored in an initializer, or captured by a lambda or local function. An initializer that is not a creation, such as a parameter alias, stays silent.
+
+```csharp
+// Before (warns)
+var reader = new StreamReader(path);
+return reader.ReadLine();
+
+// After
+using var reader = new StreamReader(path);
+return reader.ReadLine();
+```
+
+No code fix applies, because the ownership transfer and the disposal point are caller choices.
+
+### E128287: Created disposable is discarded
+
+Flags an expression statement whose top-level expression creates a disposable and drops it. The creation is an object creation or an invocation that returns a disposable.
+
+A creation nested in another call, a discard assignment, a `using` statement, a stored local, and a non-disposable type stay silent.
+
+```csharp
+// Before (warns)
+File.OpenRead(path);
+
+// After
+using var stream = File.OpenRead(path);
+```
+
+No code fix applies, because the disposal point or the owner is a caller choice.
+
+### E128288: Injected disposable is disposed
+
+Flags a `Dispose` or `DisposeAsync` call, or a `using` or `await using` statement, on a by-value method or constructor parameter whose type implements `IDisposable` or `IAsyncDisposable`. The caller owns an injected value, so the receiver must not release it.
+
+A field assigned from a parameter, a local alias, an `out` parameter, a `ref` parameter, and a `using var` alias stay silent. The rule reports the direct parameter disposal only.
+
+```csharp
+// Before (warns)
+void Configure(Stream stream)
+{
+    stream.Dispose();
+}
+
+// After
+void Configure(Stream stream)
+{
+    _ = stream;
+}
+```
+
+No code fix applies, because the ownership decision belongs to the caller and the receiver.
+
+### E128289: Disposed instance is returned
+
+Flags a direct return of a local or parameter that the method disposes before the caller receives it. The disposal sources are a `using` statement, a `using` declaration, an `await using` declaration, and an explicit `Dispose` or `DisposeAsync` call in the same block before the return.
+
+A new value, a field, an undisposed local, a conditional dispose, and a return inside a nested lambda or local function stay silent.
+
+```csharp
+// Before (warns)
+using var stream = File.OpenRead(path);
+return stream;
+
+// After
+return File.OpenRead(path);
+```
+
+No code fix applies, because the ownership transfer must move to the caller.
+
+### E128290: Task is returned from a using scope
+
+Flags a direct return of a `Task`, `Task<T>`, `ValueTask`, or `ValueTask<T>` call from inside a `using`, `using var`, or `await using` scope when the call receiver is the using-scoped local. The scope disposes the resource before the returned task completes, so the caller can observe a disposed resource.
+
+An awaited return, a task call on another receiver, a returned value that is not a task, and a return inside a nested lambda or local function stay silent.
+
+```csharp
+// Before (warns)
+using var client = new Client();
+return client.GetAsync();
+
+// After
+using var client = new Client();
+return await client.GetAsync();
+```
+
+No code fix applies, because the `await` converts the method to async and changes its contract.
+
+### E128291: Reference type used in finalizer context
+
+Flags a reference-type field, property, or method access in a finalizer, or outside the `if (disposing)` branch of `Dispose(bool)`. The finalizer runs in an order the runtime does not guarantee, so a reference-type access can observe a torn object or a collected dependency.
+
+A value-type access, a `[DllImport]` or `[LibraryImport]` call, a `Dispose(bool)` call, and a `Marshal` or `NativeMemory` call stay silent.
+
+```csharp
+// Before (warns)
+~Session()
+{
+    logger.Log("finalized");
+}
+
+// After
+~Session()
+{
+    Dispose(false);
+}
+```
+
+No code fix applies, because the access must move into the disposing branch or become a value-type or P/Invoke operation.
 
 ## Requirements
 

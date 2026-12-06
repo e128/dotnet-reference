@@ -160,6 +160,12 @@ The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 | E128283 | weakened-security-cookie               | implemented | n/a   | 2026-12-06 |
 | E128284 | secret-in-appsettings                  | implemented | n/a   | 2026-12-06 |
 | E128285 | hardcoded-password-argument            | implemented | n/a   | 2026-12-06 |
+| E128286 | created-disposable-not-disposed        | implemented | n/a   | 2026-12-06 |
+| E128287 | discarded-disposable-creation          | implemented | n/a   | 2026-12-06 |
+| E128288 | injected-disposable-disposed           | implemented | n/a   | 2026-12-06 |
+| E128289 | returned-disposed-instance             | implemented | n/a   | 2026-12-06 |
+| E128290 | task-returned-from-using               | implemented | n/a   | 2026-12-06 |
+| E128291 | reference-type-in-finalizer            | implemented | n/a   | 2026-12-06 |
 
 ## ID Maps And Owned Shapes
 

@@ -92,6 +92,69 @@ decisions and the divergences from the source rules.
   a call inside a Development guard.
 - Follows a local and a `readonly` field through the initializer.
 
+## E128286: Created disposable is never disposed
+
+- Registers on `VariableDeclarator` when `IDisposable` or `IAsyncDisposable`
+  resolves.
+- Reads a local declaration whose initializer is an object creation or a
+  factory invocation, including an awaited factory.
+- Scans the containing method, accessor, local function, or lambda for a
+  reference to the local.
+- A dispose call, a using statement, a return, a yield, a direct argument, a
+  field or local assignment, an initializer, and a capture each clear the
+  report.
+- A non-creation initializer and a non-disposable type stay silent.
+
+## E128287: Created disposable is discarded
+
+- Registers on `ExpressionStatement` when `IDisposable` or `IAsyncDisposable`
+  resolves.
+- Reads an object creation or an invocation whose type is disposable.
+- A creation nested in an argument, a discard assignment, a using statement, and
+  a stored local stay silent.
+
+## E128288: Injected disposable is disposed
+
+- Registers on `InvocationExpression` and `UsingStatement` when `IDisposable` or
+  `IAsyncDisposable` resolves.
+- Reads a parameterless `Dispose` or `DisposeAsync` call, or a `using`
+  expression, whose receiver resolves to a by-value parameter.
+- A field, a local alias, an `out` parameter, a `ref` parameter, and a `using`
+  declaration stay silent.
+
+## E128289: Disposed instance is returned
+
+- Registers on `ReturnStatement` when `IDisposable` or `IAsyncDisposable`
+  resolves.
+- Reads a direct identifier or member access of a local or parameter whose type
+  is disposable.
+- Finds a `using` statement, a `using` declaration, or an explicit dispose in
+  the same block before the return.
+- Stops at an anonymous function, local function, accessor, or method boundary.
+- A conditional dispose, a field, a new value, and an undisposed local stay
+  silent.
+
+## E128290: Task returned from a using scope
+
+- Registers on `ReturnStatement` when `Task` or `ValueTask` resolves.
+- Reads a direct invocation return whose result is `Task`, `Task<T>`,
+  `ValueTask`, or `ValueTask<T>`.
+- Resolves the using local from a `using` statement, a `using` expression, or a
+  `using` declaration before the return in the same block.
+- Stops at an anonymous function, local function, accessor, or method boundary.
+- An awaited return and a task call on another receiver stay silent.
+
+## E128291: Reference type in finalizer context
+
+- Registers on `DestructorDeclaration` and `MethodDeclaration`.
+- A method qualifies when it is named `Dispose`, takes one `bool`, and has a
+  body.
+- The walker skips the `if (disposing)` branch. The rest of the method is
+  finalizer context.
+- A reference-type field, property, or invocation reports. A value type, a
+  P/Invoke method, a `Dispose(bool)` call, and a `Marshal` or `NativeMemory`
+  call stay silent.
+
 ## Parity Records
 
 Each source case maps to one E128 test. Every test passes.
@@ -210,6 +273,95 @@ Each source case maps to one E128 test. Every test passes.
 | Unrelated method | `Silent_ForAnUnrelatedMethodWithAStringArgument` |
 | Development guard | `Silent_InsideADevelopmentCheck` |
 | Unrelated manager | `Silent_ForAnUnrelatedManagerWithAPasswordParameter` |
+
+### E128286
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Unused created local | `Reports_WhenTheCreatedLocalIsNeverDisposed` |
+| Unused factory result | `Reports_WhenAFactoryResultIsNeverDisposed` |
+| Explicit dispose | `Silent_WhenTheLocalIsDisposed` |
+| Dispose in a finally block | `Silent_WhenTheLocalIsDisposedInAFinally` |
+| Using statement | `Silent_WhenTheLocalIsUsedInAUsingStatement` |
+| Returned local | `Silent_WhenTheLocalIsReturned` |
+| Direct argument | `Silent_WhenTheLocalIsPassedAsAnArgument` |
+| Field assignment | `Silent_WhenTheLocalIsAssignedToAField` |
+| Capture | `Silent_WhenTheLocalIsCaptured` |
+| Parameter alias | `Silent_WhenTheInitializerIsNotACreation` |
+| Non-disposable type | `Silent_WhenTheTypeIsNotDisposable` |
+
+### E128287
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Discarded creation | `Reports_WhenAnObjectCreationIsDiscarded` |
+| Discarded factory result | `Reports_WhenAFactoryResultIsDiscarded` |
+| Discarded stream factory | `Reports_WhenAStreamFactoryResultIsDiscarded` |
+| Nested argument | `Silent_WhenTheCreationIsAnArgument` |
+| Discard assignment | `Silent_WhenTheCreationIsAssignedToADiscard` |
+| Using statement | `Silent_WhenTheCreationIsUsedInAUsingStatement` |
+| Stored local | `Silent_WhenTheCreationIsStored` |
+| Non-disposable type | `Silent_WhenTheTypeIsNotDisposable` |
+| Non-disposable invocation | `Silent_WhenTheInvocationReturnsANonDisposable` |
+
+### E128288
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Direct dispose | `Reports_WhenAParameterIsDisposed` |
+| Async dispose | `Reports_WhenAParameterIsDisposedAsynchronously` |
+| Using statement | `Reports_WhenAParameterIsUsedInAUsingStatement` |
+| Await using statement | `Reports_WhenAParameterIsUsedInAnAwaitUsingStatement` |
+| Field assigned from a parameter | `Silent_WhenAFieldAssignedFromAParameterIsDisposed` |
+| Local alias | `Silent_WhenALocalAliasIsDisposed` |
+| Out parameter | `Silent_WhenAnOutParameterIsDisposed` |
+| Ref parameter | `Silent_WhenARefParameterIsDisposed` |
+| Using declaration alias | `Silent_WhenAUsingDeclarationAliasesTheParameter` |
+| Interface parameter | `Reports_WhenTheParameterTypeIsAnInterface` |
+
+### E128289
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Using statement | `Reports_WhenAUsingStatementReturnsTheLocal` |
+| Using declaration | `Reports_WhenAUsingDeclarationReturnsTheLocal` |
+| Explicit dispose | `Reports_WhenAnExplicitDisposePrecedesTheReturn` |
+| Await using declaration | `Reports_WhenAnAwaitUsingDeclarationReturnsTheLocal` |
+| Using expression | `Reports_WhenAUsingExpressionReturnsTheParameter` |
+| New value | `Silent_WhenTheReturnCreatesANewValue` |
+| Return outside the scope | `Silent_WhenTheReturnIsOutsideTheUsingScope` |
+| Field | `Silent_WhenAFieldIsReturned` |
+| Nested function | `Silent_WhenTheReturnIsInsideANestedFunction` |
+| Undisposed local | `Silent_WhenTheLocalIsNotDisposed` |
+| Conditional dispose | `Silent_WhenTheDisposeIsConditional` |
+
+### E128290
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Using statement return | `Reports_WhenAUsingStatementReturnsATask` |
+| Using declaration return | `Reports_WhenAUsingDeclarationReturnsATask` |
+| Using expression return | `Reports_WhenAUsingExpressionReturnsATask` |
+| Awaited return | `Silent_WhenTheTaskIsAwaited` |
+| Another receiver | `Silent_WhenTheReturnedTaskUsesAnotherReceiver` |
+| Non-task value | `Silent_WhenTheReturnedValueIsNotATask` |
+| Nested function | `Silent_WhenTheReturnIsInsideANestedFunction` |
+| Return outside the scope | `Silent_WhenTheReturnIsOutsideTheUsingScope` |
+
+### E128291
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Reference field read | `Reports_WhenTheFinalizerReadsAReferenceField` |
+| Reference method call | `Reports_WhenTheFinalizerCallsAMethodOnAReferenceField` |
+| Value field read | `Silent_WhenTheFinalizerReadsAValueField` |
+| `Dispose(false)` call | `Silent_WhenTheFinalizerCallsDisposeFalse` |
+| P/Invoke call | `Silent_WhenTheFinalizerCallsAPInvokeMethod` |
+| `Marshal` call | `Silent_WhenTheFinalizerCallsMarshal` |
+| Safe disposing branch | `Silent_WhenDisposeBoolTouchesReferencesInsideTheDisposingBranch` |
+| Unsafe disposing path | `Reports_WhenDisposeBoolTouchesReferencesOutsideTheDisposingBranch` |
+| Value field outside the branch | `Silent_WhenDisposeBoolTouchesAValueFieldOutsideTheDisposingBranch` |
+| No disposing branch | `Reports_WhenDisposeBoolHasNoDisposingBranch` |
 
 ## Related
 

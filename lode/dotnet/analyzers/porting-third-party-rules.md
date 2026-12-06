@@ -133,6 +133,12 @@ reason and the evidence. The E128 rule must not report a wider shape.
 | DSA005 | DotnetSecurityAnalyzers | E128283 | In 3.16.0 |
 | DSA006 | DotnetSecurityAnalyzers | E128284 | In 3.16.0 |
 | DSA007 | DotnetSecurityAnalyzers | E128285 | In 3.16.0 |
+| IDISP001 | IDisposableAnalyzers | E128286 | In 3.17.0 |
+| IDISP004 | IDisposableAnalyzers | E128287 | In 3.17.0 |
+| IDISP007 | IDisposableAnalyzers | E128288 | In 3.17.0 |
+| IDISP011 | IDisposableAnalyzers | E128289 | In 3.17.0 |
+| IDISP013 | IDisposableAnalyzers | E128290 | In 3.17.0 |
+| IDISP023 | IDisposableAnalyzers | E128291 | In 3.17.0 |
 
 The parity matrices and divergences live in
 [Rule Details: Package Ports](rule-details-package-ports.md). The source
