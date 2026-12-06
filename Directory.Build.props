@@ -50,16 +50,30 @@
     <!-- Roslyn Analyzers (alphabetical) -->
     <ItemGroup>
         <PackageReference Include="AsyncFixer" PrivateAssets="all" />
+        <PackageReference Include="CancelCop.Analyzer" PrivateAssets="all" />
+        <PackageReference Include="CryptoHives.Foundation.Threading.Analyzers" PrivateAssets="all" />
+        <PackageReference Include="DotnetSecurityAnalyzers" PrivateAssets="all" />
+        <PackageReference Include="HttpClient.Resilience.Analyzers" PrivateAssets="all" />
         <PackageReference Include="IDisposableAnalyzers" PrivateAssets="all" />
+        <PackageReference Include="Meridian.Analyzer" PrivateAssets="all" />
         <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" />
+        <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" PrivateAssets="all" />
         <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" PrivateAssets="all" />
+        <PackageReference Include="PerformanceSharp.Analyzers" PrivateAssets="all" />
         <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
         <PackageReference Include="Roslynator.CodeAnalysis.Analyzers" PrivateAssets="all" />
         <PackageReference Include="Roslynator.Formatting.Analyzers" PrivateAssets="all" />
+        <PackageReference Include="SecuritySharp.Analyzers" PrivateAssets="all" />
         <PackageReference Include="SharpSource" PrivateAssets="all" />
         <!-- LGPL-3.0: PrivateAssets="all" ensures the package does not propagate to consumers -->
         <PackageReference Include="SonarAnalyzer.CSharp" PrivateAssets="all" />
+        <PackageReference Include="ZeroAlloc.Analyzers" PrivateAssets="all" />
+    </ItemGroup>
+
+    <!-- Banned API policy: every project reads the same root list -->
+    <ItemGroup>
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
     </ItemGroup>
 
     <!-- ============================================== -->

@@ -263,6 +263,23 @@ public sealed class HandRolledProcessCaptureAnalyzer : DiagnosticAnalyzer
     ///     True when the start info local reaches the process, by a <c lang="csharp">Process.Start</c>
     ///     call or by an assignment to the process start info member.
     /// </summary>
+    private static bool HasSymbolArgument(
+        ArgumentListSyntax arguments,
+        ISymbol local,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        foreach (var argument in arguments.Arguments)
+        {
+            if (IsSymbol(argument.Expression, local, model, cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static bool LocalLinksToProcess(
         SyntaxNode scope,
         ISymbol local,
@@ -274,8 +291,7 @@ public sealed class HandRolledProcessCaptureAnalyzer : DiagnosticAnalyzer
         {
             if (node is InvocationExpressionSyntax invocation
                 && IsProcessStart(invocation, model, cancellationToken)
-                && invocation.ArgumentList.Arguments.Any(
-                    argument => IsSymbol(argument.Expression, local, model, cancellationToken))
+                && HasSymbolArgument(invocation.ArgumentList, local, model, cancellationToken)
                 && FlowsTo(invocation, processSymbol, model, cancellationToken))
             {
                 return true;

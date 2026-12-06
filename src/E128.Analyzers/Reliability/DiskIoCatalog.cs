@@ -275,7 +275,7 @@ internal static class DiskIoCatalog
         return readKey.StartsWith("OpaqueWriteRoot:", StringComparison.Ordinal)
             ? string.Equals(varName, readKey.Substring("OpaqueWriteRoot:".Length), StringComparison.Ordinal)
             : readKey.StartsWith("Member:", StringComparison.Ordinal)
-              && readKey.Substring("Member:".Length).StartsWith(varName + ".", StringComparison.Ordinal);
+              && readKey.AsSpan("Member:".Length).StartsWith((varName + ".").AsSpan(), StringComparison.Ordinal);
     }
 
     internal static string? ExtractIdentifier(string key)
@@ -471,7 +471,7 @@ internal static class DiskIoCatalog
 
     internal static bool IsIdentifierReassignedBetween(
         IReadOnlyDictionary<string, List<int>> assignmentsByIdentifier,
-        WriteOp write,
+        in WriteOp write,
         ReadOp read)
     {
         var ident = ExtractIdentifier(write.PathKey) ?? ExtractIdentifier(read.PathKey);
@@ -501,6 +501,22 @@ internal static class DiskIoCatalog
         Unknown = 7
     }
 
+    internal static string KindName(IoKind kind)
+    {
+        return kind switch
+        {
+            IoKind.Text => nameof(IoKind.Text),
+            IoKind.Bytes => nameof(IoKind.Bytes),
+            IoKind.Lines => nameof(IoKind.Lines),
+            IoKind.Stream => nameof(IoKind.Stream),
+            IoKind.Writer => nameof(IoKind.Writer),
+            IoKind.Reader => nameof(IoKind.Reader),
+            IoKind.Binary => nameof(IoKind.Binary),
+            IoKind.Unknown => nameof(IoKind.Unknown),
+            _ => nameof(IoKind.Unknown)
+        };
+    }
+
     internal readonly struct WriteOp : IEquatable<WriteOp>
     {
         private const int HashPrime = 31;
@@ -522,7 +538,7 @@ internal static class DiskIoCatalog
             HasMultipleWrites = false;
         }
 
-        private WriteOp(WriteOp source, ExpressionSyntax? sourceExpr, bool hasMultipleWrites)
+        private WriteOp(in WriteOp source, ExpressionSyntax? sourceExpr, bool hasMultipleWrites)
         {
             ReportNode = source.ReportNode;
             FactoryNode = source.FactoryNode;
@@ -545,10 +561,10 @@ internal static class DiskIoCatalog
         {
             if (SourceExpr is null && !HasMultipleWrites)
             {
-                return new WriteOp(this, src, false);
+                return new WriteOp(in this, src, false);
             }
 
-            return new WriteOp(this, null, true);
+            return new WriteOp(in this, null, true);
         }
 
         public bool Equals(WriteOp other)
@@ -583,7 +599,7 @@ internal static class DiskIoCatalog
 
         public override string ToString()
         {
-            var kind = Kind.ToString();
+            var kind = KindName(Kind);
             return $"WriteOp({PathKey}, {kind})";
         }
 
@@ -650,7 +666,7 @@ internal static class DiskIoCatalog
 
         public override string ToString()
         {
-            var kind = Kind.ToString();
+            var kind = KindName(Kind);
             return $"ReadOp({PathKey}, {kind})";
         }
 

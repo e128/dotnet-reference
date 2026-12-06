@@ -4,3 +4,8 @@
 # All usages in this project check argument count on syntax lists, not LINQ collections.
 # Approved by the maintainer, 2026-11-01.
 dotnet_diagnostic.RCS9004.severity = none
+
+# CC009: The loops walk the nodes of one code fix target. Each loop is bounded by the
+# syntax of that target, and the host cancels the fix outside the loop. App, library,
+# and test code keep the rule.
+dotnet_diagnostic.CC009.severity = none

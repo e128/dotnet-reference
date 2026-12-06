@@ -95,6 +95,19 @@ public sealed class ByteSizeForDataSizeCodeFixProvider : E128CodeFixProviderBase
                ?? FindByteSizeType(compilation.GlobalNamespace);
     }
 
+    private static bool HasStaticFromBytes(INamedTypeSymbol type)
+    {
+        foreach (var member in type.GetMembers("FromBytes"))
+        {
+            if (member is IMethodSymbol { IsStatic: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static INamedTypeSymbol? FindByteSizeType(INamespaceSymbol namespaceSymbol)
     {
         foreach (var member in namespaceSymbol.GetMembers())
@@ -108,7 +121,7 @@ public sealed class ByteSizeForDataSizeCodeFixProvider : E128CodeFixProviderBase
             }
             else if (member is INamedTypeSymbol type
                      && string.Equals(type.Name, ByteSizeTypeName, StringComparison.Ordinal)
-                     && type.GetMembers("FromBytes").OfType<IMethodSymbol>().Any(static method => method.IsStatic))
+                     && HasStaticFromBytes(type))
             {
                 return type;
             }

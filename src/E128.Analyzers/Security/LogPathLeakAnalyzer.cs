@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using System.Linq;
 using System.Threading;
 using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
@@ -255,6 +254,23 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
+    private static VariableDeclaratorSyntax? FindDeclarator(
+        ILocalSymbol local,
+        SyntaxNode syntax,
+        CancellationToken cancellationToken)
+    {
+        foreach (var reference in local.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax(cancellationToken) is VariableDeclaratorSyntax candidate
+                && ReferenceEquals(candidate.SyntaxTree, syntax.SyntaxTree))
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
     private static void ScanStagedLocals(
         SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax syntax,
@@ -268,10 +284,7 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var declarator = local.DeclaringSyntaxReferences
-                .Select(reference => reference.GetSyntax(context.CancellationToken))
-                .OfType<VariableDeclaratorSyntax>()
-                .FirstOrDefault(candidate => ReferenceEquals(candidate.SyntaxTree, syntax.SyntaxTree));
+            var declarator = FindDeclarator(local, syntax, context.CancellationToken);
 
             if (declarator?.Initializer?.Value is { } initializer
                 && !syntax.Span.Contains(initializer.Span))

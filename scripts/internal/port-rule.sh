@@ -88,7 +88,7 @@ DESCRIPTION="${DESCRIPTION:-Ported from $SOURCE_PACKAGE $SOURCE_RULE.}"
 
 ANALYZER_FILE="$ROOT/src/E128.Analyzers/$CATEGORY/${NAME}Analyzer.cs"
 TEST_FILE="$ROOT/tests/E128.Analyzers.Tests/${NAME}AnalyzerTests.cs"
-MANIFEST_FILE="$ROOT/plans/analyzer-package-adoption/porting/${NAME}.md"
+MANIFEST_FILE="$ROOT/lode/tmp/ports/${NAME}.md"
 RELEASE_FILE="$ROOT/src/E128.Analyzers/AnalyzerReleases.Unshipped.md"
 
 if rg -q --fixed-strings "$ID" "$ROOT/src/E128.Analyzers/AnalyzerReleases.Shipped.md" \
@@ -220,7 +220,7 @@ MANIFEST_CONTENT="$(cat <<'EOF'
 
 ## Source Examples
 
-Run `scripts/internal/rule-fixtures.sh --doc __SOURCE_URL__ --out plans/analyzer-package-adoption/porting/fixtures/__SOURCE_RULE__` and link the fixture directory here.
+Run `scripts/internal/rule-fixtures.sh --doc __SOURCE_URL__ --out lode/tmp/ports/fixtures/__SOURCE_RULE__` and link the fixture directory here.
 
 ## Parity Matrix
 

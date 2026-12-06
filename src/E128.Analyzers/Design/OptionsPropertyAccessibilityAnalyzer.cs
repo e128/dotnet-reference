@@ -170,7 +170,7 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
         IInvocationOperation invocation,
         INamedTypeSymbol? optionsBuilder)
     {
-        var receiver = invocation.TargetMethod.IsExtensionMethod && invocation.Arguments.Length > 0
+        var receiver = invocation.TargetMethod.IsExtensionMethod && !invocation.Arguments.IsEmpty
             ? invocation.Arguments[0].Value
             : invocation.Instance;
 

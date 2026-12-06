@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-05T18:45:03Z*
+*Updated: 2026-12-05T22:41:40Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -59,8 +59,8 @@ The hand-rolled process capture shape ships as E128223, the first rule from the
 conversion plan. The .NET 11 conversion sweep is closed, and its five rules
 ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 
-The 2026-12-05 analyzer package port implements E128275 to E128277 in
-`AnalyzerReleases.Unshipped.md`. See
+The 2026-12-05 analyzer package port ships E128275 to E128277 in release
+3.14.0 of `AnalyzerReleases.Shipped.md`. See
 [analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
 
 ## Catalog

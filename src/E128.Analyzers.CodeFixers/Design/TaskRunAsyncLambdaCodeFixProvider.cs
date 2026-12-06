@@ -85,7 +85,7 @@ public sealed class TaskRunAsyncLambdaCodeFixProvider : E128CodeFixProviderBase
 
         foreach (var name in DeclaredNames(block))
         {
-            if (semanticModel.LookupSymbols(statement.SpanStart, name: name).Length > 0)
+            if (!semanticModel.LookupSymbols(statement.SpanStart, name: name).IsEmpty)
             {
                 return false;
             }

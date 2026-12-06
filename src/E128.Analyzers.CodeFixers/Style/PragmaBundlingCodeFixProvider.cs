@@ -109,8 +109,7 @@ public sealed class PragmaBundlingCodeFixProvider : E128CodeFixProviderBase
 
     private static SyntaxTriviaList CollectTail(PragmaWarningDirectiveTriviaSyntax pragma)
     {
-        var tail = new List<SyntaxTrivia>();
-        tail.AddRange(pragma.ErrorCodes.Last().GetTrailingTrivia());
+        var tail = new List<SyntaxTrivia>(pragma.ErrorCodes.Last().GetTrailingTrivia());
         tail.AddRange(pragma.EndOfDirectiveToken.LeadingTrivia);
 
         var kept = new List<SyntaxTrivia>(tail.Count);

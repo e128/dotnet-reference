@@ -82,6 +82,27 @@ internal static class TypeSymbols
     }
 
     /// <summary>
+    ///     Walks <paramref name="type" /> and its base types. Returns true when a type equals
+    ///     <paramref name="target" />. When <paramref name="includeSelf" /> is false, the walk
+    ///     starts at the direct base type.
+    /// </summary>
+    internal static bool IsOrDerivesFrom(
+        ITypeSymbol? type,
+        ITypeSymbol target,
+        bool includeSelf = true)
+    {
+        for (var current = includeSelf ? type : type?.BaseType; current is not null; current = current.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(current, target))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     ///     Returns the first type in the base-type chain that matches the predicate, or null.
     ///     When <paramref name="includeSelf" /> is false, the walk starts at the direct base type.
     /// </summary>

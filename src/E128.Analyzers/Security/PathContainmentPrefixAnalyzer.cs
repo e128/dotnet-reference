@@ -125,7 +125,7 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         return context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method
                && method.ContainingType?.SpecialType is SpecialType.System_String
                && string.Equals(method.Name, StartsWithName, StringComparison.Ordinal)
-               && method.Parameters.Length > 0
+               && !method.Parameters.IsEmpty
                && method.Parameters[0].Type.SpecialType is SpecialType.System_String;
     }
 
@@ -706,9 +706,22 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
     {
         foreach (var reference in type?.DeclaringSyntaxReferences ?? [])
         {
-            if (!ReferenceEquals(reference.SyntaxTree, currentTree)
-                && reference.GetSyntax(cancellationToken).DescendantNodes().OfType<IdentifierNameSyntax>()
-                    .Any(identifier => string.Equals(identifier.Identifier.ValueText, name, StringComparison.Ordinal)))
+            if (ReferenceEquals(reference.SyntaxTree, currentTree))
+            {
+                continue;
+            }
+
+            var containsName = false;
+            foreach (var identifier in reference.GetSyntax(cancellationToken).DescendantNodes().OfType<IdentifierNameSyntax>())
+            {
+                if (string.Equals(identifier.Identifier.ValueText, name, StringComparison.Ordinal))
+                {
+                    containsName = true;
+                    break;
+                }
+            }
+
+            if (containsName)
             {
                 return true;
             }

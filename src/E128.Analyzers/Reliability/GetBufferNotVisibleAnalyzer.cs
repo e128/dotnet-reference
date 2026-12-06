@@ -222,7 +222,7 @@ public sealed class GetBufferNotVisibleAnalyzer : DiagnosticAnalyzer
 
         if (visibleArgument is null)
         {
-            if (constructor.Parameters.Length > 0
+            if (!constructor.Parameters.IsEmpty
                 && constructor.Parameters[0].Type is IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_Byte })
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));

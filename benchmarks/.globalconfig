@@ -11,3 +11,8 @@ dotnet_diagnostic.CA1515.severity = none
 # E128227: HTTP body read with no size bound. The benchmark reads a fixed response
 # from its own in-process app, and a cap would add work to the measured path.
 dotnet_diagnostic.E128227.severity = none
+
+# CancelCop CC001: BenchmarkDotNet owns the run loop and reports the result. A
+# CancellationToken parameter on a benchmark setup or verification helper adds no
+# coverage. The product and library code keep the rule.
+dotnet_diagnostic.CC001.severity = none

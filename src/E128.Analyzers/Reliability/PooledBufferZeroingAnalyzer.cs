@@ -195,11 +195,15 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
                 return null;
             }
 
-            var use = next.DescendantNodesAndSelf()
-                .OfType<IdentifierNameSyntax>()
-                .FirstOrDefault(name => SymbolEqualityComparer.Default.Equals(
-                    model.GetSymbolInfo(name, cancellationToken).Symbol,
-                    bufferSymbol));
+            IdentifierNameSyntax? use = null;
+            foreach (var name in next.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+            {
+                if (SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(name, cancellationToken).Symbol, bufferSymbol))
+                {
+                    use = name;
+                    break;
+                }
+            }
             if (use is not null)
             {
                 return use;

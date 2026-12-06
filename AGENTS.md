@@ -28,7 +28,7 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 ## Workflow
 
-- Route a repeated operation through a script. Run `scripts/help.sh` to list the scripts and read `scripts/README.md` for the contract.
+- Build a repeated operation as a C# file-based app under `tools/` first. A shell script is the fallback: a shim that forwards to a tool, or a text pipeline too small to earn a compile step. Contract: `lode/infrastructure/tooling-home.md`. Run `scripts/help.sh` for the live catalog.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
 - Write no `//` or `/* */` comment in `src/`. Record a non-obvious constraint in `lode/decisions/` instead. `scripts/comment-scan.sh` blocks the rest.
 - Follow `.claude/rules/quality-gates.md` for verification after the final edit.
@@ -59,6 +59,8 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 - Target .NET 11 and later. Analyzer assemblies also support `netstandard2.0`. The base analyzer build loads in a .NET 10.0 host, and the union build needs the .NET 11.0 host.
 - Do not add .NET Framework targets, APIs, references, conditional branches, compatibility tests, or polyfills.
 - Seal every non-abstract class. E128005 and ArchUnitNET enforce this constraint.
+- Publish every shipped console or web app as native AOT, single file, size-optimized. A tool that only runs from this repository keeps `PublishAot=false`, so an edit does not pay an ILC compile.
+- Never write or vendor a Rust or Go binary. Authored automation is C#, Bash, or Nushell. An installed binary such as `rg` or `fd` stays, and you call it as the rules direct. Details: `lode/infrastructure/tooling-home.md`.
 - Prefer immutability, then memory, then CPU, then parallelism.
 - Follow `.claude/rules/security.md` for configurable security values and pooled buffers.
 - Follow `.claude/rules/quality-gates.md` for suppressions, nullable diagnostics, and format requirements.
@@ -100,6 +102,7 @@ Read a reference when its condition applies. These files sit outside the always-
 - Candidate scoring, discovery, or a rule idea: `lode/dotnet/analyzer-candidates/index.md` (open) and `catalog.md` (settled). Every candidate is recorded there, whichever repository noticed it. A consumer repository keeps no candidate register of its own.
 - Analyzer architecture: `lode/dotnet/analyzers/summary.md`.
 - Shell edits or tool prerequisites: `lode/infrastructure/shell-authoring.md`.
+- Placing new automation, or choosing a file-based app over a script: `lode/infrastructure/tooling-home.md`.
 - Shipping-script changes: `lode/infrastructure/shipping.md`.
 - Instruction or harness changes: `lode/infrastructure/claude-code-maintenance.md`.
 - Documentation-site or GitHub Pages changes: `lode/infrastructure/github-pages.md`.

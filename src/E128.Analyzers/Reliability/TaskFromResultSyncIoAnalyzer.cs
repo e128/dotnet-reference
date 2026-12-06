@@ -146,8 +146,22 @@ public sealed class TaskFromResultSyncIoAnalyzer : DiagnosticAnalyzer
         {
             var owner = compilation.GetTypeByMetadataName(entry.Value);
             if (owner is null
-                || !SyncToAsyncMethodNames.TryGetValue(entry.Key, out var asyncName)
-                || !owner.GetMembers(asyncName).OfType<IMethodSymbol>().Any())
+                || !SyncToAsyncMethodNames.TryGetValue(entry.Key, out var asyncName))
+            {
+                continue;
+            }
+
+            var hasAsyncAlternative = false;
+            foreach (var member in owner.GetMembers(asyncName))
+            {
+                if (member is IMethodSymbol)
+                {
+                    hasAsyncAlternative = true;
+                    break;
+                }
+            }
+
+            if (!hasAsyncAlternative)
             {
                 continue;
             }

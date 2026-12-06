@@ -124,6 +124,21 @@ public sealed class FileStreamParallelCaptureAnalyzer : DiagnosticAnalyzer
             && SymbolEqualityComparer.Default.Equals(method.ContainingType, parallelType);
     }
 
+    private static bool IsInsideLocalFunction(
+        List<LocalFunctionStatementSyntax> localFunctions,
+        IdentifierNameSyntax identifier)
+    {
+        foreach (var function in localFunctions)
+        {
+            if (function.Span.Contains(identifier.Span))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static IdentifierNameSyntax? FindFirstCapturedUse(
         SyntaxNodeAnalysisContext context,
         AnonymousFunctionExpressionSyntax lambda,
@@ -134,7 +149,7 @@ public sealed class FileStreamParallelCaptureAnalyzer : DiagnosticAnalyzer
 
         foreach (var identifier in lambda.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
-            if (localFunctions.Exists(function => function.Span.Contains(identifier.Span)))
+            if (IsInsideLocalFunction(localFunctions, identifier))
             {
                 continue;
             }

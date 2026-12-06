@@ -17,7 +17,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
     [Trait("Category", "CI")]
     public Task PatternOnly_InsertsOptionsAndTimeout()
     {
-        var source = $$"""
+        const string source = $$"""
                        using System.Text.RegularExpressions;
                        partial class C
                        {
@@ -27,7 +27,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
                        }
                        """;
 
-        var fixedCode = $$"""
+        const string fixedCode = $$"""
                           using System.Text.RegularExpressions;
                           using System.Threading;
 
@@ -46,7 +46,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
     [Trait("Category", "CI")]
     public Task PatternAndOptions_AppendsTimeout()
     {
-        var source = $$"""
+        const string source = $$"""
                        using System.Text.RegularExpressions;
                        partial class C
                        {
@@ -56,7 +56,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
                        }
                        """;
 
-        var fixedCode = $$"""
+        const string fixedCode = $$"""
                           using System.Text.RegularExpressions;
                           using System.Threading;
 
@@ -75,7 +75,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
     [Trait("Category", "CI")]
     public Task UsingAlreadyPresent_DoesNotDuplicate()
     {
-        var source = $$"""
+        const string source = $$"""
                        using System.Text.RegularExpressions;
                        using System.Threading;
                        partial class C
@@ -86,7 +86,7 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
                        }
                        """;
 
-        var fixedCode = $$"""
+        const string fixedCode = $$"""
                           using System.Text.RegularExpressions;
                           using System.Threading;
                           partial class C

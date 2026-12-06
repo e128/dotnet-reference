@@ -86,7 +86,7 @@ public sealed class HttpBodyReadWithoutSizeBoundBranchCoverageTests
     [Trait("Category", "CI")]
     public Task Reports_WhenTheGuardSitsInABranchTheReadCanSkip()
     {
-        var guard = $"if ({Length} is null or > 100) {{{{ throw new InvalidOperationException(); }}}}";
+        const string guard = $"if ({Length} is null or > 100) {{{{ throw new InvalidOperationException(); }}}}";
         var methods = string.Join(
             "\n\n",
             Method("InIf", $"        if (flag) {{ {guard} }}\n        {ReportedRead}"),

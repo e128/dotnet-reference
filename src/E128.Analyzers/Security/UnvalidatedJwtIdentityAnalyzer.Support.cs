@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -135,9 +134,12 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
                     continue;
                 }
 
-                foreach (var called in calls.Where(reachable.Add))
+                foreach (var called in calls)
                 {
-                    pending.Enqueue(called);
+                    if (reachable.Add(called))
+                    {
+                        pending.Enqueue(called);
+                    }
                 }
             }
 

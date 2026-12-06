@@ -220,8 +220,10 @@ public sealed class EventSubscriptionLeakAnalyzer : DiagnosticAnalyzer
         IEventSymbol eventSymbol,
         ISymbol? receiver)
     {
-        foreach (var (removedEvent, removedReceiver) in removals.Keys)
+        foreach (var pair in removals)
         {
+            var (removedEvent, removedReceiver) = pair.Key;
+
             if (!SymbolEqualityComparer.Default.Equals(removedEvent, eventSymbol))
             {
                 continue;

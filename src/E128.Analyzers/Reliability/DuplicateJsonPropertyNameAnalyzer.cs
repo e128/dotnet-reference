@@ -196,7 +196,7 @@ public sealed class DuplicateJsonPropertyNameAnalyzer : DiagnosticAnalyzer
     {
         return member.IsStatic
                || (member is IPropertySymbol property
-                   && (property.IsIndexer || property.ExplicitInterfaceImplementations.Length > 0));
+                   && (property.IsIndexer || !property.ExplicitInterfaceImplementations.IsEmpty));
     }
 
     private static bool IgnoresAlways(AttributeData attribute)
@@ -275,7 +275,7 @@ public sealed class DuplicateJsonPropertyNameAnalyzer : DiagnosticAnalyzer
             return syntax.GetLocation();
         }
 
-        if (member.Locations.Length > 0)
+        if (!member.Locations.IsEmpty)
         {
             return member.Locations[0];
         }

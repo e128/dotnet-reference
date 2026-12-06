@@ -88,7 +88,7 @@ public sealed class BareParseAnalyzer : DiagnosticAnalyzer
             if (member is IMethodSymbol method &&
                 method.IsStatic &&
                 method.ReturnType.SpecialType is SpecialType.System_Boolean &&
-                method.Parameters.Length >= 1)
+                !method.Parameters.IsEmpty)
             {
                 return true;
             }

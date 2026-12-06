@@ -129,7 +129,8 @@ public sealed class EnumIfElseChainCodeFixProvider : E128CodeFixProviderBase
 
     private static SwitchSectionSyntax BuildCaseSection(SwitchLabelSyntax label, StatementSyntax body)
     {
-        var statements = new List<StatementSyntax>();
+        var capacity = (body as BlockSyntax)?.Statements.Count + 1 ?? 2;
+        var statements = new List<StatementSyntax>(capacity);
         if (body is BlockSyntax block)
         {
             statements.AddRange(block.Statements);

@@ -1,5 +1,5 @@
 # Rule Details: Package Ports
-*Updated: 2026-12-05T18:45:03Z*
+*Updated: 2026-12-06T00:46:04Z*
 
 Detection shapes for the three rules ported from third-party packages on
 2026-12-05. The README carries the user-facing description. This page records
@@ -38,6 +38,49 @@ the detector decisions and the divergences from the source rules.
 - Reports when the path is not `/` and does not end in `/`.
 - Skips a whole test compilation through `XunitTestHelper.IsTestCompilation`.
 - Reports the URI construction.
+
+## Parity Records
+
+Each source case maps to one E128 test. Every test passes.
+
+### E128275
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Awaited statement | `Reports_WhenTheResultIsAwaitedAsAStatement` |
+| Discard assignment | `Reports_WhenTheResultIsAssignedToADiscard` |
+| ConfigureAwait statement | `Reports_WhenConfigureAwaitDiscardsTheResult` |
+| Extension method | `Reports_WhenAnAuthorizeAsyncExtensionDiscardsTheResult` |
+| Stored result | `Silent_WhenTheResultIsStoredInAVariable` |
+| Declared variable named `_` | `Silent_WhenTheVariableIsNamedUnderscore` |
+| Returned task | `Silent_WhenTheResultIsReturned` |
+| Custom `AuthorizeAsync` | `Silent_WhenACustomAuthorizeAsyncRuns` |
+
+### E128276
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Parameterless constructor | `Reports_WhenTheParameterlessConstructorIsUsed` |
+| Qualified constructor | `Reports_WhenTheQualifiedConstructorIsUsed` |
+| Target-typed constructor | `Reports_WhenTheTargetTypedConstructorIsUsed` |
+| Derived type | `Silent_WhenTheTypeIsDerived` |
+| Initializer | `Silent_WhenTheCreationCarriesAnInitializer` |
+| Type alias | `Silent_WhenATypeAliasNamesTheType` |
+| Fix the unqualified form | `CodeFix_ReplacesTheUnqualifiedConstructor` |
+| Fix the qualified form | `CodeFix_KeepsTheQualifiedType` |
+| Fix the target-typed form | `CodeFix_ReplacesTheTargetTypedConstructor` |
+
+### E128277
+
+| Source case | E128 test |
+| ----------- | --------- |
+| Property assignment | `Reports_WhenThePropertyAssignmentOmitsTheSlash` |
+| Object initializer | `Reports_WhenTheObjectInitializerOmitsTheSlash` |
+| Target-typed `Uri` | `Reports_WhenTheTargetTypedUriOmitsTheSlash` |
+| Root path | `Silent_WhenTheUriHasARootPath` |
+| Trailing slash | `Silent_WhenTheUriPathEndsWithASlash` |
+| Non-constant URI | `Silent_WhenTheUriIsNotConstant` |
+| Custom `BaseAddress` | `Silent_WhenACustomTypeDefinesBaseAddress` |
 
 ## Related
 

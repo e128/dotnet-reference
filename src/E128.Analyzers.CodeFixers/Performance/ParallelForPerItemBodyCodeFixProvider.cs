@@ -210,7 +210,7 @@ public sealed class ParallelForPerItemBodyCodeFixProvider : E128CodeFixProviderB
             candidate = baseName + index.ToString(CultureInfo.InvariantCulture);
             index++;
         }
-        while (semanticModel.LookupSymbols(position, name: candidate).Length > 0);
+        while (!semanticModel.LookupSymbols(position, name: candidate).IsEmpty);
 
         return candidate;
     }

@@ -249,6 +249,19 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
         return first is not null && first.Span == invocation.Span;
     }
 
+    private static bool ContainsExpression(List<ModelExpression> expressions, string expression)
+    {
+        foreach (var known in expressions)
+        {
+            if (string.Equals(known.Text, expression, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static List<ModelExpression> CollectModelExpressions(
         SyntaxNode node,
         ForEachStatementSyntax? loop,
@@ -265,7 +278,7 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
                     ? UsedModelExpression(ancestor, symbol, types)
                     : null;
 
-                if (expression is not null && !expressions.Exists(known => string.Equals(known.Text, expression, StringComparison.Ordinal)))
+                if (expression is not null && !ContainsExpression(expressions, expression))
                 {
                     var inScopeAtLoop = loop is not null && ancestor.Span.Contains(loop.Span);
                     expressions.Add(new ModelExpression(expression, inScopeAtLoop));

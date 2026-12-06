@@ -65,7 +65,7 @@ public sealed class ExcessiveInheritanceAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var location = type.Locations.Length > 0 ? type.Locations[0] : Location.None;
+        var location = !type.Locations.IsEmpty ? type.Locations[0] : Location.None;
         context.ReportDiagnostic(
             Diagnostic.Create(Rule, location, type.Name, depth, threshold));
     }

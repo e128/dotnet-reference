@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-05T18:45:03Z*
+*Updated: 2026-12-06T00:46:04Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -12,7 +12,7 @@ Use the first option that fits.
 
 1. Adopt the package when it covers a broad family and the build cost is
    acceptable. See the
-   [adoption plan](../../../plans/analyzer-package-adoption/analyzer-package-adoption-plan.md).
+   [adoption decision](../../decisions/analyzer-package-adoption.md).
 2. Port one rule when the package is too large, the license blocks adoption,
    or the rule fills a single gap.
 3. Decline when an installed rule already owns the shape.
@@ -68,7 +68,7 @@ strings can include referenced IDs, so pass `--prefix` to narrow the list.
 scripts/analyzer-package-inspect.sh SecuritySharp.Analyzers --version 5.3.1 --prefix SES
 scripts/internal/rule-fixtures.sh \
   --doc https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SES1513.md \
-  --out plans/analyzer-package-adoption/porting/fixtures/SES1513
+  --out lode/tmp/ports/fixtures/SES1513
 scripts/internal/port-rule.sh \
   --name DiscardedAuthorizationResult \
   --id E128275 \
@@ -92,14 +92,15 @@ normal Red phase. Implement the detector after the test fails.
 4. Replace the placeholder snippets with the source cases.
 5. Implement the detector with the shared helpers.
 6. Add a code fix only for a mechanical rewrite.
-7. Fill the parity matrix in the port record.
+7. Fill the parity matrix in the port record, then copy it into the rule-details page.
 8. Set the source rule to `none` or drop the package.
 9. Update release tracking, the README, the decision record, and this lode.
 10. Run `scripts/test.sh <Name>AnalyzerTests` and `scripts/check.sh`.
 
 ## Parity Matrix
 
-The port record holds one row per source case.
+The working port record holds one row per source case. Copy the finished
+matrix into the matching rule-details page.
 
 | Source case | E128 test | Result |
 | ----------- | --------- | ------ |
@@ -122,13 +123,13 @@ reason and the evidence. The E128 rule must not report a wider shape.
 
 | Source rule | Package | Target | Status |
 | ----------- | ------- | ------ | ------ |
-| SES1513 | SecuritySharp.Analyzers | E128275 | Implemented in Unshipped |
-| PSH1022 | PerformanceSharp.Analyzers | E128276 | Implemented in Unshipped |
-| HCR087 | HttpClient.Resilience.Analyzers | E128277 | Implemented in Unshipped |
+| SES1513 | SecuritySharp.Analyzers | E128275 | Shipped in 3.14.0 |
+| PSH1022 | PerformanceSharp.Analyzers | E128276 | Shipped in 3.14.0 |
+| HCR087 | HttpClient.Resilience.Analyzers | E128277 | Shipped in 3.14.0 |
 
-The three port records live under
-`plans/analyzer-package-adoption/porting/`. Each record holds the source
-license, the parity matrix, and the divergences.
+The parity matrices and divergences live in
+[Rule Details: Package Ports](rule-details-package-ports.md). The source
+licenses live in [Analyzer Package Ports](../../decisions/analyzer-package-ports.md).
 
 ## Related
 

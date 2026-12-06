@@ -1,0 +1,33 @@
+T:System.Security.Cryptography.MD5;Crypto policy blocks MD5. Use SHA256 or stronger.
+T:System.Security.Cryptography.MD5CryptoServiceProvider;Crypto policy blocks MD5. Use SHA256 or stronger.
+T:System.Security.Cryptography.MD5Managed;Crypto policy blocks MD5. Use SHA256 or stronger.
+T:System.Security.Cryptography.MD5Cng;Crypto policy blocks MD5. Use SHA256 or stronger.
+T:System.Security.Cryptography.SHA1;Crypto policy blocks SHA-1. Use SHA256 or stronger.
+T:System.Security.Cryptography.SHA1CryptoServiceProvider;Crypto policy blocks SHA-1. Use SHA256 or stronger.
+T:System.Security.Cryptography.SHA1Managed;Crypto policy blocks SHA-1. Use SHA256 or stronger.
+T:System.Security.Cryptography.SHA1Cng;Crypto policy blocks SHA-1. Use SHA256 or stronger.
+T:System.Security.Cryptography.RIPEMD160;Crypto policy blocks RIPEMD-160. Use SHA256 or stronger.
+T:System.Security.Cryptography.RIPEMD160Managed;Crypto policy blocks RIPEMD-160. Use SHA256 or stronger.
+T:System.Security.Cryptography.DES;Crypto policy blocks DES. Use AES-GCM.
+T:System.Security.Cryptography.DESCryptoServiceProvider;Crypto policy blocks DES. Use AES-GCM.
+T:System.Security.Cryptography.RC2;Crypto policy blocks RC2. Use AES-GCM.
+T:System.Security.Cryptography.RC2CryptoServiceProvider;Crypto policy blocks RC2. Use AES-GCM.
+T:System.Security.Cryptography.TripleDES;Crypto policy blocks 3DES. Use AES-GCM.
+T:System.Security.Cryptography.TripleDESCryptoServiceProvider;Crypto policy blocks 3DES. Use AES-GCM.
+T:System.Security.Cryptography.TripleDESCng;Crypto policy blocks 3DES. Use AES-GCM.
+T:System.Security.Cryptography.HMACMD5;Crypto policy blocks HMAC-MD5. Use HMACSHA256 or stronger.
+T:System.Security.Cryptography.HMACSHA1;Crypto policy blocks HMAC-SHA1. Use HMACSHA256 or stronger.
+T:System.Security.Cryptography.HMACRIPEMD160;Crypto policy blocks HMAC-RIPEMD160. Use HMACSHA256 or stronger.
+T:System.Security.Cryptography.MACTripleDES;Crypto policy blocks MACTripleDES. Use HMACSHA256.
+T:System.Security.Cryptography.ChaCha20Poly1305;Organization policy excludes ChaCha20Poly1305. Use AES-GCM.
+T:System.Security.Cryptography.PasswordDeriveBytes;PBKDF1 is obsolete and defaults to SHA-1. Use Rfc2898DeriveBytes.
+
+T:System.Runtime.Serialization.Formatters.Binary.BinaryFormatter;BinaryFormatter is unsafe for untrusted data. Use System.Text.Json.
+T:System.Runtime.Serialization.Formatters.Soap.SoapFormatter;SoapFormatter is unsafe for untrusted data. Use System.Text.Json.
+T:System.Runtime.Serialization.NetDataContractSerializer;NetDataContractSerializer is unsafe for untrusted data. Use System.Text.Json.
+T:System.Net.WebRequest;WebRequest is obsolete. Use HttpClient.
+M:System.Net.WebRequest.Create(System.String);WebRequest is obsolete. Use HttpClient.
+M:System.Reflection.Assembly.Load(System.Byte[]);Loading an assembly from bytes runs unverified code. Use a signed assembly by name.
+M:System.Reflection.Assembly.LoadFrom(System.String);LoadFrom locks the file and ignores the load context. Use AssemblyLoadContext.
+M:System.Reflection.Assembly.LoadFile(System.String);LoadFile ignores the load context. Use AssemblyLoadContext.
+M:System.Type.GetType(System.String);A runtime type name enables type confusion. Use a compile-time type.
