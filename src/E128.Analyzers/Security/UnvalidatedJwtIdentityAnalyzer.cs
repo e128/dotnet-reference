@@ -346,7 +346,17 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
                     IObjectCreationOperation creation => Argument(creation.Arguments, "principal"),
                     _ => null
                 };
-                if (Branches(principal).Any(branch => HasUnvalidatedToken(branch, sink)))
+                var hasUnvalidatedBranch = false;
+                foreach (var branch in Branches(principal))
+                {
+                    if (HasUnvalidatedToken(branch, sink))
+                    {
+                        hasUnvalidatedBranch = true;
+                        break;
+                    }
+                }
+
+                if (hasUnvalidatedBranch)
                 {
                     var name = sink is ISimpleAssignmentOperation ? "HttpContext.User" : "AuthenticationTicket";
                     context.ReportDiagnostic(Diagnostic.Create(Rule, sink.Syntax.GetLocation(), name));

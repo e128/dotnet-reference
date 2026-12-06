@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -309,6 +308,19 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
         return total;
     }
 
+    private static IFieldSymbol? FirstInstanceField(INamedTypeSymbol type)
+    {
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IFieldSymbol field && !field.IsStatic)
+            {
+                return field;
+            }
+        }
+
+        return null;
+    }
+
     private static bool TryGetInlineArraySize(
         INamedTypeSymbol type,
         INamedTypeSymbol? inlineArray,
@@ -332,7 +344,7 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var element = type.GetMembers().OfType<IFieldSymbol>().FirstOrDefault(static field => !field.IsStatic);
+            var element = FirstInstanceField(type);
             if (element is null)
             {
                 return false;

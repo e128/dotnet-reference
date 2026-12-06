@@ -109,9 +109,16 @@ public sealed class UnboundedTaskWhenAllAnalyzer : DiagnosticAnalyzer
 
         foreach (var candidateBlock in whenAll.Ancestors().OfType<BlockSyntax>())
         {
-            var whenAllStatement = whenAll.Ancestors()
-                .OfType<StatementSyntax>()
-                .FirstOrDefault(statement => ReferenceEquals(statement.Parent, candidateBlock));
+            StatementSyntax? whenAllStatement = null;
+            foreach (var statement in candidateBlock.Statements)
+            {
+                if (statement.Span.Contains(whenAll.Span))
+                {
+                    whenAllStatement = statement;
+                    break;
+                }
+            }
+
             if (whenAllStatement is null)
             {
                 continue;

@@ -32,29 +32,33 @@ public sealed class FipsUnapprovedHashAnalyzer : DiagnosticAnalyzer
         "HMAC",
         "KeyedHashAlgorithm");
 
-    private static readonly ImmutableHashSet<string> ForbiddenAlgorithmNames =
-        ForbiddenAlgorithmTypes.Union(LegacyDefaultFactoryTypes).Union(new[]
-        {
-            "SHA",
-            "SHA-1",
-            "RIPEMD",
-            "RIPEMD-160",
-            "3DES",
-            "Triple DES",
-            "http://www.w3.org/2000/09/xmldsig#sha1",
-            "http://www.w3.org/2001/04/xmldsig-more#md5",
-            "http://www.w3.org/2001/04/xmldsig-more#ripemd160",
-            "http://www.w3.org/2000/09/xmldsig#hmac-sha1",
-            "http://www.w3.org/2001/04/xmldsig-more#hmac-md5",
-            "http://www.w3.org/2001/04/xmldsig-more#hmac-ripemd160",
-            "http://www.w3.org/2000/09/xmldsig#rsa-sha1",
-            "http://www.w3.org/2000/09/xmldsig#dsa-sha1",
-            "http://www.w3.org/2001/04/xmlenc#des-cbc",
-            "http://www.w3.org/2001/04/xmlenc#tripledes-cbc",
-            "http://www.w3.org/2001/04/xmlenc#kw-tripledes",
-            "http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p",
-            "http://www.w3.org/2001/04/xmlenc#rsa-1_5",
-        }).WithComparer(StringComparer.OrdinalIgnoreCase);
+    private static readonly string[] AdditionalForbiddenAlgorithmNames =
+    [
+        "SHA",
+        "SHA-1",
+        "RIPEMD",
+        "RIPEMD-160",
+        "3DES",
+        "Triple DES",
+        "http://www.w3.org/2000/09/xmldsig#sha1",
+        "http://www.w3.org/2001/04/xmldsig-more#md5",
+        "http://www.w3.org/2001/04/xmldsig-more#ripemd160",
+        "http://www.w3.org/2000/09/xmldsig#hmac-sha1",
+        "http://www.w3.org/2001/04/xmldsig-more#hmac-md5",
+        "http://www.w3.org/2001/04/xmldsig-more#hmac-ripemd160",
+        "http://www.w3.org/2000/09/xmldsig#rsa-sha1",
+        "http://www.w3.org/2000/09/xmldsig#dsa-sha1",
+        "http://www.w3.org/2001/04/xmlenc#des-cbc",
+        "http://www.w3.org/2001/04/xmlenc#tripledes-cbc",
+        "http://www.w3.org/2001/04/xmlenc#kw-tripledes",
+        "http://www.w3.org/2001/04/xmlenc#rsa-oaep-mgf1p",
+        "http://www.w3.org/2001/04/xmlenc#rsa-1_5",
+    ];
+
+    private static readonly ImmutableHashSet<string> ForbiddenAlgorithmNames = ForbiddenAlgorithmTypes
+        .Union(LegacyDefaultFactoryTypes)
+        .Union(AdditionalForbiddenAlgorithmNames)
+        .WithComparer(StringComparer.OrdinalIgnoreCase);
 
     private const string XmlDsigNamespace = "System.Security.Cryptography.Xml";
 

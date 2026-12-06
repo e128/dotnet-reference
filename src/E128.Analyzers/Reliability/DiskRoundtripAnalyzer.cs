@@ -579,7 +579,7 @@ public sealed class DiskRoundtripAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (DiskIoCatalog.IsIdentifierReassignedBetween(assignmentsByIdentifier, write, read))
+            if (DiskIoCatalog.IsIdentifierReassignedBetween(assignmentsByIdentifier, in write, read))
             {
                 continue;
             }
@@ -590,11 +590,11 @@ public sealed class DiskRoundtripAnalyzer : DiagnosticAnalyzer
         return null;
     }
 
-    private static void ReportRoundtrip(SyntaxNodeAnalysisContext context, DiskIoCatalog.ReadOp read, DiskIoCatalog.WriteOp match)
+    private static void ReportRoundtrip(SyntaxNodeAnalysisContext context, DiskIoCatalog.ReadOp read, in DiskIoCatalog.WriteOp match)
     {
         var properties = ImmutableDictionary<string, string?>.Empty
-            .Add(PropWriteKind, match.Kind.ToString())
-            .Add(PropReadKind, read.Kind.ToString())
+            .Add(PropWriteKind, DiskIoCatalog.KindName(match.Kind))
+            .Add(PropReadKind, DiskIoCatalog.KindName(read.Kind))
             .Add(PropSourceExpression, match.SourceExpr?.ToString())
             .Add(PropIsAwaited, read.IsAwaited ? "true" : "false");
 

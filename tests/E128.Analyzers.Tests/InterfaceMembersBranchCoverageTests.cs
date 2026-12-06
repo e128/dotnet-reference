@@ -87,7 +87,7 @@ public sealed class InterfaceMembersBranchCoverageTests
     {
         return type.GetMembers(name).OfType<IMethodSymbol>().Single(
             m => m.Parameters.Length == parameterCount
-                 && (parameterType is null || (m.Parameters.Length > 0 && m.Parameters[0].Type.SpecialType == parameterType)));
+                 && (parameterType is null || (!m.Parameters.IsEmpty && m.Parameters[0].Type.SpecialType == parameterType)));
     }
 
     [Fact]

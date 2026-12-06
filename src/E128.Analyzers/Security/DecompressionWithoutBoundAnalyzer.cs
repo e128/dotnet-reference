@@ -318,7 +318,7 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
     {
         foreach (var type in decompression)
         {
-            if (TypeSymbols.WalkBaseTypes(receiverType, current => SymbolEqualityComparer.Default.Equals(current, type)))
+            if (TypeSymbols.IsOrDerivesFrom(receiverType, type))
             {
                 return true;
             }

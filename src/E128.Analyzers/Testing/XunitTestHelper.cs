@@ -83,9 +83,9 @@ internal static class XunitTestHelper
     /// </summary>
     internal static bool IsTestCompilation(Compilation compilation, CancellationToken cancellationToken = default)
     {
-        var hasFramework = compilation.GetTypesByMetadataName("Xunit.FactAttribute").Length > 0
-                           || compilation.GetTypesByMetadataName("NUnit.Framework.TestAttribute").Length > 0
-                           || compilation.GetTypesByMetadataName("Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute").Length > 0;
+        var hasFramework = !compilation.GetTypesByMetadataName("Xunit.FactAttribute").IsEmpty
+                           || !compilation.GetTypesByMetadataName("NUnit.Framework.TestAttribute").IsEmpty
+                           || !compilation.GetTypesByMetadataName("Microsoft.VisualStudio.TestTools.UnitTesting.TestMethodAttribute").IsEmpty;
 
         if (!hasFramework)
         {

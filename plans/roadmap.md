@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-05T18:24:24Z*
+*Updated: 2026-12-06T00:46:04Z*
 
 Unplanned work awaiting a plan.
 
@@ -11,10 +11,7 @@ shape lives in
 
 ## Active
 
-- **Analyzer package adoption** (2026-12-05): ten third-party analyzer
-  packages across security, performance, and reliability, plus the listing tag
-  refresh. Plan and tasks live in
-  [analyzer-package-adoption/](analyzer-package-adoption/analyzer-package-adoption-plan.md).
+- None.
 
 ## Waiting
 
@@ -24,7 +21,7 @@ shape lives in
   parameter, return, or local) can carry a fixer once the rule proves the
   pointer never reaches native code, because a delegate at a native boundary
   recreates the E128128 unrooted-delegate hazard. The prior eleven
-  candidates are settled: nine promoted into the active plan, E128162 and
+  candidates are settled: nine implemented, E128162 and
   E128193 demoted to declines.
 - **Trigger:** promote when the analyzer gains a native-escape proof, each
   with its own decision record.

@@ -149,7 +149,7 @@ public sealed class PaddedStructMarshalCopyAnalyzer : DiagnosticAnalyzer
 
     private static INamedTypeSymbol? FirstTypeArgument(IMethodSymbol method)
     {
-        return method.TypeArguments.Length > 0 ? method.TypeArguments[0] as INamedTypeSymbol : null;
+        return !method.TypeArguments.IsEmpty ? method.TypeArguments[0] as INamedTypeSymbol : null;
     }
 
     private static INamedTypeSymbol? FirstArrayElement(
@@ -281,7 +281,7 @@ public sealed class PaddedStructMarshalCopyAnalyzer : DiagnosticAnalyzer
 
         var members = layoutKind.GetMembers("Explicit");
 
-        return members.Length > 0
+        return !members.IsEmpty
                && members[0] is IFieldSymbol field
                && field.HasConstantValue
                && field.ConstantValue is int value

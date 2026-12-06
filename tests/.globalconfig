@@ -43,3 +43,17 @@ dotnet_diagnostic.E128097.severity = none
 # in-process app or of a loopback container. The body size is a fixed fixture value,
 # so no cap protects anything and a cap would only obscure the assertion.
 dotnet_diagnostic.E128227.severity = none
+
+# ZeroAlloc allocation rules that measure test fixtures. Test code joins diagnostic
+# strings and names enum values; the allocation cost is irrelevant to the assertion.
+dotnet_diagnostic.ZA0110.severity = none
+dotnet_diagnostic.ZA0208.severity = none
+dotnet_diagnostic.ZA0802.severity = none
+
+# CancelCop rules for test fixtures. A test method runs under the xUnit runner, which
+# cancels the test, so a CancellationToken parameter adds no coverage. A test loop
+# walks a fixed fixture list, so a cancellation check adds no coverage either. A test
+# joins a worker thread to assert a thread-safety property.
+dotnet_diagnostic.CC001.severity = none
+dotnet_diagnostic.CC009.severity = none
+dotnet_diagnostic.CC053.severity = none

@@ -4,7 +4,19 @@
 
 For each of the top N candidates:
 
-## 5a. Create the script
+## 5a. Create the artifact
+
+Pick the artifact from [Artifact Choice](../SKILL.md) before you write a line. The default is a C# file-based app.
+
+A C# file-based app:
+
+- File: `tools/{name}/Program.cs`, plus one `#:include` file per type. A second type inside `Program.cs` fails RCS1060
+- Write JSON with `Utf8JsonWriter`, and accept `--json` and `--help`
+- Keep `#:property PublishAot=false` while the tool only runs from this repository. An app a user, a schedule, or a container runs sets `PublishAot`, `PublishSingleFile`, and `OptimizationPreference=Size`
+- Add `scripts/{name}.sh` as the wrapper: it forwards every flag and returns the tool's exit code
+- See [Tooling Home](../../../../lode/infrastructure/tooling-home.md) for the shape
+
+A bash-only pipeline:
 
 - File: `scripts/{name}.sh` (or `scripts/internal/{name}.sh` if invoked only by skills/agents)
 - Must `source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"` and use its helpers (`ok`, `err`, `dim`, etc.)
@@ -56,4 +68,4 @@ scripts/lint-shell.sh scripts/{name}.sh
 scripts/help.sh | rg {name}        # verify it appears in the catalog
 ```
 
-Smoke-test each script with `--help` and with live data.
+Smoke-test each artifact with `--help` and with live data. A file-based app also runs through its wrapper, so the wrapper is what you smoke-test.

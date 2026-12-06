@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
+using System.Threading.Tasks;
 using E128.Reference.Core;
 using E128.Reference.Core.Models;
 using E128.Reference.Core.Repositories;
@@ -8,6 +10,7 @@ using E128.Reference.Core.Services;
 using E128.Reference.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -33,33 +36,44 @@ builder.Services.ConfigureHttpJsonOptions(static options =>
 
 var app = builder.Build();
 
-app.MapGet("/", static (Greeter greeter) => greeter.Greet());
+app.MapGet("/", static (Greeter greeter) => greeter.Greet()).AllowAnonymous();
 
-app.MapPost("/greetings", static async (GreetingRequest request, IGreetingService service, CancellationToken cancellationToken) =>
+app.MapPost("/greetings", PostGreetingAsync).AllowAnonymous();
+
+app.MapGet("/greetings", GetGreetingsAsync).AllowAnonymous();
+
+app.MapHealthChecks("/health");
+
+await app.RunAsync();
+
+static async Task<Results<Created<Greeting>, BadRequest<string>, ProblemHttpResult>> PostGreetingAsync(
+    GreetingRequest request,
+    IGreetingService service,
+    CancellationToken cancellationToken)
 {
     var result = await service.GreetAsync(request, cancellationToken);
 
     return result switch
     {
-        Greeting greeting => Results.Created(new Uri("/greetings", UriKind.Relative), greeting),
-        GreetingError error => Results.BadRequest(error.Message),
-        null => Results.Problem("Unknown greeting result.")
+        Greeting greeting => TypedResults.Created(new Uri("/greetings", UriKind.Relative), greeting),
+        GreetingError error => TypedResults.BadRequest(error.Message),
+        null => TypedResults.Problem("Unknown greeting result.")
     };
-});
+}
 
-app.MapGet("/greetings", static async (IGreetingRepository repository, IOptions<GreetingOptions> options, int? count, CancellationToken cancellationToken) =>
+static async Task<Results<BadRequest<string>, Ok<IReadOnlyList<Greeting>>>> GetGreetingsAsync(
+    IGreetingRepository repository,
+    IOptions<GreetingOptions> options,
+    int? count,
+    CancellationToken cancellationToken)
 {
     var limits = options.Value;
     var requestedCount = count ?? limits.DefaultRecentCount;
     if (requestedCount < 1 || requestedCount > limits.MaxRecentCount)
     {
-        return Results.BadRequest(string.Create(CultureInfo.InvariantCulture, $"The query count must be between 1 and {limits.MaxRecentCount}."));
+        return TypedResults.BadRequest(string.Create(CultureInfo.InvariantCulture, $"The query count must be between 1 and {limits.MaxRecentCount}."));
     }
 
     var greetings = await repository.GetRecentAsync(requestedCount, cancellationToken);
-    return Results.Ok(greetings);
-});
-
-app.MapHealthChecks("/health");
-
-await app.RunAsync();
+    return TypedResults.Ok(greetings);
+}

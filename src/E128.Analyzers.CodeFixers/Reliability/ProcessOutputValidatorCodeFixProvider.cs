@@ -54,6 +54,21 @@ public sealed class ProcessOutputValidatorCodeFixProvider : E128CodeFixProviderB
         }
 
         StatementSyntax? lastWait = null;
+        static bool HasWaitCall(StatementSyntax statement)
+        {
+            foreach (var invocation in statement.DescendantNodes().OfType<InvocationExpressionSyntax>())
+            {
+                if (invocation.Expression is MemberAccessExpressionSyntax memberAccess
+                    && (string.Equals(memberAccess.Name.Identifier.ValueText, "WaitForExit", StringComparison.Ordinal)
+                        || string.Equals(memberAccess.Name.Identifier.ValueText, "WaitForExitAsync", StringComparison.Ordinal)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         foreach (var statement in block.Statements)
         {
             if (statement.SpanStart >= readCall.SpanStart)
@@ -61,10 +76,7 @@ public sealed class ProcessOutputValidatorCodeFixProvider : E128CodeFixProviderB
                 break;
             }
 
-            var hasWait = statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(static invocation =>
-                invocation.Expression is MemberAccessExpressionSyntax memberAccess
-                && (string.Equals(memberAccess.Name.Identifier.ValueText, "WaitForExit", StringComparison.Ordinal)
-                    || string.Equals(memberAccess.Name.Identifier.ValueText, "WaitForExitAsync", StringComparison.Ordinal)));
+            var hasWait = HasWaitCall(statement);
 
             if (hasWait)
             {

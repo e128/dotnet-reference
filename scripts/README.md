@@ -2,6 +2,8 @@
 
 Bash scripts (`.sh`) live in `scripts/`. Run `scripts/help.sh` for a live catalog.
 
+A new automation starts as a C# file-based app under `tools/`, not here. This directory holds the shim that forwards to a tool, and the text pipeline too small to earn a compile step. See [Tooling Home](../lode/infrastructure/tooling-home.md).
+
 ## Requirements
 
 | Tool         | Minimum | Current stable (2026-10) | Why this floor                                                       |

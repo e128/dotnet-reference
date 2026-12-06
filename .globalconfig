@@ -497,3 +497,133 @@ dotnet_diagnostic.rcs1262.severity = error       # Unnecessary raw string litera
 # --- SonarAnalyzer (S) ---
 dotnet_diagnostic.s1121.severity = error         # Assignments should not be made from within sub-expressions
 dotnet_diagnostic.s2761.severity = error         # Simplify logical negation
+
+# --- PerformanceSharp (PSH) ---
+# The batch keeps the allocation, collection, string, and API selection rules.
+# Every listed rule has an installed owner, so the package stays silent there.
+dotnet_diagnostic.PSH1005.severity = none        # CA1815 and CA2231 stay off for the union declaration, which cannot declare the members
+dotnet_diagnostic.PSH1009.severity = none        # E128109 owns a bounded stackalloc
+dotnet_diagnostic.PSH1010.severity = none        # E128110 owns pooled-buffer clearing
+dotnet_diagnostic.PSH1022.severity = none        # E128276 owns the EventArgs.Empty rewrite
+dotnet_diagnostic.PSH1025.severity = none        # E128219 to E128221 own the union shapes
+dotnet_diagnostic.PSH1104.severity = none        # E128208 owns ContainsKey then indexer
+dotnet_diagnostic.PSH1105.severity = none        # E128208 owns the double dictionary lookup
+dotnet_diagnostic.PSH1311.severity = none        # RCS1174 owns the redundant async/await removal
+dotnet_diagnostic.PSH1401.severity = none        # E128005 seals every class with no subclass
+dotnet_diagnostic.PSH1411.severity = none        # E128005 seals every class with no subclass
+# Roslyn passes its analysis context structs by value in every analyzer callback.
+# Excluding those framework structs keeps the rule on the repository's own types.
+performancesharp.PSH1007.in_parameter_excluded_types = SyntaxNodeAnalysisContext,OperationAnalysisContext,CompilationAnalysisContext,SymbolAnalysisContext,SyntaxTreeAnalysisContext,OperationBlockAnalysisContext,CodeFixContext,DiagnosticResult,SyntaxTrivia,SyntaxTokenList,SyntaxTriviaList
+
+# --- ZeroAlloc (ZA) ---
+# The batch keeps the memory, LINQ, boxing, value type, data layout, and AOT
+# rules. The sealing rule and every rule with an installed owner are none.
+dotnet_diagnostic.ZA0109.severity = none         # PSH1001 owns the zero-length array
+dotnet_diagnostic.ZA0201.severity = none         # PSH1206 owns concatenation in a loop
+dotnet_diagnostic.ZA0205.severity = none         # PSH1223 owns the CompositeFormat cache
+dotnet_diagnostic.ZA0303.severity = none         # E128270 owns the unreturned rental
+dotnet_diagnostic.ZA0501.severity = none         # RCS1198 owns value-type boxing
+dotnet_diagnostic.ZA0502.severity = none         # Registration callbacks must capture per-item state, and the loops run once per diagnostic
+dotnet_diagnostic.ZA0602.severity = none         # The flagged calls are Diagnostic.Create, whose params array is the reporting API contract
+dotnet_diagnostic.ZA0603.severity = none         # PSH1103 owns the direct count
+dotnet_diagnostic.ZA0604.severity = none         # RCS1080 owns Count/Length over Any()
+dotnet_diagnostic.ZA0605.severity = none         # PSH1106 owns direct collection indexing
+dotnet_diagnostic.ZA0607.severity = none         # PSH1125 owns repeated lazy enumeration
+dotnet_diagnostic.ZA0801.severity = none         # Applies only below net7.0; the repository targets net11.0
+dotnet_diagnostic.ZA0901.severity = none         # E128005 seals every class with no subclass
+dotnet_diagnostic.ZA1101.severity = none         # RCS1174 owns the redundant async/await removal
+dotnet_diagnostic.ZA1401.severity = none         # PSH1000 owns the static lambda
+dotnet_diagnostic.ZA1402.severity = none         # PSH1011 owns the state-passing overload
+dotnet_diagnostic.ZA1503.severity = none         # E128253 owns IEquatable on a struct key
+
+# --- SecuritySharp (SES) ---
+dotnet_diagnostic.SES1003.severity = none        # E128145 owns the PBKDF2 work factor and PRF
+dotnet_diagnostic.SES1102.severity = none        # E128156 owns certificate validation that accepts every certificate
+dotnet_diagnostic.SES1104.severity = none        # E128266 owns a weakened certificate-chain policy
+dotnet_diagnostic.SES1108.severity = none        # E128156 owns certificate validation that accepts every certificate
+dotnet_diagnostic.SES1201.severity = none        # E128165 owns a hardcoded secret or connection string
+dotnet_diagnostic.SES1303.severity = none        # E128265 owns a non-constant regex pattern, and it accepts the one second timeout
+dotnet_diagnostic.SES1304.severity = none        # E128263 owns the containment test
+dotnet_diagnostic.SES1305.severity = none        # E128263 owns the containment test
+dotnet_diagnostic.SES1402.severity = none        # RS0030 bans Assembly.Load(byte[]), LoadFrom, and LoadFile outright
+dotnet_diagnostic.SES1501.severity = none        # E128241 owns CORS with any origin and credentials
+dotnet_diagnostic.SES1503.severity = none        # E128202 and E128228 own token validation
+dotnet_diagnostic.SES1509.severity = none        # E128264 to E128268 own the regex shapes
+dotnet_diagnostic.SES1513.severity = none        # E128275 owns the discarded authorization result
+
+# --- DotnetSecurityAnalyzers (DSA) ---
+dotnet_diagnostic.DSA004.severity = none          # SES1506 and SES1512 own the developer exception page and sensitive diagnostics
+
+# --- Meridian (MER) ---
+# The trial keeps the reliability and performance rules that fit a minimal API
+# host. The controller, Serilog, Redis, EF, and readability rules stay off.
+dotnet_diagnostic.MER0001.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0002.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0003.severity = none         # MVC output caching is not used
+dotnet_diagnostic.MER0004.severity = none         # Controller policy. The host is a minimal API.
+dotnet_diagnostic.MER0005.severity = none         # Controller naming. The host is a minimal API.
+dotnet_diagnostic.MER0006.severity = none         # Controller service location. The host is a minimal API.
+dotnet_diagnostic.MER0008.severity = none         # The MERIDIAN_SKIP_* flags are not used
+dotnet_diagnostic.MER0009.severity = none         # Controller cancellation. The host is a minimal API.
+dotnet_diagnostic.MER0013.severity = none         # ArchUnitNET owns the architecture rules
+dotnet_diagnostic.MER0014.severity = none         # The repository uses its own model layout
+dotnet_diagnostic.MER0015.severity = none         # The Meridian string helpers are not used
+dotnet_diagnostic.MER0016.severity = none         # The repository uses a source-generated JSON context
+dotnet_diagnostic.MER0017.severity = none         # The repository has no EF Core
+dotnet_diagnostic.MER0018.severity = none         # The repository has no database
+dotnet_diagnostic.MER0019.severity = none         # The MVC ProblemDetails helpers are not used
+dotnet_diagnostic.MER0020.severity = none         # Controller data access. The host is a minimal API.
+dotnet_diagnostic.MER0021.severity = none         # The repository does not use Serilog
+dotnet_diagnostic.MER0022.severity = none         # The repository does not use Redis
+dotnet_diagnostic.MER0024.severity = none         # The repository has no EF Core
+dotnet_diagnostic.MER0025.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0026.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0027.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0028.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0029.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0030.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0031.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0032.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0033.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0034.severity = none         # The Meridian string helpers are not used
+dotnet_diagnostic.MER0037.severity = none         # E128270 owns the unreturned rental
+dotnet_diagnostic.MER0039.severity = none         # The repository has no database
+dotnet_diagnostic.MER0041.severity = none         # E128043 owns the null-forgiving operator
+dotnet_diagnostic.MER0042.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0044.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0049.severity = none         # E128238 owns array comparison by reference
+dotnet_diagnostic.MER0062.severity = none         # Readability. The trial keeps reliability and performance rules.
+dotnet_diagnostic.MER0063.severity = none         # The repository has its own naming rules
+
+# --- CancelCop (CC) ---
+# The batch keeps cancellation propagation, CTS lifetime, async stream,
+# BackgroundService, and sync-over-async shapes. The rules below have an
+# installed owner, so they stay silent here. CancelCop 1.52.52 ships no
+# ConfigureAwait rule, so this section needs no such entry.
+dotnet_diagnostic.CC002.severity = none           # CA2016 owns forwarding a CancellationToken parameter
+dotnet_diagnostic.CC003.severity = none           # CA2016 owns the token argument, and the repository has no EF Core
+dotnet_diagnostic.CC004.severity = none           # CA2016 owns the HttpClient token argument
+dotnet_diagnostic.CC013.severity = none           # AsyncFixer02 owns Thread.Sleep in async code
+dotnet_diagnostic.CC015.severity = none           # E128008 and AsyncFixer02 own .Result and .Wait()
+dotnet_diagnostic.CC023.severity = none           # E128007 owns async void methods
+dotnet_diagnostic.CC024.severity = none           # AsyncFixer03 owns async-void delegates
+dotnet_diagnostic.CC032.severity = none           # VSTHRD110 owns the discarded async call
+
+# --- HttpClient.Resilience (HCR) ---
+# The batch keeps the lifetime, handler, resilience, response, and typed-client
+# rules. The rules below have an installed owner.
+dotnet_diagnostic.HCR001.severity = none          # E128004 owns a new HttpClient() with no handler
+dotnet_diagnostic.HCR021.severity = none          # CA2016 owns forwarding the SendAsync token
+dotnet_diagnostic.HCR022.severity = none          # E128156 and SES1102 own disabled certificate validation
+dotnet_diagnostic.HCR063.severity = none          # E128008 owns sync-over-async around a Task
+dotnet_diagnostic.HCR064.severity = none          # CA2016 owns the HttpClient token argument
+dotnet_diagnostic.HCR087.severity = none          # E128277 owns BaseAddress without a trailing slash
+
+# --- CryptoHives Threading (CHT) ---
+# The batch keeps the ValueTask field, closure, double-consumption, and
+# SemaphoreSlim shapes. The rules below have an installed owner.
+dotnet_diagnostic.CHT001.severity = none          # CA2012 owns a ValueTask consumed more than once
+dotnet_diagnostic.CHT002.severity = none          # E128008 owns GetAwaiter().GetResult()
+dotnet_diagnostic.CHT005.severity = none          # E128008 owns a direct .Result access
+dotnet_diagnostic.CHT008.severity = none          # CA2012 owns an unconsumed ValueTask
+dotnet_diagnostic.CHT011.severity = none          # RCS1174 owns a redundant async wrapper

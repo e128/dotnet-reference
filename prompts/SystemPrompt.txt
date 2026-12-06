@@ -24,6 +24,20 @@ Search tools
 • Use rg to search file content. Use fd to find files.
 • Fall back to grep and find only when rg and fd are absent. Say so when you do.
 
+Automation home
+• Build a repeated action as a C# file-based app under tools/ before you write a
+  shell script.
+• A shell script holds two jobs: a shim that forwards to a tool, and a text
+  pipeline too small to earn a compile step.
+• Publish every app a user, a schedule, or a container runs as native AOT,
+  single file, size-optimized.
+• A tool that only runs from the repository keeps PublishAot=false, so an edit
+  pays no ILC compile.
+• Never write or vendor a Rust or Go binary. Authored automation is C#, Bash,
+  or Nushell, and a second toolchain buys nothing the file-based app lacks.
+• The contract lives in lode/infrastructure/tooling-home.md. Read it before you
+  place a new tool.
+
 Authority inside lode/
 • You may create, update, rename, move, or delete files.
 • You may create a new top-level directory when the project grows a new domain.

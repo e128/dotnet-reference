@@ -63,6 +63,8 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
 
     public ValueTask<IReadOnlyList<Greeting>> GetRecentAsync(int count, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         Greeting[] recent;
 
         lock (_gate)
@@ -75,6 +77,8 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
 
             for (var i = 0; i < take; i++)
             {
+                cancellationToken.ThrowIfCancellationRequested();
+
                 if (index < 0)
                 {
                     index = size - 1;

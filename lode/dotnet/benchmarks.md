@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-11-18T09:50:29Z*
+*Updated: 2026-12-05T23:38:20Z*
 
 ## Overview
 
@@ -18,7 +18,7 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 
 - BenchmarkDotNet rejects a sealed benchmark class. Each class is public and unsealed. A doc comment on the class states this.
 - E128005 skips a class whose base type is `object`. `SealedClassTests` loads only the Core assembly. Neither gate covers this project. See [architecture-testing.md](architecture-testing.md).
-- `benchmarks/.globalconfig` sets CA1515 to `none` at `global_level = 101`. BenchmarkDotNet needs public types. It also sets E128227 to `none` for the fixed in-process response. See [analyzers.md](analyzers.md).
+- `benchmarks/.globalconfig` sets CA1515 to `none` at `global_level = 101`. BenchmarkDotNet needs public types. It also sets E128227 to `none` for the fixed in-process response and CC001 to `none` because BenchmarkDotNet owns the run loop. See [analyzers.md](analyzers.md).
 - `EntryPoint` replaces a top-level `Program`. The Web project exposes `Program` through `InternalsVisibleTo`, and a second `Program` causes CS0436.
 - `EntryPoint.Main` sets the working directory to `AppContext.BaseDirectory`. `WebApplicationFactory` reads `MvcTestingAppManifest.json` from the working directory. A relative path in a command-line argument resolves against that folder, so pass absolute paths.
 - `EntryPoint.Main` adds `InProcessEmitToolchain` to the default config, so the benchmarks run in the host process. JIT and tiering state carries over between cases.

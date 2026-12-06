@@ -78,6 +78,7 @@ public class WebEndpointBenchmarks : IDisposable
     public async Task<string> GetRootAsync()
     {
         using var response = await _client.GetAsync(RootUri, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None).ConfigureAwait(false);
+        _ = response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsStringAsync(CancellationToken.None).ConfigureAwait(false);
     }
 
@@ -92,6 +93,7 @@ public class WebEndpointBenchmarks : IDisposable
     public async Task<string> GetGreetingsAsync()
     {
         using var response = await _client.GetAsync(RecentGreetingsUri, HttpCompletionOption.ResponseHeadersRead, CancellationToken.None).ConfigureAwait(false);
+        _ = response.EnsureSuccessStatusCode();
         return await response.Content.ReadAsStringAsync(CancellationToken.None).ConfigureAwait(false);
     }
 

@@ -180,7 +180,9 @@ public sealed partial class LowValueTestAnalyzer : DiagnosticAnalyzer
             }
 
             var rule = conditions.Length >= 2 ? WarningRule : SuggestionRule;
-            var names = string.Join(", ", conditions.OrderBy(static name => name, StringComparer.Ordinal));
+            var sortedConditions = conditions.ToBuilder();
+            sortedConditions.Sort(StringComparer.Ordinal);
+            var names = string.Join(", ", sortedConditions);
             context.ReportDiagnostic(Diagnostic.Create(rule, entry.Location, entry.MethodName, names));
         }
     }
@@ -304,7 +306,7 @@ public sealed partial class LowValueTestAnalyzer : DiagnosticAnalyzer
         return !facts.ContainsAwait
                && !facts.HasHelperCall
                && facts.Assertions.Length is 0
-               && facts.ProductionCalls.Length > 0
+               && !facts.ProductionCalls.IsEmpty
                && !CallsVoidProduction(facts)
                && !CallsCheckStyleAssertion(facts);
     }

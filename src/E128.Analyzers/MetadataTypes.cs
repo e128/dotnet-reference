@@ -31,9 +31,8 @@ internal static class MetadataTypes
     }
 
     /// <summary>
-    ///     Registers the syntax action once per type that carries the metadata name. An ambiguous
-    ///     name registers every match, so the rule still runs. A report cannot duplicate, because
-    ///     each action compares the bound symbol to one type.
+    ///     Registers one syntax action that runs against every type carrying the metadata name.
+    ///     An ambiguous name keeps every match, so the rule still runs.
     /// </summary>
     internal static void RegisterForType(
         CompilationStartAnalysisContext context,
@@ -41,12 +40,21 @@ internal static class MetadataTypes
         Action<SyntaxNodeAnalysisContext, INamedTypeSymbol> action,
         params SyntaxKind[] syntaxKinds)
     {
-        foreach (var type in Find(context.Compilation, metadataName))
+        var types = Find(context.Compilation, metadataName);
+        if (types.IsEmpty)
         {
-            context.RegisterSyntaxNodeAction(
-                nodeContext => action(nodeContext, type),
-                syntaxKinds);
+            return;
         }
+
+        context.RegisterSyntaxNodeAction(
+            nodeContext =>
+            {
+                foreach (var type in types)
+                {
+                    action(nodeContext, type);
+                }
+            },
+            syntaxKinds);
     }
 
     /// <summary>
