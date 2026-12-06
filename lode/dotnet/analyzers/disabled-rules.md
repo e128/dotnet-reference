@@ -1,5 +1,5 @@
 # Disabled Analyzer Rules
-*Updated: 2026-12-06T20:50:21Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 The repository runs every analyzer rule at `error`, with the exceptions below.
 Each exception conflicts with another enforced rule, needs a file or option
@@ -47,7 +47,6 @@ Never enable one of these rules. Never change source to satisfy one. Add a
 | ZA0109, ZA0201, ZA0205, ZA0303, ZA0501, ZA0502, ZA0602 to ZA0605, ZA0607, ZA0801, ZA0901, ZA1101, ZA1401, ZA1402, ZA1503 | `none` | Duplicate an E128, PSH, or RCS owner, or target an older TFM. |
 | CC002, CC003, CC004, CC013, CC015, CC023, CC024, CC032 | `none` | Duplicate a CA2016, E128, or VSTHRD owner. |
 | HCR001, HCR021, HCR022, HCR063, HCR064, HCR087 | `none` | Duplicate an E128, CA2016, or SES owner. HCR087 defers to E128277. |
-| IDISP001, IDISP004, IDISP007, IDISP011, IDISP013, IDISP023 | `none` | E128286 to E128291 own the shapes. |
 | CHT001, CHT002, CHT005, CHT008, CHT011 | `none` | Duplicate CA2012, E128008, or RCS1174. |
 | CC009                | `none` in the two analyzer projects | The analyzer loops walk one compilation, and the host cancels outside the loop. Set in each project `.editorconfig`. |
 | RS0051 to RS0058      | off          | Need `InternalAPI` files                                     |

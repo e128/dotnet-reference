@@ -58,7 +58,6 @@
         <PackageReference Include="E128.Analyzers" PrivateAssets="all"
                            Condition="'$(MSBuildProjectName)' != 'E128.Analyzers' and '$(MSBuildProjectName)' != 'E128.Analyzers.CodeFixers' and '$(MSBuildProjectName)' != 'E128.Analyzers.Union' and '$(MSBuildProjectName)' != 'E128.Analyzers.Tests' and '$(MSBuildProjectName)' != 'Architecture.Tests' and '$(MSBuildProjectName)' != 'E128.Benchmarks'" />
         <PackageReference Include="HttpClient.Resilience.Analyzers" PrivateAssets="all" />
-        <PackageReference Include="IDisposableAnalyzers" PrivateAssets="all" />
         <PackageReference Include="Meridian.Analyzer" PrivateAssets="all" />
         <PackageReference Include="Meziantou.Analyzer" PrivateAssets="all" />
         <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />

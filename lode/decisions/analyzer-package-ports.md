@@ -1,5 +1,5 @@
 # Analyzer Package Ports
-*Updated: 2026-12-06T18:34:28Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 Eleven rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
@@ -123,8 +123,7 @@ implementation reads the published rule documentation, not the source code.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - The narrow shape clears all ten pugworks IDISP001 suppressions, because each
   local is passed to an owner or disposed in a finally block.
-- IDisposableAnalyzers stays installed, so IDISP001 is `none` with E128286 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## E128287: Created disposable is discarded
 
@@ -141,8 +140,7 @@ implementation reads the published rule documentation, not the source code.
 - A creation used as the receiver of another call, such as
   `new Resource().Use()`, stays silent. The top-level expression is the
   invocation.
-- IDisposableAnalyzers stays installed, so IDISP004 is `none` with E128287 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## E128288: Injected disposable is disposed
 
@@ -156,8 +154,7 @@ implementation reads the published rule documentation, not the source code.
   held in a primary constructor parameter. That site names E128288 as the
   owner.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
-- IDisposableAnalyzers stays installed, so IDISP007 is `none` with E128288 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## E128289: Disposed instance is returned
 
@@ -170,8 +167,7 @@ implementation reads the published rule documentation, not the source code.
   shape clears all four pugworks IDISP011 suppressions, because each returns
   from an arrow-bodied local function.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
-- IDisposableAnalyzers stays installed, so IDISP011 is `none` with E128289 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## E128290: Task returned from a using scope
 
@@ -182,8 +178,7 @@ implementation reads the published rule documentation, not the source code.
 - An awaited return, a task on another receiver, and a return inside a nested
   function stay silent.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
-- IDisposableAnalyzers stays installed, so IDISP013 is `none` with E128290 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## E128291: Reference type in finalizer context
 
@@ -194,8 +189,7 @@ implementation reads the published rule documentation, not the source code.
 - A value-type access, a P/Invoke call, a `Dispose(bool)` call, and a `Marshal`
   or `NativeMemory` call stay silent.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
-- IDisposableAnalyzers stays installed, so IDISP023 is `none` with E128291 as
-  the owner.
+- IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
 ## Related
 

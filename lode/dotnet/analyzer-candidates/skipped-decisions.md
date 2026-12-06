@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-05T23:38:20Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md).
 
@@ -38,7 +38,7 @@ The settled side of the open register. A skipped row keeps `/analyzer` from repo
 
 **Pattern**: `var x = await factory.GetConnectionAsync(ct)` with no `using` or `await using`.
 
-**Why skipped**: IDISP001 owns the shape. Commit 2381b8535 fixed 6 sites from a review, and 11 suppression sites declare ownership transfer. The remaining work is the ownership declaration, not a rule.
+**Why skipped**: E128286 owns the shape. Commit 2381b8535 fixed 6 sites from a review, and 11 suppression sites declare ownership transfer. The remaining work is the ownership declaration, not a rule.
 
 **Source**: `analyzer-scout 2026-11-10` (fix 2381b8535)
 
