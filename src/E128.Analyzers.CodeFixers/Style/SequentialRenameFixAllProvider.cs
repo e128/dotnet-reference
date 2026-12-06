@@ -105,7 +105,7 @@ internal sealed class SequentialRenameFixAllProvider : FixAllProvider
         if (context.Scope is FixAllScope.Document && context.Document is not null)
         {
             var diagnostics = await context.GetDocumentDiagnosticsAsync(context.Document).ConfigureAwait(false);
-            if (diagnostics.Length > 0)
+            if (!diagnostics.IsEmpty)
             {
                 result.Add((context.Document, diagnostics));
             }
@@ -122,7 +122,7 @@ internal sealed class SequentialRenameFixAllProvider : FixAllProvider
             foreach (var document in project.Documents)
             {
                 var diagnostics = await context.GetDocumentDiagnosticsAsync(document).ConfigureAwait(false);
-                if (diagnostics.Length > 0)
+                if (!diagnostics.IsEmpty)
                 {
                     result.Add((document, diagnostics));
                 }

@@ -248,7 +248,7 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
             ? array.Initializer is not null
               || (array.DimensionSizes.Length is 1 && array.DimensionSizes[0].ConstantValue.HasValue)
             : source is ICollectionExpressionOperation expression
-              && expression.Elements.Length > 0
+              && !expression.Elements.IsEmpty
               && expression.Elements.All(static element => Unwrap(element).ConstantValue.HasValue);
     }
 
@@ -289,7 +289,7 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var declaration = method.DeclaringSyntaxReferences.Length > 0
+        var declaration = !method.DeclaringSyntaxReferences.IsEmpty
             ? method.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken)
             : null;
 

@@ -14,6 +14,8 @@ description: >
 
 Bash 4.0 minimum (5.3 current). `scripts/lib.sh` re-execs under Homebrew Bash. Scripts live in `scripts/` (`.sh`), must pass `shellcheck` before commit.
 
+Reach for a C# file-based app before a shell script. A script holds the wrapper around a tool, or a text pipeline too small to earn a compile step. See [Tooling Home](../../../lode/infrastructure/tooling-home.md).
+
 ## Naming Conventions
 
 | Element | Convention | Example |

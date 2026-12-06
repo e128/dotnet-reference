@@ -179,7 +179,7 @@ public sealed class LinearLookupInLoopAnalyzer : DiagnosticAnalyzer
     {
         var symbolInfo = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
         var resolvedSymbol = symbolInfo.Symbol
-                             ?? (symbolInfo.CandidateSymbols.Length > 0 ? symbolInfo.CandidateSymbols[0] : null);
+                             ?? (!symbolInfo.CandidateSymbols.IsEmpty ? symbolInfo.CandidateSymbols[0] : null);
 
         return resolvedSymbol is IMethodSymbol;
     }

@@ -1,5 +1,5 @@
 # Overlapping E128 Rules
-*Updated: 2026-11-11T16:29:38Z*
+*Updated: 2026-12-05T23:39:01Z*
 
 An E128 rule overlaps when an installed third-party rule fires on the same code. Every overlapping rule is enabled at `error` in `.globalconfig`, so one construct can report two diagnostics. A fix for either diagnostic clears both.
 
@@ -7,6 +7,7 @@ This file keeps its old name so existing links resolve. Until 2026-11-09 the eig
 
 | Overlapping rule | Also reported by         |
 | ---------------- | ------------------------ |
+| E128004          | HCR002                   |
 | E128008          | VSTHRD002, SS034, MA0042 |
 | E128020          | RCS1242                  |
 | E128067          | S1643, SS058             |

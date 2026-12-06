@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-03T15:13:45Z*
+*Updated: 2026-12-05T22:41:40Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -58,6 +58,10 @@ net11-upgrade plan. Detection shape: [rule-details-union.md](../analyzers/rule-d
 The hand-rolled process capture shape ships as E128223, the first rule from the
 conversion plan. The .NET 11 conversion sweep is closed, and its five rules
 ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
+
+The 2026-12-05 analyzer package port ships E128275 to E128277 in release
+3.14.0 of `AnalyzerReleases.Shipped.md`. See
+[analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
 
 ## Catalog
 
@@ -148,6 +152,9 @@ ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 | E128272 | post-quantum-migration-review          | implemented | n/a   | 2026-12-03 |
 | E128273 | multiline-regex-whitespace-escape      | implemented | 5/5   | 2026-12-05 |
 | E128274 | sync-directory-enumeration-in-async    | implemented | 4/5   | 2026-12-05 |
+| E128275 | discarded-authorization-result         | implemented | 3/5   | 2026-12-05 |
+| E128276 | eventargs-empty-allocation             | implemented | 3/5   | 2026-12-05 |
+| E128277 | httpclient-baseaddress-trailing-slash  | implemented | 3/5   | 2026-12-05 |
 
 ## ID Maps And Owned Shapes
 

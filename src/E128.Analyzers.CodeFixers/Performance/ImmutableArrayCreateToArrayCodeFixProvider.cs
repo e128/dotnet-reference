@@ -49,7 +49,7 @@ public sealed class ImmutableArrayCreateToArrayCodeFixProvider : E128CodeFixProv
 
         var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
         var alreadyImported = model is not null
-            && model.LookupNamespacesAndTypes(invocation.SpanStart, name: "ImmutableCollectionsMarshal").Length > 0;
+            && !model.LookupNamespacesAndTypes(invocation.SpanStart, name: "ImmutableCollectionsMarshal").IsEmpty;
 
         var argument = invocation.ArgumentList.Arguments[0].Expression;
 

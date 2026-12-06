@@ -104,7 +104,17 @@ public sealed class HttpClientMissingOceCatchAnalyzer : DiagnosticAnalyzer
 
         foreach (var tryStatement in method.Body.DescendantNodes().OfType<TryStatementSyntax>())
         {
-            if (httpClientCalls.Exists(call => tryStatement.Block.Span.Contains(call.Span)))
+            var insideTryBlock = false;
+            foreach (var call in httpClientCalls)
+            {
+                if (tryStatement.Block.Span.Contains(call.Span))
+                {
+                    insideTryBlock = true;
+                    break;
+                }
+            }
+
+            if (insideTryBlock)
             {
                 ReportBroadCatches(context, tryStatement, exceptionType, operationCanceledType);
             }
@@ -126,8 +136,17 @@ public sealed class HttpClientMissingOceCatchAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var precedingCatches = tryStatement.Catches.Take(i);
-            if (precedingCatches.Any(preceding => IsOperationCanceledExceptionCatch(context, preceding, operationCanceledType)))
+            var hasOperationCanceledCatch = false;
+            for (var earlier = 0; earlier < i; earlier++)
+            {
+                if (IsOperationCanceledExceptionCatch(context, tryStatement.Catches[earlier], operationCanceledType))
+                {
+                    hasOperationCanceledCatch = true;
+                    break;
+                }
+            }
+
+            if (hasOperationCanceledCatch)
             {
                 continue;
             }

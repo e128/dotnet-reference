@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -144,9 +145,10 @@ internal static class ClosedHierarchy
         ConcurrentBag<(INamedTypeSymbol Type, Location Location)> candidates,
         ConcurrentBag<INamedTypeSymbol> derivations)
     {
+        var derivedTypes = new HashSet<INamedTypeSymbol>(derivations, SymbolEqualityComparer.Default);
         foreach (var (type, location) in candidates)
         {
-            if (!derivations.Any(derivation => SymbolEqualityComparer.Default.Equals(derivation, type)))
+            if (!derivedTypes.Contains(type))
             {
                 continue;
             }

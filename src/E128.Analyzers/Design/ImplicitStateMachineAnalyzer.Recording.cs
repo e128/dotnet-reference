@@ -137,6 +137,19 @@ public sealed partial class ImplicitStateMachineAnalyzer
         };
     }
 
+    private static bool ContainsField(List<IFieldSymbol> fields, IFieldSymbol field)
+    {
+        foreach (var existing in fields)
+        {
+            if (SymbolEqualityComparer.Default.Equals(existing, field))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static IFieldSymbol? ResolveRefReturnField(
         IMethodSymbol method,
         INamedTypeSymbol owner,
@@ -159,7 +172,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
                     return null;
                 }
 
-                if (!fields.Exists(existing => SymbolEqualityComparer.Default.Equals(existing, field)))
+                if (!ContainsField(fields, field))
                 {
                     fields.Add(field);
                 }

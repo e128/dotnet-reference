@@ -2,6 +2,8 @@
 
 Bash scripts (`.sh`) live in `scripts/`. Run `scripts/help.sh` for a live catalog.
 
+A new automation starts as a C# file-based app under `tools/`, not here. This directory holds the shim that forwards to a tool, and the text pipeline too small to earn a compile step. See [Tooling Home](../lode/infrastructure/tooling-home.md).
+
 ## Requirements
 
 | Tool         | Minimum | Current stable (2026-10) | Why this floor                                                       |
@@ -45,9 +47,10 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 
 ## Package Verification
 
-| Script                     | Purpose                                                                   |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `analyzer-package-test.sh` | Test pack-time guidance with MSBuild fixtures and local package consumers |
+| Script                        | Purpose                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `analyzer-package-inspect.sh` | Inspect a NuGet analyzer package: metadata, assets, and rule IDs          |
+| `analyzer-package-test.sh`    | Test pack-time guidance with MSBuild fixtures and local package consumers |
 
 ## Git & Status
 
@@ -142,9 +145,11 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/plan-context.sh`           | List active plans, roadmap items, or details                                               |
 | `internal/plan-gate.sh`              | Phase gate prerequisite verification                                                       |
 | `internal/plan-path.sh`              | Resolve a plan's canonical path by partial name                                            |
+| `internal/port-rule.sh`              | Scaffold an E128 analyzer, test, port record, and release row from a source rule            |
 | `internal/precommit.sh`              | Shell lint and PII and secret scan on staged files                                        |
 | `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
+| `internal/rule-fixtures.sh`          | Extract C# code fences from a rule document into fixture files                              |
 | `internal/settings-gap.sh`           | Diff catalog commands against settings.json allow-list; classify gaps by safety tier       |
 | `internal/stage.sh`                  | Stage modified + new files, excluding secrets                                              |
 | `internal/stale-plans.sh`            | List plan directories older than N days with no recent modifications                       |

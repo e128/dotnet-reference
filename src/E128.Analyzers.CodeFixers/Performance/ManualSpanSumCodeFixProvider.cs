@@ -128,6 +128,21 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         return UsingDirectives.AddIfMissing(newRoot, TensorsNamespace);
     }
 
+    private static VariableDeclaratorSyntax? FindAccumulator(
+        LocalDeclarationStatementSyntax declaration,
+        string accumulatorName)
+    {
+        foreach (var variable in declaration.Declaration.Variables)
+        {
+            if (string.Equals(variable.Identifier.ValueText, accumulatorName, StringComparison.Ordinal))
+            {
+                return variable;
+            }
+        }
+
+        return null;
+    }
+
     private static VariableDeclaratorSyntax? FindDeclaration(
         BlockSyntax block,
         ForEachStatementSyntax loop,
@@ -142,9 +157,7 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
 
             if (statement is LocalDeclarationStatementSyntax declaration)
             {
-                var declarator = declaration.Declaration.Variables
-                    .FirstOrDefault(variable => string.Equals(variable.Identifier.ValueText, accumulatorName, StringComparison.Ordinal));
-
+                var declarator = FindAccumulator(declaration, accumulatorName);
                 if (declarator is not null)
                 {
                     return declarator;

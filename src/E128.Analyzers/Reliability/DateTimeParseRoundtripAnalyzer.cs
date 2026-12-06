@@ -107,7 +107,7 @@ public sealed class DateTimeParseRoundtripAnalyzer : DiagnosticAnalyzer
 
     private static bool HasDateTimeStylesLastParam(IMethodSymbol method)
     {
-        if (method.Parameters.Length < 1)
+        if (method.Parameters.IsEmpty)
         {
             return false;
         }

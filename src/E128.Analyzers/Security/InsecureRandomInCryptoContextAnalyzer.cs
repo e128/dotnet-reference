@@ -228,7 +228,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
         string? name;
         if (FindNextBytesCall(site) is { } nextBytes)
         {
-            if (nextBytes.Arguments.Length > 0)
+            if (!nextBytes.Arguments.IsEmpty)
             {
                 name = GetBufferName(nextBytes.Arguments[0].Value);
             }

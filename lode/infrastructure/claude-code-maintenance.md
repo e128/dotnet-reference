@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2026-12-06T00:45:09Z*
 
 ## Instruction Loads
 
@@ -55,6 +55,7 @@ The review-to-rule method lives in [Code Generation Quality](code-generation-qua
 - `lode/dotnet/analyzers/summary.md`: analyzer architecture.
 - `lode/dotnet/analyzer-candidates/index.md` and `catalog.md`: open and settled analyzer candidates.
 - `lode/infrastructure/shell-authoring.md`: tool prerequisites and shell-authoring verification.
+- `lode/infrastructure/tooling-home.md`: the automation tier order, the native AOT publish rule, and the ban on Rust and Go tooling.
 - `lode/infrastructure/shipping.md`: shipping-script branch guards, verification order, and unpushed-commit handling.
 - `lode/infrastructure/tdd-regression-tracking.md`: TDD regression tracking and failure attribution.
 - `lode/infrastructure/claude-code-maintenance.md`: instruction and harness changes.

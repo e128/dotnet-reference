@@ -3,3 +3,8 @@
 # RCS9004: SeparatedSyntaxList<T>.Count is O(1); .Any() would allocate an enumerator.
 # All usages in this project check argument count on syntax lists, not LINQ collections.
 dotnet_diagnostic.RCS9004.severity = none
+
+# CC009: The loops walk the nodes of one compilation. Each loop is bounded by the
+# syntax of that compilation, and the Roslyn host cancels the analysis outside the
+# loop. App, library, and test code keep the rule.
+dotnet_diagnostic.CC009.severity = none

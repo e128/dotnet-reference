@@ -130,11 +130,11 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
             builderExtensionTypes);
 
         context.RegisterSyntaxNodeAction(
-            nodeContext => AnalyzeInvocation(nodeContext, types, validationAttributeType),
+            nodeContext => AnalyzeInvocation(nodeContext, in types, validationAttributeType),
             SyntaxKind.InvocationExpression);
     }
 
-    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, RuleTypes types, INamedTypeSymbol? validationAttributeType)
+    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, in RuleTypes types, INamedTypeSymbol? validationAttributeType)
     {
         var outermost = (InvocationExpressionSyntax)context.Node;
 
@@ -146,7 +146,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
         if (!ChainMentionsRegistration(outermost)
             || !TryFindRegistration(
                 outermost,
-                types,
+                in types,
                 context.SemanticModel,
                 context.CancellationToken,
                 out var registration,
@@ -223,7 +223,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool TryFindRegistration(
         InvocationExpressionSyntax outermost,
-        RuleTypes types,
+        in RuleTypes types,
         SemanticModel model,
         CancellationToken cancellationToken,
         [NotNullWhen(true)] out InvocationExpressionSyntax? registration,
@@ -238,7 +238,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
         ExpressionSyntax? current = outermost;
         while (current is InvocationExpressionSyntax invocation)
         {
-            var (kind, method, bindsConfiguration) = ClassifyInvocation(invocation, types, model, cancellationToken);
+            var (kind, method, bindsConfiguration) = ClassifyInvocation(invocation, in types, model, cancellationToken);
             if (kind is ChainCall.Validation)
             {
                 return false;
@@ -271,7 +271,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
 
     private static (ChainCall Kind, IMethodSymbol? Method, bool BindsConfiguration) ClassifyInvocation(
         InvocationExpressionSyntax invocation,
-        RuleTypes types,
+        in RuleTypes types,
         SemanticModel model,
         CancellationToken cancellationToken)
     {

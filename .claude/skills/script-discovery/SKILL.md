@@ -2,11 +2,13 @@
 name: script-discovery
 description: >
   Find repeated behaviors in Claude Code sessions that should be deterministic
-  bash scripts. A "deterministic script" replaces an ad-hoc multi-turn Claude
-  behavior with a repeatable, token-free automation (bash script + optional
+  automation. A runnable C# file-based app under `tools/` is the default artifact,
+  with native AOT on publish; a bash wrapper or a bash-only pipeline is the
+  fallback. A "deterministic script" replaces an ad-hoc multi-turn Claude
+  behavior with a repeatable, token-free automation (app or script + optional
   hook + optional keyword shortcut). Scores candidates on token-savings potential
   and builds the top N if approved. Supports --scan-skills mode to statically
-  analyze agent/skill files for inline bash that should be extracted to scripts.
+  analyze agent/skill files for inline bash that should be extracted.
   Triggers on requests to find repeated behavior worth a script, or to extract inline
   bash from agents and skills.
   Not for: token optimization plans, weekly session analysis, or single-session
@@ -26,6 +28,18 @@ Parse `$ARGUMENTS`, stripping each flag before processing remaining text:
 - `--scan-skills`: static analysis mode → run Phase 1b instead of 1a (reads agent/skill files for inline bash to extract, then updates those files to reference the new scripts after building)
 
 Default (no `--scan-skills`) is session-mining mode (Phase 1a).
+
+---
+
+## Artifact Choice
+
+Decide the artifact for every candidate, in this order.
+
+1. A C# file-based app at `tools/<name>/Program.cs`. The default. It holds a parse, a JSON contract, a validation, a report, and any job that outgrows one pipeline. Publish native AOT only when a user, a schedule, or a container runs it; a run-only tool keeps `PublishAot=false`.
+2. A Bash wrapper at `scripts/<name>.sh`. It forwards flags to the app, returns the app's exit code, and keeps the caller path stable.
+3. A Bash pipeline alone. Only for one input shape, no parse, and no branch.
+
+Never build a candidate as a Rust or Go binary. Never add a Node or npm dependency. See [Tooling Home](../../../lode/infrastructure/tooling-home.md).
 
 ---
 
@@ -160,8 +174,8 @@ See [references/build-phase.md](references/build-phase.md). No plan needed: smal
 
 ## Constraints
 
-- Scripts are bash (`.sh`), follow `scripts/*.sh` conventions, `source lib.sh` (use `ok`, `err`, `dim`, etc.)
-- Accept `--json` and `--help`. Pass `scripts/lint-shell.sh`
+- A built app lives at `tools/<name>/Program.cs`, keeps the repository analyzer policy, writes JSON with `Utf8JsonWriter`, and accepts `--json` and `--help`. See [Tooling Home](../../../lode/infrastructure/tooling-home.md)
+- A built bash file follows `scripts/*.sh` conventions, sources `lib.sh` (use `ok`, `err`, `dim`, etc.), and passes `scripts/lint-shell.sh`
 - Never duplicate an existing script's functionality, check `scripts/help.sh` first
 - Evidence-based only: every candidate cites specific frequency data. Never create a script for an unobserved pattern
 - Read before editing. Re-read after any `format.sh` run

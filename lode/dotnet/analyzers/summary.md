@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-11-12T01:47:01Z*
+*Updated: 2026-12-05T18:32:06Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -12,6 +12,7 @@ can repair.
 | Question                                         | File                                              |
 | ------------------------------------------------ | ------------------------------------------------- |
 | How do I add a rule?                             | [authoring.md](authoring.md)                      |
+| How do I port a third-party rule?                | [porting-third-party-rules.md](porting-third-party-rules.md) |
 | Which pitfalls apply before I write a rule?      | [new-analyzer-checklist.md](new-analyzer-checklist.md) |
 | How does the rule read a user option?            | [configuration.md](configuration.md)              |
 | Which Roslyn API answers this question?          | [symbol-lookups.md](symbol-lookups.md)            |

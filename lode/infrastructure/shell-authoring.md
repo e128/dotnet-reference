@@ -1,9 +1,13 @@
 # Shell Authoring
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2026-12-06T00:45:09Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
 [script-performance.md](script-performance.md).
+
+A shell script is not the first home for a new automation. A C# file-based app
+under `tools/` leads, and a shell script wraps it. See
+[tooling-home.md](tooling-home.md) before you create a `.sh` file.
 
 ## Required Tools
 

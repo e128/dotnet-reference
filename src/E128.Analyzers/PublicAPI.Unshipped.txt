@@ -301,3 +301,11 @@ E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer
 E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer.CrossTreeSemanticModelAnalyzer() -> void
 E128.Analyzers.Security.PostQuantumMigrationAnalyzer
 E128.Analyzers.Security.PostQuantumMigrationAnalyzer.PostQuantumMigrationAnalyzer() -> void
+E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer
+E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer.DiscardedAuthorizationResultAnalyzer() -> void
+E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer
+E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer.EventArgsEmptyAllocationAnalyzer() -> void
+E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider
+E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider.EventArgsEmptyCodeFixProvider() -> void
+E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer
+E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer.HttpClientBaseAddressTrailingSlashAnalyzer() -> void

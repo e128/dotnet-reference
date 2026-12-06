@@ -44,7 +44,7 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzerBranchCoverageGapTests
     [Trait("Category", "CI")]
     public Task Reports_WhenTheGuardSitsInABlockInsideASwitchSection()
     {
-        var guard = $"if ({Length} is null or > 100) {{ throw new InvalidOperationException(); }}";
+        const string guard = $"if ({Length} is null or > 100) {{ throw new InvalidOperationException(); }}";
 
         return VerifyAsync(Method(
             "InSwitchSection",
@@ -55,7 +55,7 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzerBranchCoverageGapTests
     [Trait("Category", "CI")]
     public Task Silent_WhenTheGuardAndTheReadShareASwitchSection()
     {
-        var guard = $"if ({Length} is null or > 100) {{ throw new InvalidOperationException(); }}";
+        const string guard = $"if ({Length} is null or > 100) {{ throw new InvalidOperationException(); }}";
 
         return VerifyAsync(Method(
             "SameSection",

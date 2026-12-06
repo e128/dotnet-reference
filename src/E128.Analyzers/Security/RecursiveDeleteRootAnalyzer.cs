@@ -1080,8 +1080,7 @@ public sealed class RecursiveDeleteRootAnalyzer : DiagnosticAnalyzer
 
     private static string Normalize(ExpressionSyntax expression)
     {
-        return string.Join(
-            string.Empty,
+        return string.Concat(
             expression.ToString().Where(static character => !char.IsWhiteSpace(character)));
     }
 

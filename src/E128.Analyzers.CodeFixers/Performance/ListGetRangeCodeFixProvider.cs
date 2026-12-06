@@ -114,7 +114,7 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
 
         var replaced = root.ReplaceNode(loop, newLoop.WithTriviaFrom(loop));
 
-        var alreadyImported = model.LookupNamespacesAndTypes(loop.SpanStart, name: "CollectionsMarshal").Length > 0;
+        var alreadyImported = !model.LookupNamespacesAndTypes(loop.SpanStart, name: "CollectionsMarshal").IsEmpty;
 
         var newRoot = alreadyImported ? replaced : UsingDirectives.AddIfMissing(replaced, InteropNamespace);
 
@@ -139,7 +139,7 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
 
         var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
         var alreadyImported = model is not null
-            && model.LookupNamespacesAndTypes(invocation.SpanStart, name: "CollectionsMarshal").Length > 0;
+            && !model.LookupNamespacesAndTypes(invocation.SpanStart, name: "CollectionsMarshal").IsEmpty;
 
         var receiver = memberAccess.Expression;
         var startArg = invocation.ArgumentList.Arguments[0].Expression;

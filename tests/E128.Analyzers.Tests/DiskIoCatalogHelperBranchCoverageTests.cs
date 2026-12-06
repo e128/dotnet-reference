@@ -407,7 +407,7 @@ public sealed class DiskIoCatalogHelperBranchCoverageTests
         var write = new WriteOp(Statement(method, "write();"), null, writeKey, null, IoKind.Text, false);
         var read = new ReadOp(Statement(method, "read();"), readKey, IoKind.Text, false, false);
 
-        Assert.Equal(expected, IsIdentifierReassignedBetween(BuildAssignmentPositions(method), write, read));
+        Assert.Equal(expected, IsIdentifierReassignedBetween(BuildAssignmentPositions(method), in write, read));
     }
 
     [Fact]
@@ -419,7 +419,7 @@ public sealed class DiskIoCatalogHelperBranchCoverageTests
         var write = new WriteOp(assignment, null, "Ident:p", null, IoKind.Text, false);
         var read = new ReadOp(Statement(method, "read();"), "Ident:p", IoKind.Text, false, false);
 
-        Assert.False(IsIdentifierReassignedBetween(BuildAssignmentPositions(method), write, read));
+        Assert.False(IsIdentifierReassignedBetween(BuildAssignmentPositions(method), in write, read));
     }
 
     [Fact]

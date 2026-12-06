@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-11-24T16:25:37Z*
+*Updated: 2026-12-05T22:11:59Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -94,9 +94,10 @@ selects nothing.
   the assembly.
 - **SDK roll forward**: `global.json` sets `latestPatch`. A new SDK patch keeps
   analyzer output stable, because a feature-band bump needs an edit to the pin.
-- **Banned symbols**: no `BannedSymbols.txt` file exists. No shared diagnostic
-  helper exists to route a report through, so a banned entry has nothing to
-  guard. RS1038 already guards the Workspaces boundary.
+- **Banned symbols**: the root `BannedSymbols.txt` holds the repo-wide ban list.
+  `Directory.Build.props` adds it to every project as an `AdditionalFiles` item,
+  and `Microsoft.CodeAnalysis.BannedApiAnalyzers` reads it. The list is
+  repo-local policy. The E128.Analyzers package does not pack it.
 - **Test parallelism**: every test compiles a project. `xunit.runner.json` caps
   the analyzer test project at four threads to hold peak memory down.
 
