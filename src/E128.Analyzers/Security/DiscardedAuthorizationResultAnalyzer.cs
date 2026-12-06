@@ -97,7 +97,7 @@ public sealed class DiscardedAuthorizationResultAnalyzer : DiagnosticAnalyzer
 
         var definition = method.ReducedFrom ?? method;
         return definition.IsExtensionMethod
-               && definition.Parameters.Length > 0
+               && !definition.Parameters.IsEmpty
                && MetadataTypes.Contains(serviceTypes, definition.Parameters[0].Type);
     }
 
