@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-06T12:24:31Z*
+*Updated: 2026-12-06T16:41:48Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -128,6 +128,11 @@ reason and the evidence. The E128 rule must not report a wider shape.
 | SES1513 | SecuritySharp.Analyzers | E128275 | Shipped in 3.14.0 |
 | PSH1022 | PerformanceSharp.Analyzers | E128276 | Shipped in 3.14.0 |
 | HCR087 | HttpClient.Resilience.Analyzers | E128277 | Shipped in 3.14.0 |
+| DSA001 | DotnetSecurityAnalyzers | E128281 | In 3.16.0 |
+| DSA003 | DotnetSecurityAnalyzers | E128282 | In 3.16.0 |
+| DSA005 | DotnetSecurityAnalyzers | E128283 | In 3.16.0 |
+| DSA006 | DotnetSecurityAnalyzers | E128284 | In 3.16.0 |
+| DSA007 | DotnetSecurityAnalyzers | E128285 | In 3.16.0 |
 
 The parity matrices and divergences live in
 [Rule Details: Package Ports](rule-details-package-ports.md). The source

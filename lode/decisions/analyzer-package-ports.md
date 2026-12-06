@@ -1,7 +1,7 @@
 # Analyzer Package Ports
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-06T17:52:16Z*
 
-Six rules from the analyzer package reviews are reimplemented as E128 rules.
+Eleven rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
 implementation reads the published rule documentation, not the source code.
 
@@ -58,6 +58,56 @@ implementation reads the published rule documentation, not the source code.
 - URL: https://github.com/semihokur/AsyncFixer#asyncfixer06
 - The rule covers a lambda or anonymous method, not a method group. An async
   lambda stays silent, because the compiler reports CS8031 for the direct form.
+
+## E128281: Endpoint without authorization
+
+- Source: DotnetSecurityAnalyzers 0.3.0, rule DSA001, MIT.
+- URL: https://github.com/abdulrahman-haroon/dotnet-security-analyzers/blob/main/docs/rules/DSA001.md
+- The rule recognizes MVC authorization attributes by symbol and unknown filter
+  attributes by the name words `Authoriz`, `Permission`, and `Access`.
+- A minimal API endpoint mapped on a variable, an argument, or an arbitrary
+  `IEndpointRouteBuilder` stays silent, because the caller may protect it.
+- The fix adds `[Authorize]` to the action or controller, adds
+  `[AllowAnonymous]`, or appends `RequireAuthorization()` or `AllowAnonymous()`.
+- DotnetSecurityAnalyzers is not installed, so no `none` entry is needed.
+
+## E128282: Hardcoded JWT signing key
+
+- Source: DotnetSecurityAnalyzers 0.3.0, rule DSA003, MIT.
+- URL: https://github.com/abdulrahman-haroon/dotnet-security-analyzers/blob/main/docs/rules/DSA003.md
+- The rule follows a local and a `readonly` field through the initializer. A
+  reassigned local and a mutable field stay silent.
+- E128165 owns a credential-named literal. E128282 owns the key construction.
+  A credential-named source may report both, at the literal and at the key.
+- No code fix applies, because a secret store is a deployment choice.
+
+## E128283: Weakened security cookie
+
+- Source: DotnetSecurityAnalyzers 0.3.0, rule DSA005, MIT.
+- URL: https://github.com/abdulrahman-haroon/dotnet-security-analyzers/blob/main/docs/rules/DSA005.md
+- The rule matches `CookieBuilder` by symbol. A `CookieOptions` value and an
+  unrelated type with the same property names stay silent.
+- The fix writes `true` or `CookieSecurePolicy.Always`.
+
+## E128284: Secret in appsettings
+
+- Source: DotnetSecurityAnalyzers 0.3.0, rule DSA006, MIT.
+- URL: https://github.com/abdulrahman-haroon/dotnet-security-analyzers/blob/main/docs/rules/DSA006.md
+- The source package ships a build props that adds `appsettings*.json` as
+  `AdditionalFiles`. The E128 package ships no props, so the consumer adds each
+  file to `AdditionalFiles`.
+- The reader accepts comments and a trailing comma, and it keeps the value span
+  for the report location.
+
+## E128285: Hardcoded password argument
+
+- Source: DotnetSecurityAnalyzers 0.3.0, rule DSA007, MIT.
+- URL: https://github.com/abdulrahman-haroon/dotnet-security-analyzers/blob/main/docs/rules/DSA007.md
+- E128165 owns a connection-string password literal and a named argument that
+  binds a credential name. E128285 owns the positional password argument on
+  `NetworkCredential` and `UserManager<T>`.
+- The rule skips a call inside an `IsDevelopment()`, `IsEnvironment`, or
+  `isDevelopment` guard.
 
 ## Related
 

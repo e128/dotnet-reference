@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-06T13:59:30Z*
+*Updated: 2026-12-06T18:06:37Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with
@@ -11,8 +11,7 @@ The count of analyzer rules that the repository enables at error, per package in
 | ------------------------------------------ | ------------- | ----: | -------: | ------: | -------: | ----------: |
 | CancelCop.Analyzer                         | 1.52.52       |    50 |       42 |      42 |        0 |           8 |
 | CryptoHives.Foundation.Threading.Analyzers | 0.7.79        |    11 |        6 |       6 |        0 |           5 |
-| DotnetSecurityAnalyzers                    | 0.3.0         |     8 |        7 |       7 |        0 |           1 |
-| E128.Analyzers                             | 3.15.0        |   272 |      270 |     269 |        1 |           2 |
+| E128.Analyzers                             | 3.16.0        |   277 |      275 |     274 |        1 |           2 |
 | HttpClient.Resilience.Analyzers            | 0.1.216       |    27 |       21 |      21 |        0 |           6 |
 | IDisposableAnalyzers                       | 4.0.8         |    26 |       26 |      26 |        0 |           0 |
 | Meridian.Analyzer                          | 0.8.0         |    63 |       26 |      26 |        0 |          37 |
@@ -30,7 +29,7 @@ The count of analyzer rules that the repository enables at error, per package in
 | SharpSource                                | 1.33.4        |    66 |       65 |      64 |        1 |           1 |
 | SonarAnalyzer.CSharp                       | 10.38.0.16364 |   460 |      442 |     314 |      128 |          18 |
 | ZeroAlloc.Analyzers                        | 1.13.2        |    64 |       44 |      44 |        0 |          20 |
-| **Total**                                  |               |  1921 |     1734 |    1481 |      253 |         187 |
+| **Total**                                  |               |  1918 |     1732 |    1479 |      253 |         186 |
 <!-- rule-count:end -->
 
 ## Method

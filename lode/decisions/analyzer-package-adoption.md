@@ -1,5 +1,5 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-06T16:41:48Z*
 
 Eight third-party packages are adopted across three batches. Each entry records
 the version, the license, and the decision. `.globalconfig` holds the active
@@ -46,14 +46,20 @@ names one owner. The new rule is `none` when an installed rule owns the shape.
 - The package ships five Roslyn slots. The base build loads the 5.9 slot and
   the union build loads the 5.12 slot.
 
-## DotnetSecurityAnalyzers 0.3.0
+## DotnetSecurityAnalyzers 0.3.0 (removed)
 
 - License: MIT. Repository: https://github.com/abdulrahman-haroon/dotnet-security-analyzers
-- Seven rules stay at `error`.
-- DSA001 asked for an explicit authorization decision on three public
-  endpoints. Each one calls `AllowAnonymous()`, which states the existing
-  behavior and adds no middleware.
-- DSA004 is `none`. SES1506 and SES1512 own the shape.
+- The package is no longer referenced. Five unowned shapes are E128 rules:
+  E128281 (endpoint without authorization), E128282 (hardcoded JWT signing
+  key), E128283 (weakened security cookie), E128284 (secret in appsettings),
+  and E128285 (hardcoded password argument). See
+  [Analyzer Package Ports](analyzer-package-ports.md).
+- DSA002 maps to E128241, which also reports `SetIsOriginAllowed` with an
+  always-true lambda beside `AllowCredentials`. DSA004 stays declined, because
+  SES1506 and SES1512 own the shape. DSA008 stays declined, because E128166
+  owns the shape and includes `cvv`.
+- Directory.Build.props and Directory.Packages.props carry no
+  DotnetSecurityAnalyzers entry.
 
 ## Meridian.Analyzer 0.8.0
 

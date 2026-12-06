@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.15.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.16.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -334,6 +334,11 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128268 | Symmetric key set from a text encoding                                         | No       |
 | E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
 | E128275 | Authorization result is discarded                                              | No       |
+| E128281 | Endpoint has no authorization                                                  | Yes      |
+| E128282 | JWT signing key is hardcoded                                                   | No       |
+| E128283 | Security cookie is weakened                                                    | Yes      |
+| E128284 | Secret stored in appsettings                                                   | No       |
+| E128285 | Password is hardcoded                                                          | No       |
 
 ### Style
 
@@ -4214,6 +4219,78 @@ Func<Task> fn = () => GetValueAsync();
 // After
 Func<Task> fn = async () => { _ = await GetValueAsync(); };
 ```
+
+### E128281: Endpoint has no authorization
+
+Flags a controller action or a minimal API endpoint with no authorization. An endpoint is public by default.
+
+Controller side: a public class whose name ends in `Controller` is checked when ASP.NET Core MVC resolves. A public instance method is an action unless it is `static`, `abstract`, `[NonAction]`, or an object override such as `ToString` or `Dispose`. `[Authorize]`, `[AllowAnonymous]`, `IAuthorizeData`, `IAllowAnonymous`, an authorization filter, and a filter attribute whose name holds `Authoriz`, `Permission`, or `Access` all count. The rule walks base controller types.
+
+Minimal API side: `Map`, `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, and `MapMethods` are checked. A chain with `RequireAuthorization()` or `AllowAnonymous()`, a handler with `[Authorize]` or `[AllowAnonymous]`, and a protected route group all clear the report. A fallback policy clears both sides. An MVC-only protection clears controllers only. An endpoint builder stored in a variable, passed as an argument, returned, or mapped on an arbitrary `IEndpointRouteBuilder` stays silent.
+
+```csharp
+// Before (warns)
+app.MapPost("/transfer", (decimal amount) => Transfer(amount));
+
+// After
+app.MapPost("/transfer", (decimal amount) => Transfer(amount)).RequireAuthorization();
+```
+
+The fix adds `[Authorize]` to the action or the controller, adds `[AllowAnonymous]`, or appends `RequireAuthorization()` or `AllowAnonymous()` to the endpoint chain.
+
+### E128282: JWT signing key is hardcoded
+
+Flags a `SymmetricSecurityKey` created from a value written in source. The rule reads a string literal, a `const`, `Convert.FromBase64String` on a literal, a byte array of constants, a UTF-8 literal with `ToArray()`, and an `Encoding` call on a literal. It follows a local or a `readonly` field through its initializer when no later assignment targets it. A parameter, a mutable field, and a reassigned local stay silent.
+
+```csharp
+// Before (warns)
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("FAKE-TEST-KEY"));
+
+// After
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretFromStore));
+```
+
+No code fix applies, because a secret store is a deployment choice.
+
+### E128283: Security cookie is weakened
+
+Flags an assignment to a `Microsoft.AspNetCore.Http.CookieBuilder` property that sets `HttpOnly` to `false` or `SecurePolicy` to `CookieSecurePolicy.None`. The rule resolves the property type, so a `CookieOptions` value and an unrelated type with the same property names stay silent. A value that is not a constant is not reported.
+
+```csharp
+// Before (warns)
+options.Cookie.HttpOnly = false;
+
+// After
+options.Cookie.HttpOnly = true;
+```
+
+The fix writes the safe `true` or `CookieSecurePolicy.Always` value.
+
+### E128284: Secret stored in appsettings
+
+Flags a string value in an `appsettings*.json` file that is a connection string with a password, or a key that ends in `Password`, `Secret`, `SecretKey`, `ApiKey`, `SigningKey`, `AccountKey`, `PrivateKey`, or `AccessKey`. A `Key` inside a `Jwt` section is reported. The rule reads `appsettings*.json` files passed as `AdditionalFiles`, accepts comments and trailing commas, and skips `appsettings.Development.json`. An empty value, a placeholder, a URL, a path, a boolean, and a value shorter than four characters stay silent.
+
+```json
+{
+  "Jwt": { "Key": "FAKE-KEY-000000" }
+}
+```
+
+No code fix applies, because a secret store is a deployment choice.
+
+### E128285: Password is hardcoded
+
+Flags a password literal passed to a `System.Net.NetworkCredential` constructor or to a `Microsoft.AspNetCore.Identity.UserManager<T>` method whose parameter name holds `password` but not `hash`. The rule follows a local or a `readonly` field through its initializer when no later assignment targets it. A parameter, a method call, a named argument, an empty value, and a placeholder stay silent. A call inside an `IsDevelopment()`, `IsEnvironment("Development")`, or `isDevelopment` check stays silent. Connection-string password literals stay with E128165.
+
+```csharp
+// Before (warns)
+await users.CreateAsync(user, "FAKE-pass");
+
+// After
+await users.CreateAsync(user, configuration["SeedPassword"]);
+```
+
+No code fix applies, because the source of the password is a deployment choice.
 
 ## Requirements
 

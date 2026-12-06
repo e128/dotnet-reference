@@ -1,5 +1,5 @@
 # Disabled Analyzer Rules
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-06T16:41:48Z*
 
 The repository runs every analyzer rule at `error`, with the exceptions below.
 Each exception conflicts with another enforced rule, needs a file or option
@@ -42,7 +42,6 @@ Never enable one of these rules. Never change source to satisfy one. Add a
 | IDE0210               | `none`       | Top-level statements fix is destructive in format            |
 | S1451                 | `none`       | Needs a `headerFormat` option the repo lacks                 |
 | SES1003, SES1102, SES1104, SES1108, SES1201, SES1303 to SES1305, SES1402, SES1501, SES1503, SES1509, SES1513 | `none` | Duplicate an E128 or RS0030 owner. Reasons are in `.globalconfig`. |
-| DSA004                | `none`       | SES1506 and SES1512 own the shape                            |
 | MER0001 to MER0006, MER0008 to MER0009, MER0013 to MER0022, MER0024 to MER0034, MER0037, MER0039, MER0041 to MER0042, MER0044, MER0049, MER0062 to MER0063 | `none` | The trial keeps reliability and performance rules. Reasons are in `.globalconfig`. |
 | PSH1005, PSH1009, PSH1010, PSH1022, PSH1025, PSH1104, PSH1105, PSH1311, PSH1401, PSH1411 | `none` | Duplicate an E128, CA, or RCS owner. Reasons are in `.globalconfig`. |
 | ZA0109, ZA0201, ZA0205, ZA0303, ZA0501, ZA0502, ZA0602 to ZA0605, ZA0607, ZA0801, ZA0901, ZA1101, ZA1401, ZA1402, ZA1503 | `none` | Duplicate an E128, PSH, or RCS owner, or target an older TFM. |

@@ -551,9 +551,6 @@ dotnet_diagnostic.SES1503.severity = none        # E128202 and E128228 own token
 dotnet_diagnostic.SES1509.severity = none        # E128264 to E128268 own the regex shapes
 dotnet_diagnostic.SES1513.severity = none        # E128275 owns the discarded authorization result
 
-# --- DotnetSecurityAnalyzers (DSA) ---
-dotnet_diagnostic.DSA004.severity = none          # SES1506 and SES1512 own the developer exception page and sensitive diagnostics
-
 # --- Meridian (MER) ---
 # The trial keeps the reliability and performance rules that fit a minimal API
 # host. The controller, Serilog, Redis, EF, and readability rules stay off.
