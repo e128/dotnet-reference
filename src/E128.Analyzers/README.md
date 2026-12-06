@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.14.2" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.15.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -217,6 +217,9 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128273 | Multiline regex uses a whitespace escape across a line boundary                       | No       |
 | E128274 | Synchronous directory enumeration inside an async method                              | No       |
 | E128277 | HttpClient BaseAddress path is missing a trailing slash                             | No       |
+| E128278 | Async call is not awaited inside a using block                                        | No       |
+| E128279 | Nested task from TaskFactory.StartNew is not unwrapped                                | No       |
+| E128280 | Task result is discarded by the delegate conversion                                   | No       |
 
 ### Performance
 
@@ -4168,6 +4171,48 @@ await client.GetAsync("users");
 // After
 client.BaseAddress = new Uri("https://api.example.com/v1/");
 await client.GetAsync("users");
+```
+
+### E128278 &mdash; Async call is not awaited inside a using block
+
+Flags an unawaited async call inside a `using` statement block when the call uses the resource that the using declares. The block can release the resource before the call finishes, so the call can fail or read disposed state. An `await` on the call, a call that does not touch the resource, a `_ =` discard, and a call in a nested lambda or local function stay silent. No code fix applies, because the correct placement depends on the caller's intent.
+
+```csharp
+// Before (warns)
+using (var stream = new MemoryStream())
+{
+    stream.CopyToAsync(destination);
+}
+
+// After
+using (var stream = new MemoryStream())
+{
+    await stream.CopyToAsync(destination);
+}
+```
+
+### E128279 &mdash; Nested task from TaskFactory.StartNew is not unwrapped
+
+Flags a `TaskFactory.StartNew` call whose delegate returns a task, when the outer task is awaited once or converts to non-generic `Task`. StartNew returns `Task<Task>`, so one await completes before the inner task runs to completion. Calling `Unwrap()`, storing the value as `Task<Task>`, awaiting twice, and a synchronous delegate stay silent.
+
+```csharp
+// Before (warns)
+await Task.Factory.StartNew(() => Task.Delay(1000));
+
+// After
+await Task.Factory.StartNew(() => Task.Delay(1000)).Unwrap();
+```
+
+### E128280 &mdash; Task result is discarded by the delegate conversion
+
+Flags a non-async lambda or anonymous method whose body returns `Task<TResult>` when the converted delegate returns `Task`. The conversion drops the result, and the compiler reports no error. A delegate that returns `Task<TResult>`, an async lambda, a method group, and a body that returns non-generic `Task` stay silent. No code fix applies, because the right delegate type is a caller choice.
+
+```csharp
+// Before (warns)
+Func<Task> fn = () => GetValueAsync();
+
+// After
+Func<Task> fn = async () => { _ = await GetValueAsync(); };
 ```
 
 ## Requirements

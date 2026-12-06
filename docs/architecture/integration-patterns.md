@@ -13,7 +13,7 @@ graph TB
   targets["Directory.Build.targets"] -->|"ProjectReference, OutputItemType=Analyzer<br/>ReferenceOutputAssembly=false<br/>when IsRoslynComponent != true"| projs["every other project"]
   projs --> roslyn["Roslyn compilation"]
   roslyn --> e128["E128.Analyzers (netstandard2.0)"]
-  roslyn --> third["AsyncFixer, IDisposableAnalyzers, Meziantou,<br/>Roslynator, SonarAnalyzer, SharpSource, VSTHRD"]
+  roslyn --> third["CA, IDisposableAnalyzers, Meziantou,<br/>Roslynator, SonarAnalyzer, SharpSource, VSTHRD"]
   e128 --> diags["diagnostics"]
   third --> diags
   diags -->|".globalconfig sets error"| build["build pass or fail"]
@@ -115,7 +115,6 @@ The tables below name representative rules. `src/E128.Analyzers/README.md` is au
 
 | Package                                          | Prefix | Focus                          |
 | ------------------------------------------------ | ------ | ------------------------------ |
-| AsyncFixer                                       | AF     | async and await anti-patterns  |
 | IDisposableAnalyzers                             | IDISP  | resource ownership             |
 | Meziantou.Analyzer                               | MA     | quality, performance, security |
 | Microsoft.VisualStudio.Threading.Analyzers       | VSTHRD | threading correctness          |

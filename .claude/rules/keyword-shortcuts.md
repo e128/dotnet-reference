@@ -10,7 +10,7 @@ for the flags. A guard hook blocks a raw command that has a script.
 | `run all tests` / `full test suite` / `test --all`                  | `scripts/test.sh --all`                      |
 | `tdd analyze` / `attribute test failures` / `regression check`      | `scripts/tdd-track.sh analyze`               |
 | `regression report` / `past regressions`                            | `scripts/tdd-track.sh report --markdown`     |
-| `build` / `compile` / `run build` / `build project`                 | `scripts/build.sh [--project <name>]`        |
+| `build` / `compile` / `run build` / `build project`                 | `scripts/build.sh [--project <name>] [--configuration <cfg>]` |
 | `am I good` / `check this` / `verify changes`                       | `scripts/check.sh`                           |
 | `what changed` / `show status`                                      | `scripts/status.sh`                          |
 | `show diff` / `diff summary`                                        | `scripts/diff.sh`                            |

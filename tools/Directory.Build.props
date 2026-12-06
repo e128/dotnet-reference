@@ -1,0 +1,15 @@
+<Project>
+
+  <!--
+    File-based apps inherit the repository analyzer policy so a tool fails the
+    same build rules as product code. The import keeps the root properties and
+    analyzer references. A tool gets its own artifacts directory because every
+    file-based app shares the virtual project name Program.cs.
+  -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)../artifacts/tools</ArtifactsPath>
+  </PropertyGroup>
+
+</Project>

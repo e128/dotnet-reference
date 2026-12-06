@@ -348,14 +348,7 @@ public sealed class ParallelForPerItemBodyAnalyzer : DiagnosticAnalyzer
 
     internal static bool IsAsyncLambda(AnonymousFunctionExpressionSyntax lambda)
     {
-        return lambda switch
-        {
-            ParenthesizedLambdaExpressionSyntax parenthesized =>
-                parenthesized.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword),
-            SimpleLambdaExpressionSyntax simple => simple.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword),
-            AnonymousMethodExpressionSyntax anonymous => anonymous.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword),
-            _ => false,
-        };
+        return AnonymousFunctions.HasAsyncModifier(lambda);
     }
 
     private static bool IsReportableBody(SyntaxNode body, string parameterName)
