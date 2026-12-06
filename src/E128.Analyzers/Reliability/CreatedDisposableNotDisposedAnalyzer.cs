@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
+using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -51,8 +53,14 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (XunitTestHelper.IsTestCompilation(context.Compilation, context.CancellationToken))
+        {
+            return;
+        }
+
         var disposable = context.Compilation.GetTypeByMetadataName(DisposableTypeName);
         var asyncDisposable = context.Compilation.GetTypeByMetadataName(AsyncDisposableTypeName);
+        var serviceProvider = context.Compilation.GetTypeByMetadataName("System.IServiceProvider");
 
         if (disposable is null && asyncDisposable is null)
         {
@@ -60,31 +68,48 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
         }
 
         context.RegisterSyntaxNodeAction(
-            nodeContext => AnalyzeDeclarator(nodeContext, disposable, asyncDisposable),
+            nodeContext => AnalyzeDeclarator(nodeContext, disposable, asyncDisposable, serviceProvider),
             SyntaxKind.VariableDeclarator);
     }
 
     private static void AnalyzeDeclarator(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol? disposable,
-        INamedTypeSymbol? asyncDisposable)
+        INamedTypeSymbol? asyncDisposable,
+        INamedTypeSymbol? serviceProvider)
     {
         var declarator = (VariableDeclaratorSyntax)context.Node;
 
-        if (declarator.Parent is not VariableDeclarationSyntax { Parent: LocalDeclarationStatementSyntax localDeclaration }
-            || localDeclaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)
-            || declarator.Initializer?.Value is not { } initializer
-            || !IsCreation(initializer)
-            || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken)
-            is not ILocalSymbol local
-            || !IsDisposable(local.Type, disposable, asyncDisposable)
+        if (FindCreatedLocal(declarator, context, disposable, asyncDisposable, serviceProvider) is not { } created
             || declarator.Ancestors().FirstOrDefault(IsScope) is not { } scope
-            || HasOwnershipTransfer(local, declarator, scope, context))
+            || HasOwnershipTransfer(created.Local, declarator, scope, context))
         {
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, initializer.GetLocation()));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, created.Initializer.GetLocation()));
+    }
+
+    private static (ILocalSymbol Local, ExpressionSyntax Initializer)? FindCreatedLocal(
+        VariableDeclaratorSyntax declarator,
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol? disposable,
+        INamedTypeSymbol? asyncDisposable,
+        INamedTypeSymbol? serviceProvider)
+    {
+        if (declarator.Parent is not VariableDeclarationSyntax { Parent: LocalDeclarationStatementSyntax localDeclaration }
+            || localDeclaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)
+            || declarator.Initializer?.Value is not { } initializer
+            || !IsCreation(initializer)
+            || IsServiceResolution(initializer, context.SemanticModel, serviceProvider, context.CancellationToken)
+            || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken)
+            is not ILocalSymbol local
+            || !IsDisposable(local.Type, disposable, asyncDisposable))
+        {
+            return null;
+        }
+
+        return (local, initializer);
     }
 
     private static bool IsScope(SyntaxNode node)
@@ -102,6 +127,32 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
         return current is ObjectCreationExpressionSyntax
             or ImplicitObjectCreationExpressionSyntax
             or InvocationExpressionSyntax;
+    }
+
+    private static bool IsServiceResolution(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        INamedTypeSymbol? serviceProvider,
+        CancellationToken cancellationToken)
+    {
+        if (serviceProvider is null
+            || Unwrap(expression) is not InvocationExpressionSyntax invocation
+            || invocation.Expression is not MemberAccessExpressionSyntax member
+            || !IsServiceMethodName(member.Name.Identifier.ValueText))
+        {
+            return false;
+        }
+
+        return model.GetTypeInfo(member.Expression, cancellationToken).Type is { } receiverType
+               && Implements(receiverType, serviceProvider);
+    }
+
+    private static bool IsServiceMethodName(string name)
+    {
+        return string.Equals(name, "GetService", StringComparison.Ordinal)
+               || string.Equals(name, "GetRequiredService", StringComparison.Ordinal)
+               || string.Equals(name, "GetKeyedService", StringComparison.Ordinal)
+               || string.Equals(name, "GetRequiredKeyedService", StringComparison.Ordinal);
     }
 
     private static bool HasOwnershipTransfer(
@@ -151,7 +202,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
     {
         var current = WalkOut(expression);
 
-        if (IsSimpleTransfer(current))
+        if (IsSimpleTransfer(current) || IsUsingExpression(current))
         {
             return true;
         }
@@ -179,6 +230,45 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
             or UsingStatementSyntax
             or EqualsValueClauseSyntax
             or InitializerExpressionSyntax;
+    }
+
+    private static bool IsUsingExpression(ExpressionSyntax expression)
+    {
+        var current = expression;
+
+        while (true)
+        {
+            switch (current.Parent)
+            {
+                case MemberAccessExpressionSyntax member when member.Expression == current:
+                    current = member;
+                    break;
+                case InvocationExpressionSyntax invocation when invocation.Expression == current:
+                    current = invocation;
+                    break;
+                case ConditionalAccessExpressionSyntax conditional when conditional.Expression == current:
+                    current = conditional;
+                    break;
+                case AwaitExpressionSyntax awaitExpression when awaitExpression.Expression == current:
+                    current = awaitExpression;
+                    break;
+                case UsingStatementSyntax:
+                    return true;
+                case EqualsValueClauseSyntax
+                {
+                    Parent: VariableDeclaratorSyntax
+                    {
+                        Parent: VariableDeclarationSyntax
+                        {
+                            Parent: LocalDeclarationStatementSyntax local
+                        }
+                    }
+                } when local.UsingKeyword.IsKind(SyntaxKind.UsingKeyword):
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     private static bool IsDisposeMember(MemberAccessExpressionSyntax member)
@@ -228,7 +318,14 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? disposable,
         INamedTypeSymbol? asyncDisposable)
     {
-        return Implements(type, disposable) || Implements(type, asyncDisposable);
+        return !IsTaskLike(type)
+               && (Implements(type, disposable) || Implements(type, asyncDisposable));
+    }
+
+    private static bool IsTaskLike(ITypeSymbol type)
+    {
+        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
+               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
     }
 
     private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)

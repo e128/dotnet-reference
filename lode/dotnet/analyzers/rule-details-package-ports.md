@@ -1,5 +1,5 @@
 # Rule Details: Package Ports
-*Updated: 2026-12-06T16:41:48Z*
+*Updated: 2026-12-06T18:34:28Z*
 
 Detection shapes for the rules ported from third-party packages. The README
 carries the consumer-facing description. This page records the detector
@@ -100,10 +100,12 @@ decisions and the divergences from the source rules.
   factory invocation, including an awaited factory.
 - Scans the containing method, accessor, local function, or lambda for a
   reference to the local.
-- A dispose call, a using statement, a return, a yield, a direct argument, a
-  field or local assignment, an initializer, and a capture each clear the
-  report.
+- A dispose call, a using statement, a using on `x.ConfigureAwait(false)`, a
+  return, a yield, a direct argument, a field or local assignment, an
+  initializer, and a capture each clear the report.
+- A `Task` or `ValueTask` local and a service-provider resolution stay silent.
 - A non-creation initializer and a non-disposable type stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## E128287: Created disposable is discarded
 
@@ -112,6 +114,8 @@ decisions and the divergences from the source rules.
 - Reads an object creation or an invocation whose type is disposable.
 - A creation nested in an argument, a discard assignment, a using statement, and
   a stored local stay silent.
+- A `Task` or `ValueTask` result stays silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## E128288: Injected disposable is disposed
 
@@ -121,6 +125,7 @@ decisions and the divergences from the source rules.
   expression, whose receiver resolves to a by-value parameter.
 - A field, a local alias, an `out` parameter, a `ref` parameter, and a `using`
   declaration stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## E128289: Disposed instance is returned
 
@@ -133,6 +138,7 @@ decisions and the divergences from the source rules.
 - Stops at an anonymous function, local function, accessor, or method boundary.
 - A conditional dispose, a field, a new value, and an undisposed local stay
   silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## E128290: Task returned from a using scope
 
@@ -143,6 +149,7 @@ decisions and the divergences from the source rules.
   `using` declaration before the return in the same block.
 - Stops at an anonymous function, local function, accessor, or method boundary.
 - An awaited return and a task call on another receiver stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## E128291: Reference type in finalizer context
 
@@ -154,6 +161,7 @@ decisions and the divergences from the source rules.
 - A reference-type field, property, or invocation reports. A value type, a
   P/Invoke method, a `Dispose(bool)` call, and a `Marshal` or `NativeMemory`
   call stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 
 ## Parity Records
 

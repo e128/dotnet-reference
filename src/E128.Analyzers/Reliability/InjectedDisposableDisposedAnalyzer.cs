@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -49,6 +50,11 @@ public sealed class InjectedDisposableDisposedAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (XunitTestHelper.IsTestCompilation(context.Compilation, context.CancellationToken))
+        {
+            return;
+        }
+
         var disposable = context.Compilation.GetTypeByMetadataName(DisposableTypeName);
         var asyncDisposable = context.Compilation.GetTypeByMetadataName(AsyncDisposableTypeName);
 
@@ -129,7 +135,14 @@ public sealed class InjectedDisposableDisposedAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? disposable,
         INamedTypeSymbol? asyncDisposable)
     {
-        return Implements(type, disposable) || Implements(type, asyncDisposable);
+        return !IsTaskLike(type)
+               && (Implements(type, disposable) || Implements(type, asyncDisposable));
+    }
+
+    private static bool IsTaskLike(ITypeSymbol type)
+    {
+        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
+               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
     }
 
     private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
