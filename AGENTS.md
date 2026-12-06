@@ -77,6 +77,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 - Write concise imperative commit summaries.
 - Do not name Claude Code or Anthropic in a commit message or PR body. Add no attribution trailer. `scripts/internal/commit.sh` rejects the phrase.
 - Squash only unpushed commits. Preserve pushed history and ship one clean commit per PR.
+- Read `git diff --cached` before every commit. A file edited after staging commits its old content, and a merge commit ships whatever the index held.
 - Include these results under Tests and Tooling in each PR description. Use `scripts/test.sh` and report the revision and test scope.
   - **Analyzers:** For analyzer, configuration, reference cleanup, or analyzer-fix changes, report the relevant package versions and policies. Include reference dispositions, runtime evidence, conflicts, authorized exceptions, fixes, necessary test edits, and build and test results.
   - **Architecture tests:** Report passed and total counts. Describe changes to production projects, `ProjectReference` edges, baselines, rules, and exclusions, with the reason for each. Compare the evaluated graph with the captured baseline when project or reference files change, because frozen tests alone do not discover every graph change.
