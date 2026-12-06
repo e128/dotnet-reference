@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -29,6 +30,8 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
     private const string AllowAnyOriginName = "AllowAnyOrigin";
 
     private const string AllowCredentialsName = "AllowCredentials";
+
+    private const string SetIsOriginAllowedName = "SetIsOriginAllowed";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -70,6 +73,12 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
             || !SymbolEqualityComparer.Default.Equals(method.ContainingType, builderType))
         {
+            return;
+        }
+
+        if (IsBypassWithCredentials(invocation, method, builderType, context))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
             return;
         }
 
@@ -122,5 +131,145 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
         }
 
         return null;
+    }
+
+    private static bool IsBypassWithCredentials(
+        InvocationExpressionSyntax invocation,
+        IMethodSymbol method,
+        INamedTypeSymbol builderType,
+        SyntaxNodeAnalysisContext context)
+    {
+        return string.Equals(method.Name, SetIsOriginAllowedName, StringComparison.Ordinal)
+               && invocation.ArgumentList.Arguments.Count is 1
+               && IsAlwaysTrueLambda(invocation.ArgumentList.Arguments[0].Expression)
+               && HasCredentials(invocation, builderType, context);
+    }
+
+    /// <summary>
+    ///     Returns true when the policy that calls <c lang="csharp">SetIsOriginAllowed</c> also calls
+    ///     <c lang="csharp">AllowCredentials</c>, in the same chain or on the same builder in the same
+    ///     lambda or method.
+    /// </summary>
+    private static bool HasCredentials(
+        InvocationExpressionSyntax setOrigin,
+        INamedTypeSymbol builderType,
+        SyntaxNodeAnalysisContext context)
+    {
+        return HasCredentialsInChain(setOrigin, builderType, context)
+               || HasCredentialsOnReceiver(setOrigin, builderType, context);
+    }
+
+    private static bool HasCredentialsInChain(
+        InvocationExpressionSyntax setOrigin,
+        INamedTypeSymbol builderType,
+        SyntaxNodeAnalysisContext context)
+    {
+        var current = setOrigin;
+
+        while (current.Parent is MemberAccessExpressionSyntax member
+               && member.Expression == current
+               && member.Parent is InvocationExpressionSyntax call)
+        {
+            if (IsMethod(call, AllowCredentialsName, builderType, context))
+            {
+                return true;
+            }
+
+            current = call;
+        }
+
+        return false;
+    }
+
+    private static bool HasCredentialsOnReceiver(
+        InvocationExpressionSyntax setOrigin,
+        INamedTypeSymbol builderType,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (setOrigin.Expression is not MemberAccessExpressionSyntax setMember)
+        {
+            return false;
+        }
+
+        var receiver = context.SemanticModel.GetSymbolInfo(setMember.Expression, context.CancellationToken).Symbol;
+        if (receiver is null)
+        {
+            return false;
+        }
+
+        var scope = setOrigin.Ancestors().FirstOrDefault(static ancestor =>
+                        ancestor is AnonymousFunctionExpressionSyntax
+                            or BaseMethodDeclarationSyntax
+                            or LocalFunctionStatementSyntax)
+                    ?? setOrigin.SyntaxTree.GetRoot(context.CancellationToken);
+
+        foreach (var invocation in scope.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (IsMethod(invocation, AllowCredentialsName, builderType, context)
+                && invocation.Expression is MemberAccessExpressionSyntax allowMember
+                && SymbolEqualityComparer.Default.Equals(
+                    context.SemanticModel.GetSymbolInfo(allowMember.Expression, context.CancellationToken).Symbol,
+                    receiver))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsMethod(
+        InvocationExpressionSyntax invocation,
+        string methodName,
+        INamedTypeSymbol builderType,
+        SyntaxNodeAnalysisContext context)
+    {
+        return context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method
+               && SymbolEqualityComparer.Default.Equals(method.ContainingType, builderType)
+               && string.Equals(method.Name, methodName, StringComparison.Ordinal);
+    }
+
+    private static bool IsAlwaysTrueLambda(ExpressionSyntax expression)
+    {
+        return expression switch
+        {
+            SimpleLambdaExpressionSyntax simple => IsAlwaysTrueBody(simple.Body),
+            ParenthesizedLambdaExpressionSyntax parenthesized => IsAlwaysTrueBody(parenthesized.Body),
+            AnonymousMethodExpressionSyntax anonymous => IsAlwaysTrueBody(anonymous.Block),
+            _ => false
+        };
+    }
+
+    private static bool IsAlwaysTrueBody(CSharpSyntaxNode body)
+    {
+        if (body is ExpressionSyntax expression)
+        {
+            return Unwrap(expression).IsKind(SyntaxKind.TrueLiteralExpression);
+        }
+
+        if (body is not BlockSyntax block)
+        {
+            return false;
+        }
+
+        var returns = block.Statements.OfType<ReturnStatementSyntax>().ToList();
+
+        return returns.Count > 0
+               && block.Statements.LastOrDefault() is ReturnStatementSyntax
+               && returns.TrueForAll(static statement =>
+                   statement.Expression is not null
+                   && Unwrap(statement.Expression).IsKind(SyntaxKind.TrueLiteralExpression));
+    }
+
+    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    {
+        var current = expression;
+
+        while (current is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized.Expression;
+        }
+
+        return current;
     }
 }

@@ -144,4 +144,107 @@ public sealed class CorsWildcardWithCredentialsAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheOriginCheckAlwaysReturnsTrueWithCredentials()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M()
+                {
+                    var builder = new CorsPolicyBuilder();
+                    {|E128241:builder.SetIsOriginAllowed(_ => true)|}.AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenABlockLambdaSeparatesTheCalls()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M(CorsPolicyBuilder builder)
+                {
+                    builder.AllowCredentials();
+                    {|E128241:builder.SetIsOriginAllowed(origin => { return true; })|};
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnyOriginHasNoCredentials()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M()
+                {
+                    var builder = new CorsPolicyBuilder();
+                    builder.SetIsOriginAllowed(_ => true).AllowAnyHeader();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheOriginCheckIsReal()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M()
+                {
+                    var builder = new CorsPolicyBuilder();
+                    builder.SetIsOriginAllowed(origin => origin == "https://app.example.com").AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenCredentialsBelongToADifferentPolicy()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M()
+                {
+                    var publicPolicy = new CorsPolicyBuilder();
+                    publicPolicy.SetIsOriginAllowed(_ => true);
+
+                    var spaPolicy = new CorsPolicyBuilder();
+                    spaPolicy.WithOrigins("https://app.example.com").AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
 }
