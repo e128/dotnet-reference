@@ -37,6 +37,7 @@ for the flags. A guard hook blocks a raw command that has a script.
 | `lode guard` / `check lode size`                                    | `scripts/lode-guard.sh <file>`               |
 | `lode check` / `check lode files` / `lint lode`                     | `scripts/lode-check.sh --changed`            |
 | `analyzer stats` / `rule count`                                     | `scripts/analyzer-stats.sh`                  |
+| `port rule` / `scaffold analyzer` / `scaffold fixer`                | `scripts/internal/port-rule.sh`              |
 | `codebase stats` / `file counts` / `largest files`                  | `scripts/codebase-stats.sh`                  |
 | `session mine` / `transcript analysis` / `session patterns`         | `scripts/session-mine.sh all`                |
 | `session health` / `error trends` / `what keeps failing`            | `scripts/session-health.sh`                  |

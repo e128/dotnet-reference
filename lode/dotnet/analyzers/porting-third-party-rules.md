@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-06T12:24:31Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -58,7 +58,7 @@ One owner per shape.
 | ---- | ------- |
 | `scripts/analyzer-package-inspect.sh <id>` | Downloads a package and lists its metadata, analyzer assets, and rule IDs. |
 | `scripts/internal/rule-fixtures.sh --doc <url> --out <dir>` | Extracts C# code fences from a rule document into fixture files. |
-| `scripts/internal/port-rule.sh ...` | Creates the analyzer, the test, the port record, and the release-tracking row. |
+| `scripts/internal/port-rule.sh ...` | Creates the analyzer, fixer, tests, port record, and release row.          |
 
 The inspector prints the rule source. A `metadata` source comes from the package
 README or release files. A `dll` source comes from analyzer DLL strings. DLL
@@ -81,8 +81,10 @@ scripts/internal/port-rule.sh \
   --source-url https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SES1513.md
 ```
 
-The scaffold writes a no-op analyzer. The positive test fails first. This is the
-normal Red phase. Implement the detector after the test fails.
+The scaffold writes a no-op analyzer. Add `--fix` when the rewrite is
+mechanical. The flag adds a no-op code fixer, a fixer test, and a `yes` in the
+port record. The positive tests fail first. This is the normal Red phase.
+Implement the detector and the fixer after the tests fail.
 
 ## Workflow
 
@@ -91,7 +93,7 @@ normal Red phase. Implement the detector after the test fails.
 3. Scaffold the rule.
 4. Replace the placeholder snippets with the source cases.
 5. Implement the detector with the shared helpers.
-6. Add a code fix only for a mechanical rewrite.
+6. Add a code fix only for a mechanical rewrite. Scaffold it with `--fix`.
 7. Fill the parity matrix in the port record, then copy it into the rule-details page.
 8. Set the source rule to `none` or drop the package.
 9. Update release tracking, the README, the decision record, and this lode.
