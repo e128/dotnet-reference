@@ -34,7 +34,8 @@ public sealed class SensitiveLogArgumentAnalyzer : DiagnosticAnalyzer
         "connectionstring",
         "token",
         "creditcard",
-        "cardnumber"
+        "cardnumber",
+        "cvv"
     ];
 
     private static readonly string[] SensitiveWholeWords =

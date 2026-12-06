@@ -551,8 +551,13 @@ dotnet_diagnostic.SES1503.severity = none        # E128202 and E128228 own token
 dotnet_diagnostic.SES1509.severity = none        # E128264 to E128268 own the regex shapes
 dotnet_diagnostic.SES1513.severity = none        # E128275 owns the discarded authorization result
 
-# --- DotnetSecurityAnalyzers (DSA) ---
-dotnet_diagnostic.DSA004.severity = none          # SES1506 and SES1512 own the developer exception page and sensitive diagnostics
+# --- IDisposableAnalyzers (IDISP) ---
+dotnet_diagnostic.IDISP001.severity = none        # E128286 owns a created local that nothing disposes
+dotnet_diagnostic.IDISP004.severity = none        # E128287 owns a discarded disposable creation
+dotnet_diagnostic.IDISP007.severity = none        # E128288 owns a disposed injected parameter
+dotnet_diagnostic.IDISP011.severity = none        # E128289 owns a returned disposed instance
+dotnet_diagnostic.IDISP013.severity = none        # E128290 owns a task returned from a using scope
+dotnet_diagnostic.IDISP023.severity = none        # E128291 owns a reference-type access in finalizer context
 
 # --- Meridian (MER) ---
 # The trial keeps the reliability and performance rules that fit a minimal API

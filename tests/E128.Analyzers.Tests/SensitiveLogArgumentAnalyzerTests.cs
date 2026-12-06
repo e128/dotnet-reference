@@ -31,6 +31,22 @@ public sealed class SensitiveLogArgumentAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CvvArgument_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SensitiveLogArgumentAnalyzer>("""
+                           using Microsoft.Extensions.Logging;
+                           class C
+                           {
+                               void M(ILogger logger, string cvv)
+                               {
+                                   logger.LogInformation("Card {Cvv}", {|E128166:cvv|});
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task MemberAccessToken_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<SensitiveLogArgumentAnalyzer>("""

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.15.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.17.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -334,6 +334,17 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128268 | Symmetric key set from a text encoding                                         | No       |
 | E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
 | E128275 | Authorization result is discarded                                              | No       |
+| E128281 | Endpoint has no authorization                                                  | Yes      |
+| E128282 | JWT signing key is hardcoded                                                   | No       |
+| E128283 | Security cookie is weakened                                                    | Yes      |
+| E128284 | Secret stored in appsettings                                                   | No       |
+| E128285 | Password is hardcoded                                                          | No       |
+| E128286 | Created disposable is never disposed                                           | No       |
+| E128287 | Created disposable is discarded                                                | No       |
+| E128288 | Injected disposable is disposed                                                | No       |
+| E128289 | Disposed instance is returned                                                  | No       |
+| E128290 | Task is returned from a using scope                                            | No       |
+| E128291 | Reference type used in finalizer context                                       | No       |
 
 ### Style
 
@@ -4214,6 +4225,191 @@ Func<Task> fn = () => GetValueAsync();
 // After
 Func<Task> fn = async () => { _ = await GetValueAsync(); };
 ```
+
+### E128281: Endpoint has no authorization
+
+Flags a controller action or a minimal API endpoint with no authorization. An endpoint is public by default.
+
+Controller side: a public class whose name ends in `Controller` is checked when ASP.NET Core MVC resolves. A public instance method is an action unless it is `static`, `abstract`, `[NonAction]`, or an object override such as `ToString` or `Dispose`. `[Authorize]`, `[AllowAnonymous]`, `IAuthorizeData`, `IAllowAnonymous`, an authorization filter, and a filter attribute whose name holds `Authoriz`, `Permission`, or `Access` all count. The rule walks base controller types.
+
+Minimal API side: `Map`, `MapGet`, `MapPost`, `MapPut`, `MapDelete`, `MapPatch`, and `MapMethods` are checked. A chain with `RequireAuthorization()` or `AllowAnonymous()`, a handler with `[Authorize]` or `[AllowAnonymous]`, and a protected route group all clear the report. A fallback policy clears both sides. An MVC-only protection clears controllers only. An endpoint builder stored in a variable, passed as an argument, returned, or mapped on an arbitrary `IEndpointRouteBuilder` stays silent.
+
+```csharp
+// Before (warns)
+app.MapPost("/transfer", (decimal amount) => Transfer(amount));
+
+// After
+app.MapPost("/transfer", (decimal amount) => Transfer(amount)).RequireAuthorization();
+```
+
+The fix adds `[Authorize]` to the action or the controller, adds `[AllowAnonymous]`, or appends `RequireAuthorization()` or `AllowAnonymous()` to the endpoint chain.
+
+### E128282: JWT signing key is hardcoded
+
+Flags a `SymmetricSecurityKey` created from a value written in source. The rule reads a string literal, a `const`, `Convert.FromBase64String` on a literal, a byte array of constants, a UTF-8 literal with `ToArray()`, and an `Encoding` call on a literal. It follows a local or a `readonly` field through its initializer when no later assignment targets it. A parameter, a mutable field, and a reassigned local stay silent.
+
+```csharp
+// Before (warns)
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("FAKE-TEST-KEY"));
+
+// After
+var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretFromStore));
+```
+
+No code fix applies, because a secret store is a deployment choice.
+
+### E128283: Security cookie is weakened
+
+Flags an assignment to a `Microsoft.AspNetCore.Http.CookieBuilder` property that sets `HttpOnly` to `false` or `SecurePolicy` to `CookieSecurePolicy.None`. The rule resolves the property type, so a `CookieOptions` value and an unrelated type with the same property names stay silent. A value that is not a constant is not reported.
+
+```csharp
+// Before (warns)
+options.Cookie.HttpOnly = false;
+
+// After
+options.Cookie.HttpOnly = true;
+```
+
+The fix writes the safe `true` or `CookieSecurePolicy.Always` value.
+
+### E128284: Secret stored in appsettings
+
+Flags a string value in an `appsettings*.json` file that is a connection string with a password, or a key that ends in `Password`, `Secret`, `SecretKey`, `ApiKey`, `SigningKey`, `AccountKey`, `PrivateKey`, or `AccessKey`. A `Key` inside a `Jwt` section is reported. The rule reads `appsettings*.json` files passed as `AdditionalFiles`, accepts comments and trailing commas, and skips `appsettings.Development.json`. An empty value, a placeholder, a URL, a path, a boolean, and a value shorter than four characters stay silent.
+
+```json
+{
+  "Jwt": { "Key": "FAKE-KEY-000000" }
+}
+```
+
+No code fix applies, because a secret store is a deployment choice.
+
+### E128285: Password is hardcoded
+
+Flags a password literal passed to a `System.Net.NetworkCredential` constructor or to a `Microsoft.AspNetCore.Identity.UserManager<T>` method whose parameter name holds `password` but not `hash`. The rule follows a local or a `readonly` field through its initializer when no later assignment targets it. A parameter, a method call, a named argument, an empty value, and a placeholder stay silent. A call inside an `IsDevelopment()`, `IsEnvironment("Development")`, or `isDevelopment` check stays silent. Connection-string password literals stay with E128165.
+
+```csharp
+// Before (warns)
+await users.CreateAsync(user, "FAKE-pass");
+
+// After
+await users.CreateAsync(user, configuration["SeedPassword"]);
+```
+
+No code fix applies, because the source of the password is a deployment choice.
+
+### E128286: Created disposable is never disposed
+
+Flags a local that creates a disposable and that no dispose call, return, argument, field assignment, or capture reaches. The creation is an object creation or a factory invocation, including an awaited factory.
+
+The rule stays silent when the local is disposed, used in a `using` statement, returned or yielded, passed as a direct argument, assigned to a field or another local, stored in an initializer, or captured by a lambda or local function. An initializer that is not a creation, such as a parameter alias, stays silent.
+
+```csharp
+// Before (warns)
+var reader = new StreamReader(path);
+return reader.ReadLine();
+
+// After
+using var reader = new StreamReader(path);
+return reader.ReadLine();
+```
+
+No code fix applies, because the ownership transfer and the disposal point are caller choices.
+
+### E128287: Created disposable is discarded
+
+Flags an expression statement whose top-level expression creates a disposable and drops it. The creation is an object creation or an invocation that returns a disposable.
+
+A creation nested in another call, a discard assignment, a `using` statement, a stored local, and a non-disposable type stay silent.
+
+```csharp
+// Before (warns)
+File.OpenRead(path);
+
+// After
+using var stream = File.OpenRead(path);
+```
+
+No code fix applies, because the disposal point or the owner is a caller choice.
+
+### E128288: Injected disposable is disposed
+
+Flags a `Dispose` or `DisposeAsync` call, or a `using` or `await using` statement, on a by-value method or constructor parameter whose type implements `IDisposable` or `IAsyncDisposable`. The caller owns an injected value, so the receiver must not release it.
+
+A field assigned from a parameter, a local alias, an `out` parameter, a `ref` parameter, and a `using var` alias stay silent. The rule reports the direct parameter disposal only.
+
+```csharp
+// Before (warns)
+void Configure(Stream stream)
+{
+    stream.Dispose();
+}
+
+// After
+void Configure(Stream stream)
+{
+    _ = stream;
+}
+```
+
+No code fix applies, because the ownership decision belongs to the caller and the receiver.
+
+### E128289: Disposed instance is returned
+
+Flags a direct return of a local or parameter that the method disposes before the caller receives it. The disposal sources are a `using` statement, a `using` declaration, an `await using` declaration, and an explicit `Dispose` or `DisposeAsync` call in the same block before the return.
+
+A new value, a field, an undisposed local, a conditional dispose, and a return inside a nested lambda or local function stay silent.
+
+```csharp
+// Before (warns)
+using var stream = File.OpenRead(path);
+return stream;
+
+// After
+return File.OpenRead(path);
+```
+
+No code fix applies, because the ownership transfer must move to the caller.
+
+### E128290: Task is returned from a using scope
+
+Flags a direct return of a `Task`, `Task<T>`, `ValueTask`, or `ValueTask<T>` call from inside a `using`, `using var`, or `await using` scope when the call receiver is the using-scoped local. The scope disposes the resource before the returned task completes, so the caller can observe a disposed resource.
+
+An awaited return, a task call on another receiver, a returned value that is not a task, and a return inside a nested lambda or local function stay silent.
+
+```csharp
+// Before (warns)
+using var client = new Client();
+return client.GetAsync();
+
+// After
+using var client = new Client();
+return await client.GetAsync();
+```
+
+No code fix applies, because the `await` converts the method to async and changes its contract.
+
+### E128291: Reference type used in finalizer context
+
+Flags a reference-type field, property, or method access in a finalizer, or outside the `if (disposing)` branch of `Dispose(bool)`. The finalizer runs in an order the runtime does not guarantee, so a reference-type access can observe a torn object or a collected dependency.
+
+A value-type access, a `[DllImport]` or `[LibraryImport]` call, a `Dispose(bool)` call, and a `Marshal` or `NativeMemory` call stay silent.
+
+```csharp
+// Before (warns)
+~Session()
+{
+    logger.Log("finalized");
+}
+
+// After
+~Session()
+{
+    Dispose(false);
+}
+```
+
+No code fix applies, because the access must move into the disposing branch or become a value-type or P/Invoke operation.
 
 ## Requirements
 

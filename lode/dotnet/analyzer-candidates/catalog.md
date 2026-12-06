@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-05T22:41:40Z*
+*Updated: 2026-12-06T16:41:48Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -155,6 +155,17 @@ The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 | E128275 | discarded-authorization-result         | implemented | 3/5   | 2026-12-05 |
 | E128276 | eventargs-empty-allocation             | implemented | 3/5   | 2026-12-05 |
 | E128277 | httpclient-baseaddress-trailing-slash  | implemented | 3/5   | 2026-12-05 |
+| E128281 | endpoint-without-authorization         | implemented | n/a   | 2026-12-06 |
+| E128282 | hardcoded-jwt-signing-key              | implemented | n/a   | 2026-12-06 |
+| E128283 | weakened-security-cookie               | implemented | n/a   | 2026-12-06 |
+| E128284 | secret-in-appsettings                  | implemented | n/a   | 2026-12-06 |
+| E128285 | hardcoded-password-argument            | implemented | n/a   | 2026-12-06 |
+| E128286 | created-disposable-not-disposed        | implemented | n/a   | 2026-12-06 |
+| E128287 | discarded-disposable-creation          | implemented | n/a   | 2026-12-06 |
+| E128288 | injected-disposable-disposed           | implemented | n/a   | 2026-12-06 |
+| E128289 | returned-disposed-instance             | implemented | n/a   | 2026-12-06 |
+| E128290 | task-returned-from-using               | implemented | n/a   | 2026-12-06 |
+| E128291 | reference-type-in-finalizer            | implemented | n/a   | 2026-12-06 |
 
 ## ID Maps And Owned Shapes
 

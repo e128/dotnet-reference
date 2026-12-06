@@ -176,6 +176,16 @@ internal static class TestStubs
                     return this;
                 }
 
+                public CorsPolicyBuilder AllowAnyHeader()
+                {
+                    return this;
+                }
+
+                public CorsPolicyBuilder SetIsOriginAllowed(System.Func<string, bool> isOriginAllowed)
+                {
+                    return this;
+                }
+
                 public CorsPolicyBuilder WithOrigins(params string[] origins)
                 {
                     return this;
@@ -426,6 +436,285 @@ internal static class TestStubs
             public void Ping() { }
             protected override DbTransaction BeginDbTransaction(IsolationLevel isolationLevel) => throw new NotSupportedException();
             protected override DbCommand CreateDbCommand() => throw new NotSupportedException();
+        }
+        """;
+
+    /// <summary>
+    ///     Synthetic ASP.NET Core MVC, authorization, and endpoint routing surface used by the
+    ///     endpoint authorization tests.
+    /// </summary>
+    public const string AspNetCoreAuthorization =
+        """
+        namespace Microsoft.AspNetCore.Authorization
+        {
+            public interface IAuthorizeData { string? Policy { get; set; } }
+            public interface IAllowAnonymous { }
+            public class AuthorizeAttribute : System.Attribute, IAuthorizeData
+            {
+                public string? Policy { get; set; }
+                public string? Roles { get; set; }
+            }
+            public sealed class AllowAnonymousAttribute : System.Attribute, IAllowAnonymous { }
+            public sealed class AuthorizationPolicy { }
+            public sealed class AuthorizationOptions
+            {
+                public AuthorizationPolicy? FallbackPolicy { get; set; }
+                public AuthorizationPolicy DefaultPolicy { get; set; } = new AuthorizationPolicy();
+            }
+            public sealed class AuthorizationBuilder
+            {
+                public AuthorizationBuilder SetFallbackPolicy(AuthorizationPolicy? policy) => this;
+            }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc
+        {
+            public class IActionResult { }
+            public class ControllerBase
+            {
+                protected IActionResult Ok() => new IActionResult();
+                protected IActionResult NoContent() => new IActionResult();
+                protected IActionResult View() => new IActionResult();
+            }
+            public class Controller : ControllerBase { }
+            public sealed class ApiControllerAttribute : System.Attribute { }
+            public sealed class NonControllerAttribute : System.Attribute { }
+            public sealed class NonActionAttribute : System.Attribute { }
+            public sealed class HttpGetAttribute : System.Attribute
+            {
+                public HttpGetAttribute() { }
+                public HttpGetAttribute(string template) { }
+            }
+            public sealed class HttpPostAttribute : System.Attribute
+            {
+                public HttpPostAttribute() { }
+                public HttpPostAttribute(string template) { }
+            }
+            public sealed class HttpPutAttribute : System.Attribute { }
+            public sealed class HttpDeleteAttribute : System.Attribute
+            {
+                public HttpDeleteAttribute() { }
+                public HttpDeleteAttribute(string template) { }
+            }
+            public sealed class HttpPatchAttribute : System.Attribute { }
+            public sealed class MvcOptions
+            {
+                public Microsoft.AspNetCore.Mvc.Filters.FilterCollection Filters { get; } = new Microsoft.AspNetCore.Mvc.Filters.FilterCollection();
+            }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc.Filters
+        {
+            public abstract class FilterAttribute : System.Attribute { }
+            public class TypeFilterAttribute : FilterAttribute
+            {
+                public TypeFilterAttribute(System.Type type) { }
+            }
+            public class ActionFilterAttribute : FilterAttribute { }
+            public interface IAuthorizationFilter { void OnAuthorization(object context); }
+            public interface IAsyncAuthorizationFilter
+            {
+                System.Threading.Tasks.Task OnAuthorizationAsync(object context);
+            }
+            public sealed class FilterCollection { public void Add(object filter) { } }
+        }
+
+        namespace Microsoft.AspNetCore.Mvc.Authorization
+        {
+            public sealed class AuthorizeFilter { }
+        }
+
+        namespace Microsoft.AspNetCore.Routing
+        {
+            public interface IEndpointRouteBuilder { }
+            public sealed class RouteGroupBuilder
+                : IEndpointRouteBuilder, Microsoft.AspNetCore.Builder.IEndpointConventionBuilder { }
+        }
+
+        namespace Microsoft.AspNetCore.Builder
+        {
+            public interface IEndpointConventionBuilder { }
+
+            public static class EndpointRouteBuilderExtensions
+            {
+                public static IEndpointConventionBuilder Map(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapGet(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapPost(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapPut(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapDelete(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapPatch(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Delegate handler) => null!;
+
+                public static IEndpointConventionBuilder MapMethods(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string pattern,
+                    System.Collections.Generic.IEnumerable<string> methods,
+                    System.Delegate handler) => null!;
+
+                public static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapGroup(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints,
+                    string prefix) => null!;
+
+                public static IEndpointConventionBuilder MapControllers(
+                    this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints) => null!;
+            }
+
+            public static class EndpointConventionBuilderExtensions
+            {
+                public static TBuilder WithName<TBuilder>(this TBuilder builder, string name)
+                    where TBuilder : IEndpointConventionBuilder => builder;
+
+                public static TBuilder WithTags<TBuilder>(this TBuilder builder, params string[] tags)
+                    where TBuilder : IEndpointConventionBuilder => builder;
+
+                public static TBuilder RequireAuthorization<TBuilder>(this TBuilder builder, params string[] policies)
+                    where TBuilder : IEndpointConventionBuilder => builder;
+
+                public static TBuilder AllowAnonymous<TBuilder>(this TBuilder builder)
+                    where TBuilder : IEndpointConventionBuilder => builder;
+            }
+
+            public sealed class WebApplication : Microsoft.AspNetCore.Routing.IEndpointRouteBuilder
+            {
+                public static WebApplication Create() => new WebApplication();
+            }
+        }
+
+        namespace Microsoft.Extensions.DependencyInjection
+        {
+            public interface IServiceCollection { }
+
+            public static class ServiceCollectionExtensions
+            {
+                public static IServiceCollection AddAuthorization(
+                    this IServiceCollection services,
+                    System.Action<Microsoft.AspNetCore.Authorization.AuthorizationOptions> configure) => services;
+
+                public static Microsoft.AspNetCore.Authorization.AuthorizationBuilder AddAuthorizationBuilder(
+                    this IServiceCollection services) => new Microsoft.AspNetCore.Authorization.AuthorizationBuilder();
+
+                public static IServiceCollection AddControllers(
+                    this IServiceCollection services,
+                    System.Action<Microsoft.AspNetCore.Mvc.MvcOptions>? configure = null) => services;
+            }
+        }
+        """;
+
+    /// <summary>
+    ///     Synthetic Microsoft.AspNetCore.Http cookie surface used by the security cookie tests.
+    /// </summary>
+    public const string CookieBuilderSurface =
+        """
+        namespace Microsoft.AspNetCore.Http
+        {
+            public enum CookieSecurePolicy
+            {
+                SameAsRequest,
+                Always,
+                None
+            }
+
+            public class CookieBuilder
+            {
+                public string? Name { get; set; }
+                public bool HttpOnly { get; set; } = true;
+                public CookieSecurePolicy SecurePolicy { get; set; }
+            }
+
+            public class CookieOptions
+            {
+                public bool HttpOnly { get; set; }
+                public bool Secure { get; set; }
+            }
+        }
+        """;
+
+    /// <summary>
+    ///     Synthetic Microsoft.IdentityModel.Tokens signing surface used by the JWT key tests.
+    /// </summary>
+    public const string IdentityModelTokensSigning =
+        """
+        namespace Microsoft.IdentityModel.Tokens
+        {
+            public class SecurityKey { }
+
+            public sealed class SymmetricSecurityKey : SecurityKey
+            {
+                public SymmetricSecurityKey(byte[] key) { }
+            }
+        }
+        """;
+
+    /// <summary>
+    ///     Synthetic Microsoft.AspNetCore.Identity surface used by the hardcoded password tests.
+    /// </summary>
+    public const string AspNetCoreIdentity =
+        """
+        namespace Microsoft.AspNetCore.Identity
+        {
+            public class IdentityUser { }
+            public sealed class IdentityResult { }
+
+            public class UserManager<TUser>
+                where TUser : class
+            {
+                public System.Threading.Tasks.Task<IdentityResult> CreateAsync(TUser user, string password)
+                    => System.Threading.Tasks.Task.FromResult(new IdentityResult());
+
+                public System.Threading.Tasks.Task<IdentityResult> AddPasswordAsync(TUser user, string password)
+                    => System.Threading.Tasks.Task.FromResult(new IdentityResult());
+
+                public System.Threading.Tasks.Task<IdentityResult> ChangePasswordAsync(
+                    TUser user,
+                    string currentPassword,
+                    string newPassword)
+                    => System.Threading.Tasks.Task.FromResult(new IdentityResult());
+
+                public System.Threading.Tasks.Task<IdentityResult> ResetPasswordAsync(
+                    TUser user,
+                    string token,
+                    string newPassword)
+                    => System.Threading.Tasks.Task.FromResult(new IdentityResult());
+            }
+        }
+        """;
+
+    /// <summary>
+    ///     Synthetic hosting environment surface used by the development guard tests.
+    /// </summary>
+    public const string DevelopmentEnvironment =
+        """
+        namespace Microsoft.Extensions.Hosting
+        {
+            public interface IHostEnvironment { string EnvironmentName { get; } }
+
+            public static class HostEnvironmentExtensions
+            {
+                public static bool IsDevelopment(this IHostEnvironment environment) => true;
+                public static bool IsEnvironment(this IHostEnvironment environment, string name) => true;
+            }
         }
         """;
 
