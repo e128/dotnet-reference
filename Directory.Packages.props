@@ -13,7 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Analyzers -->
-    <PackageVersion Include="AsyncFixer" Version="2.1.0" />
     <PackageVersion Include="CancelCop.Analyzer" Version="1.52.52" />
     <PackageVersion Include="CryptoHives.Foundation.Threading.Analyzers" Version="0.7.79" />
     <PackageVersion Include="DotnetSecurityAnalyzers" Version="0.3.0" />

@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-05T23:46:45Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 ## Strategy: Deny by Default
 
@@ -49,7 +49,6 @@ Declared in `Directory.Build.props` with `PrivateAssets="all"` (zero runtime imp
 
 | Package                                    | Prefix  | Focus                               |
 | ------------------------------------------ | ------- | ----------------------------------- |
-| AsyncFixer                                 | AF*     | Async/await anti-patterns           |
 | CancelCop.Analyzer                         | CC*     | Cancellation and async reliability  |
 | CryptoHives.Foundation.Threading.Analyzers | CHT*    | `ValueTask` misuse                  |
 | DotnetSecurityAnalyzers                    | DSA*    | ASP.NET Core security               |
@@ -101,7 +100,7 @@ older TFMs stay silent because the repository targets `net11.0`.
 
 `CancelCop.Analyzer` keeps cancellation propagation, CTS lifetime, async
 stream, `BackgroundService`, and sync-over-async rules. The rules that duplicate
-E128, CA2016, AsyncFixer, or VSTHRD stay silent. CC009 asks every loop for a
+E128, CA2016, or VSTHRD stay silent. CC009 asks every loop for a
 cancellation check. The two analyzer projects disable it in their local
 `.editorconfig`, because their loops walk one compilation. Test and benchmark
 projects disable CC001, CC009, and CC053 in their local `global_level = 101`

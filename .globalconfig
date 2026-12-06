@@ -603,10 +603,10 @@ dotnet_diagnostic.MER0063.severity = none         # The repository has its own n
 dotnet_diagnostic.CC002.severity = none           # CA2016 owns forwarding a CancellationToken parameter
 dotnet_diagnostic.CC003.severity = none           # CA2016 owns the token argument, and the repository has no EF Core
 dotnet_diagnostic.CC004.severity = none           # CA2016 owns the HttpClient token argument
-dotnet_diagnostic.CC013.severity = none           # AsyncFixer02 owns Thread.Sleep in async code
-dotnet_diagnostic.CC015.severity = none           # E128008 and AsyncFixer02 own .Result and .Wait()
+dotnet_diagnostic.CC013.severity = none           # MA0042 owns Thread.Sleep in async code
+dotnet_diagnostic.CC015.severity = none           # E128008 and MA0042 own .Result and .Wait()
 dotnet_diagnostic.CC023.severity = none           # E128007 owns async void methods
-dotnet_diagnostic.CC024.severity = none           # AsyncFixer03 owns async-void delegates
+dotnet_diagnostic.CC024.severity = none           # MA0147 and VSTHRD101 own async-void delegates
 dotnet_diagnostic.CC032.severity = none           # VSTHRD110 owns the discarded async call
 
 # --- HttpClient.Resilience (HCR) ---

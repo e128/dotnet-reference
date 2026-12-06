@@ -1,7 +1,7 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-06T13:29:10Z*
 
-Nine packages are adopted across three batches. Each entry records the version,
+Eight third-party packages are adopted across three batches. Each entry records the version,
 the license, and the decision. `.globalconfig` holds the active severity of
 every adopted rule.
 Every package is pinned and carried with `PrivateAssets="all"`. Every overlap
@@ -69,7 +69,7 @@ names one owner. The new rule is `none` when an installed rule owns the shape.
 - License: MIT. Repository: https://github.com/georgepwall1991/CancelCop.Analyzer
 - The release ships 53 diagnostics. The batch keeps cancellation propagation,
   CTS lifetime, async stream, `BackgroundService`, and sync-over-async rules.
-- Eight rules duplicate CA2016, E128, AsyncFixer, or VSTHRD and are `none`.
+- Eight rules duplicate CA2016, E128, or VSTHRD and are `none`.
 - CC009 is `none` in the two analyzer-project `.editorconfig` files, because
   their loops walk one compilation. App, library, and test code keep the rule.
 - CC001, CC009, and CC053 are `none` in test and benchmark projects at
@@ -96,6 +96,19 @@ names one owner. The new rule is `none` when an installed rule owns the shape.
   defer to E128008. CHT011 defers to RCS1174.
 - The package targets `netstandard2.0` and has no dependencies.
 
+## AsyncFixer 2.1.0 (removed)
+
+- License: Apache-2.0. Repository: https://github.com/semihokur/AsyncFixer
+- The package is no longer referenced. Its three unowned shapes are E128 rules:
+  E128278 (unawaited async call in a using block), E128279 (nested task from
+  `TaskFactory.StartNew`), and E128280 (task result discarded by a delegate
+  conversion). See [Analyzer Package Ports](analyzer-package-ports.md).
+- AsyncFixer01, AsyncFixer02, and AsyncFixer03 were declined, because installed
+  rules already own the shapes: RCS1174 and VSTHRD202 for redundant async/await,
+  MA0042 and S4462 for blocking calls, and E128007, S3168, MA0147, VSTHRD101,
+  and MER0051 for async-void methods and delegates.
+- Directory.Build.props and Directory.Packages.props carry no AsyncFixer entry.
+
 ## HotPathGuard.Analyzers 0.2.0
 
 - Dropped. The only candidate hot paths are Roslyn callbacks in the shipped
@@ -104,7 +117,7 @@ names one owner. The new rule is `none` when an installed rule owns the shape.
 
 ## Build Cost
 
-Nine packages raise the clean build to a median of 80.24 seconds on an idle
+The analyzer packages raise the clean build to a median of 80.24 seconds on an idle
 machine (three runs, 2026-12-05). The baseline was 81.54 seconds. A mixed-load
 sample measured 108.79 seconds and is not comparable. Repeat the idle
 measurement after a later package change because the spread is wide.

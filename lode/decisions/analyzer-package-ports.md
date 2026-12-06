@@ -1,9 +1,9 @@
 # Analyzer Package Ports
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-06T13:29:10Z*
 
-Three rules from the 2026-12-05 analyzer package review are reimplemented as
-E128 rules. Each entry records the source package, version, license, and URL.
-The implementation reads the published rule documentation, not the source code.
+Six rules from the analyzer package reviews are reimplemented as E128 rules.
+Each entry records the source package, version, license, and URL. The
+implementation reads the published rule documentation, not the source code.
 
 ## E128275: Discarded authorization result
 
@@ -33,6 +33,31 @@ The implementation reads the published rule documentation, not the source code.
 - The E128 rule reports the URI construction, not the assignment statement.
 - HttpClient.Resilience.Analyzers is installed, so HCR087 is `none` with E128277
   as the owner.
+
+## E128278: Unawaited async call inside a using block
+
+- Source: AsyncFixer 2.1.0, rule AsyncFixer04, Apache-2.0.
+- URL: https://github.com/semihokur/AsyncFixer#asyncfixer04
+- The rule scans statement expressions directly inside a using statement block.
+  A statement inside a nested lambda, local function, or nested using stays
+  silent, so one call reports once.
+- AsyncFixer is not installed, so no `none` entry is needed.
+
+## E128279: Nested task from TaskFactory.StartNew
+
+- Source: AsyncFixer 2.1.0, rule AsyncFixer05, Apache-2.0.
+- URL: https://github.com/semihokur/AsyncFixer#asyncfixer05
+- The rule reports a direct single await and an implicit conversion to
+  non-generic `Task`. A stored `Task<Task>` value and a double await stay
+  silent. The source rule also reports a `.ConfigureAwait` chain. The E128 rule
+  is narrower there.
+
+## E128280: Task result discarded by a delegate conversion
+
+- Source: AsyncFixer 2.1.0, rule AsyncFixer06, Apache-2.0.
+- URL: https://github.com/semihokur/AsyncFixer#asyncfixer06
+- The rule covers a lambda or anonymous method, not a method group. An async
+  lambda stays silent, because the compiler reports CS8031 for the direct form.
 
 ## Related
 

@@ -49,7 +49,6 @@
 
     <!-- Roslyn Analyzers (alphabetical) -->
     <ItemGroup>
-        <PackageReference Include="AsyncFixer" PrivateAssets="all" />
         <PackageReference Include="CancelCop.Analyzer" PrivateAssets="all" />
         <PackageReference Include="CryptoHives.Foundation.Threading.Analyzers" PrivateAssets="all" />
         <PackageReference Include="DotnetSecurityAnalyzers" PrivateAssets="all" />

@@ -19,4 +19,24 @@ internal static class TaskTypes
                 || string.Equals(definition.Name, "ValueTask", StringComparison.Ordinal))
                && Namespaces.Equals(definition.ContainingNamespace, "System.Threading.Tasks");
     }
+
+    /// <summary>
+    ///     Returns true for the non-generic <c lang="csharp">Task</c>.
+    /// </summary>
+    internal static bool IsNonGenericTask(ITypeSymbol? type)
+    {
+        return type is INamedTypeSymbol { Arity: 0 } named
+               && string.Equals(named.Name, "Task", StringComparison.Ordinal)
+               && Namespaces.Equals(named.ContainingNamespace, "System.Threading.Tasks");
+    }
+
+    /// <summary>
+    ///     Returns true for the generic <c lang="csharp">Task&lt;TResult&gt;</c>.
+    /// </summary>
+    internal static bool IsGenericTask(ITypeSymbol? type)
+    {
+        return type is INamedTypeSymbol { Arity: 1 } named
+               && string.Equals(named.Name, "Task", StringComparison.Ordinal)
+               && Namespaces.Equals(named.ContainingNamespace, "System.Threading.Tasks");
+    }
 }
