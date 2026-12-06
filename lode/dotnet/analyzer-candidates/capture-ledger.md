@@ -1,5 +1,5 @@
 # Analyzer Candidates: Capture Ledger
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 A capture records a correction before anyone scores it. The same shape counts
 up, and the third capture opens a roadmap item. A C# capture lands here. A
@@ -58,7 +58,7 @@ The open register lives in [index.md](index.md).
 ### Captured: A disposal analyzer must not flag a process-global instance that the owning library disposes at exit (1/3): score pending
 > **Key**: `a-disposal-analyzer-must-not-flag-a-process-global-instance`
 > **Class**: `design`, **Lang**: `cs`, **File**: `(consumer repository)`
-> **Pattern**: IDISP004 must not fire on a deliberately discarded long-lived singleton handed back by a library factory
+> **Pattern**: E128287 must not fire on a deliberately discarded long-lived singleton handed back by a library factory
 > **Why**: `XenoAtom.Terminal.Terminal.Initialize` returns the process-global `TerminalInstance`, and the library disposes it at process exit. The caller has no lifetime to own, and disposing it would tear down the terminal it just configured. The pragma is the correct answer today, so the rule adds a false positive on every global-instance factory.
 > **Source**: `session friction 2026-11-14T17:51:00Z`, occurrence 1 of 3
 

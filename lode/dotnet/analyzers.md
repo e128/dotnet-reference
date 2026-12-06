@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-06T20:50:21Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 ## Strategy: Deny by Default
 
@@ -52,7 +52,6 @@ Declared in `Directory.Build.props` with `PrivateAssets="all"` (zero runtime imp
 | CancelCop.Analyzer                         | CC*     | Cancellation and async reliability  |
 | CryptoHives.Foundation.Threading.Analyzers | CHT*    | `ValueTask` misuse                  |
 | HttpClient.Resilience.Analyzers            | HCR*    | `HttpClient` lifetime and resilience |
-| IDisposableAnalyzers                       | IDISP*  | Resource ownership and disposal     |
 | Meridian.Analyzer                          | MER*    | Reliability and performance trial   |
 | Meziantou.Analyzer                         | MA*     | Code quality, performance, security |
 | Microsoft.CodeAnalysis.BannedApiAnalyzers  | RS*     | Banned API policy                   |
@@ -80,14 +79,6 @@ The list holds the E128071 crypto types and the unsafe serialization, transport,
 and reflection-load shapes. RS0030 reports a banned symbol, RS0031 reports a
 duplicate entry, and RS0035 guards the restricted internals attribute. The list
 applies to this repository only and ships in no package.
-
-IDisposableAnalyzers enables every rule by default. The blanket
-`dotnet_analyzer_diagnostic.severity = error` promotes each one to an error,
-including the `Info` default of IDISP014. Two E128 rules overlap an IDISP rule,
-and both stay enabled. See [redundant-rules.md](analyzers/redundant-rules.md).
-The package sits outside the maintenance window of
-[dependency-policy.md](../dependency-policy.md). The project keeps it as an
-explicit exception.
 
 `PerformanceSharp.Analyzers` keeps the allocation, collection, string, and API
 selection rules. The rules that duplicate E128, Roslynator, or Meziantou stay

@@ -48,8 +48,9 @@
 ## Phase 5: Release And Migration
 
 - [x] Bump E128.Analyzers to 3.17.1.
-- [ ] Merge pugworks pull request 815 to remove IDisposableAnalyzers.
+- [x] Merge pugworks pull request 815 to remove IDisposableAnalyzers.
 - [x] Remove every IDISP suppression. Add one E128288 suppression for the
       view model's transient watcher.
 - [x] Run the pugworks build and the pugworks gate.
 - [x] Update the pugworks active-stack page and this plan.
+- [x] Remove IDisposableAnalyzers from this repository.

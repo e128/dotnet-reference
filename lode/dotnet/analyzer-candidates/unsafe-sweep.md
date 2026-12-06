@@ -1,5 +1,5 @@
 # Unsafe Best-Practices Sweep
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-06T21:05:20Z*
 
 This sweep reads the .NET unsafe-code best-practices document
 (`learn.microsoft.com/dotnet/standard/unsafe-code/best-practices`) against the
@@ -73,8 +73,8 @@ The `Unsafe.As` reference shape shipped inside E128112. The `fixed` pointer
 escape shape shipped inside E128125. The write barrier shape shipped inside
 E128129. Their rows left the register.
 
-E128162 owns the direct use-after-dispose form of a memory owner, and IDISP016
-also fires. E128260 covers the retained-slice form that links `owner.Memory` to
+E128162 owns the direct use-after-dispose form of a memory owner. E128260 covers
+the retained-slice form that links `owner.Memory` to
 a later read. E128261 covers the explicit-layout padded struct. The reflection
 write to a static readonly field shipped as E128254. See [catalog.md](catalog.md)
 and [rule-details-candidates-batch.md](../analyzers/rule-details-candidates-batch.md).
