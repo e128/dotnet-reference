@@ -24,7 +24,7 @@
 - [x] Verify the narrow shapes clear the IDISP007 and IDISP011 sites.
       All eleven consumer suppressions dispose a field or property, or return
       from an arrow-bodied local function.
-- [ ] Run the targeted tests and `scripts/check.sh`.
+- [x] Run the targeted tests and `scripts/check.sh`.
 
 ## Phase 3: Creation Rules
 
@@ -47,8 +47,8 @@
 
 ## Phase 5: Release And Migration
 
-- [x] Bump E128.Analyzers to 3.17.0.
-- [ ] Remove IDisposableAnalyzers from consumer.
+- [x] Bump E128.Analyzers to 3.17.1.
+- [ ] Merge consumer pull request 815 to remove IDisposableAnalyzers.
 - [x] Remove every IDISP suppression. Add one E128288 suppression for the
       view model's transient watcher.
 - [x] Run the consumer build and the consumer gate.
