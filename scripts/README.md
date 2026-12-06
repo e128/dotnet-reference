@@ -33,7 +33,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 
 | Script                           | Purpose                                                                                              | Key flags                                                             |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `build.sh`                       | Build the solution or a specific project                                                             | `--verbose`, `--project`, `--errors`, `--warnings`, `--fix`, `--fast` |
+| `build.sh`                       | Build the solution or a specific project                                                             | `--verbose`, `--project`, `--configuration`, `--errors`, `--warnings`, `--fix`, `--fast`, `--log` |
 | `test.sh`                        | Run tests (defaults to CI category)                                                                  | `--all`, `--verbose`, `--dry-run`, `--trait`, `--framework`, `--trx-dir` |
 | `tdd-track.sh`                   | Classify test failures and keep the regression ledger                                                | `register`, `analyze`, `report`, `close`, `--trx`, `--dry-run`      |
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
@@ -112,6 +112,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `analyzer-context.sh`  | Analyzer project context: version, rules, fix providers, and public API surface |
 | `analyzer-stats.sh`    | Analyzer rule and source file statistics                                        |
+| `rule-count.sh`        | Analyzer rule counts per package and effective error severity (--json, --write, --check) |
 | `catalog-stats.sh`     | Inventory all agents and skills with frontmatter fields, description lengths, and line counts |
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |

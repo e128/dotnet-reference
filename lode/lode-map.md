@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-06T12:48:43Z*
 
 ## Generated Docs
 
@@ -28,7 +28,7 @@
 - [analyzer-testing.md](decisions/analyzer-testing.md): Test-code rule heuristics
 - [analyzer-design.md](decisions/analyzer-design.md): Design and maintainability rule shapes
 - [analyzer-style.md](decisions/analyzer-style.md): Style rule decisions
-- [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Nine adopted packages, licenses, dispositions, and build cost
+- [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Eight adopted third-party packages plus the self-consumed E128 package, with licenses and dispositions
 - [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Three ported rules, source licenses, and divergences
 - [analyzer-helpers.md](decisions/analyzer-helpers.md): Shared analyzer helpers and union types
 - [code-fixers-design.md](decisions/code-fixers-design.md): Design code fix providers
@@ -94,8 +94,8 @@
 - [symbol-lookups.md](dotnet/analyzers/symbol-lookups.md): Documentation comment IDs, accessibility, interface implementation, data and control flow, scoped registration
 - [testing.md](dotnet/analyzers/testing.md): Markup forms, code fix assertions, option injection, Roslyn version alignment
 - [redundant-rules.md](dotnet/analyzers/redundant-rules.md): E128 rules that overlap a third-party analyzer
-- [rule-counts.md](dotnet/analyzers/rule-counts.md): Generated per-package count of rules enabled at error, with the resolution method
 - [disabled-rules.md](dotnet/analyzers/disabled-rules.md): ConfigureAwait policy and every rule that stays below error, with the reason
+- [rule-counts.md](dotnet/analyzers/rule-counts.md): Generated per-package count of rules enabled at error, with the resolution method
 - [code-fix-patterns.md](dotnet/analyzers/code-fix-patterns.md): Code fix structure: decision list, code-aware library, AddUsing, span widening, tables, registration
 - [code-fix-output.md](dotnet/analyzers/code-fix-output.md): Text the fix writes and keeps: literals, formatter, inserted members, trivia, rewrite shape guards
 - [code-fix-techniques.md](dotnet/analyzers/code-fix-techniques.md): Fix-all providers, DocumentEditor, speculative bind, error-count guard, generator, attribute update

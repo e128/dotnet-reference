@@ -1,11 +1,32 @@
 # Analyzer Package Adoption
 *Updated: 2026-12-06T13:29:10Z*
 
-Eight third-party packages are adopted across three batches. Each entry records the version,
-the license, and the decision. `.globalconfig` holds the active severity of
-every adopted rule.
+Eight third-party packages are adopted across three batches. Each entry records
+the version, the license, and the decision. `.globalconfig` holds the active
+severity of every adopted rule.
 Every package is pinned and carried with `PrivateAssets="all"`. Every overlap
 names one owner. The new rule is `none` when an installed rule owns the shape.
+
+## E128.Analyzers 3.14.1
+
+- The repository consumes its own package. The version comes from nuget.org and
+  is pinned in `Directory.Packages.props`. The source build produces the same
+  version.
+- `Directory.Build.props` references the package with `PrivateAssets="all"` and
+  excludes six projects: `E128.Analyzers`, `E128.Analyzers.CodeFixers`,
+  `E128.Analyzers.Union`, `E128.Analyzers.Tests`, `Architecture.Tests`, and
+  `E128.Benchmarks`.
+- The project `src/E128.Analyzers` packs as the package `E128.Analyzers`. A
+  project that references that project and the package of the same identity
+  forms an NU1108 restore cycle. The six projects sit in the source-build
+  closure, and the local build already applies every E128 rule to them.
+- The package adds no new rules at this version. It loads beside the
+  source-built analyzers, so one finding can appear twice. Count each finding
+  once when the build output repeats it.
+- The root `.editorconfig` sets the eight E128 categories to `error` and sets
+  `e128_max_complexity = linear` under `[*.cs]`.
+- The package carries `PrivateAssets="all"`, so it never propagates into a
+  packed consumer.
 
 ## Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0
 

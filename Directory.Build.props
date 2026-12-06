@@ -48,10 +48,16 @@
     </PropertyGroup>
 
     <!-- Roslyn Analyzers (alphabetical) -->
+    <!-- The E128.Analyzers package is excluded from every project that sits in the
+         source-build closure of src/E128.Analyzers. A project that references that
+         project and the package of the same identity forms an NU1108 restore cycle,
+         and those projects already receive every E128 rule from the local build. -->
     <ItemGroup>
         <PackageReference Include="CancelCop.Analyzer" PrivateAssets="all" />
         <PackageReference Include="CryptoHives.Foundation.Threading.Analyzers" PrivateAssets="all" />
         <PackageReference Include="DotnetSecurityAnalyzers" PrivateAssets="all" />
+        <PackageReference Include="E128.Analyzers" PrivateAssets="all"
+                           Condition="'$(MSBuildProjectName)' != 'E128.Analyzers' and '$(MSBuildProjectName)' != 'E128.Analyzers.CodeFixers' and '$(MSBuildProjectName)' != 'E128.Analyzers.Union' and '$(MSBuildProjectName)' != 'E128.Analyzers.Tests' and '$(MSBuildProjectName)' != 'Architecture.Tests' and '$(MSBuildProjectName)' != 'E128.Benchmarks'" />
         <PackageReference Include="HttpClient.Resilience.Analyzers" PrivateAssets="all" />
         <PackageReference Include="IDisposableAnalyzers" PrivateAssets="all" />
         <PackageReference Include="Meridian.Analyzer" PrivateAssets="all" />

@@ -2,9 +2,6 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|------
-E128280 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer06.
-E128279 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer05.
-E128278 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer04.
 
 ### Changed Rules
 

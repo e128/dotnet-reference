@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build the solution, a named project, or a .csproj path.
-# Usage: build.sh [--project NAME|PATH.csproj] [--warnings] [--fix] [--errors] [--verbose] [--fast]
+# Usage: build.sh [--project NAME|PATH.csproj] [--configuration Debug|Release] [--warnings] [--fix] [--errors] [--verbose] [--fast] [--log FILE]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-VERBOSE=false; WARNINGS=false; FIX=false; ERRORS=false; PROJECT=""; FAST=false
+VERBOSE=false; WARNINGS=false; FIX=false; ERRORS=false; PROJECT=""; FAST=false; CONFIGURATION=""; LOG=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -14,6 +14,8 @@ while [[ $# -gt 0 ]]; do
         --errors)   ERRORS=true ;;
         --fast)     FAST=true ;;
         --project)  PROJECT="$2"; shift ;;
+        --configuration) CONFIGURATION="$2"; shift ;;
+        --log)       LOG="$2"; shift ;;
         *)          err "Unknown flag: $1"; exit 1 ;;
     esac
     shift
@@ -35,6 +37,9 @@ else
 fi
 
 ARGS=(dotnet build "$TARGET" --nologo "${DOTNET_SAFEGUARDS[@]}")
+if [[ -n "$CONFIGURATION" ]]; then
+    ARGS+=(-c "$CONFIGURATION")
+fi
 if [[ "$FAST" == true ]]; then
     # Analyzer execution is about 78 percent of a full rebuild. The fast path skips
     # every analyzer, so scripts/check.sh remains the gate before a commit.
@@ -46,6 +51,9 @@ if [[ "$WARNINGS" == false ]]; then
 fi
 
 if ! output=$("${ARGS[@]}" 2>&1); then
+    if [[ -n "$LOG" ]]; then
+        printf '%s\n' "$output" > "$LOG"
+    fi
     if [[ "$ERRORS" == true ]]; then
         # A failure before the compiler runs has no error lines, so fall back to
         # the output tail instead of printing nothing.
@@ -60,6 +68,10 @@ if ! output=$("${ARGS[@]}" 2>&1); then
             errors="$(echo "$output" | grep -c ' error ' || true)"
     fi
     exit 1
+fi
+
+if [[ -n "$LOG" ]]; then
+    printf '%s\n' "$output" > "$LOG"
 fi
 
 if [[ "$WARNINGS" == true ]]; then

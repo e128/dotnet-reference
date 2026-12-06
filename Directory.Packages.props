@@ -16,6 +16,7 @@
     <PackageVersion Include="CancelCop.Analyzer" Version="1.52.52" />
     <PackageVersion Include="CryptoHives.Foundation.Threading.Analyzers" Version="0.7.79" />
     <PackageVersion Include="DotnetSecurityAnalyzers" Version="0.3.0" />
+    <PackageVersion Include="E128.Analyzers" Version="3.14.1" />
     <PackageVersion Include="HttpClient.Resilience.Analyzers" Version="0.1.216" />
     <PackageVersion Include="IDisposableAnalyzers" Version="4.0.8" />
     <PackageVersion Include="Meridian.Analyzer" Version="0.8.0" />
