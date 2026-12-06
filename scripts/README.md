@@ -145,7 +145,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/plan-context.sh`           | List active plans, roadmap items, or details                                               |
 | `internal/plan-gate.sh`              | Phase gate prerequisite verification                                                       |
 | `internal/plan-path.sh`              | Resolve a plan's canonical path by partial name                                            |
-| `internal/port-rule.sh`              | Scaffold an E128 analyzer, test, port record, and release row from a source rule            |
+| `internal/port-rule.sh`              | Scaffold an E128 analyzer, code fixer, tests, port record, and release row                 |
 | `internal/precommit.sh`              | Shell lint and PII and secret scan on staged files                                        |
 | `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
