@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-06T00:47:52Z*
+*Updated: 2026-12-06T14:00:06Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -49,7 +49,13 @@ return Runner.Run(args);
 - A tool writes JSON with `Utf8JsonWriter`. Reflective serialization fights the trim and AOT analyzers.
 - A tool takes its own artifacts path when the repository sets `ArtifactsPath`, because every file-based app shares the virtual project name `Program.cs`.
 
-The repository holds no file-based app yet. The first one lands with `tools/Directory.Build.props` and a build gate in `scripts/check.sh`, so a broken tool fails the check before a caller runs it.
+The repository holds one file-based app: `tools/analyzer-rule-count`, exposed as
+`scripts/rule-count.sh`. `tools/Directory.Build.props` imports the root props, so
+the app keeps the full analyzer policy. `tools/Directory.Packages.props` imports
+the root pins and adds the Roslyn references that the app loads at run time. The
+app sets `PublishAot=false` and writes its output under `artifacts/tools`.
+`scripts/check.sh` runs the app with `--check`, so a broken tool or a stale
+snapshot fails the gate before a caller runs it.
 
 ## Related
 

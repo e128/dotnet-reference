@@ -94,6 +94,7 @@
 - [symbol-lookups.md](dotnet/analyzers/symbol-lookups.md): Documentation comment IDs, accessibility, interface implementation, data and control flow, scoped registration
 - [testing.md](dotnet/analyzers/testing.md): Markup forms, code fix assertions, option injection, Roslyn version alignment
 - [redundant-rules.md](dotnet/analyzers/redundant-rules.md): E128 rules that overlap a third-party analyzer
+- [rule-counts.md](dotnet/analyzers/rule-counts.md): Generated per-package count of rules enabled at error, with the resolution method
 - [disabled-rules.md](dotnet/analyzers/disabled-rules.md): ConfigureAwait policy and every rule that stays below error, with the reason
 - [code-fix-patterns.md](dotnet/analyzers/code-fix-patterns.md): Code fix structure: decision list, code-aware library, AddUsing, span widening, tables, registration
 - [code-fix-output.md](dotnet/analyzers/code-fix-output.md): Text the fix writes and keeps: literals, formatter, inserted members, trivia, rewrite shape guards
