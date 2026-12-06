@@ -1,3 +1,13 @@
+## Release 3.15.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128280 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer06.
+E128279 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer05.
+E128278 | E128-Reliability | Warning | Ported from AsyncFixer AsyncFixer04.
+
 ## Release 3.14.1
 
 ## Release 3.14.0

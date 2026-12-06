@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Composed verify: shell lint → shipping tests → analyzer release → format → build → test.
+# Composed verify: shell lint → shipping tests → analyzer release → format → build → rule count → test.
 # Usage: check.sh [--all] [--no-format] [--json]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -102,6 +102,16 @@ fi
 # Step 3: Build
 STEPS+=("build")
 if "$SCRIPTS/build.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    [[ $EXIT -eq 0 ]] && EXIT=1
+fi
+
+# Step 3a: Analyzer rule-count snapshot. Runs after the build, because the
+# E128.Analyzers row reads the local analyzer assembly.
+STEPS+=("rule-count")
+if "$SCRIPTS/rule-count.sh" --check > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")

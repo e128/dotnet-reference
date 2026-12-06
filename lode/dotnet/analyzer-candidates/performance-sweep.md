@@ -1,5 +1,5 @@
 # Performance Candidate Sweep
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 Source: twenty software performance practices supplied on 2026-11-07. The probe
 compiled one snippet per candidate shape against the installed analyzer set:
@@ -69,7 +69,7 @@ loop with a compile-time constant bound clears the report.
 | Practice | Owner |
 | -------- | ----- |
 | 1 Asymptotic complexity | E128066, E128068, E128069, E128152, E128153 |
-| 2 Non-blocking flow | E128008, E128028, E128036, E128092, E128093, E128190, AsyncFixer02, MA0042 |
+| 2 Non-blocking flow | E128008, E128028, E128036, E128092, E128093, E128190, MA0042 |
 | 3 CQRS | No static shape |
 | 4 Statelessness | No static shape |
 | 5 Circuit breakers | E128040 checks the limit value. Registration is a composition-root choice |
@@ -97,7 +97,7 @@ None open. All seven Tier 2 candidates shipped as E128211 to E128217.
 
 | Shape | Owner |
 | ----- | ----- |
-| `Thread.Sleep` in an async method | AsyncFixer02, MA0042, SS032 |
+| `Thread.Sleep` in an async method | MA0042, SS032, S4462 |
 | Sync `Stream.Read` in an async method | MA0042, S6966, SS033 |
 | `Enum.Parse` in a loop | E128089 |
 | Sync file and database I/O | E128092, E128093 |

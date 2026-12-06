@@ -1,5 +1,5 @@
 # Overlapping E128 Rules
-*Updated: 2026-12-05T23:39:01Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 An E128 rule overlaps when an installed third-party rule fires on the same code. Every overlapping rule is enabled at `error` in `.globalconfig`, so one construct can report two diagnostics. A fix for either diagnostic clears both.
 
@@ -33,8 +33,8 @@ E128 rule covers this family.
 | ---------------------------------------------------- | ---------------------------- |
 | A statement drops a `Task` returned from a call       | MA0134, VSTHRD110            |
 | A statement drops a `ValueTask` returned from a call  | MA0134, VSTHRD110            |
-| An `async` lambda assigns to `Action`                 | AsyncFixer03, MA0147, VSTHRD101 |
-| An `async` lambda assigns to `EventHandler`           | AsyncFixer03, MA0147, VSTHRD101 |
+| An `async` lambda assigns to `Action`                 | MA0147, VSTHRD101 |
+| An `async` lambda assigns to `EventHandler`           | MA0147, VSTHRD101 |
 | An `async` lambda assigns to `Func<Task>` (control)   | none                         |
 | `await` over `ConfigureAwait(SuppressThrowing)`       | none                         |
 | Dependency event subscription (control)               | none                         |

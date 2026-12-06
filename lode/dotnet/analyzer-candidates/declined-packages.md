@@ -1,5 +1,5 @@
 # Declined Analyzer Packages
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 The 2026-12-05 package review checked each package below and declined it. A
 package passes only with a release inside the six-month window, a permissive
@@ -23,7 +23,7 @@ and the license evidence live in the
 | ExhaustiveMatching.Analyzer | 0.5.0 | Outside the maintenance window |
 | RuntimeContracts.Analyzer | 0.4.3 | Outside the maintenance window |
 | SerilogAnalyzer | 0.15.0 | Outside the maintenance window, and the repository uses `Microsoft.Extensions.Logging` |
-| Lindhart.Analyser.MissingAwaitWarning | 3.2.0 | Outside the window, and it duplicates AsyncFixer and CS4014 |
+| Lindhart.Analyser.MissingAwaitWarning | 3.2.0 | Outside the window, and it duplicates E128 and CS4014 |
 | Nullable.Extended.Analyzer | 1.19.0 | Four rules that duplicate E128043 and MA0191 |
 | Menees.Analyzers | 4.0.2 | Style-heavy rules that conflict with the repository conventions |
 | Philips.CodeAnalysis.MaintainabilityAnalyzers | 2.2.0 | More than 80 rules with conflicts on static methods, headers, and naming |

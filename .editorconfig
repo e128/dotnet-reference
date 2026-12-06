@@ -279,6 +279,16 @@ roslynator_doc_comment_summary_style = multi_line                            # R
 
 # CS1591 severity is set in .globalconfig — do not duplicate here.
 
+dotnet_analyzer_diagnostic.category-E128-Design.severity = error
+dotnet_analyzer_diagnostic.category-E128-Maintainability.severity = error
+dotnet_analyzer_diagnostic.category-E128-Performance.severity = error
+dotnet_analyzer_diagnostic.category-E128-Reliability.severity = error
+dotnet_analyzer_diagnostic.category-E128-Security.severity = error
+dotnet_analyzer_diagnostic.category-E128-Style.severity = error
+dotnet_analyzer_diagnostic.category-E128-Testing.severity = error
+dotnet_analyzer_diagnostic.category-E128-Unsafe.severity = error
+e128_max_complexity = linear
+
 #######################################
 # ReSharper Settings
 #######################################

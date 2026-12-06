@@ -1,5 +1,5 @@
 # Reliability Rule Details: Concurrency
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 Behavior notes for the reliability rules that cover async and concurrent code.
 The complete rule table, the severity, and the code-fix status live in
@@ -138,6 +138,36 @@ namespace does not match.
 
 Two descriptors share the `E128159` id. The test harness sets
 `MarkupOptions = MarkupOptions.UseFirstDescriptor`.
+
+### E128278: Unawaited async call inside a using block
+
+Severity: **Warning**. Ported from AsyncFixer04. Flags an invocation that
+returns `Task` or `ValueTask`, sits as a statement expression inside a `using`
+statement block, and uses the resource that the using declares. The block can
+release the resource before the call completes. An `await`, a `_ =` discard, a
+call that does not mention the resource, and a call inside a nested lambda,
+local function, or nested using stay silent. No code fix ships, because the
+correct placement is a caller decision.
+
+### E128279: Nested task from TaskFactory.StartNew
+
+Severity: **Warning**. Ported from AsyncFixer05. Flags a `TaskFactory.StartNew`
+call whose delegate returns `Task`, `Task<T>`, `ValueTask`, or `ValueTask<T>`
+when the outer task is awaited once or converts to non-generic `Task`. The
+outer await completes before the inner task. `Unwrap()`, a stored
+`Task<Task>` value, a double await, and a synchronous delegate stay silent. The
+source rule also reports a `.ConfigureAwait` chain, and the E128 rule is
+narrower there.
+
+### E128280: Task result discarded by a delegate conversion
+
+Severity: **Warning**. Ported from AsyncFixer06. Flags a non-async lambda or
+anonymous method whose expression body, or return statement, produces a
+generic `Task` when the converted delegate returns non-generic `Task`. The
+conversion drops the result and the compiler reports no error. A delegate that
+returns the generic task, an async lambda, a method group, and a body that
+returns non-generic `Task` stay silent. No code fix ships, because the right
+delegate type is a caller decision.
 
 ## Related
 

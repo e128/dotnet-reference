@@ -1,5 +1,5 @@
 # .NET 11 Project Structure
-*Updated: 2026-12-05T16:18:40Z*
+*Updated: 2026-12-06T12:48:43Z*
 
 ## Solution Format
 
@@ -49,6 +49,8 @@ Key properties:
 `Directory.Packages.props` owns the two `CentralPackage*` properties inside a setup-owned block. The block opens with a `repository-setup:begin cpm-hardening` comment that carries a SHA-256 hash. Never edit the block by hand. `Directory.Build.props` sets no CPM property.
 
 `Directory.Packages.props` also declares the ReferenceTrimmer `GlobalPackageReference`, so every project runs the reference hygiene gate. See [Dependency Policy](../dependency-policy.md#pruning-unused-dependencies).
+
+`Directory.Build.props` also references the repository's own `E128.Analyzers` package. It excludes the six projects in the source-build closure of `src/E128.Analyzers`. The exclusion avoids the NU1108 restore cycle that a project reference and the same-identity package form. See [Analyzer Package Adoption](../decisions/analyzer-package-adoption.md).
 
 ## Directory.Build.props vs .targets
 

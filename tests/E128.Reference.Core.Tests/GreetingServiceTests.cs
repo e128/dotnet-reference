@@ -26,7 +26,9 @@ public sealed class GreetingServiceTests
     [Trait("Category", "CI")]
     public Task GreetAsync_Throws_WhenRequestIsNull()
     {
-        return Assert.ThrowsAsync<ArgumentNullException>(() => _service.GreetAsync(null!, TestContext.Current.CancellationToken));
+        return Assert.ThrowsAsync<ArgumentNullException>(CallGreetAsync);
+
+        Task CallGreetAsync() => _service.GreetAsync(null!, TestContext.Current.CancellationToken);
     }
 
     [Fact]

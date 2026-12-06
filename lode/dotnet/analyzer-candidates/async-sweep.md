@@ -1,5 +1,5 @@
 # Async Fire-And-Forget Sweep
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-06T13:29:10Z*
 
 Closed 2026-11-11. No E128 rule ships from this sweep. A probe of every
 installed rule set found an owner for each async shape, and the two shapes with
@@ -19,7 +19,7 @@ table before you propose a dropped-task or `async`-lambda rule again.
 | Candidate                              | Result                                     |
 | -------------------------------------- | ------------------------------------------ |
 | Discarded awaitable                    | MA0134 and VSTHRD110 own it                |
-| `async` lambda to a void delegate      | AsyncFixer03, MA0147, VSTHRD101 own it      |
+| `async` lambda to a void delegate      | MA0147 and VSTHRD101 own it                 |
 | `SuppressThrowing` await, no fault check | No owner. Rejected on value              |
 | Dependency event subscription          | No owner. Rejected on false positives      |
 
