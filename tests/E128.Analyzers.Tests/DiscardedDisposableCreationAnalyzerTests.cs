@@ -145,6 +145,25 @@ public sealed class DiscardedDisposableCreationAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_ForADiscardedTask()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               void M()
+                               {
+                                   GetAsync();
+                               }
+
+                               static Task GetAsync() => Task.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheTypeIsNotDisposable()
     {
         return VerifyAsync("""

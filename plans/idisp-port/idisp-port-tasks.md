@@ -33,8 +33,8 @@
 - [x] Port E128287 `Created disposable is discarded`.
       Exclude a creation nested in an argument.
 - [x] Verify the narrow shapes against the consumer sites.
-      Ten IDISP001 sites clear. Two IDISP004 sites clear. One IDISP004 site
-      remains for `Terminal.Initialize()`.
+      Ten IDISP001 sites clear. All three IDISP004 sites clear. The
+      `Terminal.Initialize()` call assigns to a discard.
 - [x] Run the targeted tests and `scripts/check.sh`.
 
 ## Phase 4: Parity And Divergence
@@ -49,6 +49,7 @@
 
 - [x] Bump E128.Analyzers to 3.17.0.
 - [ ] Remove IDisposableAnalyzers from consumer.
-- [ ] Remap every remaining IDISP suppression to the E128 owner.
-- [ ] Run the consumer build and the consumer gate.
-- [ ] Update the consumer active-stack page and this plan.
+- [x] Remove every IDISP suppression. Add one E128288 suppression for the
+      view model's transient watcher.
+- [x] Run the consumer build and the consumer gate.
+- [x] Update the consumer active-stack page and this plan.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Threading;
+using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -50,6 +51,11 @@ public sealed class TaskReturnedFromUsingAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (XunitTestHelper.IsTestCompilation(context.Compilation, context.CancellationToken))
+        {
+            return;
+        }
+
         var task = context.Compilation.GetTypeByMetadataName(TaskTypeName);
         var taskOfT = context.Compilation.GetTypeByMetadataName(TaskOfTTypeName);
         var valueTask = context.Compilation.GetTypeByMetadataName(ValueTaskTypeName);

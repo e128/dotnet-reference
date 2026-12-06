@@ -1,5 +1,5 @@
 # Analyzer Package Ports
-*Updated: 2026-12-06T17:52:16Z*
+*Updated: 2026-12-06T18:34:28Z*
 
 Eleven rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
@@ -115,8 +115,12 @@ implementation reads the published rule documentation, not the source code.
 - URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP001.md
 - The rule reads a local creation, either an object creation or a factory
   invocation, and scans the containing method for an ownership transfer.
-- A dispose call, a using statement, a return, a direct argument, a field or
-  local assignment, an initializer, and a capture each clear the report.
+- A dispose call, a using statement, a using on `x.ConfigureAwait(false)`, a
+  return, a direct argument, a field or local assignment, an initializer, and a
+  capture each clear the report.
+- A `Task` or `ValueTask` local and a service-provider resolution stay silent.
+  The source package also treats both as owned elsewhere.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - The narrow shape clears all ten consumer IDISP001 suppressions, because each
   local is passed to an owner or disposed in a finally block.
 - IDisposableAnalyzers stays installed, so IDISP001 is `none` with E128286 as
@@ -128,10 +132,12 @@ implementation reads the published rule documentation, not the source code.
 - URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP004.md
 - The rule reports an expression statement whose top-level expression creates a
   disposable. A creation nested in another call stays silent.
-- The narrow shape clears two of the three consumer IDISP004 suppressions. The
-  remaining site is `Terminal.Initialize()`, a process-global library instance
-  that the library disposes at exit. The site keeps a suppression under
-  E128287.
+- The narrow shape clears all three consumer IDISP004 suppressions. The
+  `Terminal.Initialize()` call assigns to a discard, so it is not a bare
+  expression statement.
+- A `Task` or `ValueTask` result stays silent, because a discarded task has a
+  compiler and threading owner.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - A creation used as the receiver of another call, such as
   `new Resource().Use()`, stays silent. The top-level expression is the
   invocation.
@@ -146,7 +152,10 @@ implementation reads the published rule documentation, not the source code.
   parameter. A field assigned from a parameter, a local alias, an `out`
   parameter, and a `ref` parameter stay silent.
 - The narrow shape clears all seven consumer IDISP007 suppressions, because
-  each disposes a field or a property.
+  each disposes a field or a property. One view model owns a transient watcher
+  held in a primary constructor parameter. That site names E128288 as the
+  owner.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - IDisposableAnalyzers stays installed, so IDISP007 is `none` with E128288 as
   the owner.
 
@@ -160,6 +169,7 @@ implementation reads the published rule documentation, not the source code.
 - A return inside a nested lambda or local function stays silent. The narrow
   shape clears all four consumer IDISP011 suppressions, because each returns
   from an arrow-bodied local function.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - IDisposableAnalyzers stays installed, so IDISP011 is `none` with E128289 as
   the owner.
 
@@ -171,6 +181,7 @@ implementation reads the published rule documentation, not the source code.
   local. The source rule reports any return inside the scope.
 - An awaited return, a task on another receiver, and a return inside a nested
   function stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - IDisposableAnalyzers stays installed, so IDISP013 is `none` with E128290 as
   the owner.
 
@@ -182,6 +193,7 @@ implementation reads the published rule documentation, not the source code.
   `if (disposing)` branch.
 - A value-type access, a P/Invoke call, a `Dispose(bool)` call, and a `Marshal`
   or `NativeMemory` call stay silent.
+- The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - IDisposableAnalyzers stays installed, so IDISP023 is `none` with E128291 as
   the owner.
 

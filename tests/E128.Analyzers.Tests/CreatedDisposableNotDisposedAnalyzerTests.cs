@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Reliability;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -7,9 +8,10 @@ namespace E128.Analyzers.Tests;
 public sealed class CreatedDisposableNotDisposedAnalyzerTests
 {
     private const string Stubs = """
-                                 public sealed class Resource : System.IDisposable
+                                 public sealed class Resource : System.IDisposable, System.IAsyncDisposable
                                  {
                                      public void Dispose() { }
+                                     public System.Threading.Tasks.ValueTask DisposeAsync() => default;
                                      public void Use() { }
                                  }
 
@@ -20,6 +22,12 @@ public sealed class CreatedDisposableNotDisposedAnalyzerTests
                                  public static class Factory
                                  {
                                      public static Resource Create() => new Resource();
+                                 }
+
+                                 public static class ServiceProviderExtensions
+                                 {
+                                     public static T GetRequiredService<T>(this System.IServiceProvider provider) =>
+                                         throw new System.NotImplementedException();
                                  }
                                  """;
 
@@ -202,6 +210,86 @@ public sealed class CreatedDisposableNotDisposedAnalyzerTests
                                }
                            }
                            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalIsDisposedThroughConfigureAwait()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               async Task M()
+                               {
+                                   var resource = new Resource();
+                                   await using (resource.ConfigureAwait(false))
+                                   {
+                                       _ = resource;
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLocalComesFromTheServiceProvider()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               void M(System.IServiceProvider provider)
+                               {
+                                   var resource = provider.GetRequiredService<Resource>();
+                                   _ = resource;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_ForATaskLocal()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               void M()
+                               {
+                                   var task = GetAsync();
+                                   _ = task;
+                               }
+
+                               static Task GetAsync() => Task.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheCompilationIsATestProject()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CreatedDisposableNotDisposedAnalyzer>(
+            """
+            class C
+            {
+                [Xunit.Fact]
+                void T()
+                {
+                    var resource = new Resource();
+                    _ = resource;
+                }
+            }
+            """,
+            options: new AnalyzerTestOptions
+            {
+                Sources = [Stubs],
+                AdditionalReferences = [MetadataReference.CreateFromFile(typeof(FactAttribute).Assembly.Location)]
+            });
     }
 
     [Fact]
