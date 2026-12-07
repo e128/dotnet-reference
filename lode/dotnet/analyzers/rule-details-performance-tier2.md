@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-04T14:51:09Z*
+*Updated: 2026-12-07T16:42:47Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -89,11 +89,21 @@ Exclusions:
 - An `in`, `ref`, `out`, `params`, or `this` parameter.
 - An override, an interface declaration, or an interface implementation, where
   the signature is fixed.
+- An `async` method or an iterator. The `in` modifier is illegal there, and the
+  only remedy does not compile.
 - A struct declared outside the current compilation.
 - A SIMD or `System.Numerics` type.
 - An explicit-layout struct, whose fields overlap.
 
-No code fix. The `in` modifier or a class change is a caller decision.
+The code fix adds `in` to the parameter and to each call-site argument that can
+take `in`: a local, a parameter, a field, an array element, or `this` inside a
+struct. An expression, a constant, and a property argument keep
+the by-value call. The fix declines a mutable struct type, a nullable struct, an
+externally visible method, a `partial`, `virtual`, `abstract`, `override`,
+`extern`, or `new` method, a constructor, an operator, a declaration without a
+body, a parameter the body captures, assigns, increments, or passes as `ref` or
+`out`, and a method any code uses outside an invocation argument. See
+[code-fixers-performance.md](../../decisions/code-fixers-performance.md).
 
 ## Related
 

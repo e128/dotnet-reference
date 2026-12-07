@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-07T16:06:40Z*
+*Updated: 2026-12-07T16:42:47Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,8 +36,6 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| E128217 code fixer: add `in`, update the call sites to pass `in`, and skip an async method | `session friction` | 4/5 | new | E128217 ships no fixer. Its advice is illegal in an async method (CS1988), and a hand fix that adds `in` trips MA0209, which demands `in` at every call site, including expression arguments that cannot take one. The analyzer must skip an async method outright, not just the fixer, because its only remedy does not compile there. Evidence: consumer fixed the sync sites with `in` at `src/Harvest/Media/ImageOptimizer.cs`, and still reports five async false positives at `src/Harvest/Extraction/Cleaning/ImageDownloader.cs`, `src/Harvest/IO/MimeContentDecoder.cs`, `src/Harvest/Indexing/FileIngestionOrchestrator.cs`, and `src/Example/Converters/MhtmlToHtmlConverter.cs`. |
-| E128162 exempts a member group passed to an assertion helper | `session friction` | 3/5 | new | A test that proves post-dispose behavior writes `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)`. E128162 reports both, although the test is correct. It already exempts a read inside a lambda, so the member-group form is the gap. IDE0200 demands exactly that member-group form, so the two rules trap the same line: the lambda trips IDE0200, and the member group trips E128162. Evidence: consumer `tests/Harvest.Tests/Storage/ConnectionFactoryTests.cs` and `tests/Harvest.Tests/Query/QuerySessionTests.cs`. |
 | E128107 `MagicConstantEcho` false-positives on a pure mapping function | `session friction` | 4/5 | new | The condition fires when every assertion's literal also appears as a `return <literal>` in the called method, so any pure function that maps inputs to constant outputs is flagged even though the test asserts its observable contract. consumer reports 89 findings, most of them sound: `FormatDetector` across 20 inputs, `GetMimeType` for png/jpeg/heic/webp/unknown, `ToBraveParam` for day/week/month/year, and the `CosineSimilarity` zero and one sentinels. Fix: exempt a literal returned on a discriminating branch guarded by a comparison on the argument, or restrict the condition to a single-statement production body. |
 
 ## Session Friction, 2026-12-07

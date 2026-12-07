@@ -241,6 +241,74 @@ public sealed class UseAfterDisposeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task MethodGroupArgument_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.IO;
+                           static class Assertions
+                           {
+                               public static void Throws(Action action) { }
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   var stream = new MemoryStream();
+                                   stream.Dispose();
+                                   Assertions.Throws(stream.Flush);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task DisposeMethodGroupArgument_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                           using System;
+                           using System.IO;
+                           static class Recorder
+                           {
+                               public static void Exception(Action action) { }
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   var stream = new MemoryStream();
+                                   stream.Dispose();
+                                   Recorder.Exception(stream.Dispose);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PropertyArgumentAfterDispose_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                           using System.IO;
+                           static class Checks
+                           {
+                               public static void Value(long value) { }
+                           }
+                           class C
+                           {
+                               void M()
+                               {
+                                   var stream = new MemoryStream();
+                                   stream.Dispose();
+                                   Checks.Value({|E128162:stream|}.Length);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task ReadInLaterNestedStatement_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""

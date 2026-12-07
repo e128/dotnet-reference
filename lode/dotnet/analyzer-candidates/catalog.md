@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-07T16:42:47Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -66,8 +66,15 @@ The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 The 2026-12-06 candidate batch ships E128292 to E128298. It also narrows
 E128076 to live AngleSharp collections, widens E128165 to post-quantum
 private-key import sinks, and narrows E128280 to exempt assertion delegates.
-The batch closes the S6585 and CA1508 rows as documented skips. See
-[analyzer-candidates-batch-2-plan.md](../../../plans/analyzer-candidates-batch-2/analyzer-candidates-batch-2-plan.md).
+The batch closes the S6585 and CA1508 rows as documented skips.
+
+The 2026-12-07 session closed the E128217 and E128162 rows without a new rule.
+E128217 gained a code fix that adds `in` to the parameter and to each call-site
+argument that can pass by reference, and it skips an `async` method and an
+iterator, where `in` is illegal. E128162 exempts a method group passed
+as an argument, so an assertion helper call stays silent. See
+[code-fixers-performance.md](../../decisions/code-fixers-performance.md) and
+[analyzer-reliability.md](../../decisions/analyzer-reliability.md).
 
 ## Catalog
 

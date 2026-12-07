@@ -263,4 +263,52 @@ public sealed class LargeStructByValueAnalyzerTests
             """,
             options: new AnalyzerTestOptions { CompilerDiagnostics = CompilerDiagnostics.None });
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncMethod_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
+            using System.Threading.Tasks;
+            struct Big
+            {
+                public long A;
+                public long B;
+                public long C;
+                public long D;
+            }
+
+            class C
+            {
+                async Task M(Big value)
+                {
+                    await Task.Yield();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task IteratorMethod_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
+            using System.Collections.Generic;
+            struct Big
+            {
+                public long A;
+                public long B;
+                public long C;
+                public long D;
+            }
+
+            class C
+            {
+                IEnumerable<int> M(Big value)
+                {
+                    yield return 1;
+                }
+            }
+            """);
+    }
 }

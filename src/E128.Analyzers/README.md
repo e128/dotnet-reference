@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.18.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.19.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -278,7 +278,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128214 | HTTP handler does not enable automatic decompression                                                            | No       |
 | E128215 | `StringBuilder` created without capacity for a known append count                                               | Yes      |
 | E128216 | Unbounded channel can grow without limit                                                                        | No       |
-| E128217 | Large struct passed by value                                                                                    | No       |
+| E128217 | Large struct passed by value                                                                                    | Yes      |
 | E128223 | Hand-rolled child-process capture (use `Process.RunAndCaptureText`)                                             | No       |
 | E128224 | Read-only `MemoryStream` over a string or byte array                                                            | No       |
 | E128226 | Comparer set built by constructor and `Add` loop                                                                | Yes      |
@@ -2853,7 +2853,7 @@ var path = Path.Join("base", "/etc/passwd");
 
 ### E128162: Local used after an explicit Dispose
 
-Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs.
+Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs. A method group passed as an argument is not reported either, because the call happens later: `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)` stay silent.
 
 ```csharp
 // Before (warns)
@@ -3215,10 +3215,30 @@ Exclusions:
 - An `in`, `ref`, `out`, `params`, or `this` parameter.
 - An override, an interface declaration, or an interface implementation, where
   the signature is fixed.
+- An `async` method or an iterator. The `in` modifier is illegal there
+  (CS1988, CS1623), so the only remedy does not compile.
 - A struct declared outside the current compilation, such as a framework type.
 - An explicit-layout struct, whose fields overlap.
 
-No code fix. The `in` modifier or a class change is a caller decision.
+The code fix adds `in` to the parameter and to every call-site argument that
+can be passed by reference. A local, a parameter, a field, an array element, and
+`this` inside a struct take `in`. An expression, a constant, and a property
+argument keep the by-value call, which stays legal. A documentation comment
+reference is left alone. The fix declines these
+declarations:
+
+- The parameter type is not a `readonly` struct, including `T?` over a readonly
+  struct. Adding `in` would copy on every member access, and E128020 reports it.
+- The method is visible outside the assembly. `in` changes the metadata
+  signature, so a compiled caller would fail at run time.
+- The method is `partial`, `virtual`, `abstract`, `override`, `extern`, or
+  `new`. The change would break another declaration that must match.
+- The declaration is a constructor, an operator, or has no body.
+- The body captures the parameter in a lambda, a local function, or a query
+  expression. The body also assigns, increments, or passes the parameter as
+  `ref` or `out`.
+- Any code uses the method outside an invocation argument, such as a method
+  group or a delegate conversion.
 
 ### E128218: State encoded across several members
 
