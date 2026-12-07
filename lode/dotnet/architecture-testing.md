@@ -1,5 +1,5 @@
 # Architecture Testing
-*Updated: 2026-11-24T12:56:39Z*
+*Updated: 2026-12-07T02:27:39Z*
 
 ## Overview
 
@@ -114,6 +114,12 @@ Coverage instrumentation injects a tracker type with one full name into each ins
 4. Tag with `[Trait("Category", "CI")]`
 5. If analyzing additional assemblies, add a `ProjectReference` to the target project **and** load its assembly in `ArchitectureBaseline`
 6. Mark a load-by-name reference with `TreatAsUsed="true"` for the ReferenceTrimmer gate
+
+## Repository Root Discovery
+
+File-based rules locate the repository root by walking up from `AppContext.BaseDirectory` until they find `E128.Reference.slnx`. `ProjectReferenceGraphTests` and `AwaitExpressionConstructionTests` use this pattern.
+
+Do not walk up from `[CallerFilePath]`. Deterministic builds map source paths to a fixed root such as `/_/`. The walk then finds no repository marker and fails in CI while passing locally.
 
 ## Key Namespaces
 
