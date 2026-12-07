@@ -1,5 +1,5 @@
 # Roslyn Navigator MCP
-*Updated: 2026-12-07T14:17:37Z*
+*Updated: 2026-12-07T18:02:01Z*
 
 The `cwm-roslyn-navigator` .NET tool serves a Model Context Protocol server.
 It loads the solution with Roslyn and answers structural questions about the
@@ -142,6 +142,10 @@ project list matches `E128.Reference.slnx`.
   bundled Roslyn does not understand. A `union` declaration is one such form.
   The tool carries its own Roslyn, and that Roslyn can lag the SDK. Treat
   `dotnet build` as the authority for the reported file.
+- The read also reports CS0051 for a public type that takes an internal type
+  from a friend assembly. `WebAppTests` takes `WebApplicationFactory<Program>`,
+  where `Program` is internal and the Web project grants `InternalsVisibleTo`
+  to the test assembly. The build honors the grant and compiles clean.
 
 ## See Also
 

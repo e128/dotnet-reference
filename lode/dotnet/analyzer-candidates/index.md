@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-07T16:42:47Z*
+*Updated: 2026-12-07T18:02:01Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -47,6 +47,25 @@ Three findings from the consumer solution-wide sweep, recorded here so the next 
 **E128107 and E128108 severities disagree with the rule documentation.** `AnalyzerReleases.Shipped.md` records both at Info, and the E128107 and E128108 section of the analyzer README says consumer keeps both at suggestion. `consumer/.globalconfig` pins both to error, and `dotnet build` does not report them, so a clean build stays green while `dotnet format --verify-no-changes` reports 89 findings. consumer keeps both at error by decision on 2026-12-07, so the README line is the stale half.
 
 **The comma-separated `--diagnostics` contract in `format.nu` was a no-op.** `dotnet format` takes space-separated ids, so a comma list matched nothing and the apply pass silently fixed zero files. The shim now splits the value before it builds the argument list.
+
+## IDE Error Sweep, 2026-12-07
+
+`jb inspectcode --swea` and the Roslyn Navigator `get_diagnostics` read report
+error-level findings on a clean `dotnet build`. None of them is an analyzer
+candidate, because the compiler or a shipped rule already owns each shape.
+
+- The `union` syntax reports ten `CSharpErrors`, five `CS8509`, and five
+  `IDE0072` findings. Both tools carry a parser that predates the union
+  syntax. See [Rider Solution Analysis](../../infrastructure/rider-solution-analysis.md).
+- The three `RegisterSyntaxNodeAction(..., syntaxKinds)` calls in
+  `MetadataTypes.cs` report a generic-constraint error. The analyzer project
+  builds with zero errors at the 5.9 base pin and at a 5.12 pin, so the
+  finding is a tool inference defect.
+- `WebAppTests` reports `CS0051` in the navigator. `Program` is internal and
+  the Web project grants `InternalsVisibleTo` to the test assembly. A rule for
+  this shape would fire on every test class that takes an internal fixture.
+- A union switch that ends in a discard or `var` arm is E128220. The compiler
+  reports `CS8509` for a missing case type. The compiler owns both shapes.
 
 ## Disposable Union State
 
