@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -132,7 +133,66 @@ public sealed partial class LowValueTestAnalyzer
         foreach (var node in condition.DescendantNodesAndSelf())
         {
             if (node is IdentifierNameSyntax identifier
-                && names.Contains(identifier.Identifier.ValueText))
+                && names.Contains(identifier.Identifier.ValueText)
+                && !IsMemberName(identifier)
+                && !IsDeclaredByEnclosingLambda(identifier, condition))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsMemberName(IdentifierNameSyntax identifier)
+    {
+        return identifier.Parent switch
+        {
+            MemberAccessExpressionSyntax access => access.Name == identifier,
+            MemberBindingExpressionSyntax binding => binding.Name == identifier,
+            QualifiedNameSyntax qualified => qualified.Right == identifier,
+            NameColonSyntax => true,
+            _ => false
+        };
+    }
+
+    private static bool IsDeclaredByEnclosingLambda(IdentifierNameSyntax identifier, SyntaxNode condition)
+    {
+        var name = identifier.Identifier.ValueText;
+
+        for (var ancestor = identifier.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            if (LambdaDeclares(ancestor, name))
+            {
+                return true;
+            }
+
+            if (ancestor == condition)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool LambdaDeclares(SyntaxNode node, string name)
+    {
+        return node switch
+        {
+            SimpleLambdaExpressionSyntax lambda =>
+                string.Equals(lambda.Parameter.Identifier.ValueText, name, StringComparison.Ordinal),
+            ParenthesizedLambdaExpressionSyntax lambda => DeclaresParameter(lambda.ParameterList, name),
+            AnonymousMethodExpressionSyntax { ParameterList: { } list } => DeclaresParameter(list, name),
+            _ => false
+        };
+    }
+
+    private static bool DeclaresParameter(ParameterListSyntax list, string name)
+    {
+        foreach (var parameter in list.Parameters)
+        {
+            if (string.Equals(parameter.Identifier.ValueText, name, StringComparison.Ordinal))
             {
                 return true;
             }
@@ -143,14 +203,9 @@ public sealed partial class LowValueTestAnalyzer
 
     private static ImmutableHashSet<string> ParameterNames(MethodDeclarationSyntax production)
     {
-        var names = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
-
-        foreach (var parameter in production.ParameterList.Parameters)
-        {
-            _ = names.Add(parameter.Identifier.ValueText);
-        }
-
-        return names.ToImmutable();
+        return production.ParameterList.Parameters
+            .Select(static p => p.Identifier.ValueText)
+            .ToImmutableHashSet(StringComparer.Ordinal);
     }
 
     private static bool IsReturnedValue(SyntaxNode node)

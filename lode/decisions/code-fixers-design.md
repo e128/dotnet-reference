@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-07T18:21:24Z*
+*Updated: 2026-12-07T19:56:30Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -73,9 +73,15 @@ Read this page before you change or delete the matching check.
 
 ## UnionSwitchDiscardArmCodeFixProvider
 - Declines a `var` arm and a `when`-guarded arm. A var arm binds a value, and a guarded arm would keep its guard on the null arm. As a result, the rewrite would break the arm expression.
-- Adds an arm for every case type the switch does not handle before it writes the null arm. A discard-only switch that becomes a null-only switch reports CS8509, because the discard was the arm that made it exhaustive. Each added arm copies the discard arm's expression, so the behavior is unchanged.
+- Adds an arm for every case type the switch does not handle before it writes the null arm. A discard-only switch that becomes a null-only switch reports CS8509, because the discard was the arm that made it exhaustive. Each added arm copies the discard arm's expression, so the behavior is unchanged for every shape the fix accepts.
+- Counts a case type as handled only when an unguarded arm names the type or a base type of it. The arm is a type pattern, a declaration pattern, or a constant type name. A `when` guard covers nothing, so the fix still adds the arm after the guarded arm. A constant such as `Greeting.Hello` covers nothing, because it matches one value.
+- Reads `or` and parenthesized patterns on both sides. The fix declines the whole diagnostic for any other shape. These are `and`, `not`, property, recursive, relational, list, and `var` patterns. The fixer cannot prove what they cover, so a guess could add a duplicate arm.
+- Copies only the whitespace before the discard arm onto each added arm. A comment or a `#if` line stays with the null arm, so it never appears twice.
+- Takes the switch from the parent of the discard pattern. A switch expression nested in a switch statement counts only its own arms.
 - Reads a union case list through reflection on `ITypeSymbol.UnionCaseTypes`. The fixer assembly compiles against the 5.9 band, where the member does not exist. E128220 runs only on a 5.12 host, where the member is present. A host without it returns no case list, and the fix declines.
-- Lists the leaves of a closed hierarchy from the current compilation. The `closed` modifier forbids a leaf in another assembly, so the walk is complete for that shape.
+- Lists the direct descendants of a closed hierarchy from the current compilation. The `closed` modifier forbids a direct descendant in another assembly, so the list is complete for that shape.
+- Walks into a descendant only when that descendant is itself closed. A descendant that is not closed, such as an intermediate `Polygon`, is a case type. A derived type below it never becomes a case type.
+- Declines when the closed base is generic, when a direct descendant is generic, or when the case list is empty. A generic type has no usable minimal name.
 - Names the SS019 conflict in the fix title. SS019 asks for a default label. A union switch must not carry one. The title puts that decision in front of the reader when the fix applies.
 
 ## OptionsValidationCodeFixProvider

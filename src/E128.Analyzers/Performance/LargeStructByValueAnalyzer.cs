@@ -156,7 +156,10 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsYield(MethodDeclarationSyntax method)
     {
-        foreach (var node in method.DescendantNodes())
+        var nodes = method.DescendantNodes(
+            static node => node is not (LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax));
+
+        foreach (var node in nodes)
         {
             if (node is YieldStatementSyntax)
             {

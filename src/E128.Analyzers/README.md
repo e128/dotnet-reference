@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.19.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.20.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -1452,6 +1452,13 @@ The conditions:
 - `OrderLock`: `Assert.Equal` pins the order of a set or dictionary result
 - `DuplicateCoverage`: another test in the same class calls the same method with the same literal arguments
 
+E128107 and E128108 share the conditions, so the `MagicConstantEcho` narrowing applies to both rules.
+A literal that the production method returns from a branch, loop, or filter selected by its own parameter does not count.
+A literal returned with no condition, or behind a condition on other state, still counts.
+A condition mentions a parameter only when it reads the parameter by its simple name.
+A member that has the same name as a parameter, such as `other.count`, does not count.
+A lambda parameter that has the same name does not count either.
+
 The code fix deletes the test method, so an unattended `dotnet format` run must not remove a test
 without review.
 
@@ -2853,7 +2860,7 @@ var path = Path.Join("base", "/etc/passwd");
 
 ### E128162: Local used after an explicit Dispose
 
-Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs. A method group passed as an argument is not reported either, because the call happens later: `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)` stay silent.
+Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs. A method group passed as an argument is not reported either, because the call happens later. A method group that is not an argument, such as `Action flush = stream.Flush;`, is reported. The calls `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)` stay silent.
 
 ```csharp
 // Before (warns)
@@ -2911,13 +2918,26 @@ This covers the managed and the `unmanaged` forms. A function pointer carries
 no lifetime or calling-convention guarantee, and native code can call a
 collected target. Use a delegate type.
 
-The code fix rewrites a local as `Func<>` or `Action<>` only when every
-reference to that local is a direct invocation, so the pointer never escapes to
-native code. A local that reaches a method argument, a field, or a return value
-keeps its warning, because a delegate at a native boundary recreates the
-E128128 unrooted-delegate hazard. The fix also declines a field, a parameter, a
-return type, an `unmanaged` calling convention, and a `ref`, `out`, or `in`
-parameter, because a delegate type cannot express those shapes.
+The code fix rewrites a local as `Func<>` or `Action<>`. It applies only when
+every reference is a direct invocation in the declaring function. The pointer
+then never escapes to native code.
+
+A local that reaches a method argument, a field, a return value, or a closure
+keeps its warning. A delegate at a native boundary recreates the E128128
+unrooted-delegate hazard.
+
+The fix also declines these shapes, because a delegate type cannot express them:
+
+- A field, a parameter, or a return type.
+- An `unmanaged` calling convention.
+- A `ref`, `out`, or `in` parameter.
+- A pointer type or function pointer type in the signature.
+- A ref struct in the signature.
+- More than 16 parameters.
+- A declaration with more than one declarator.
+
+The fix adds `using System;` only when `System` is not already in scope. It
+declines when a user type named `Func` or `Action` is in scope.
 
 ```csharp
 // Before (warns)
@@ -3231,14 +3251,20 @@ Exclusions:
 The code fix adds `in` to the parameter and to every call-site argument that
 can be passed by reference. A local, a parameter, a field, an array element, and
 `this` inside a struct take `in`. An expression, a constant, and a property
-argument keep the by-value call, which stays legal. A documentation comment
-reference is left alone. The fix declines these
-declarations:
+argument keep the by-value call, which stays legal. The fix leaves a
+documentation comment reference alone.
+
+The fix declines a method in these cases:
 
 - The parameter type is not a `readonly` struct, including `T?` over a readonly
   struct. Adding `in` would copy on every member access, and E128020 reports it.
-- The method is visible outside the assembly. `in` changes the metadata
-  signature, so a compiled caller would fail at run time.
+- Code outside the assembly can call the method. `in` changes the metadata
+  signature, so a compiled caller would fail at run time. A public or protected
+  method qualifies. An `internal` method qualifies when the assembly carries
+  `InternalsVisibleTo`.
+- The containing type has a method of the same name that would match after the
+  fix, such as `M(in Big)` or `M(ref Big)`. The change would cause CS0111 or
+  CS0663.
 - The method is `partial`, `virtual`, `abstract`, `override`, `extern`, or
   `new`. The change would break another declaration that must match.
 - The declaration is a constructor, an operator, or has no body.
@@ -3247,6 +3273,11 @@ declarations:
   `ref` or `out`.
 - Any code uses the method outside an invocation argument, such as a method
   group or a delegate conversion.
+
+The fix accepts one hazard. After the change, the parameter aliases the
+caller's variable. A callee that writes that variable and then reads the
+parameter sees the new value. Copy the parameter into a local before the write
+to avoid it.
 
 ### E128218: State encoded across several members
 
@@ -3360,11 +3391,21 @@ A `when` guard never closes a discard or `var` arm, so a guarded arm such as
 
 The code fix replaces a discard arm with a `null` constant pattern. It first
 adds an arm for each case type the switch does not already handle, copied from
-the discard arm's expression, so the fixed switch stays exhaustive. It covers a
-union through the compiler case list and a closed hierarchy through the leaves
-declared in the compilation. The fix stays absent when that case list is
-unavailable. The fix title names the SS019 conflict, because a switch with no
-default label trips that rule.
+the discard arm's expression. It covers a union through the compiler case list
+and a closed hierarchy through the direct descendants declared in the
+compilation. A descendant that is not closed counts as a case type. Only a
+closed descendant gives way to its own descendants.
+
+An unguarded type, declaration, or constant type arm covers its case type and
+every derived type. A guarded arm covers nothing, so the fix adds the case type
+after it. A constant value such as `Greeting.Hello` covers nothing either. The
+fix reads `or` and parenthesized patterns.
+
+The fix stays absent when the case list is unavailable, when a closed base or
+descendant is generic, or when the list is empty. It stays absent when any arm
+uses an `and`, `not`, property, recursive, relational, list, or `var` pattern.
+The fix title names the SS019 conflict, because a switch with no default label
+trips that rule.
 
 A `var` arm binds the case value, so the fix stays absent for it and the arm
 needs a manual edit. A guarded discard arm keeps the guard on the arm, so the
