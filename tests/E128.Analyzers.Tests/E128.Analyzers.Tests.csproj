@@ -24,10 +24,6 @@
         <PackageReference Include="xunit.v3.mtp-v2" />
     </ItemGroup>
 
-    <ItemGroup>
-        <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
-    </ItemGroup>
-
     <!-- Every test in this project compiles a project, so an unbounded parallel run trades
          wall-clock time for peak memory. Cap the thread count. -->
     <ItemGroup>

@@ -23,7 +23,7 @@
 
   <!-- NuGet Packaging -->
   <PropertyGroup>
-    <Version>3.19.0</Version>
+    <Version>3.19.1</Version>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>
@@ -52,12 +52,11 @@
     <InternalsVisibleTo Include="E128.Analyzers.Union" />
   </ItemGroup>
 
-  <ItemGroup>
-    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
-    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
-    <AdditionalFiles Include="PublicAPI.Shipped.txt" />
-    <AdditionalFiles Include="PublicAPI.Unshipped.txt" />
-  </ItemGroup>
+  <!-- AdditionalFiles is not declared here. Microsoft.CodeAnalysis.Analyzers adds
+       AnalyzerReleases.Shipped.md and AnalyzerReleases.Unshipped.md by convention, and
+       Microsoft.CodeAnalysis.PublicApiAnalyzers adds PublicAPI.Shipped.txt and
+       PublicAPI.Unshipped.txt. An explicit item here duplicates each one, and a duplicate
+       read reports every release-table row twice. -->
 
   <!-- Place each assembly in its Roslyn-band folder. The SDK selects exactly one
        analyzers/dotnet/roslyn{version}/cs folder per package, so the base build

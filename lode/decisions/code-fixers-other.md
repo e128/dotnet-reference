@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Testing and Security
-*Updated: 2026-12-04T13:12:03Z*
+*Updated: 2026-12-07T18:40:57Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -61,7 +61,7 @@ signature change. A mechanical rewrite would be unsafe or wrong.
 - E128136: The fix changes a public signature from a pointer and length to a span.
 - E128137: The replacement API depends on the supported public surface.
 - E128138: The replacement source depends on the intent of the emitted IL.
-- E128200: The replacement delegate type changes a public signature.
+- E128200: A field, a parameter, or a return type carries a public signature, so the replacement delegate type changes that signature. The fix therefore covers a local only. It accepts a local when every reference is a direct invocation, because that local never escapes to native code. The escape check is what separates the safe case from the E128128 unrooted-delegate hazard.
 - E128254: The remedy needs an explicit setter or a different initialization path.
 - E128261: The safe access needs the field order and the layout contract.
 
