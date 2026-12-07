@@ -1,5 +1,5 @@
 # Analyzer Decisions: Reliability
-*Updated: 2026-12-07T00:27:48Z*
+*Updated: 2026-12-07T16:18:38Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -241,7 +241,7 @@ Read this page before you change or delete the matching check.
 - Only a Dispose statement directly in a block runs on every path through that block. A braceless if, else, loop, or switch section runs on some paths only.
 - A new assignment ends the disposed state. The scan stops instead of reporting later reads. This holds because those reads see a fresh object.
 - A second Dispose is harmless and is not reported. Only a member access reads the disposed state. As a result, nameof, a null test, and a comparison are not uses.
-- A nested function body runs at a time the block order does not describe. A local function can run before a Dispose call that precedes its body in source text.
+- A nested function body runs at a time the block order does not describe. A local function can run before a Dispose call that precedes its body in source text. A method group argument runs when the callee invokes the delegate, as in `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)`, and a property read in the same position still reports.
 
 ## WhenAnyResultUnobservedAnalyzer
 - The name check rejects almost every invocation before the symbol lookup runs. The symbol decides the match. As a result, a user method named WhenAny stays silent.

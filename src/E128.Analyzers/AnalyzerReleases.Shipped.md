@@ -1,3 +1,12 @@
+## Release 3.19.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128162 | E128-Reliability | Warning | E128-Reliability | Warning | Exempts a method group passed as an argument, such as an assertion helper.
+E128217 | E128-Performance | Warning | E128-Performance | Warning | Skips an async method and an iterator, where `in` is illegal. Ships a code fix that adds `in` to the parameter and the call sites.
+
 ## Release 3.18.1
 
 ## Release 3.18.0

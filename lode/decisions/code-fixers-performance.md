@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-04T19:03:15Z*
+*Updated: 2026-12-07T16:42:47Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -41,6 +41,16 @@ Read this page before you change or delete the matching check.
 
 ## ImmutableArrayCreateToArrayCodeFixProvider
 - Leaves a call with an explicit type argument unfixed. An explicit argument can widen the result, and the rewrite infers the element type from the array.
+
+## LargeStructByValueCodeFixProvider
+- Adds `in` to the parameter and to each call-site argument that the language lets pass by reference. That argument is a local, a parameter, a field, an array element, or `this` inside a struct. MA0209 asks for `in` at every call site, and CS8156 rejects an expression, so the fix leaves an expression argument by value.
+- Declines a mutable struct type, including `T?` over a readonly struct. `in` on a mutable struct creates a defensive copy on every member access, and E128020 reports it.
+- Declines a method that is visible outside the assembly. `in` changes the metadata signature, and a caller compiled against the old one fails at run time.
+- Declines `partial`, `virtual`, `abstract`, `override`, `extern`, and `new`, because the signature change breaks another declaration that must match. The analyzer excludes `async` methods and iterators, where `in` is illegal.
+- Declines a parameter that the body captures in a lambda, a local function, or a query expression. Declines a body that assigns, increments, or passes the parameter as `ref` or `out`. The modified value would otherwise escape the call as a copy of the caller's variable.
+- Declines a method that any code uses outside an invocation argument, such as a method group or a delegate conversion. A `nameof` reference and a documentation comment reference are skipped and do not block the fix.
+- Moves the leading trivia of the type onto the `in` token, so a wrapped parameter list keeps its indentation.
+- Offers no fix-all. The edit changes a second document, so a batch apply is not safe.
 
 ## LinearLookupInLoopCodeFixProvider
 - Resolves every precondition in the registration hook and passes the loop statement into the action. A qualified receiver, such as `this.items`, and a loop outside a statement list register nothing, so a developer never sees a no-op action.
@@ -154,7 +164,6 @@ owns it under Performance.
 - E128213: The cached factory is a caller decision.
 - E128214: The decompression policy is an application decision.
 - E128216: The channel capacity is a deployment policy value.
-- E128217: The `ref` or `readonly ref` choice changes the signature.
 - E128224: The replacement stream choice is a caller decision.
 - E128230: The pipeline change is an application decision.
 - E128247: The readonly struct conversion is a type decision.

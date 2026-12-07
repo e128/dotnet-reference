@@ -145,8 +145,26 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
+        if (method.Modifiers.Any(SyntaxKind.AsyncKeyword) || ContainsYield(method))
+        {
+            return false;
+        }
+
         var symbol = context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken);
         return symbol is not IMethodSymbol methodSymbol || !InterfaceMembers.ImplementsMember(methodSymbol);
+    }
+
+    private static bool ContainsYield(MethodDeclarationSyntax method)
+    {
+        foreach (var node in method.DescendantNodes())
+        {
+            if (node is YieldStatementSyntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsExcludedNamespace(INamedTypeSymbol type)

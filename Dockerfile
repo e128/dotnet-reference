@@ -20,7 +20,7 @@ RUN dotnet restore src/E128.Reference.Web/E128.Reference.Web.csproj
 FROM restore AS build
 WORKDIR /src
 
-COPY .globalconfig .editorconfig ./
+COPY .globalconfig .editorconfig BannedSymbols.txt ./
 COPY src/E128.Reference.Core/ src/E128.Reference.Core/
 RUN dotnet build src/E128.Reference.Core/E128.Reference.Core.csproj \
     --configuration Release \

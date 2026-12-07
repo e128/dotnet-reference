@@ -18,6 +18,8 @@ internal sealed record CodeFixTestOptions
 
     internal IEnumerable<string>? Sources { get; init; }
 
+    internal IEnumerable<(string Name, string Source, string FixedSource)>? Documents { get; init; }
+
     internal LanguageVersion? LanguageVersion { get; init; }
 
     internal IEnumerable<string>? SuppressedDiagnosticIds { get; init; }

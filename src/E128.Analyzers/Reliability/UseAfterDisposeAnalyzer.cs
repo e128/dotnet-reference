@@ -18,7 +18,8 @@ namespace E128.Analyzers.Reliability;
 ///     The rule reads an explicit call in one block. A dispose at the end of a
 ///     <c lang="csharp">using</c> scope stays out, because the scope holds no later statement.
 ///     A read inside a nested lambda or local function stays out, because the block
-///     order does not give the time that body runs.
+///     order does not give the time that body runs. A method group passed as an
+///     argument, such as an assertion helper, stays out, because the delegate runs later.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
@@ -105,7 +106,9 @@ public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
                 return null;
             }
 
-            if (!IsDisposeReceiver(identifier) && IsMemberAccessReceiver(identifier))
+            if (!IsDisposeReceiver(identifier)
+                && IsMemberAccessReceiver(identifier)
+                && !IsMethodGroupArgument(identifier, model, cancellationToken))
             {
                 return identifier;
             }
@@ -153,5 +156,16 @@ public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
         return identifier.Parent is MemberAccessExpressionSyntax access
                && string.Equals(access.Name.Identifier.ValueText, "Dispose", StringComparison.Ordinal)
                && access.Parent is InvocationExpressionSyntax;
+    }
+
+    private static bool IsMethodGroupArgument(
+        IdentifierNameSyntax identifier,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        return identifier.Parent is MemberAccessExpressionSyntax access
+               && access.Expression == identifier
+               && access.Parent is not InvocationExpressionSyntax
+               && model.GetSymbolInfo(access, cancellationToken).Symbol is IMethodSymbol;
     }
 }

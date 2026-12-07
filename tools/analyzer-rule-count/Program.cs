@@ -19,7 +19,7 @@ using System;
 using System.Threading;
 using E128.Tools;
 
-const int UsageExitCode = 2;
+const int usageExitCode = 2;
 
 ToolOptions options;
 try
@@ -29,7 +29,7 @@ try
 catch (ArgumentException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message.AsMemory(), CancellationToken.None);
-    return UsageExitCode;
+    return usageExitCode;
 }
 
 if (options.ShowHelp)
