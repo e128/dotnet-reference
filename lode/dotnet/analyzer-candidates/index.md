@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-05T18:51:45Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,18 +35,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
-| E128076 requires `.ToList()` on a `QuerySelectorAll` loop whose result is a snapshot | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A probe on AngleSharp 1.11.0 removes two `<p>` elements inside a `foreach` over `Document.QuerySelectorAll("p")`, and the collection still reports `Length` 2. The row above records the same snapshot behavior. Only `document.All` and `GetElementsByTagName` are live. The rule flags sound code and forces the allocation the sweep row calls unnecessary. Decide whether to narrow E128076 to the live collections or retire it. Seen in the lode audit on 2026-12-05. |
-| Sonar S6585 rejects a custom `DateTime` format literal that renders a culture-invariant ISO-8601 stamp | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. S6585 already owns the shape, and the `s` standard specifier plus a literal `Z` produces the same text, so the workaround beats a suppression. Decide whether to keep the workaround or tune S6585. Seen in build-time-hotspots on 2026-11-26. |
-| A `bool` guard predicate returns `true` from its `catch` block | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The method name carries the guard contract, so the rule reads `Is`, `Has`, `Can`, `Allow`, `Validate`, and their siblings. No code fix, because the safe answer depends on the caller. |
-| Type activated from a run-time name or bytes | `vuln checklist` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. Waits for a defect site. |
-| E128218 code fix scaffolds an enum and transition method from the reported co-write cluster | `session friction` | 3/5 | new | Frequency 1, gap 0, expressibility 1, value 1. The rule ships at `error` with no fix because state names are domain decisions. A scaffold that derives candidate names from the bool members, emits the enum, and rewrites the co-write body into one transition removes the mechanical part and leaves the author to name the states. Seen while converting four clusters on 2026-11-29. |
-| A fix substitutes a `SyntaxFactory.AwaitExpression` for a member access receiver with no parentheses | `session fix` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. The parent exists only in the run-time tree, and `AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver` is internal, so no package fix can wrap safely. Hold. Re-score when a fifth await-building site skips the helper, and add a repository test instead of a package rule. See [session-fix-prevention.md](session-fix-prevention.md). |
-| A `.ToList()` used only to enumerate-and-remove over a live `QuerySelectorAll` result | `text-audit-ablation sweep` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. `QuerySelectorAll` returns a static `NodeList`, and the enumerate-remove pattern allocates a `List` only to mutate it. Prefer a descendant walk, or snapshot only when a mutation is genuinely needed. Seen in the sanitizer-workflow sweep on 2026-12-04. |
-| A `TextRemovalRule` whose text-match threshold is not a required parameter | `text-audit-ablation sweep` | 3/5 | new | Frequency 1, gap 1, expressibility 1, value 0. A missing length guard removes short fragments that collide with real content. A required threshold on the type moves the guard from prose to the constructor. Seen in the sanitizer-workflow sweep on 2026-12-04. |
-| `SetAction` receives a `Task`-returning lambda whose exit code stays 0 | `text-audit-ablation sweep` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. A failed action still returns exit 0, so a caller reads success from a broken run. Decidable at the `SetAction` call site. Seen in cli-patterns on 2026-12-04. |
-| A DI-registered type carries a non-public explicit constructor | `text-audit-ablation sweep` | 3/5 | new | Frequency 0, gap 1, expressibility 1, value 1. The container resolves public constructors only, and S3059 is `none`, so an `internal Name(` constructor throws at resolve time with no build error. An analyzer cannot see the registration list, so an architecture test that builds the real provider with `ValidateOnBuild` owns the shape. Seen in the rules-tier sweep on 2026-12-04. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| CA1508 and E128221 reject the obvious read of a union case | `session friction` | 2/5 | new | Frequency 1, gap 0, expressibility 1, value 0. A positive `is` pattern and a switch arm both trip CA1508 as dead code over an exhaustive union, and a cast trips E128221. The `is not` guard reads sound code and needs no suppression. Decide whether CA1508 should exempt a switch over a closed union. Seen in watch-dedupe-and-tooling-hygiene on 2026-12-05. |
 
 ## Disposable Union State
 
@@ -97,7 +86,8 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [async-sweep.md](async-sweep.md): closed async fire-and-forget sweep
 - [unsafe-sweep.md](unsafe-sweep.md): 2026-11-25 unsafe code read, every shape shipped
 - [consumer-review-sweep.md](consumer-review-sweep.md): 2026-11-27 consumer read, three shipped shapes and a closed E128033 gap
-- [consumer-harvest-2026-12-05.md](consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, five open shapes and four declines
+- [consumer-harvest-2026-12-05.md](consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, five shipped shapes and four declines
+- [dotnetarium-sweep-2026-12-06.md](dotnetarium-sweep-2026-12-06.md): 2026-12-06 Dotnetarium 2.x read, four open rows and the owned-shape map
 - [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with two open rows and the owned-shape map
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
@@ -128,5 +118,5 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Key**: `a-triage-stream-carries-a-local-manual-capture-source-beside-`
 > **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
 > **Pattern**: A triage stream carries a local manual-capture source beside its fetched providers
-> **Why**: The user's own follow-ups must sort in the same list as fetched work, so a stream that only ingests external sources drops the items the user cares most about
+> **Why**: The caller's own follow-ups must sort with fetched work, so an external-only stream drops them
 > **Source**: `correction 2026-12-05T18:51:45Z`, occurrence 1 of 3

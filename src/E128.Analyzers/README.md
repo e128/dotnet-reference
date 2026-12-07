@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.17.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.18.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -117,7 +117,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128080 | Use `ByteSize` for data-size values to avoid unit ambiguity (default: Error)                         | Yes      |
 | E128082 | Do not unwrap `ByteSize` via cast                                                                    | Yes      |
 | E128087 | Static numeric field should not be incremented with ++/--                                            | Yes      |
-| E128218 | State encoded across several members (default: Info)                                                 | No       |
+| E128218 | State encoded across several members (default: Info)                                                 | Yes      |
 | E128219 | Memberless abstract base with all derivation in one assembly should be closed                        | Yes      |
 | E128220 | Union switch ends in a discard or var arm instead of a null arm                                      | Yes      |
 | E128221 | Union Value read or case cast outside a pattern match                                                | No       |
@@ -220,6 +220,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128278 | Async call is not awaited inside a using block                                        | No       |
 | E128279 | Nested task from TaskFactory.StartNew is not unwrapped                                | No       |
 | E128280 | Task result is discarded by the delegate conversion                                   | No       |
+| E128292 | Guard predicate returns true from a catch block                                       | No       |
+| E128297 | Command action discards the exit code                                                 | Yes      |
 
 ### Performance
 
@@ -291,6 +293,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128253 | Struct dictionary or set key without `IEquatable<T>`                                                            | No       |
 | E128255 | Use `TensorPrimitives.Add`/`Multiply` instead of an element-wise loop                                            | Yes      |
 | E128276 | Use `EventArgs.Empty` instead of a new `EventArgs`                                                              | Yes      |
+| E128298 | Redundant `QuerySelectorAll` materialization before an enumerate-and-remove loop                                | No       |
 
 ### Security
 
@@ -345,6 +348,10 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128289 | Disposed instance is returned                                                  | No       |
 | E128290 | Task is returned from a using scope                                            | No       |
 | E128291 | Reference type used in finalizer context                                       | No       |
+| E128293 | Type is activated from a run-time name or bytes                                | No       |
+| E128294 | gRPC detailed errors are enabled                                               | No       |
+| E128295 | gRPC call credentials are sent over a plaintext channel                        | No       |
+| E128296 | Cipher uses a literal or reused IV or nonce                                    | No       |
 
 ### Style
 
@@ -1892,7 +1899,7 @@ var uri = options.Value.BaseAddress;
 
 ### E128165: Hardcoded secret or connection string in source
 
-Flags two shapes. The first is a string literal of 8 or more characters, with no whitespace, that is assigned to a name holding `password`, `passwd`, `pwd`, `secret`, `apikey`, `accesskey`, `privatekey`, `connectionstring`, `token`, `credential`, or `bearer`. The assignment can be a variable, a property initializer, an expression-bodied property, a property getter return, a plain assignment, an indexer key such as `["Password"]`, or a named argument. The rule looks through parentheses, `??`, and `?:`. It also reads `u8` literals. A name that ends in `Name`, `Header`, `Claim`, `Type`, `Prefix`, `Scheme`, `Path`, `Label`, `Format`, `Field`, `Param`, `Parameter`, `Setting`, `Pattern`, `Regex`, `Arn`, `Id`, `Count`, `Length`, `Expiry`, or `Hint` names a lookup key and is not reported. A literal that looks like a header name (`X-Api-Key`, `Some-Header`) or a config path (`Auth:Password`) is not reported, and neither is a value of uppercase letters joined by underscores such as `BRAVE_API_KEY`, which names a setting rather than holding a credential. The second shape is a connection string literal of `key=value` pairs separated by `;` that holds a `Server`, `Data Source`, or `Host` key and a `Password` or `Pwd` value. Space around `=` is allowed. A URL query string is not a connection string. An empty value or a `{0}` placeholder is not reported. The rule is silent in a compilation that references xUnit, NUnit, or MSTest. No code fix.
+Flags two shapes. The first is a string literal of 8 or more characters, with no whitespace, that is assigned to a name holding `password`, `passwd`, `pwd`, `secret`, `apikey`, `accesskey`, `privatekey`, `connectionstring`, `token`, `credential`, or `bearer`. The assignment can be a variable, a property initializer, an expression-bodied property, a property getter return, a plain assignment, an indexer key such as `["Password"]`, or a named argument. The rule looks through parentheses, `??`, and `?:`. It also reads `u8` literals. A name that ends in `Name`, `Header`, `Claim`, `Type`, `Prefix`, `Scheme`, `Path`, `Label`, `Format`, `Field`, `Param`, `Parameter`, `Setting`, `Pattern`, `Regex`, `Arn`, `Id`, `Count`, `Length`, `Expiry`, or `Hint` names a lookup key and is not reported. A literal that looks like a header name (`X-Api-Key`, `Some-Header`) or a config path (`Auth:Password`) is not reported, and neither is a value of uppercase letters joined by underscores such as `BRAVE_API_KEY`, which names a setting rather than holding a credential. The second shape is a connection string literal of `key=value` pairs separated by `;` that holds a `Server`, `Data Source`, or `Host` key and a `Password` or `Pwd` value. Space around `=` is allowed. A URL query string is not a connection string. An empty value or a `{0}` placeholder is not reported. The rule is silent in a compilation that references xUnit, NUnit, or MSTest. It also reports a literal string, base64 literal, literal byte array, or `static readonly` array passed to a post-quantum private-key import method on `MLKem`, `MLDsa`, `SlhDsa`, or `CompositeMLDsa`. No code fix.
 
 ```csharp
 // Before (warns)
@@ -2427,19 +2434,19 @@ var body = text.Substring(0, text.Length - 1);
 var body = text.Length > 0 ? text.Substring(0, text.Length - 1) : text;
 ```
 
-### E128076 &mdash; Materialize QuerySelectorAll result before iterating
+### E128076 &mdash; Materialize a live DOM collection before iterating
 
-Flags a `foreach` over an AngleSharp `QuerySelectorAll` result that does not pass through `ToList()` or `ToArray()`. The loop also reports when it reads a local variable initialized from an unmaterialized call. A call inside a lambda in the initializer is not reported. The collection is live, so a DOM change inside the loop moves elements that the loop has not visited yet.
+Flags a `foreach` over a live AngleSharp collection that does not pass through `ToList()` or `ToArray()`. The live collections are `document.All`, `GetElementsByTagName`, and `GetElementsByTagNameNS`. The loop also reports when it reads a local variable initialized from an unmaterialized call. A call inside a lambda in the initializer is not reported. The collection reflects DOM changes, so a mutation inside the loop moves elements that the loop has not visited yet. `QuerySelectorAll` returns a static `NodeList`, so it stays silent.
 
 ```csharp
 // Before (warns)
-foreach (var row in document.QuerySelectorAll("tr"))
+foreach (var row in document.GetElementsByTagName("tr"))
 {
     row.Remove();
 }
 
 // After
-foreach (var row in document.QuerySelectorAll("tr").ToList())
+foreach (var row in document.GetElementsByTagName("tr").ToList())
 {
     row.Remove();
 }
@@ -4216,7 +4223,7 @@ await Task.Factory.StartNew(() => Task.Delay(1000)).Unwrap();
 
 ### E128280 &mdash; Task result is discarded by the delegate conversion
 
-Flags a non-async lambda or anonymous method whose body returns `Task<TResult>` when the converted delegate returns `Task`. The conversion drops the result, and the compiler reports no error. A delegate that returns `Task<TResult>`, an async lambda, a method group, and a body that returns non-generic `Task` stay silent. No code fix applies, because the right delegate type is a caller choice.
+Flags a non-async lambda or anonymous method whose body returns `Task<TResult>` when the converted delegate returns `Task`. The conversion drops the result, and the compiler reports no error. A delegate that returns `Task<TResult>`, an async lambda, a method group, and a body that returns non-generic `Task` stay silent. A lambda passed to `Assert.ThrowsAsync` or `Assert.ThrowsAnyAsync`, or to `Command.SetAction`, stays silent because that API invokes the delegate for its exception or owns the exit code. No code fix applies, because the right delegate type is a caller choice.
 
 ```csharp
 // Before (warns)
@@ -4410,6 +4417,48 @@ A value-type access, a `[DllImport]` or `[LibraryImport]` call, a `Dispose(bool)
 ```
 
 No code fix applies, because the access must move into the disposing branch or become a value-type or P/Invoke operation.
+
+### E128292: Guard predicate returns true from a catch block
+
+Flags a `bool` method, local function, or property whose name starts with a guard prefix (`Is`, `Has`, `Can`, `Should`, `Allow`, `Permit`, `Authorize`, `Validate`, `Check`, `Verify`, `Supports`, `Contains`, `Exists`, `Ensure`) and whose `catch` block ends with `return true;`. The caller reads `true` as a pass, so an exception in the check grants access.
+
+A `return false`, a rethrow, and a non-guard name stay silent. No code fix applies, because the safe fallback depends on the caller.
+
+### E128293: Type is activated from a run-time name or bytes
+
+Flags `Activator.CreateInstance(Type.GetType(name))` or `Assembly.GetType(name)` with a name that is not written in source, and `Assembly.Load(byte[])`, `Assembly.Load(Stream)`, or `AssemblyLoadContext.LoadFromStream`. A literal type name, `typeof(T)`, and a literal byte array stay silent.
+
+No code fix applies, because the safe replacement depends on the intended type set.
+
+### E128294: gRPC detailed errors are enabled
+
+Flags `GrpcServiceOptions.EnableDetailedErrors = true` in an object initializer or an assignment. The option sends exception text to every client. A constant `false` and a non-constant value stay silent.
+
+No code fix applies, because development needs the option and production does not.
+
+### E128295: gRPC call credentials are sent over a plaintext channel
+
+Flags `GrpcChannel.ForAddress` with a constant `http://` address and a `GrpcChannelOptions` that sets `Credentials`. Loopback addresses, `https://`, and a channel without credentials stay silent.
+
+No code fix applies, because the safe address depends on the deployment.
+
+### E128296: Cipher uses a literal or reused IV or nonce
+
+Flags a literal or `static readonly` value assigned to `SymmetricAlgorithm.IV`, and a literal or static nonce passed to `AesGcm.Encrypt`/`Decrypt` or `AesCcm`. A random source, a parameter, and an instance field stay silent. Cross-call nonce reuse is not modeled.
+
+No code fix applies, because the correct nonce source depends on the protocol.
+
+### E128297: Command action discards the exit code
+
+Flags an async `System.CommandLine` `Command.SetAction` lambda bound to the `Func<..., Task>` overload that discards a `Task<int>` result, for example `_ = await HandleAsync(...)` or a bare `await HandleAsync(...)`. The process exit code stays 0, so a failed command reports success. A lambda bound to the `Task<int>` overload stays silent.
+
+The code fix changes the discard to `return await ...` and makes the lambda return the exit code. It declines a discard that is not the last statement and a lambda with a void `return`.
+
+### E128298: Redundant QuerySelectorAll materialization before an enumerate-and-remove loop
+
+Flags `.ToList()` over a static `QuerySelectorAll` result when the local is used only by a `foreach` that mutates the DOM. The snapshot is unnecessary because `QuerySelectorAll` already returns a static `NodeList`. A materialized result used for another purpose stays silent.
+
+No code fix applies, because the safe rewrite depends on the loop.
 
 ## Requirements
 

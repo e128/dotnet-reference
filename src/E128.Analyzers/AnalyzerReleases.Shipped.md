@@ -1,3 +1,36 @@
+## Release 3.18.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128287 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP004.
+E128286 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP001.
+E128288 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP007.
+E128289 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP011.
+E128291 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP023.
+E128290 | E128-Reliability | Warning | Ported from IDisposableAnalyzers IDISP013.
+E128285 | E128-Security | Warning | Ported from DotnetSecurityAnalyzers DSA007.
+E128284 | E128-Security | Warning | Ported from DotnetSecurityAnalyzers DSA006.
+E128283 | E128-Security | Warning | Ported from DotnetSecurityAnalyzers DSA005.
+E128282 | E128-Security | Warning | Ported from DotnetSecurityAnalyzers DSA003.
+E128281 | E128-Security | Warning | Ported from DotnetSecurityAnalyzers DSA001.
+E128292 | E128-Reliability | Warning | Guard predicate returns true from a catch block.
+E128293 | E128-Security | Warning | Type is activated from a run-time name or bytes.
+E128294 | E128-Security | Warning | gRPC detailed errors are enabled.
+E128295 | E128-Security | Warning | gRPC call credentials are sent over a plaintext channel.
+E128296 | E128-Security | Warning | Cipher uses a literal or reused IV or nonce.
+E128297 | E128-Reliability | Warning | Command action discards the exit code.
+E128298 | E128-Performance | Warning | Redundant QuerySelectorAll materialization before an enumerate-and-remove loop.
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128076 | E128-Reliability | Warning | E128-Reliability | Warning | Narrowed to live AngleSharp collections. QuerySelectorAll is a static snapshot.
+E128165 | E128-Security | Warning | E128-Security | Warning | Widened to post-quantum private-key import sinks.
+E128280 | E128-Reliability | Warning | E128-Reliability | Warning | Exempts assertion delegates such as Assert.ThrowsAsync.
+
 ## Release 3.15.0
 
 ### New Rules

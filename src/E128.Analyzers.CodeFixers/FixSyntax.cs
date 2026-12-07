@@ -205,6 +205,40 @@ internal static class FixSyntax
     }
 
     /// <summary>
+    ///     Builds an await expression. Every fixer builds an await through this method, so the
+    ///     receiver parenthesis rule stays beside the construction.
+    /// </summary>
+    internal static AwaitExpressionSyntax Await(ExpressionSyntax expression)
+    {
+        return SyntaxFactory.AwaitExpression(expression);
+    }
+
+    /// <summary>
+    ///     Wraps the await in parentheses when the replaced node is the receiver of a member access,
+    ///     an element access, an invocation, a conditional access, or a postfix operator.
+    /// </summary>
+    internal static ExpressionSyntax WrapAwaitReceiver(
+        AwaitExpressionSyntax awaitExpression,
+        SyntaxNode replaced)
+    {
+        var isReceiver = replaced.Parent switch
+        {
+            MemberAccessExpressionSyntax parent => parent.Expression == replaced,
+            ElementAccessExpressionSyntax parent => parent.Expression == replaced,
+            InvocationExpressionSyntax parent => parent.Expression == replaced,
+            ConditionalAccessExpressionSyntax parent => parent.Expression == replaced,
+            PostfixUnaryExpressionSyntax parent => parent.Operand == replaced,
+            _ => false
+        };
+
+        return isReceiver
+            ? SyntaxFactory.ParenthesizedExpression(awaitExpression.WithoutTrivia())
+                .WithLeadingTrivia(awaitExpression.GetLeadingTrivia())
+                .WithTrailingTrivia(awaitExpression.GetTrailingTrivia())
+            : awaitExpression;
+    }
+
+    /// <summary>
     ///     Returns an element access on the target, with the target parenthesized when needed.
     /// </summary>
     internal static ElementAccessExpressionSyntax IndexInto(ExpressionSyntax target, ExpressionSyntax index)

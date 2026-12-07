@@ -644,16 +644,20 @@ public sealed partial class ImplicitStateMachineAnalyzer
     private sealed class StateFinding
     {
         internal StateFinding(
+            string kind,
             ImmutableArray<string> names,
             int count,
             Location? firstLocation,
             Location? secondLocation)
         {
+            Kind = kind;
             Names = names;
             Count = count;
             FirstLocation = firstLocation;
             SecondLocation = secondLocation;
         }
+
+        internal string Kind { get; }
 
         internal ImmutableArray<string> Names { get; }
 

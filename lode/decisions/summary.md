@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-12-06T12:48:43Z*
+*Updated: 2026-12-07T00:31:46Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -9,6 +9,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 ## Pages
 
 - [analyzer-reliability.md](analyzer-reliability.md): Reliability rule detection limits and Roslyn behavior.
+- [analyzer-reliability-batch-2.md](analyzer-reliability-batch-2.md): 2026-12-06 reliability rule decisions.
 - [analyzer-security.md](analyzer-security.md): Security, unsafe, and file-system rule decisions.
 - [analyzer-performance.md](analyzer-performance.md): Performance rule gates and rewrite safety.
 - [analyzer-testing.md](analyzer-testing.md): Test-code rule heuristics.

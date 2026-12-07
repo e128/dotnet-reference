@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="E128.Reference.Tests" />
+    <InternalsVisibleTo Include="Architecture.Tests" />
     <InternalsVisibleTo Include="E128.Benchmarks" />
   </ItemGroup>
 

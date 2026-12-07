@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-06T12:48:43Z*
+*Updated: 2026-12-07T00:31:46Z*
 
 ## Generated Docs
 
@@ -17,12 +17,13 @@
 ## coding-standards/
 
 - [solid.md](coding-standards/solid.md): SOLID principles applied to C#
-- [smalltalk-patterns.md](coding-standards/smalltalk-patterns.md): Smalltalk Best Practice Patterns for C#
+- [smalltalk-patterns.md](coding-standards/smalltalk-patterns.md): Smalltalk design patterns for C#
 
 ## decisions/
 
 - [summary.md](decisions/summary.md): Rationale moved out of source comments, page index, and how to add an entry
 - [analyzer-reliability.md](decisions/analyzer-reliability.md): Reliability rule detection limits and Roslyn behavior
+- [analyzer-reliability-batch-2.md](decisions/analyzer-reliability-batch-2.md): 2026-12-06 reliability rule decisions
 - [analyzer-security.md](decisions/analyzer-security.md): Security, unsafe, and file-system rule decisions
 - [analyzer-performance.md](decisions/analyzer-performance.md): Performance rule gates and rewrite safety
 - [analyzer-testing.md](decisions/analyzer-testing.md): Test-code rule heuristics
@@ -67,6 +68,8 @@
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
+- [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
+- [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
 - [capture-ledger.md](dotnet/analyzer-candidates/capture-ledger.md): Corrections captured before a score, with repeat counts
@@ -76,7 +79,7 @@
 - [external-sweep.md](dotnet/analyzer-candidates/external-sweep.md): Closed 2026-11-05 external rule-set sweep, which leaves no candidate open
 - [performance-sweep.md](dotnet/analyzer-candidates/performance-sweep.md): Closed twenty-practice performance sweep that shipped E128203 to E128217, with probe evidence
 - [async-sweep.md](dotnet/analyzer-candidates/async-sweep.md): Closed async fire-and-forget sweep, every shape already owned
-- [unsafe-sweep.md](dotnet/analyzer-candidates/unsafe-sweep.md): 2026-11-25 unsafe best-practices read, whose two shapes ship as E128260 and E128261
+- [unsafe-sweep.md](dotnet/analyzer-candidates/unsafe-sweep.md): 2026-11-25 unsafe practices read, whose two shapes ship as E128260 and E128261
 - [consumer-review-sweep.md](dotnet/analyzer-candidates/consumer-review-sweep.md): 2026-11-27 consumer read, whose three shapes ship as E128256 to E128258, plus the E128033 fix
 - [consumer-harvest-2026-12-05.md](dotnet/analyzer-candidates/consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, with five open shapes and four declines
 - [vulnerability-sweep-2026-11-27.md](dotnet/analyzer-candidates/vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with three new rows and an owned-shape map

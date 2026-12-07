@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -53,63 +54,38 @@ public sealed class TaskResultDiscardedByDelegateAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!ConvertsToTaskReturningDelegate(anonymous, context))
+        if (AssertionDelegates.IsThrowsAsyncArgument(
+                anonymous,
+                context.SemanticModel,
+                context.CancellationToken))
         {
             return;
         }
 
-        if (anonymous.Block is { } block)
-        {
-            ReportReturns(block, context);
-            return;
-        }
-
-        if (anonymous.ExpressionBody is not { } body)
+        if (!TaskDelegateConversions.ConvertsToNonGenericTaskDelegate(
+                anonymous,
+                context.SemanticModel,
+                context.CancellationToken))
         {
             return;
         }
 
-        ReportIfGenericTask(body, context);
-    }
-
-    private static bool ConvertsToTaskReturningDelegate(
-        AnonymousFunctionExpressionSyntax anonymous,
-        SyntaxNodeAnalysisContext context)
-    {
-        if (context.SemanticModel.GetTypeInfo(anonymous, context.CancellationToken).ConvertedType
-            is not INamedTypeSymbol { TypeKind: TypeKind.Delegate } delegateType)
-        {
-            return false;
-        }
-
-        return delegateType.DelegateInvokeMethod is { } invoke
-               && TaskTypes.IsNonGenericTask(invoke.ReturnType);
-    }
-
-    private static void ReportReturns(BlockSyntax block, SyntaxNodeAnalysisContext context)
-    {
-        foreach (var node in block.DescendantNodes(ShouldDescend))
-        {
-            if (node is ReturnStatementSyntax { Expression: { } expression })
-            {
-                ReportIfGenericTask(expression, context);
-            }
-        }
-    }
-
-    private static void ReportIfGenericTask(ExpressionSyntax expression, SyntaxNodeAnalysisContext context)
-    {
-        var type = context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type;
-        if (!TaskTypes.IsGenericTask(type))
+        if (anonymous.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax invocation } }
+            && CommandSetAction.IsSetAction(
+                invocation,
+                context.SemanticModel,
+                context.CancellationToken,
+                out _))
         {
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, expression.GetLocation()));
-    }
-
-    private static bool ShouldDescend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+        foreach (var discarded in TaskDelegateConversions.FindDiscardedTaskResults(
+                     anonymous,
+                     context.SemanticModel,
+                     context.CancellationToken))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, discarded.GetLocation()));
+        }
     }
 }

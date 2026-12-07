@@ -26,33 +26,6 @@ internal static class AsyncSiblingCodeFixHelper
                        and not AnonymousMethodExpressionSyntax);
     }
 
-    /// <summary>
-    ///     Wraps the await in parentheses when the replaced node is the receiver of a member access,
-    ///     an element access, an invocation, a conditional access, or a postfix operator. Without
-    ///     the parentheses the printed text <c lang="csharp">await t.X</c> binds the await to
-    ///     <c lang="csharp">t.X</c>.
-    /// </summary>
-    internal static ExpressionSyntax ParenthesizeAwaitIfReceiver(
-        AwaitExpressionSyntax awaitExpression,
-        SyntaxNode replaced)
-    {
-        var isReceiver = replaced.Parent switch
-        {
-            MemberAccessExpressionSyntax parent => parent.Expression == replaced,
-            ElementAccessExpressionSyntax parent => parent.Expression == replaced,
-            InvocationExpressionSyntax parent => parent.Expression == replaced,
-            ConditionalAccessExpressionSyntax parent => parent.Expression == replaced,
-            PostfixUnaryExpressionSyntax parent => parent.Operand == replaced,
-            _ => false
-        };
-
-        return isReceiver
-            ? SyntaxFactory.ParenthesizedExpression(awaitExpression.WithoutTrivia())
-                .WithLeadingTrivia(awaitExpression.GetLeadingTrivia())
-                .WithTrailingTrivia(awaitExpression.GetTrailingTrivia())
-            : awaitExpression;
-    }
-
     internal static async Task<Document> ApplyFixAsync(
         Document document,
         InvocationExpressionSyntax invocation,
@@ -69,11 +42,11 @@ internal static class AsyncSiblingCodeFixHelper
             memberAccess.WithName(SyntaxFactory.IdentifierName(asyncName).WithTriviaFrom(memberAccess.Name)));
 
         var annotation = new SyntaxAnnotation("AwaitInserted");
-        var awaitExpression = SyntaxFactory.AwaitExpression(asyncInvocation)
+        var awaitExpression = FixSyntax.Await(asyncInvocation)
             .WithTriviaFrom(invocation)
             .WithAdditionalAnnotations(annotation);
 
-        var newRoot = root.ReplaceNode(invocation, ParenthesizeAwaitIfReceiver(awaitExpression, invocation));
+        var newRoot = root.ReplaceNode(invocation, FixSyntax.WrapAwaitReceiver(awaitExpression, invocation));
 
         if (newRoot.GetAnnotatedNodes(annotation).FirstOrDefault() is not AwaitExpressionSyntax insertedAwait)
         {

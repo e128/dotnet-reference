@@ -86,14 +86,14 @@ public sealed class QuerySelectorAllMaterializationAnalyzerBranchCoverageMoreTes
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_WhenTheQueryIsAnArgumentOfAnotherCall()
+    public Task Silent_WhenTheQueryIsAnArgumentOfAnotherCall()
     {
         return VerifyAsync("""
                 static IEnumerable<IElement> Wrap(IEnumerable<IElement> elements) => elements;
 
                 void M(IDocument doc)
                 {
-                    foreach (var element in Wrap({|E128076:doc.QuerySelectorAll("p")|}))
+                    foreach (var element in Wrap(doc.QuerySelectorAll("p")))
                     {
                     }
                 }

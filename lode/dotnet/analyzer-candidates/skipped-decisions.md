@@ -1,8 +1,8 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-06T21:05:20Z*
+*Updated: 2026-12-07T00:27:43Z*
 
-The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md).
+The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md). The 2026-12-06 batch decisions live in [skipped-decisions-batch-2.md](skipped-decisions-batch-2.md).
 
 ## Inline `new Option<T>(...)` Inside `Command.Create()`
 

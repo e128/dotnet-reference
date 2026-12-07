@@ -1,5 +1,5 @@
 # Analyzer Decisions: Security
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-07T00:27:48Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -118,7 +118,7 @@ Read this page before you change or delete the matching check.
 - Reads only declarations in the syntax tree of the test. RS1030 forbids Compilation.GetSemanticModel inside an analyzer, and a model method throws ArgumentException for a node from another tree. A root field declared in another file counts as unverified, so the rule reports it.
 - Scans another part of a partial type by identifier name only. A part that mentions the member or the method name makes the member unverified. A generated part that never names it does not.
 - Traces the callers of a private method only. An internal method can have callers in files the rule does not read.
-- Searches the whole function body for the last separator append, because an append in an outer block still applies to a use in an inner block.
+- Searches the whole function body for the last separator append. An append in an outer block still applies inside an inner block.
 
 ## RecursiveDeleteRootAnalyzer
 - Requires both System.IO types before it runs. When either type is absent, the members belong to some other type.
@@ -189,5 +189,23 @@ Read this page before you change or delete the matching check.
 - Counts an escape only when the pointer value, after parentheses and casts, is returned or stored in a field, property, element, or pointer target. A pointer that only feeds a call argument does not escape.
 ## UnsafeAsToBitCastAnalyzer
 - Stays silent when Unsafe.BitCast is absent. This holds because earlier targets have no replacement to offer.
+
+## GrpcCallCredentialsOverPlaintextAnalyzer
+- Exempts a loopback address. The credential does not leave the host.
+- Reads only a GrpcChannelOptions.Credentials assignment at the same call. An Intercept chain is out of scope.
+
+## GrpcDetailedErrorsAnalyzer
+- Reports a constant true only. A development check is out of scope.
+
+## HardcodedSecretAnalyzer
+- Reads a post-quantum private-key import sink in addition to the literal forms. A named argument stays with the literal rule, so one site reports once.
+
+## RuntimeTypeActivationAnalyzer
+- Reports a non-constant name or bytes. A literal type name, typeof, and a literal byte array stay silent.
+- Follows a local initialized from a type lookup in the same method. A cross-method flow is out of scope.
+
+## StaticIvOrNonceAnalyzer
+- Reads a literal or static readonly IV and a literal or static nonce. Cross-call reuse through a counter or random source is out of scope.
+- Skips a test compilation, because a test sets an IV on purpose.
 
 Related: [Decision Records](summary.md) explains how to use this page.
