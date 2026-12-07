@@ -52,7 +52,7 @@ public sealed class LoggerArgumentGuardCodeFixTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheCallIsAnUnbracedIfBody()
     {
-        const string Code = """
+        const string code = """
             using Microsoft.Extensions.Logging;
             class C
             {
@@ -70,14 +70,14 @@ public sealed class LoggerArgumentGuardCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheReceiverIsACall()
     {
-        const string Code = """
+        const string code = """
             using Microsoft.Extensions.Logging;
             class C
             {
@@ -90,6 +90,6 @@ public sealed class LoggerArgumentGuardCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 }

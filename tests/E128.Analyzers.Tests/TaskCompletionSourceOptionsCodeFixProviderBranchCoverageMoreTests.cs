@@ -12,7 +12,7 @@ public sealed class TaskCompletionSourceOptionsCodeFixProviderBranchCoverageMore
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheDiagnosticReportsASharedSetResultCall()
     {
-        const string Code = """
+        const string code = """
             using System.Threading.Tasks;
             class C
             {
@@ -25,7 +25,7 @@ public sealed class TaskCompletionSourceOptionsCodeFixProviderBranchCoverageMore
             }
             """;
 
-        const string Unchanged = """
+        const string unchanged = """
             using System.Threading.Tasks;
             class C
             {
@@ -39,8 +39,8 @@ public sealed class TaskCompletionSourceOptionsCodeFixProviderBranchCoverageMore
             """;
 
         return CodeFixTestRunner.RunAsync<TaskCompletionSourceOptionsAnalyzer, TaskCompletionSourceOptionsCodeFixProvider>(
-            Code,
-            Unchanged,
+            code,
+            unchanged,
             expected: [new DiagnosticResult("E128159", DiagnosticSeverity.Warning).WithLocation(0)],
             options: new CodeFixTestOptions { FixedExpected = [new DiagnosticResult("E128159", DiagnosticSeverity.Warning).WithLocation(8, 9)] });
     }

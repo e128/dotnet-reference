@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-07T14:06:25Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,6 +36,18 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
+| E128217 code fixer: add `in`, update the call sites to pass `in`, and skip an async method | `session friction` | 4/5 | new | E128217 ships no fixer. Its advice is illegal in an async method, and a hand fix that adds `in` trips MA0209, which demands `in` at every call site, including expression arguments that cannot take one. Evidence: pugworks `src/Harvest/Media/ImageOptimizer.cs` and `tests/Pug.Tests/Pug/ByteSizeBranchTests.cs`. |
+| E128162 exempts a member group passed to an assertion helper | `session friction` | 3/5 | new | A test that proves post-dispose behavior writes `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)`. E128162 reports both, although the test is correct. It already exempts a read inside a lambda, so the member-group form is the gap. Evidence: pugworks `tests/Harvest.Tests/Storage/ConnectionFactoryTests.cs`. |
+
+## Session Friction, 2026-12-07
+
+Three findings from the pugworks solution-wide sweep, recorded here so the next session does not re-derive them.
+
+**E128220 fixer output fails its own gate.** The fixer replaces a discard arm with `null =>` and stops there. A switch that was exhaustive only because of the discard then reports CS8509, and SS019 demands a default label on the result. pugworks resolves SS019 with a per-file severity override in `.editorconfig`, the same way the six product-code union switches already do. The fixer should enumerate the missing union cases before it appends the null arm, and its message should name the SS019 conflict.
+
+**E128107 and E128108 severities disagree with the rule documentation.** `AnalyzerReleases.Shipped.md` records both at Info, and the E128107 and E128108 section of the analyzer README says pugworks keeps both at suggestion. `pugworks/.globalconfig` pins both to error, and `dotnet build` does not report them, so a clean build stays green while `dotnet format --verify-no-changes` reports 89 findings. pugworks keeps both at error by decision on 2026-12-07, so the README line is the stale half.
+
+**The comma-separated `--diagnostics` contract in `pug-format.nu` was a no-op.** `dotnet format` takes space-separated ids, so a comma list matched nothing and the apply pass silently fixed zero files. The shim now splits the value before it builds the argument list.
 
 ## Disposable Union State
 

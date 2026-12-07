@@ -142,7 +142,7 @@ public sealed class RuntimeRegexToGeneratedCodeFixTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheOptionsAreNotConstant()
     {
-        const string Code = """
+        const string code = """
             using System.Text.RegularExpressions;
             class C
             {
@@ -151,6 +151,6 @@ public sealed class RuntimeRegexToGeneratedCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 }

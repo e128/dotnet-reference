@@ -9,13 +9,13 @@ namespace E128.Analyzers.Security;
 /// </summary>
 internal static class PostQuantumImportSinks
 {
-    internal const string MLKem = "System.Security.Cryptography.MLKem";
-    internal const string MLDsa = "System.Security.Cryptography.MLDsa";
+    internal const string MlKem = "System.Security.Cryptography.MLKem";
+    internal const string MlDsa = "System.Security.Cryptography.MLDsa";
 
     internal static readonly string[] TypeNames =
     [
-        MLKem,
-        MLDsa,
+        MlKem,
+        MlDsa,
         "System.Security.Cryptography.SlhDsa",
         "System.Security.Cryptography.CompositeMLDsa"
     ];

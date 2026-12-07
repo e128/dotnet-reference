@@ -228,7 +228,7 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
 
     private static bool HasWhitespaceEscape(string pattern)
     {
-        const int EscapeLength = 2;
+        const int escapeLength = 2;
         var index = 0;
         while (index < pattern.Length - 1)
         {
@@ -243,7 +243,7 @@ public sealed class GeneratedRegexAnalyzer : DiagnosticAnalyzer
                 return true;
             }
 
-            index += EscapeLength;
+            index += escapeLength;
         }
 
         return false;

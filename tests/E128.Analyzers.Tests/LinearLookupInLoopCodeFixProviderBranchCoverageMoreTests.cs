@@ -47,7 +47,7 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheReceiverIsAMemberAccess()
     {
-        const string Code = """
+        const string code = """
             using System.Collections.Generic;
             class C
             {
@@ -63,14 +63,14 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        return AssertNoFixOfferedAsync(Code);
+        return AssertNoFixOfferedAsync(code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheLookupLambdaIsAFieldInitializer()
     {
-        const string Code = """
+        const string code = """
             using System.Collections.Generic;
             using System.Linq;
             class C
@@ -81,6 +81,6 @@ public sealed class LinearLookupInLoopCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        return AssertNoFixOfferedAsync(Code);
+        return AssertNoFixOfferedAsync(code);
     }
 }

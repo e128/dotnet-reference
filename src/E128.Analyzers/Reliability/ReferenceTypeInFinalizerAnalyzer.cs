@@ -115,19 +115,19 @@ public sealed class ReferenceTypeInFinalizerAnalyzer : DiagnosticAnalyzer
 
     private sealed class FinalizerWalker : CSharpSyntaxWalker
     {
-        private readonly SyntaxNodeAnalysisContext context;
+        private readonly SyntaxNodeAnalysisContext _context;
 
-        private readonly TextSpan? safeSpan;
+        private readonly TextSpan? _safeSpan;
 
         internal FinalizerWalker(SyntaxNodeAnalysisContext context, TextSpan? safeSpan)
         {
-            this.context = context;
-            this.safeSpan = safeSpan;
+            _context = context;
+            _safeSpan = safeSpan;
         }
 
         public override void Visit(SyntaxNode? node)
         {
-            if (node is null || (safeSpan is { } span && span.Contains(node.Span)))
+            if (node is null || (_safeSpan is { } span && span.Contains(node.Span)))
             {
                 return;
             }
@@ -175,7 +175,7 @@ public sealed class ReferenceTypeInFinalizerAnalyzer : DiagnosticAnalyzer
 
         private void Report(Location location)
         {
-            context.ReportDiagnostic(Diagnostic.Create(Rule, location));
+            _context.ReportDiagnostic(Diagnostic.Create(Rule, location));
         }
 
         private static bool HasPinvokeAttribute(IMethodSymbol method)
@@ -206,7 +206,7 @@ public sealed class ReferenceTypeInFinalizerAnalyzer : DiagnosticAnalyzer
 
         private bool IsReferenceMember(ExpressionSyntax expression)
         {
-            var symbol = context.SemanticModel.GetSymbolInfo(expression, context.CancellationToken).Symbol;
+            var symbol = _context.SemanticModel.GetSymbolInfo(expression, _context.CancellationToken).Symbol;
             var type = symbol switch
             {
                 IFieldSymbol field => field.Type,
@@ -219,7 +219,7 @@ public sealed class ReferenceTypeInFinalizerAnalyzer : DiagnosticAnalyzer
 
         private bool IsUnsafeInvocation(InvocationExpressionSyntax invocation)
         {
-            if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
+            if (_context.SemanticModel.GetSymbolInfo(invocation, _context.CancellationToken).Symbol
                 is not IMethodSymbol method
                 || HasPinvokeAttribute(method)
                 || IsDisposeBool(method)
@@ -237,9 +237,9 @@ public sealed class ReferenceTypeInFinalizerAnalyzer : DiagnosticAnalyzer
             return invocation.Expression switch
             {
                 MemberAccessExpressionSyntax member =>
-                    context.SemanticModel.GetTypeInfo(member.Expression, context.CancellationToken).Type,
+                    _context.SemanticModel.GetTypeInfo(member.Expression, _context.CancellationToken).Type,
                 IdentifierNameSyntax identifier =>
-                    context.SemanticModel.GetTypeInfo(identifier, context.CancellationToken).Type,
+                    _context.SemanticModel.GetTypeInfo(identifier, _context.CancellationToken).Type,
                 _ => null
             };
         }

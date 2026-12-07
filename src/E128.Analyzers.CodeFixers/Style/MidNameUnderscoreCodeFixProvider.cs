@@ -20,7 +20,7 @@ public sealed class MidNameUnderscoreCodeFixProvider : E128CodeFixProviderBase
 {
     private const int HungarianPrefixLength = 2;
 
-    private static readonly SequentialRenameFixAllProvider s_fixAllProvider =
+    private static readonly SequentialRenameFixAllProvider FixAllProvider =
         new(static (_, symbolName) => symbolName is null ? null : ComputeFixedName(symbolName),
             nameof(MidNameUnderscoreCodeFixProvider));
 
@@ -29,7 +29,7 @@ public sealed class MidNameUnderscoreCodeFixProvider : E128CodeFixProviderBase
 
     public override FixAllProvider GetFixAllProvider()
     {
-        return s_fixAllProvider;
+        return FixAllProvider;
     }
 
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)

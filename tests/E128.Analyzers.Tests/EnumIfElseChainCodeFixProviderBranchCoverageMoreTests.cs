@@ -53,7 +53,7 @@ public sealed class EnumIfElseChainCodeFixProviderBranchCoverageMoreTests
     [Trait("Category", "CI")]
     public async Task Fix_LeavesTheChainWhenAComparisonHasNoEnumConstant()
     {
-        const string Code = """
+        const string code = """
             enum Color { Red, Green, Blue }
 
             class C
@@ -78,14 +78,14 @@ public sealed class EnumIfElseChainCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        Assert.Equal(Code, await ApplyOfferedFixAsync(Code));
+        Assert.Equal(code, await ApplyOfferedFixAsync(code));
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public async Task Fix_LeavesTheChainWhenAComparisonUsesALiteralZero()
     {
-        const string Code = """
+        const string code = """
             enum Color { Red, Green, Blue }
 
             class C
@@ -110,6 +110,6 @@ public sealed class EnumIfElseChainCodeFixProviderBranchCoverageMoreTests
             }
             """;
 
-        Assert.Equal(Code, await ApplyOfferedFixAsync(Code));
+        Assert.Equal(code, await ApplyOfferedFixAsync(code));
     }
 }

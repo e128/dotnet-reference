@@ -82,7 +82,7 @@ public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMo
     [Trait("Category", "CI")]
     public async Task Fix_LeavesACallWhoseNamedArgumentsWouldNotBindAfterTheInsert()
     {
-        const string Code = """
+        const string code = """
             using System.Net.Http;
             using System.Threading;
             using System.Threading.Tasks;
@@ -95,6 +95,6 @@ public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMo
             }
             """;
 
-        Assert.Equal(Code, await ApplyOfferedFixAsync(Code));
+        Assert.Equal(code, await ApplyOfferedFixAsync(code));
     }
 }

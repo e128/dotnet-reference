@@ -20,7 +20,7 @@ namespace E128.Analyzers.Design;
 [Shared]
 public sealed class UnusedInterfaceParamCodeFixProvider : E128CodeFixProviderBase
 {
-    private static readonly SequentialRenameFixAllProvider s_fixAllProvider =
+    private static readonly SequentialRenameFixAllProvider FixAllProvider =
         new(static (_, symbolName) => symbolName is null || symbolName.StartsWith("_", StringComparison.Ordinal)
                 ? null
                 : "_" + symbolName,
@@ -31,7 +31,7 @@ public sealed class UnusedInterfaceParamCodeFixProvider : E128CodeFixProviderBas
 
     public override FixAllProvider GetFixAllProvider()
     {
-        return s_fixAllProvider;
+        return FixAllProvider;
     }
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)

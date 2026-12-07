@@ -26,21 +26,24 @@ internal static class FipsTypeClassifier
     ///     Fragments that name a cipher on their own. IDEA is also an ordinary word, so it needs a cryptographic
     ///     context before it counts (see <see cref="HasCipherContext" />).
     /// </summary>
-    private static readonly ImmutableArray<string> ForbiddenNameFragments = ImmutableArray.Create(
+    private static readonly ImmutableArray<string> ForbiddenNameFragments =
+    [
         "Blowfish",
         "RC4",
         "Arcfour",
         "CAST5",
         "CAST6",
         "IDEA",
-        "Skipjack");
+        "Skipjack"
+    ];
 
     /// <summary>
     ///     Words that mark a type as a cipher implementation when they directly follow an ambiguous fragment and end
     ///     the type name, as in <c lang="csharp">IdeaEngine</c>. <c lang="csharp">IdeaRankingAlgorithm</c> and
     ///     <c lang="csharp">IdeaManagedService</c> do not match.
     /// </summary>
-    private static readonly ImmutableArray<string> CipherRoleWords = ImmutableArray.Create(
+    private static readonly ImmutableArray<string> CipherRoleWords =
+    [
         "Engine",
         "Cipher",
         "Cng",
@@ -51,7 +54,8 @@ internal static class FipsTypeClassifier
         "Encryptor",
         "Decryptor",
         "Cbc",
-        "Ecb");
+        "Ecb"
+    ];
 
     /// <summary>
     ///     Returns the cached verdict for <paramref name="type" /> in <paramref name="compilation" />.

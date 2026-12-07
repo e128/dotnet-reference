@@ -1,5 +1,5 @@
 # Roslyn Navigator MCP
-*Updated: 2026-12-01T12:46:25Z*
+*Updated: 2026-12-07T14:17:37Z*
 
 The `cwm-roslyn-navigator` .NET tool serves a Model Context Protocol server.
 It loads the solution with Roslyn and answers structural questions about the
@@ -138,6 +138,10 @@ project list matches `E128.Reference.slnx`.
   reconnect.
 - The tool writes log messages to standard error. The MCP client keeps them out
   of the model context.
+- `get_diagnostics` reports a compiler error in a file that uses a C# form the
+  bundled Roslyn does not understand. A `union` declaration is one such form.
+  The tool carries its own Roslyn, and that Roslyn can lag the SDK. Treat
+  `dotnet build` as the authority for the reported file.
 
 ## See Also
 

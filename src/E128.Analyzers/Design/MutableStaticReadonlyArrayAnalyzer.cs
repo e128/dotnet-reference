@@ -114,10 +114,10 @@ public sealed class MutableStaticReadonlyArrayAnalyzer : DiagnosticAnalyzer
 
     private static bool IsPrivateOrInternal(SyntaxTokenList modifiers)
     {
-        const int Private = 1;
-        const int Internal = 2;
-        const int Public = 4;
-        const int Protected = 8;
+        const int privateMask = 1;
+        const int internalMask = 2;
+        const int publicMask = 4;
+        const int protectedMask = 8;
 
         var access = 0;
 
@@ -125,22 +125,22 @@ public sealed class MutableStaticReadonlyArrayAnalyzer : DiagnosticAnalyzer
         {
             if (modifier.IsKind(SyntaxKind.PrivateKeyword))
             {
-                access |= Private;
+                access |= privateMask;
             }
             else if (modifier.IsKind(SyntaxKind.InternalKeyword))
             {
-                access |= Internal;
+                access |= internalMask;
             }
             else if (modifier.IsKind(SyntaxKind.PublicKeyword))
             {
-                access |= Public;
+                access |= publicMask;
             }
             else if (modifier.IsKind(SyntaxKind.ProtectedKeyword))
             {
-                access |= Protected;
+                access |= protectedMask;
             }
         }
 
-        return access is 0 || (access & (Private | Internal)) is not 0;
+        return access is 0 || (access & (privateMask | internalMask)) is not 0;
     }
 }
