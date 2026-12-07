@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-07T18:21:24Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -73,6 +73,10 @@ Read this page before you change or delete the matching check.
 
 ## UnionSwitchDiscardArmCodeFixProvider
 - Declines a `var` arm and a `when`-guarded arm. A var arm binds a value, and a guarded arm would keep its guard on the null arm. As a result, the rewrite would break the arm expression.
+- Adds an arm for every case type the switch does not handle before it writes the null arm. A discard-only switch that becomes a null-only switch reports CS8509, because the discard was the arm that made it exhaustive. Each added arm copies the discard arm's expression, so the behavior is unchanged.
+- Reads a union case list through reflection on `ITypeSymbol.UnionCaseTypes`. The fixer assembly compiles against the 5.9 band, where the member does not exist. E128220 runs only on a 5.12 host, where the member is present. A host without it returns no case list, and the fix declines.
+- Lists the leaves of a closed hierarchy from the current compilation. The `closed` modifier forbids a leaf in another assembly, so the walk is complete for that shape.
+- Names the SS019 conflict in the fix title. SS019 asks for a default label. A union switch must not carry one. The title puts that decision in front of the reader when the fix applies.
 
 ## OptionsValidationCodeFixProvider
 - Keeps the report on every shape. The attributes-present fact enables the fix only, so a registration without attributes keeps its warning.

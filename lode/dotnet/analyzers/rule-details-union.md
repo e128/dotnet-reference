@@ -1,5 +1,5 @@
 # Rule Detail Notes: Union and Hierarchy Rules
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-07T18:21:24Z*
 
 Detection shape for the union rule family E128219 to E128221. The complete
 rule table lives in `src/E128.Analyzers/README.md`. The union language surface
@@ -56,11 +56,19 @@ the unwrapped receiver type, confirmed by `UnionTypes.IsUnion`.
 - Under the union case-name syntax, `_` in a statement `case` label parses as
   a case-type identifier, not a discard. The statement catch-all that
   compiles is `case var _:`. The expression arm `_` is a discard.
-- Code fix: replaces a discard pattern with a `null` constant pattern. A
+- Code fix: adds one arm per case type the switch does not handle, then
+  replaces the discard pattern with a `null` constant pattern. Each added arm
+  copies the discard arm's expression, so the behavior is unchanged. A union
+  case list comes from `ITypeSymbol.UnionCaseTypes` through reflection, because
+  the fixer assembly compiles against 5.9 and the rule runs only on 5.12. A
+  closed hierarchy lists the leaves declared in the compilation. The fix
+  declines when the case list is unavailable. A
   `var` arm binds a value, so the fixer skips it. A guarded arm also gets no
   fix, because `null when cond =>` is not exhaustive. The fixed state still
   carries the diagnostic, and the fix test passes it through
   `FixedState.ExpectedDiagnostics`.
+- The fix title names the SS019 conflict, because a union switch must not carry
+  the default label that SS019 asks for.
 
 ### E128221: Union value read outside a pattern match
 

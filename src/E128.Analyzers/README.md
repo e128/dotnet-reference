@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.19.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.19.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -412,7 +412,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128137 | Do not bind to a non-public BCL member through reflection                                            | No       |
 | E128138 | Do not build dynamic methods with raw IL                                                             | No       |
 | E128139 | Do not move a non-blittable type through an unaligned access                                         | Yes      |
-| E128200 | Do not declare a function pointer type                                                               | No       |
+| E128200 | Do not declare a function pointer type                                                               | Yes      |
 | E128254 | Do not write a static readonly field through reflection                                              | No       |
 | E128261 | Byte-wise access of a padded struct                                                                  | No       |
 
@@ -2909,7 +2909,15 @@ int Down(int n)
 Flags a `delegate*` type in a field, a parameter, a return type, or a local.
 This covers the managed and the `unmanaged` forms. A function pointer carries
 no lifetime or calling-convention guarantee, and native code can call a
-collected target. Use a delegate type. No code fix.
+collected target. Use a delegate type.
+
+The code fix rewrites a local as `Func<>` or `Action<>` only when every
+reference to that local is a direct invocation, so the pointer never escapes to
+native code. A local that reaches a method argument, a field, or a return value
+keeps its warning, because a delegate at a native boundary recreates the
+E128128 unrooted-delegate hazard. The fix also declines a field, a parameter, a
+return type, an `unmanaged` calling convention, and a `ref`, `out`, or `in`
+parameter, because a delegate type cannot express those shapes.
 
 ```csharp
 // Before (warns)
@@ -3350,10 +3358,17 @@ or a plain type stays silent.
 A `when` guard never closes a discard or `var` arm, so a guarded arm such as
 `_ when condition` reports too.
 
-The code fix replaces a discard arm with a `null` constant pattern. A `var` arm
-binds the case value, so the fix stays absent for it and the arm needs a
-manual edit. A guarded discard arm keeps the guard on the arm, so the fix stays
-absent for it too.
+The code fix replaces a discard arm with a `null` constant pattern. It first
+adds an arm for each case type the switch does not already handle, copied from
+the discard arm's expression, so the fixed switch stays exhaustive. It covers a
+union through the compiler case list and a closed hierarchy through the leaves
+declared in the compilation. The fix stays absent when that case list is
+unavailable. The fix title names the SS019 conflict, because a switch with no
+default label trips that rule.
+
+A `var` arm binds the case value, so the fix stays absent for it and the arm
+needs a manual edit. A guarded discard arm keeps the guard on the arm, so the
+fix stays absent for it too.
 
 ```csharp
 // Before (warns)

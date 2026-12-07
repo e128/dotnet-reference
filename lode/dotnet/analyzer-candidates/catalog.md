@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-07T16:42:47Z*
+*Updated: 2026-12-07T18:21:24Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -67,6 +67,13 @@ The 2026-12-06 candidate batch ships E128292 to E128298. It also narrows
 E128076 to live AngleSharp collections, widens E128165 to post-quantum
 private-key import sinks, and narrows E128280 to exempt assertion delegates.
 The batch closes the S6585 and CA1508 rows as documented skips.
+
+The 2026-12-07 session narrowed E128107 and E128220 without a new rule. The
+E128107 `MagicConstantEcho` condition ignores a literal returned on a branch
+the production method selects with its own parameter, so a pure mapping
+function stays silent. The E128220 fixer adds an arm for each case type the
+switch does not handle before it writes the null arm, so the fixed switch stays
+exhaustive. Both shapes came from the consumer solution-wide sweep.
 
 The 2026-12-07 session closed the E128217 and E128162 rows without a new rule.
 E128217 gained a code fix that adds `in` to the parameter and to each call-site

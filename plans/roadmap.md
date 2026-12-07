@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-06T00:46:04Z*
+*Updated: 2026-12-07T18:40:57Z*
 
 Unplanned work awaiting a plan.
 
@@ -15,13 +15,22 @@ shape lives in
 
 ## Waiting
 
+- None.
+
+## Closed
+
 ### Conditional fixer candidate
 - **Added:** 2026-12-04T12:38:07Z
+- **Closed:** the 2026-12-07 fixer ships in `FunctionPointerTypeCodeFixProvider`.
 - **Source:** the 2026-12-04 re-review. E128200 (`delegate*` in a field,
   parameter, return, or local) can carry a fixer once the rule proves the
   pointer never reaches native code, because a delegate at a native boundary
   recreates the E128128 unrooted-delegate hazard. The prior eleven
   candidates are settled: nine implemented, E128162 and
   E128193 demoted to declines.
-- **Trigger:** promote when the analyzer gains a native-escape proof, each
-  with its own decision record.
+- **Outcome:** the native-escape proof is the reference shape. The fix accepts
+  a local whose every reference is a direct invocation, and declines every
+  local that reaches another local, a method argument, a field, or a return.
+  That proof covers the local case, which is the only case where a delegate
+  type keeps the signature unchanged. See
+  [Code fixers: other](../lode/decisions/code-fixers-other.md).

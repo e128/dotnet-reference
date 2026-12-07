@@ -73244,6 +73244,26 @@
       "verified_baseline": true,
       "first_green_commit": "b6e3277d6a8ea0cc6fd3a20621ea7d3a766860d2",
       "first_green_at": "2026-12-07T16:30:54Z"
+    },
+    "tests/E128.Analyzers.Tests/LowValueTestAnalyzerTests.cs::E128.Analyzers.Tests.LowValueTestAnalyzerTests.MagicConstantEcho_ReportsNothing_WhenTheGuardSelectsOnTheArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/LowValueTestAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.LowValueTestAnalyzerTests.MagicConstantEcho_ReportsNothing_WhenTheGuardSelectsOnTheArgument",
+      "method_name": "MagicConstantEcho_ReportsNothing_WhenTheGuardSelectsOnTheArgument",
+      "class_name": "E128.Analyzers.Tests.LowValueTestAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2e945caaa6a4e2f7a6372fd597d0fc82549f2c81",
+      "first_green_at": "2026-12-07T18:08:06Z"
+    },
+    "tests/E128.Analyzers.Tests/LowValueTestAnalyzerTests.cs::E128.Analyzers.Tests.LowValueTestAnalyzerTests.MagicConstantEcho_ReportsNothing_WhenTheBranchSelectsOnTheArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/LowValueTestAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.LowValueTestAnalyzerTests.MagicConstantEcho_ReportsNothing_WhenTheBranchSelectsOnTheArgument",
+      "method_name": "MagicConstantEcho_ReportsNothing_WhenTheBranchSelectsOnTheArgument",
+      "class_name": "E128.Analyzers.Tests.LowValueTestAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2e945caaa6a4e2f7a6372fd597d0fc82549f2c81",
+      "first_green_at": "2026-12-07T18:08:06Z"
     }
   }
 }

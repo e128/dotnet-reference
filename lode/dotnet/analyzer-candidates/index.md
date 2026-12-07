@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-07T18:02:01Z*
+*Updated: 2026-12-07T18:53:44Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,15 +36,25 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| E128107 `MagicConstantEcho` false-positives on a pure mapping function | `session friction` | 4/5 | new | The condition fires when every assertion's literal also appears as a `return <literal>` in the called method, so any pure function that maps inputs to constant outputs is flagged even though the test asserts its observable contract. consumer reports 89 findings, most of them sound: `FormatDetector` across 20 inputs, `GetMimeType` for png/jpeg/heic/webp/unknown, `ToBraveParam` for day/week/month/year, and the `CosineSimilarity` zero and one sentinels. Fix: exempt a literal returned on a discriminating branch guarded by a comparison on the argument, or restrict the condition to a single-statement production body. |
+
+No open row remains from the 2026-12-07 consumer sweep. The E128107
+`MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer
+adds the missing arms. Both are recorded in [catalog.md](catalog.md).
 
 ## Session Friction, 2026-12-07
 
 Three findings from the consumer solution-wide sweep, recorded here so the next session does not re-derive them.
 
-**E128220 fixer output fails its own gate.** The fixer replaces a discard arm with `null =>` and stops there. A switch that was exhaustive only because of the discard then reports CS8509, and SS019 demands a default label on the result. consumer resolves SS019 with a per-file severity override in `.editorconfig`, the same way the six product-code union switches already do. The fixer should enumerate the missing union cases before it appends the null arm, and its message should name the SS019 conflict.
+**E128220 fixer output fails its own gate.** Closed on 2026-12-07. The fixer replaces a discard arm with `null =>` and stops there, so a switch that was exhaustive only because of the discard reports CS8509. It adds an arm for each missing case type before the null arm, and its title names the SS019 conflict. consumer resolves SS019 with a per-file severity override in `.editorconfig`, the same way the six product-code union switches already do.
 
-**E128107 and E128108 severities disagree with the rule documentation.** `AnalyzerReleases.Shipped.md` records both at Info, and the E128107 and E128108 section of the analyzer README says consumer keeps both at suggestion. `consumer/.globalconfig` pins both to error, and `dotnet build` does not report them, so a clean build stays green while `dotnet format --verify-no-changes` reports 89 findings. consumer keeps both at error by decision on 2026-12-07, so the README line is the stale half.
+**E128107 and E128108 severities disagree across repositories.** The rule
+defaults are Info for E128107 and Warning for E128108, and
+`AnalyzerReleases.Shipped.md` agrees with both. This repository keeps both at
+suggestion in `.globalconfig`, so `format.sh` never applies the delete fix
+without review. The analyzer README states that choice for this repository and
+is correct. consumer pins both to error, and `dotnet format` reports findings
+there that `build` does not. The divergence lives in each consumer's
+`.globalconfig`, so it is a configuration fact, not a documentation defect.
 
 **The comma-separated `--diagnostics` contract in `format.nu` was a no-op.** `dotnet format` takes space-separated ids, so a comma list matched nothing and the apply pass silently fixed zero files. The shim now splits the value before it builds the argument list.
 
