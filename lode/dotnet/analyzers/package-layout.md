@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-05T22:11:59Z*
+*Updated: 2026-12-07T17:44:07Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -131,6 +131,11 @@ pin must stay on 5.9. The fixer build packs there too, so its Workspaces pin
 must match. A drifted pin ships a 5.12 assembly into the 5.9 folder, and a .NET
 SDK 10.0 host rejects it with CS9057. A Renovate bump caused that failure in
 versions 3.5.0 through 3.5.4.
+
+The check runs in three places: `scripts/check.sh --all`, `scripts/ci.sh`, and
+the CI `ci` job. A change to the base pins therefore fails before the push.
+A package pin raised to the current Roslyn band for a feature change is the
+usual cause. Restore the 5.9 pins in `Directory.Packages.props`.
 
 ## Transitive Pinning Guidance
 

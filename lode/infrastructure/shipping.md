@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-02T15:11:35Z*
+*Updated: 2026-12-07T17:44:07Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill does not call it.
 
@@ -36,7 +36,7 @@ The diagram shows seven steps after validation. Each step runs only when the ste
 
 1. Format the changed files.
 2. Bump the version. The bump comes before the check, so the check verifies the final file contents.
-3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`.
+3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
 6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
