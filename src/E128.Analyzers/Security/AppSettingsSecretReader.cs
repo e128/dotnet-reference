@@ -21,17 +21,17 @@ internal sealed class AppSettingsSecretReader
 
     private const char ByteOrderMark = (char)0xFEFF;
 
-    private readonly string json;
+    private readonly string _json;
 
-    private readonly List<AppSettingsValue> values;
+    private readonly List<AppSettingsValue> _values;
 
-    private int position;
+    private int _position;
 
     private AppSettingsSecretReader(string json, List<AppSettingsValue> values, int position)
     {
-        this.json = json;
-        this.values = values;
-        this.position = position;
+        _json = json;
+        _values = values;
+        _position = position;
     }
 
     internal static bool TryRead(string json, List<AppSettingsValue> values)
@@ -58,7 +58,7 @@ internal sealed class AppSettingsSecretReader
         }
 
         SkipTrivia();
-        return position == json.Length;
+        return _position == _json.Length;
     }
 
     private bool ReadValue(string prefix, int depth)
@@ -81,7 +81,7 @@ internal sealed class AppSettingsSecretReader
 
     private bool ReadObject(string prefix, int depth)
     {
-        position++;
+        _position++;
 
         while (true)
         {
@@ -89,7 +89,7 @@ internal sealed class AppSettingsSecretReader
 
             if (Peek() == '}')
             {
-                position++;
+                _position++;
                 return true;
             }
 
@@ -102,7 +102,7 @@ internal sealed class AppSettingsSecretReader
 
             if (Peek() == ',')
             {
-                position++;
+                _position++;
             }
             else if (Peek() != '}')
             {
@@ -125,7 +125,7 @@ internal sealed class AppSettingsSecretReader
             return false;
         }
 
-        position++;
+        _position++;
 
         var childPrefix = prefix.Length is 0 ? key : prefix + ":" + key;
         return ReadValue(childPrefix, depth + 1);
@@ -133,7 +133,7 @@ internal sealed class AppSettingsSecretReader
 
     private bool ReadArray(string prefix, int depth)
     {
-        position++;
+        _position++;
         var index = 0;
 
         while (true)
@@ -142,7 +142,7 @@ internal sealed class AppSettingsSecretReader
 
             if (Peek() == ']')
             {
-                position++;
+                _position++;
                 return true;
             }
 
@@ -156,7 +156,7 @@ internal sealed class AppSettingsSecretReader
 
             if (Peek() == ',')
             {
-                position++;
+                _position++;
             }
             else if (Peek() != ']')
             {
@@ -175,14 +175,14 @@ internal sealed class AppSettingsSecretReader
 
     private bool ReadStringValue(string prefix)
     {
-        var start = position;
+        var start = _position;
 
         if (!ReadString(out var value))
         {
             return false;
         }
 
-        values.Add(new AppSettingsValue(prefix, value, TextSpan.FromBounds(start, position)));
+        _values.Add(new AppSettingsValue(prefix, value, TextSpan.FromBounds(start, _position)));
         return true;
     }
 
@@ -196,11 +196,11 @@ internal sealed class AppSettingsSecretReader
             return false;
         }
 
-        position++;
+        _position++;
 
-        while (position < json.Length)
+        while (_position < _json.Length)
         {
-            var character = json[position++];
+            var character = _json[_position++];
 
             if (character == '"')
             {
@@ -225,12 +225,12 @@ internal sealed class AppSettingsSecretReader
 
     private bool ReadEscape(StringBuilder builder)
     {
-        if (position >= json.Length)
+        if (_position >= _json.Length)
         {
             return false;
         }
 
-        var escape = json[position++];
+        var escape = _json[_position++];
 
         if (escape == 'u')
         {
@@ -264,9 +264,9 @@ internal sealed class AppSettingsSecretReader
 
     private bool ReadUnicodeEscape(StringBuilder builder)
     {
-        if (position + HexDigitCount > json.Length
+        if (_position + HexDigitCount > _json.Length
             || !int.TryParse(
-                json.Substring(position, HexDigitCount),
+                _json.Substring(_position, HexDigitCount),
                 NumberStyles.HexNumber,
                 CultureInfo.InvariantCulture,
                 out var code))
@@ -274,31 +274,31 @@ internal sealed class AppSettingsSecretReader
             return false;
         }
 
-        position += HexDigitCount;
+        _position += HexDigitCount;
         builder.Append((char)code);
         return true;
     }
 
     private bool SkipLiteral()
     {
-        var start = position;
+        var start = _position;
 
-        while (position < json.Length
-               && json[position] is not (',' or '}' or ']' or ' ' or '\t' or '\r' or '\n'))
+        while (_position < _json.Length
+               && _json[_position] is not (',' or '}' or ']' or ' ' or '\t' or '\r' or '\n'))
         {
-            position++;
+            _position++;
         }
 
-        return position > start;
+        return _position > start;
     }
 
     private void SkipTrivia()
     {
-        while (position < json.Length)
+        while (_position < _json.Length)
         {
-            if (char.IsWhiteSpace(json[position]))
+            if (char.IsWhiteSpace(_json[_position]))
             {
-                position++;
+                _position++;
                 continue;
             }
 
@@ -311,18 +311,18 @@ internal sealed class AppSettingsSecretReader
 
     private bool SkipComment()
     {
-        if (json[position] != '/' || position + 1 >= json.Length)
+        if (_json[_position] != '/' || _position + 1 >= _json.Length)
         {
             return false;
         }
 
-        if (json[position + 1] == '/')
+        if (_json[_position + 1] == '/')
         {
             SkipLineComment();
             return true;
         }
 
-        if (json[position + 1] != '*')
+        if (_json[_position + 1] != '*')
         {
             return false;
         }
@@ -333,28 +333,28 @@ internal sealed class AppSettingsSecretReader
 
     private void SkipLineComment()
     {
-        position += CommentMarkerLength;
+        _position += CommentMarkerLength;
 
-        while (position < json.Length && json[position] is not ('\n' or '\r'))
+        while (_position < _json.Length && _json[_position] is not ('\n' or '\r'))
         {
-            position++;
+            _position++;
         }
     }
 
     private void SkipBlockComment()
     {
-        position += CommentMarkerLength;
+        _position += CommentMarkerLength;
 
-        while (position + 1 < json.Length && !(json[position] == '*' && json[position + 1] == '/'))
+        while (_position + 1 < _json.Length && !(_json[_position] == '*' && _json[_position + 1] == '/'))
         {
-            position++;
+            _position++;
         }
 
-        position = position + 1 < json.Length ? position + CommentMarkerLength : json.Length;
+        _position = _position + 1 < _json.Length ? _position + CommentMarkerLength : _json.Length;
     }
 
     private char Peek()
     {
-        return position < json.Length ? json[position] : '\0';
+        return _position < _json.Length ? _json[_position] : '\0';
     }
 }

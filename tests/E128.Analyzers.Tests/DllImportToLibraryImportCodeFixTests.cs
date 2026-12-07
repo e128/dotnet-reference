@@ -44,7 +44,7 @@ public sealed class DllImportToLibraryImportCodeFixTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheAttributeUsesAnArgumentLibraryImportLacks()
     {
-        const string Code = """
+        const string code = """
             using System.Runtime.InteropServices;
             static class Native
             {
@@ -53,14 +53,14 @@ public sealed class DllImportToLibraryImportCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheSignatureUsesChar()
     {
-        const string Code = """
+        const string code = """
             using System.Runtime.InteropServices;
             static class Native
             {
@@ -69,7 +69,7 @@ public sealed class DllImportToLibraryImportCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]

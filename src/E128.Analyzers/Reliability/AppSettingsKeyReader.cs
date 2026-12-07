@@ -17,14 +17,14 @@ internal sealed class AppSettingsKeyReader
     private const int HexDigitCount = 4;
     private const int CommentMarkerLength = 2;
 
-    private readonly string json;
-    private readonly ImmutableHashSet<string>.Builder keys;
-    private int position;
+    private readonly string _json;
+    private readonly ImmutableHashSet<string>.Builder _keys;
+    private int _position;
 
     private AppSettingsKeyReader(string json, ImmutableHashSet<string>.Builder keys)
     {
-        this.json = json;
-        this.keys = keys;
+        _json = json;
+        _keys = keys;
     }
 
     /// <summary>
@@ -36,13 +36,13 @@ internal sealed class AppSettingsKeyReader
         var parsed = ImmutableHashSet.CreateBuilder(StringComparer.OrdinalIgnoreCase);
         var reader = new AppSettingsKeyReader(json, parsed);
 
-        if (reader.json.Length > 0 && reader.json[0] == '\uFEFF')
+        if (reader._json.Length > 0 && reader._json[0] == '\uFEFF')
         {
-            reader.position = 1;
+            reader._position = 1;
         }
 
         reader.SkipTrivia();
-        if (reader.position >= reader.json.Length || reader.json[reader.position] is not ('{' or '['))
+        if (reader._position >= reader._json.Length || reader._json[reader._position] is not ('{' or '['))
         {
             return false;
         }
@@ -54,7 +54,7 @@ internal sealed class AppSettingsKeyReader
 
         reader.SkipTrivia();
 
-        if (reader.position != reader.json.Length)
+        if (reader._position != reader._json.Length)
         {
             return false;
         }
@@ -87,7 +87,7 @@ internal sealed class AppSettingsKeyReader
 
     private bool ReadObject(string prefix, int depth)
     {
-        position++;
+        _position++;
 
         while (true)
         {
@@ -95,7 +95,7 @@ internal sealed class AppSettingsKeyReader
 
             if (Peek() == '}')
             {
-                position++;
+                _position++;
                 return true;
             }
 
@@ -108,7 +108,7 @@ internal sealed class AppSettingsKeyReader
 
             if (Peek() == ',')
             {
-                position++;
+                _position++;
             }
             else if (Peek() != '}')
             {
@@ -131,17 +131,17 @@ internal sealed class AppSettingsKeyReader
             return false;
         }
 
-        position++;
+        _position++;
 
         var path = prefix.Length is 0 ? name : prefix + ":" + name;
-        _ = keys.Add(path);
+        _ = _keys.Add(path);
 
         return ReadValue(path, depth + 1);
     }
 
     private bool ReadArray(string prefix, int depth)
     {
-        position++;
+        _position++;
         var index = 0;
 
         while (true)
@@ -150,14 +150,14 @@ internal sealed class AppSettingsKeyReader
 
             if (Peek() == ']')
             {
-                position++;
+                _position++;
                 return true;
             }
 
             var path = prefix.Length is 0
                 ? index.ToString(CultureInfo.InvariantCulture)
                 : prefix + ":" + index.ToString(CultureInfo.InvariantCulture);
-            _ = keys.Add(path);
+            _ = _keys.Add(path);
             index++;
 
             if (!ReadValue(path, depth + 1))
@@ -169,7 +169,7 @@ internal sealed class AppSettingsKeyReader
 
             if (Peek() == ',')
             {
-                position++;
+                _position++;
             }
             else if (Peek() != ']')
             {
@@ -182,11 +182,11 @@ internal sealed class AppSettingsKeyReader
     {
         var builder = new StringBuilder();
         value = string.Empty;
-        position++;
+        _position++;
 
-        while (position < json.Length)
+        while (_position < _json.Length)
         {
-            var current = json[position++];
+            var current = _json[_position++];
 
             if (current == '"')
             {
@@ -214,12 +214,12 @@ internal sealed class AppSettingsKeyReader
 
     private bool TryReadEscape(StringBuilder builder)
     {
-        if (position >= json.Length)
+        if (_position >= _json.Length)
         {
             return false;
         }
 
-        var escape = json[position++];
+        var escape = _json[_position++];
 
         switch (escape)
         {
@@ -256,9 +256,9 @@ internal sealed class AppSettingsKeyReader
 
     private bool TryReadUnicodeEscape(StringBuilder builder)
     {
-        if (position + HexDigitCount > json.Length
+        if (_position + HexDigitCount > _json.Length
             || !int.TryParse(
-                json.Substring(position, HexDigitCount),
+                _json.Substring(_position, HexDigitCount),
                 NumberStyles.AllowHexSpecifier,
                 CultureInfo.InvariantCulture,
                 out var code))
@@ -266,7 +266,7 @@ internal sealed class AppSettingsKeyReader
             return false;
         }
 
-        position += HexDigitCount;
+        _position += HexDigitCount;
         builder.Append((char)code);
 
         return true;
@@ -274,19 +274,19 @@ internal sealed class AppSettingsKeyReader
 
     private bool SkipLiteral()
     {
-        var start = position;
+        var start = _position;
 
-        while (position < json.Length && !IsLiteralEnd(json[position]))
+        while (_position < _json.Length && !IsLiteralEnd(_json[_position]))
         {
-            position++;
+            _position++;
         }
 
-        if (position == start)
+        if (_position == start)
         {
             return false;
         }
 
-        var token = json.Substring(start, position - start);
+        var token = _json.Substring(start, _position - start);
 
         return string.Equals(token, "true", StringComparison.Ordinal)
                || string.Equals(token, "false", StringComparison.Ordinal)
@@ -412,11 +412,11 @@ internal sealed class AppSettingsKeyReader
 
     private void SkipTrivia()
     {
-        while (position < json.Length)
+        while (_position < _json.Length)
         {
-            if (char.IsWhiteSpace(json[position]))
+            if (char.IsWhiteSpace(_json[_position]))
             {
-                position++;
+                _position++;
             }
             else if (StartsWithAt("//"))
             {
@@ -435,25 +435,25 @@ internal sealed class AppSettingsKeyReader
 
     private void SkipLineComment()
     {
-        while (position < json.Length && json[position] != '\n')
+        while (_position < _json.Length && _json[_position] != '\n')
         {
-            position++;
+            _position++;
         }
     }
 
     private void SkipBlockComment()
     {
-        var end = json.IndexOf("*/", position + CommentMarkerLength, StringComparison.Ordinal);
-        position = end < 0 ? json.Length : end + CommentMarkerLength;
+        var end = _json.IndexOf("*/", _position + CommentMarkerLength, StringComparison.Ordinal);
+        _position = end < 0 ? _json.Length : end + CommentMarkerLength;
     }
 
     private bool StartsWithAt(string text)
     {
-        return string.CompareOrdinal(json, position, text, 0, text.Length) is 0;
+        return string.CompareOrdinal(_json, _position, text, 0, text.Length) is 0;
     }
 
     private char Peek()
     {
-        return position < json.Length ? json[position] : '\0';
+        return _position < _json.Length ? _json[_position] : '\0';
     }
 }

@@ -247,11 +247,11 @@ public sealed class ConfigurationKeyMissingAnalyzer : DiagnosticAnalyzer
 
     private sealed class ConfigurationKeys
     {
-        private readonly ImmutableHashSet<string> keys;
+        private readonly ImmutableHashSet<string> _keys;
 
         private ConfigurationKeys(ImmutableHashSet<string> keys)
         {
-            this.keys = keys;
+            _keys = keys;
         }
 
         internal static ConfigurationKeys? TryCreate(
@@ -312,7 +312,7 @@ public sealed class ConfigurationKeyMissingAnalyzer : DiagnosticAnalyzer
 
         internal bool Contains(string key)
         {
-            return keys.Contains(key);
+            return _keys.Contains(key);
         }
     }
 }

@@ -34,16 +34,19 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     private const string CryptoFileMessage =
         "System.Random is not cryptographically secure and this file uses cryptography APIs; use RandomNumberGenerator for any security-sensitive value";
 
-    private static readonly ImmutableArray<string> SensitiveSubstrings = ImmutableArray.Create(
+    private static readonly ImmutableArray<string> SensitiveSubstrings =
+    [
         "token",
         "nonce",
         "password",
         "passwd",
         "credential",
         "apikey",
-        "privatekey");
+        "privatekey"
+    ];
 
-    private static readonly ImmutableArray<string> SensitiveWords = ImmutableArray.Create(
+    private static readonly ImmutableArray<string> SensitiveWords =
+    [
         "secret",
         "salt",
         "challenge",
@@ -63,7 +66,8 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
         "sig",
         "pin",
         "pwd",
-        "otp");
+        "otp"
+    ];
 
     private static readonly ImmutableHashSet<string> StoredRandomMembers = ImmutableHashSet.Create(
         StringComparer.Ordinal,

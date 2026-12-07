@@ -13,7 +13,7 @@ namespace E128.Analyzers.Testing;
 /// </summary>
 internal sealed class TestFacts
 {
-    private ImmutableHashSet<string>? returnedProductionLiterals;
+    private ImmutableHashSet<string>? _returnedProductionLiterals;
 
     private TestFacts(
         MethodDeclarationSyntax method,
@@ -92,8 +92,8 @@ internal sealed class TestFacts
     /// </summary>
     internal bool ProductionReturnsLiteral(string text)
     {
-        returnedProductionLiterals ??= LowValueTestAnalyzer.CollectReturnedProductionLiterals(this);
-        return returnedProductionLiterals.Contains(text);
+        _returnedProductionLiterals ??= LowValueTestAnalyzer.CollectReturnedProductionLiterals(this);
+        return _returnedProductionLiterals.Contains(text);
     }
 
     internal static TestFacts Create(

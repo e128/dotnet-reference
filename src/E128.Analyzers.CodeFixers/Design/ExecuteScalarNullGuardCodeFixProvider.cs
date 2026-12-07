@@ -70,14 +70,14 @@ public sealed class ExecuteScalarNullGuardCodeFixProvider : E128CodeFixProviderB
 
     private static string GetFreeLocalName(SemanticModel semanticModel, int position)
     {
-        const string BaseName = "result";
-        const int MaxAttempts = 1000;
+        const string baseName = "result";
+        const int maxAttempts = 1000;
 
-        for (var suffix = 1; suffix <= MaxAttempts; suffix++)
+        for (var suffix = 1; suffix <= maxAttempts; suffix++)
         {
             var candidate = suffix is 1
-                ? BaseName
-                : BaseName + suffix.ToString(CultureInfo.InvariantCulture);
+                ? baseName
+                : baseName + suffix.ToString(CultureInfo.InvariantCulture);
 
             if (semanticModel.LookupSymbols(position, name: candidate).Length is 0)
             {
@@ -85,7 +85,7 @@ public sealed class ExecuteScalarNullGuardCodeFixProvider : E128CodeFixProviderB
             }
         }
 
-        return BaseName + MaxAttempts.ToString(CultureInfo.InvariantCulture);
+        return baseName + maxAttempts.ToString(CultureInfo.InvariantCulture);
     }
 
     private static bool TryExtractParts(

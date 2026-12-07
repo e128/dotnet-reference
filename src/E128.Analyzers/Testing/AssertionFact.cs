@@ -10,7 +10,7 @@ namespace E128.Analyzers.Testing;
 /// </summary>
 internal sealed class AssertionFact
 {
-    private ImmutableArray<SyntaxNode>? nodes;
+    private ImmutableArray<SyntaxNode>? _nodes;
 
     internal AssertionFact(InvocationExpressionSyntax invocation, IMethodSymbol symbol)
     {
@@ -22,5 +22,5 @@ internal sealed class AssertionFact
 
     internal IMethodSymbol Symbol { get; }
 
-    internal ImmutableArray<SyntaxNode> Nodes => nodes ??= LowValueTestAnalyzer.CollectAssertionNodes(Invocation);
+    internal ImmutableArray<SyntaxNode> Nodes => _nodes ??= LowValueTestAnalyzer.CollectAssertionNodes(Invocation);
 }

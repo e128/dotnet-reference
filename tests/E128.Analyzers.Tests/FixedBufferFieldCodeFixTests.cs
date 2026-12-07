@@ -82,7 +82,7 @@ public sealed class FixedBufferFieldCodeFixTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheFieldIsUsed()
     {
-        const string Code = """
+        const string code = """
             unsafe struct Buffer
             {
                 {|E128119:public fixed byte Data[16];|}
@@ -97,20 +97,20 @@ public sealed class FixedBufferFieldCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public Task NoFix_WhenOneDeclarationHoldsSeveralBuffers()
     {
-        const string Code = """
+        const string code = """
             unsafe struct S
             {
                 {|E128119:public fixed byte A[4], B[8];|}
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 }

@@ -56,7 +56,7 @@ public sealed class TokenValidationFlagFalseAnalyzerTests
     [Trait("Category", "CI")]
     public Task Reports_WithItsOwnMessage_WhenTheSigningKeyFlagIsSetToFalse()
     {
-        const string Code = """
+        const string code = """
                             using Microsoft.IdentityModel.Tokens;
 
                             class C
@@ -67,7 +67,7 @@ public sealed class TokenValidationFlagFalseAnalyzerTests
 
         var expected = Expected().WithMessage("ValidateIssuerSigningKey is set to false, which is the default, so the token handler does not check that the signing key belongs to the issuer");
 
-        return AnalyzerTestRunner.VerifyAsync<TokenValidationFlagFalseAnalyzer>(Code, expected, Options);
+        return AnalyzerTestRunner.VerifyAsync<TokenValidationFlagFalseAnalyzer>(code, expected, Options);
     }
 
     [Fact]

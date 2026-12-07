@@ -856,16 +856,16 @@ internal static partial class FipsSymbolHelpers
 
     private static ImmutableDictionary<string, int> CreateHashOutputBytes()
     {
-        const int Bytes256 = 32;
-        const int Bytes384 = 48;
-        const int Bytes512 = 64;
+        const int bytes256 = 32;
+        const int bytes384 = 48;
+        const int bytes512 = 64;
         var builder = ImmutableDictionary.CreateBuilder<string, int>(StringComparer.OrdinalIgnoreCase);
-        builder.Add("SHA256", Bytes256);
-        builder.Add("SHA3256", Bytes256);
-        builder.Add("SHA384", Bytes384);
-        builder.Add("SHA3384", Bytes384);
-        builder.Add("SHA512", Bytes512);
-        builder.Add("SHA3512", Bytes512);
+        builder.Add("SHA256", bytes256);
+        builder.Add("SHA3256", bytes256);
+        builder.Add("SHA384", bytes384);
+        builder.Add("SHA3384", bytes384);
+        builder.Add("SHA512", bytes512);
+        builder.Add("SHA3512", bytes512);
         return builder.ToImmutable();
     }
 

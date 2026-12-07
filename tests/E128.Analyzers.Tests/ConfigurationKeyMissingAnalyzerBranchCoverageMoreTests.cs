@@ -181,19 +181,19 @@ public sealed class ConfigurationKeyMissingAnalyzerBranchCoverageMoreTests
 
     private sealed class UnreadableAdditionalText : AdditionalText
     {
-        private readonly SourceText? text;
+        private readonly SourceText? _text;
 
         internal UnreadableAdditionalText(string path, string? content)
         {
             Path = path;
-            text = content is null ? null : SourceText.From(content);
+            _text = content is null ? null : SourceText.From(content);
         }
 
         public override string Path { get; }
 
         public override SourceText? GetText(CancellationToken cancellationToken = default)
         {
-            return text;
+            return _text;
         }
     }
 }

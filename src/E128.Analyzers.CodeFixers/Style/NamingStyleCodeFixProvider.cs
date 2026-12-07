@@ -29,16 +29,16 @@ public sealed class NamingStyleCodeFixProvider : E128CodeFixProviderBase
 
     private const int AcronymLookback = 2;
 
-    private static readonly ImmutableArray<string> s_knownPrefixes = ["s_", "m_", "_", "I", "T"];
+    private static readonly ImmutableArray<string> KnownPrefixes = ["s_", "m_", "_", "I", "T"];
 
-    private static readonly SequentialRenameFixAllProvider s_fixAllProvider =
+    private static readonly SequentialRenameFixAllProvider FixAllProvider =
         new(ComputeCompliantName, nameof(NamingStyleCodeFixProvider));
 
     public override ImmutableArray<string> FixableDiagnosticIds => ["IDE1006"];
 
     public override FixAllProvider? GetFixAllProvider()
     {
-        return s_fixAllProvider;
+        return FixAllProvider;
     }
 
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
@@ -189,7 +189,7 @@ public sealed class NamingStyleCodeFixProvider : E128CodeFixProviderBase
 
     private static string StripKnownWrongPrefix(string name, string requiredPrefix)
     {
-        foreach (var known in s_knownPrefixes)
+        foreach (var known in KnownPrefixes)
         {
             if (string.Equals(known, requiredPrefix, StringComparison.Ordinal)
                 || !name.StartsWith(known, StringComparison.Ordinal))

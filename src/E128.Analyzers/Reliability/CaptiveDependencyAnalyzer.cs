@@ -565,11 +565,11 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
             "Microsoft.Extensions.DependencyInjection.IServiceScope"
         ];
 
-        private readonly ImmutableArray<INamedTypeSymbol> types;
+        private readonly ImmutableArray<INamedTypeSymbol> _types;
 
         private ScopeAccessorTypes(ImmutableArray<INamedTypeSymbol> types)
         {
-            this.types = types;
+            _types = types;
         }
 
         internal static ScopeAccessorTypes Resolve(Compilation compilation)
@@ -589,7 +589,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
         internal bool Contains(ITypeSymbol type)
         {
-            foreach (var accessorType in types)
+            foreach (var accessorType in _types)
             {
                 if (SymbolEqualityComparer.Default.Equals(accessorType, type))
                 {
@@ -629,9 +629,9 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
     private sealed class EfCoreTypes
     {
-        private readonly INamedTypeSymbol? dbContext;
-        private readonly INamedTypeSymbol? serviceCollection;
-        private readonly INamedTypeSymbol? entityFrameworkExtensions;
+        private readonly INamedTypeSymbol? _dbContext;
+        private readonly INamedTypeSymbol? _serviceCollection;
+        private readonly INamedTypeSymbol? _entityFrameworkExtensions;
 
         private EfCoreTypes(
             INamedTypeSymbol? dbContext,
@@ -640,9 +640,9 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
             INamedTypeSymbol? serviceCollection,
             INamedTypeSymbol? entityFrameworkExtensions)
         {
-            this.dbContext = dbContext;
-            this.serviceCollection = serviceCollection;
-            this.entityFrameworkExtensions = entityFrameworkExtensions;
+            _dbContext = dbContext;
+            _serviceCollection = serviceCollection;
+            _entityFrameworkExtensions = entityFrameworkExtensions;
             ServiceLifetime = serviceLifetime;
             SingletonValue = singletonValue;
         }
@@ -651,7 +651,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
         internal object? SingletonValue { get; }
 
-        internal bool IsAvailable => dbContext is not null && ServiceLifetime is not null && SingletonValue is not null;
+        internal bool IsAvailable => _dbContext is not null && ServiceLifetime is not null && SingletonValue is not null;
 
         internal static EfCoreTypes Resolve(Compilation compilation)
         {
@@ -683,22 +683,22 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
             SemanticModel model,
             CancellationToken cancellationToken)
         {
-            return (entityFrameworkExtensions is not null
+            return (_entityFrameworkExtensions is not null
                     && SymbolEqualityComparer.Default.Equals(
                         operation.TargetMethod.ContainingType,
-                        entityFrameworkExtensions))
-                   || (serviceCollection is not null
+                        _entityFrameworkExtensions))
+                   || (_serviceCollection is not null
                        && invocation.Expression is MemberAccessExpressionSyntax access
                        && SymbolEqualityComparer.Default.Equals(
                            model.GetTypeInfo(access.Expression, cancellationToken).Type,
-                           serviceCollection));
+                           _serviceCollection));
         }
 
         internal bool DerivesFromDbContext(INamedTypeSymbol type)
         {
             return TypeSymbols.WalkBaseTypes(
                 type,
-                current => SymbolEqualityComparer.Default.Equals(current, dbContext));
+                current => SymbolEqualityComparer.Default.Equals(current, _dbContext));
         }
 
         private static object? ReadSingletonValue(INamedTypeSymbol? serviceLifetime)
