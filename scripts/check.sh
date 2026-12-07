@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Composed verify: shell lint → shipping tests → analyzer release → format → build → rule count → test.
+# Verify format, build, tests, and repository gates.
 # Usage: check.sh [--all] [--no-format] [--json]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -86,6 +86,17 @@ if "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base" > /dev/null 2>&1
 else
     RESULTS+=("fail")
     EXIT=1
+fi
+
+# Step 1d: Package compatibility and guidance before shipping.
+if [[ "$ALL" == true ]]; then
+    STEPS+=("package-tests")
+    if "$SCRIPTS/analyzer-package-test.sh" > /dev/null 2>&1; then
+        RESULTS+=("ok")
+    else
+        RESULTS+=("fail")
+        EXIT=1
+    fi
 fi
 
 # Step 2: Format check
