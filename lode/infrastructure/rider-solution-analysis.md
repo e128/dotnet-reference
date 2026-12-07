@@ -1,5 +1,5 @@
 # Rider Solution Analysis
-*Updated: 2026-12-07T14:50:12Z*
+*Updated: 2026-12-07T18:02:01Z*
 
 The Claude IDE channel returns the diagnostics of the open file only. A
 solution-wide check needs the Rider engine on the command line. The `jb` tool
@@ -38,6 +38,25 @@ the build, because Rider applies its own naming rules and normalizes acronyms.
 
 `UseCollectionExpression` is one Rider inspection with no build equivalent.
 Run this pass after a style change, before you report the IDE clean.
+
+## Known False Errors
+
+`jb inspectcode` reads its own C# parser, and that parser can lag the SDK
+compiler. Two error families appear on a clean build, and neither is a defect.
+
+- **Union syntax.** Rider reports `Unexpected token` on the `union`
+  declaration in `GreetingResult.cs`. It reports `Cannot resolve symbol` at
+  every use, and `CS8509` and `IDE0072` on every union switch. The Rider parser
+  predates the union syntax, so no case arm resolves.
+- **A `params` array argument to a generic method.** Rider reports that
+  `Microsoft.CodeAnalysis.CSharp.SyntaxKind[]` "must be a non-nullable value
+  type" at each `RegisterSyntaxNodeAction(..., syntaxKinds)` call in
+  `MetadataTypes.cs`. The compiler infers `TLanguageKindEnum` as `SyntaxKind`
+  and accepts the call. The analyzer project builds with zero errors at the
+  5.9 base pin and at a 5.12 pin.
+
+`dotnet build` is the authority for both families. Do not change the source,
+add a suppression, or lower a gate to clear one. Recheck after a Rider update.
 
 ## Related
 
