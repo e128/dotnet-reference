@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -12,7 +11,9 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class AwaitExpressionConstructionTests
 {
-    private static readonly string RepositoryRoot = FindRepositoryRoot(CurrentFile());
+    private const string SolutionFileName = "E128.Reference.slnx";
+
+    private static readonly string RepositoryRoot = FindRepositoryRoot();
 
     [Fact]
     [Trait("Category", "CI")]
@@ -43,17 +44,12 @@ public sealed class AwaitExpressionConstructionTests
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories);
     }
 
-    private static string CurrentFile([CallerFilePath] string path = "")
+    private static string FindRepositoryRoot()
     {
-        return path;
-    }
-
-    private static string FindRepositoryRoot(string testFilePath)
-    {
-        var directory = new DirectoryInfo(Path.GetDirectoryName(testFilePath)!);
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
         while (directory is not null
-               && !File.Exists(Path.Combine(directory.FullName, "Directory.Build.props")))
+               && !File.Exists(Path.Combine(directory.FullName, SolutionFileName)))
         {
             directory = directory.Parent;
         }
