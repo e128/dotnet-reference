@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -15,14 +14,14 @@ public sealed class QuerySelectorAllMaterializationAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
-        "Materialize QuerySelectorAll result before iterating",
-        "QuerySelectorAll returns a live DOM collection — add .ToList() before iterating to prevent mutation errors",
+        "Materialize a live DOM collection before iterating",
+        "This DOM collection is live — add .ToList() before iterating to prevent mutation errors",
         "E128-Reliability",
         DiagnosticSeverity.Warning,
         true,
-        "AngleSharp's QuerySelectorAll returns a live HTMLCollection that reflects DOM mutations. " +
-        "Iterating it directly inside a loop that modifies the DOM causes skipped or duplicate elements. " +
-        "Call .ToList() to snapshot the collection before iterating.");
+        "AngleSharp's document.All and GetElementsByTagName collections reflect DOM mutations. " +
+        "Iterating a live collection inside a loop that modifies the DOM causes skipped or duplicate elements. " +
+        "QuerySelectorAll returns a static snapshot, so it stays silent.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
@@ -43,12 +42,9 @@ public sealed class QuerySelectorAllMaterializationAnalyzer : DiagnosticAnalyzer
         var forEach = (ForEachStatementSyntax)context.Node;
         var expression = forEach.Expression;
 
-        foreach (var invocation in expression.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
+        if (TryReportLiveCollection(context, expression, expression))
         {
-            if (TryReportUnmaterializedQsa(context, invocation, expression))
-            {
-                return;
-            }
+            return;
         }
 
         if (expression is not IdentifierNameSyntax identifier)
@@ -59,28 +55,42 @@ public sealed class QuerySelectorAllMaterializationAnalyzer : DiagnosticAnalyzer
         AnalyzeVariableAssignment(context, identifier);
     }
 
-    private static bool TryReportUnmaterializedQsa(
+    private static bool TryReportLiveCollection(
         SyntaxNodeAnalysisContext context,
-        InvocationExpressionSyntax invocation,
-        ExpressionSyntax root)
+        SyntaxNode node,
+        SyntaxNode root)
     {
-        if (!IsQuerySelectorAllInvocation(invocation))
+        foreach (var candidate in node.DescendantNodesAndSelf())
         {
-            return false;
+            if (!IsLiveCollection(context, candidate) || HasMaterializingParent(candidate, root))
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(Rule, candidate.GetLocation()));
+            return true;
         }
 
-        if (HasMaterializingParent(invocation, root))
-        {
-            return false;
-        }
+        return false;
+    }
 
-        if (!IsAngleSharpMethod(context, invocation))
+    private static bool IsLiveCollection(SyntaxNodeAnalysisContext context, SyntaxNode node)
+    {
+        switch (node)
         {
-            return false;
-        }
+            case InvocationExpressionSyntax invocation:
+                return context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
+                           is IMethodSymbol method
+                       && AngleSharpCollections.Classify(method) is AngleSharpCollectionKind.Live;
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
-        return true;
+            case MemberAccessExpressionSyntax memberAccess:
+                return context.SemanticModel.GetSymbolInfo(memberAccess, context.CancellationToken).Symbol
+                           is IPropertySymbol property
+                       && AngleSharpCollections.IsLiveAllProperty(property);
+
+            default:
+                return false;
+        }
     }
 
     private static void AnalyzeVariableAssignment(
@@ -110,17 +120,16 @@ public sealed class QuerySelectorAllMaterializationAnalyzer : DiagnosticAnalyzer
 
     private static bool TryReportInitializer(SyntaxNodeAnalysisContext context, ExpressionSyntax initExpression)
     {
-        foreach (var invocation in initExpression.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
+        foreach (var node in initExpression.DescendantNodesAndSelf())
         {
-            if (!IsQuerySelectorAllInvocation(invocation)
-                || IsInsideLambda(invocation, initExpression)
-                || HasMaterializingParent(invocation, initExpression)
-                || !IsAngleSharpMethod(context, invocation))
+            if (!IsLiveCollection(context, node)
+                || IsInsideLambda(node, initExpression)
+                || HasMaterializingParent(node, initExpression))
             {
                 continue;
             }
 
-            context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
+            context.ReportDiagnostic(Diagnostic.Create(Rule, node.GetLocation()));
             return true;
         }
 
@@ -143,29 +152,9 @@ public sealed class QuerySelectorAllMaterializationAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool IsAngleSharpMethod(SyntaxNodeAnalysisContext context, InvocationExpressionSyntax invocation)
+    private static bool HasMaterializingParent(SyntaxNode collectionNode, SyntaxNode root)
     {
-        var symbolInfo = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
-        if (symbolInfo.Symbol is not IMethodSymbol method)
-        {
-            return false;
-        }
-
-        var ns = method.ContainingType?.ContainingNamespace?.ToDisplayString();
-        return ns is not null && ns.StartsWith("AngleSharp", StringComparison.Ordinal);
-    }
-
-    private static bool IsQuerySelectorAllInvocation(InvocationExpressionSyntax invocation)
-    {
-        return invocation.Expression is MemberAccessExpressionSyntax memberAccess
-            ? string.Equals(memberAccess.Name.Identifier.ValueText, "QuerySelectorAll", StringComparison.Ordinal)
-            : invocation.Expression is IdentifierNameSyntax id
-              && string.Equals(id.Identifier.ValueText, "QuerySelectorAll", StringComparison.Ordinal);
-    }
-
-    private static bool HasMaterializingParent(InvocationExpressionSyntax qsaNode, ExpressionSyntax root)
-    {
-        SyntaxNode current = qsaNode;
+        var current = collectionNode;
 
         while (current != root)
         {

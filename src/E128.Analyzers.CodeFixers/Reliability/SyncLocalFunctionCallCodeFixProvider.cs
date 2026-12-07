@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace E128.Analyzers.Reliability;
@@ -48,13 +47,13 @@ public sealed class SyncLocalFunctionCallCodeFixProvider : E128CodeFixProviderBa
             : memberAccess;
 
         var annotation = new SyntaxAnnotation("AwaitInserted");
-        var awaitExpression = SyntaxFactory.AwaitExpression(invocation)
+        var awaitExpression = FixSyntax.Await(invocation)
             .WithTriviaFrom(nodeToReplace)
             .WithAdditionalAnnotations(annotation);
 
         var newRoot = root.ReplaceNode(
             nodeToReplace,
-            AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver(awaitExpression, nodeToReplace));
+            FixSyntax.WrapAwaitReceiver(awaitExpression, nodeToReplace));
 
         if (newRoot.GetAnnotatedNodes(annotation).FirstOrDefault() is not AwaitExpressionSyntax insertedAwait)
         {

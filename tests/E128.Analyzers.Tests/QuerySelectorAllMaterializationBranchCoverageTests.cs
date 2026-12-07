@@ -13,9 +13,11 @@ public sealed class QuerySelectorAllMaterializationBranchCoverageTests
                                 namespace AngleSharp.Dom
                                 {
                                     public interface IElement { }
+                                    public interface IHtmlCollection : IEnumerable<IElement> { }
                                     public interface IDocument
                                     {
                                         IEnumerable<IElement> QuerySelectorAll(string selector);
+                                        IHtmlCollection GetElementsByTagName(string tagName);
                                     }
                                     public abstract class Page
                                     {
@@ -100,7 +102,7 @@ public sealed class QuerySelectorAllMaterializationBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_ForAnUnqualifiedQueryOnAnAngleSharpType()
+    public Task Silent_ForAnUnqualifiedQueryOnAnAngleSharpType()
     {
         return AnalyzerTestRunner.VerifyAsync<QuerySelectorAllMaterializationAnalyzer>(
             Stub + """
@@ -109,7 +111,7 @@ public sealed class QuerySelectorAllMaterializationBranchCoverageTests
             {
                 void M()
                 {
-                    foreach (var element in {|E128076:QuerySelectorAll("p")|})
+                    foreach (var element in QuerySelectorAll("p"))
                     {
                     }
                 }
@@ -119,12 +121,28 @@ public sealed class QuerySelectorAllMaterializationBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_ForAnInitializerThatQueriesBeforeAnotherCall()
+    public Task Silent_ForAnInitializerThatQueriesBeforeAnotherCall()
     {
         return VerifyAsync("""
                 void M(IDocument doc)
                 {
-                    var items = {|E128076:doc.QuerySelectorAll("p")|}.Where(e => e != null);
+                    var items = doc.QuerySelectorAll("p").Where(e => e != null);
+                    foreach (var element in items)
+                    {
+                    }
+                }
+
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_ForALiveCollectionInAnInitializer()
+    {
+        return VerifyAsync("""
+                void M(IDocument doc)
+                {
+                    var items = {|E128076:doc.GetElementsByTagName("p")|};
                     foreach (var element in items)
                     {
                     }

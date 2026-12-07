@@ -173,10 +173,10 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
 
             var newInvocation = rewritten.WithExpression(newMemberAccess);
 
-            var awaitExpression = SyntaxFactory.AwaitExpression(newInvocation)
+            var awaitExpression = FixSyntax.Await(newInvocation)
                 .WithLeadingTrivia(rewritten.GetLeadingTrivia());
 
-            return AsyncSiblingCodeFixHelper.ParenthesizeAwaitIfReceiver(awaitExpression, original);
+            return FixSyntax.WrapAwaitReceiver(awaitExpression, original);
         });
     }
 

@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-04T19:27:28Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -186,3 +186,32 @@ The rule carries no code fix. ML-KEM is a key encapsulation mechanism, not a
 replacement for RSA data encryption. Platform support also varies by provider.
 See the
 [Microsoft platform matrix](https://learn.microsoft.com/dotnet/standard/security/cross-platform-cryptography#post-quantum-cryptography).
+
+### E128293: Run-time Type Activation
+
+Reports `Activator.CreateInstance` over `Type.GetType` or `Assembly.GetType`
+with a name that is not written in source. It also reports
+`Assembly.Load(byte[])`, `Assembly.Load(Stream)`, and
+`AssemblyLoadContext.LoadFromStream`. A literal type name, `typeof(T)`, and a
+literal byte array stay silent. The rule follows a local initialized from a type
+lookup in the same method. A cross-method flow is out of scope. No code fix.
+
+### E128294: gRPC Detailed Errors
+
+Reports `GrpcServiceOptions.EnableDetailedErrors = true` in an object
+initializer or an assignment. A constant `false` and a non-constant value stay
+silent. No code fix applies, because development needs the option.
+
+### E128295: gRPC Credentials Over Plaintext
+
+Reports `GrpcChannel.ForAddress` with a constant `http://` address and a
+`GrpcChannelOptions` that sets `Credentials`. A loopback address, `https://`,
+and a channel without credentials stay silent. An `Intercept` chain is out of
+scope. No code fix applies.
+
+### E128296: Literal or Reused IV or Nonce
+
+Reports a literal, zero-initialized, or `static readonly` value assigned to
+`SymmetricAlgorithm.IV`, and a literal or static nonce passed to `AesGcm` or
+`AesCcm` `Encrypt` or `Decrypt`. A random source, a parameter, and an instance
+field stay silent. Cross-call reuse is out of scope. No code fix applies.

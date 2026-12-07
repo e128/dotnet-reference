@@ -98,7 +98,47 @@ public sealed class HardcodedSecretAnalyzer : DiagnosticAnalyzer
                 AnalyzeLiteral,
                 SyntaxKind.StringLiteralExpression,
                 SyntaxKind.Utf8StringLiteralExpression);
+
+            var postQuantumTypes = PostQuantumImportSinks.Resolve(start.Compilation);
+            if (postQuantumTypes.IsEmpty)
+            {
+                return;
+            }
+
+            start.RegisterSyntaxNodeAction(
+                nodeContext => AnalyzePostQuantumImport(nodeContext, postQuantumTypes),
+                SyntaxKind.InvocationExpression);
         });
+    }
+
+    private static void AnalyzePostQuantumImport(
+        SyntaxNodeAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol> postQuantumTypes)
+    {
+        var invocation = (InvocationExpressionSyntax)context.Node;
+        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
+                is not IMethodSymbol method
+            || !PostQuantumImportSinks.IsImportSink(method, postQuantumTypes))
+        {
+            return;
+        }
+
+        foreach (var argument in invocation.ArgumentList.Arguments)
+        {
+            if (argument.NameColon is not null
+                || ConstantSources.Classify(
+                    argument.Expression,
+                    context.SemanticModel,
+                    context.CancellationToken) is ConstantSourceKind.None)
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                Rule,
+                argument.GetLocation(),
+                "post-quantum private key"));
+        }
     }
 
     private static void AnalyzeLiteral(SyntaxNodeAnalysisContext context)

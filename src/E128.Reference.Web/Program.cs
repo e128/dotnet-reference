@@ -11,8 +11,6 @@ using E128.Reference.Web;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -20,19 +18,7 @@ var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
-builder.Services.AddGreetingOptions();
-builder.Services.AddOptions<KestrelServerOptions>()
-    .Configure<IOptions<GreetingOptions>>(static (server, limits) => server.Limits.MaxRequestBodySize = limits.Value.MaxRequestBodyLength);
-builder.Services.AddSingleton<Greeter>();
-builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IGreetingRepository>(static services =>
-    new InMemoryGreetingRepository(services.GetRequiredService<IOptions<GreetingOptions>>().Value));
-builder.Services.AddSingleton<IGreetingService>(static services =>
-    new GreetingService(services.GetRequiredService<Greeter>(), services.GetRequiredService<IGreetingRepository>(),
-        services.GetRequiredService<TimeProvider>(), services.GetRequiredService<IOptions<GreetingOptions>>().Value));
-builder.Services.AddHealthChecks();
-builder.Services.ConfigureHttpJsonOptions(static options =>
-    options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default));
+builder.Services.AddReferenceWebServices();
 
 var app = builder.Build();
 

@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-04T19:03:15Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -244,7 +244,7 @@ The struct-key equality rule E128253 lives in
 [rule-details-performance-equality.md](rule-details-performance-equality.md).
 
 ## Related
-
+- [rule-details-batch-2.md](rule-details-batch-2.md): the 2026-12-06 batch rules
 - [rule-details.md](rule-details.md): the remaining rule details
 - [performance.md](performance.md): analyzer hot-path rules
 - [redundant-rules.md](redundant-rules.md): rules that another analyzer also covers

@@ -11,6 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\E128.Analyzers\E128.Analyzers.csproj" TreatAsUsed="true" />
     <ProjectReference Include="..\..\src\E128.Analyzers.CodeFixers\E128.Analyzers.CodeFixers.csproj" TreatAsUsed="true" />
     <ProjectReference Include="..\..\src\E128.Analyzers.Union\E128.Analyzers.Union.csproj" TreatAsUsed="true" />

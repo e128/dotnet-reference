@@ -1,5 +1,5 @@
 # Analyzer Decisions: Reliability
-*Updated: 2026-12-01T02:28:04Z*
+*Updated: 2026-12-07T00:27:48Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -79,7 +79,7 @@ Read this page before you change or delete the matching check.
 - A foreach loop reports once, at the first call on the loop variable. Fix All would otherwise insert one guard per call into the same block.
 - A lambda parameter that receives the reference, as in a Select over the declaring references, is not read. A later pass can add that shape.
 - The rule needs ISymbol, SyntaxReference, and SemanticModel in the compilation. A consumer without Microsoft.CodeAnalysis never reports.
-- The 2026-12-01 probe ran the rule over the three analyzer source trees. It reported six sites, and five were true defects that the guard now covers. The sixth was OptionsBindInitAnalyzer, which led to the model-use requirement above. A rerun after the narrowing reported nothing.
+- The 2026-12-01 probe ran the rule over the three analyzer source trees. It reported six sites, and five were true defects that the guard covers. The sixth was OptionsBindInitAnalyzer, which led to the model-use requirement above. A rerun after the narrowing reported nothing.
 
 ## DiskIoCatalog
 - FileMethodKinds is the single source for File method membership, and every predicate in DiskIoCatalog derives from that map. A change to the map therefore updates every rule that reads it.

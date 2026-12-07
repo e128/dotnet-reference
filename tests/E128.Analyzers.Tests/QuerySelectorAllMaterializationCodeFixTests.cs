@@ -6,59 +6,88 @@ namespace E128.Analyzers.Tests;
 
 public sealed class QuerySelectorAllMaterializationCodeFixTests
 {
-    private static Task VerifyFixAsync(string source, string fixedCode)
+    private const string Stub = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+                                using AngleSharp.Dom;
+
+                                namespace AngleSharp.Dom
+                                {
+                                    public interface IElement { }
+                                    public interface INodeList : IEnumerable<IElement> { }
+                                    public interface IHtmlCollection : INodeList { }
+                                    public interface IHtmlAllCollection : IHtmlCollection { }
+                                    public interface IDocument
+                                    {
+                                        INodeList QuerySelectorAll(string selector);
+                                        IHtmlCollection GetElementsByTagName(string tagName);
+                                        IHtmlAllCollection All { get; }
+                                    }
+                                }
+                                """;
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task GetElementsByTagName_DirectForeach_FixAddsToList()
     {
-        return CodeFixTestRunner.RunAsync<QuerySelectorAllMaterializationAnalyzer, QuerySelectorAllMaterializationCodeFixProvider>(source, fixedCode);
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                void M(IDocument doc)
+                {
+                    foreach (var el in {|E128076:doc.GetElementsByTagName("p")|})
+                    {
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(IDocument doc)
+                {
+                    foreach (var el in doc.GetElementsByTagName("p").ToList())
+                    {
+                    }
+                }
+            }
+            """);
     }
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task QuerySelectorAll_DirectForeach_FixAddsToList()
+    public Task DocumentAll_DirectForeach_FixAddsToList()
     {
-        const string source = """
-                              using AngleSharp.Dom;
-                              using System.Linq;
-                              namespace AngleSharp.Dom
-                              {
-                                  public interface IElement { }
-                                  public interface IDocument
-                                  {
-                                      System.Collections.Generic.IEnumerable<IElement> QuerySelectorAll(string selector);
-                                  }
-                              }
-                              class C
-                              {
-                                  void M(IDocument doc)
-                                  {
-                                      foreach (var el in {|E128076:doc.QuerySelectorAll("p")|})
-                                      {
-                                      }
-                                  }
-                              }
-                              """;
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                void M(IDocument doc)
+                {
+                    foreach (var el in {|E128076:doc.All|})
+                    {
+                    }
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void M(IDocument doc)
+                {
+                    foreach (var el in doc.All.ToList())
+                    {
+                    }
+                }
+            }
+            """);
+    }
 
-        const string fixedCode = """
-                                 using AngleSharp.Dom;
-                                 using System.Linq;
-                                 namespace AngleSharp.Dom
-                                 {
-                                     public interface IElement { }
-                                     public interface IDocument
-                                     {
-                                         System.Collections.Generic.IEnumerable<IElement> QuerySelectorAll(string selector);
-                                     }
-                                 }
-                                 class C
-                                 {
-                                     void M(IDocument doc)
-                                     {
-                                         foreach (var el in doc.QuerySelectorAll("p").ToList())
-                                         {
-                                         }
-                                     }
-                                 }
-                                 """;
-
-        return VerifyFixAsync(source, fixedCode);
+    private static Task VerifyFixAsync(string source, string fixedCode)
+    {
+        return CodeFixTestRunner.RunAsync<QuerySelectorAllMaterializationAnalyzer, QuerySelectorAllMaterializationCodeFixProvider>(
+            Stub + "\n" + source,
+            Stub + "\n" + fixedCode);
     }
 }

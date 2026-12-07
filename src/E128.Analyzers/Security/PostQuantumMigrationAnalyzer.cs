@@ -55,8 +55,8 @@ public sealed class PostQuantumMigrationAnalyzer : DiagnosticAnalyzer
             var rsa = start.Compilation.GetTypeByMetadataName("System.Security.Cryptography.RSA");
             var ecdsa = start.Compilation.GetTypeByMetadataName("System.Security.Cryptography.ECDsa");
             var ecdh = start.Compilation.GetTypeByMetadataName("System.Security.Cryptography.ECDiffieHellman");
-            var hasKem = HasPublicFactory(start.Compilation, "System.Security.Cryptography.MLKem");
-            var hasDsa = HasPublicFactory(start.Compilation, "System.Security.Cryptography.MLDsa");
+            var hasKem = HasPublicFactory(start.Compilation, PostQuantumImportSinks.MLKem);
+            var hasDsa = HasPublicFactory(start.Compilation, PostQuantumImportSinks.MLDsa);
 
             if (!hasKem && !hasDsa)
             {
