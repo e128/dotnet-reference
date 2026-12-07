@@ -11,17 +11,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task MemberCallAfterDispose_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   {|E128162:stream|}.WriteByte(1);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               {|E128162:stream|}.WriteByte(1);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -29,17 +29,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task SecondDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   stream.Dispose();
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               stream.Dispose();
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -47,18 +47,18 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task ReassignmentAfterDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   stream = new MemoryStream();
-                                   stream.WriteByte(1);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               stream = new MemoryStream();
+                                                                               stream.WriteByte(1);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -66,16 +66,16 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task UsingStatement_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   using var stream = new MemoryStream();
-                                   stream.WriteByte(1);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               using var stream = new MemoryStream();
+                                                                               stream.WriteByte(1);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -83,19 +83,19 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task LocalFunctionCalledBeforeDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   Use();
-                                   stream.Dispose();
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               Use();
+                                                                               stream.Dispose();
 
-                                   void Use() => stream.WriteByte(1);
-                               }
-                           }
-                           """);
+                                                                               void Use() => stream.WriteByte(1);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -103,19 +103,19 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task LambdaBody_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System;
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   Action act = () => stream.WriteByte(1);
-                                   stream.Dispose();
-                                   act();
-                               }
-                           }
-                           """);
+                                                                       using System;
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               Action act = () => stream.WriteByte(1);
+                                                                               stream.Dispose();
+                                                                               act();
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -123,17 +123,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task UseBeforeDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.WriteByte(1);
-                                   stream.Dispose();
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.WriteByte(1);
+                                                                               stream.Dispose();
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -141,17 +141,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task BracelessIfDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M(bool c)
-                               {
-                                   var stream = new MemoryStream();
-                                   if (c) stream.Dispose();
-                                   stream.WriteByte(1);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M(bool c)
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               if (c) stream.Dispose();
+                                                                               stream.WriteByte(1);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -159,17 +159,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task NameofAfterDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               string M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   return nameof(stream);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           string M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               return nameof(stream);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -177,17 +177,17 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task NullPatternAfterDispose_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               bool M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   return stream is null;
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           bool M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               return stream is null;
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -195,23 +195,23 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task DisposeInIfReadInElse_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M(bool c)
-                               {
-                                   var stream = new MemoryStream();
-                                   if (c)
-                                   {
-                                       stream.Dispose();
-                                   }
-                                   else
-                                   {
-                                       stream.WriteByte(1);
-                                   }
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M(bool c)
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               if (c)
+                                                                               {
+                                                                                   stream.Dispose();
+                                                                               }
+                                                                               else
+                                                                               {
+                                                                                   stream.WriteByte(1);
+                                                                               }
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -219,24 +219,24 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task DisposeInSwitchSectionReadInOtherSection_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M(int n)
-                               {
-                                   var stream = new MemoryStream();
-                                   switch (n)
-                                   {
-                                       case 0:
-                                           stream.Dispose();
-                                           break;
-                                       default:
-                                           stream.WriteByte(1);
-                                           break;
-                                   }
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M(int n)
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               switch (n)
+                                                                               {
+                                                                                   case 0:
+                                                                                       stream.Dispose();
+                                                                                       break;
+                                                                                   default:
+                                                                                       stream.WriteByte(1);
+                                                                                       break;
+                                                                               }
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -244,22 +244,22 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task MethodGroupArgument_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System;
-                           using System.IO;
-                           static class Assertions
-                           {
-                               public static void Throws(Action action) { }
-                           }
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   Assertions.Throws(stream.Flush);
-                               }
-                           }
-                           """);
+                                                                       using System;
+                                                                       using System.IO;
+                                                                       static class Assertions
+                                                                       {
+                                                                           public static void Throws(Action action) { }
+                                                                       }
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               Assertions.Throws(stream.Flush);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -267,22 +267,42 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task DisposeMethodGroupArgument_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System;
-                           using System.IO;
-                           static class Recorder
-                           {
-                               public static void Exception(Action action) { }
-                           }
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   Recorder.Exception(stream.Dispose);
-                               }
-                           }
-                           """);
+                                                                       using System;
+                                                                       using System.IO;
+                                                                       static class Recorder
+                                                                       {
+                                                                           public static void Exception(Action action) { }
+                                                                       }
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               Recorder.Exception(stream.Dispose);
+                                                                           }
+                                                                       }
+                                                                       """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MethodGroupAssignedToLocal_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                                                                       using System;
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               Action flush = {|E128162:stream|}.Flush;
+                                                                               flush();
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -290,21 +310,21 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task PropertyArgumentAfterDispose_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           static class Checks
-                           {
-                               public static void Value(long value) { }
-                           }
-                           class C
-                           {
-                               void M()
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   Checks.Value({|E128162:stream|}.Length);
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       static class Checks
+                                                                       {
+                                                                           public static void Value(long value) { }
+                                                                       }
+                                                                       class C
+                                                                       {
+                                                                           void M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               Checks.Value({|E128162:stream|}.Length);
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 
     [Fact]
@@ -312,19 +332,19 @@ public sealed class UseAfterDisposeAnalyzerTests
     public Task ReadInLaterNestedStatement_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
-                           using System.IO;
-                           class C
-                           {
-                               void M(bool c)
-                               {
-                                   var stream = new MemoryStream();
-                                   stream.Dispose();
-                                   if (c)
-                                   {
-                                       {|E128162:stream|}.WriteByte(1);
-                                   }
-                               }
-                           }
-                           """);
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           void M(bool c)
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               if (c)
+                                                                               {
+                                                                                   {|E128162:stream|}.WriteByte(1);
+                                                                               }
+                                                                           }
+                                                                       }
+                                                                       """);
     }
 }

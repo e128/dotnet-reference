@@ -1424,7 +1424,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/UnionSwitchDiscardArmCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2774,7 +2774,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LargeStructByValueAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2948,7 +2948,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LowValueTestAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4632,6 +4632,24 @@
       "verified_baseline": false,
       "registered_at": "2026-12-07T16:11:52Z",
       "registered_commit": "b6e3277d6a8ea0cc6fd3a20621ea7d3a766860d2"
+    },
+    "tests/E128.Analyzers.Tests/E128.Analyzers.Tests.csproj": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-07T19:56:30Z",
+      "registered_commit": "565dafcd52ba7f33b9ba78ab6c62d9397d11891f"
+    },
+    "tests/E128.Analyzers.Tests/FunctionPointerTypeCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-07T19:56:30Z",
+      "registered_commit": "565dafcd52ba7f33b9ba78ab6c62d9397d11891f"
+    },
+    "tests/E128.Reference.Tests/PodmanSmokeTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-07T19:56:30Z",
+      "registered_commit": "565dafcd52ba7f33b9ba78ab6c62d9397d11891f"
     }
   },
   "tests": {

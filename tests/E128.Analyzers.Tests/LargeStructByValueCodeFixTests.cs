@@ -17,6 +17,37 @@ public sealed class LargeStructByValueCodeFixTests
                                   }
                                   """;
 
+    private const string PublicStruct = """
+
+                                        public readonly struct Big
+                                        {
+                                            public readonly long A;
+                                            public readonly long B;
+                                            public readonly long C;
+                                            public readonly long D;
+                                        }
+                                        """;
+
+    private const string FriendAssembly = """
+                                          [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Friend")]
+
+                                          """;
+
+    private const string IncrementableStruct = """
+
+                                               readonly struct Big
+                                               {
+                                                   public readonly long A;
+                                                   public readonly long B;
+                                                   public readonly long C;
+                                                   public readonly long D;
+
+                                                   public static Big operator ++({|E128217:Big value|}) => value;
+
+                                                   public static Big operator --({|E128217:Big value|}) => value;
+                                               }
+                                               """;
+
     private static Task VerifyFixAsync(string source, string fixedCode, CodeFixTestOptions? options = null)
     {
         return CodeFixTestRunner.RunAsync<LargeStructByValueAnalyzer, LargeStructByValueCodeFixProvider>(
@@ -378,6 +409,569 @@ public sealed class LargeStructByValueCodeFixTests
             static partial class C
             {
                 static partial void Use({|E128217:Big value|});
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_PassesALocalByIn()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|}) { }
+
+                static void M()
+                {
+                    Big local = default;
+                    Use(local);
+                }
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                static void Use(in Big value) { }
+
+                static void M()
+                {
+                    Big local = default;
+                    Use(in local);
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_PassesAParameterByIn()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|}) { }
+
+                static void M(in Big other) => Use(other);
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                static void Use(in Big value) { }
+
+                static void M(in Big other) => Use(in other);
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_PassesThisInAStructByIn()
+    {
+        return VerifyFixAsync(
+            """
+            class Host
+            {
+                internal static void Use({|E128217:Big value|}) { }
+            }
+
+            readonly struct Big
+            {
+                public readonly long A;
+                public readonly long B;
+                public readonly long C;
+                public readonly long D;
+
+                public void Call() => Host.Use(this);
+            }
+            """,
+            """
+            class Host
+            {
+                internal static void Use(in Big value) { }
+            }
+
+            readonly struct Big
+            {
+                public readonly long A;
+                public readonly long B;
+                public readonly long C;
+                public readonly long D;
+
+                public void Call() => Host.Use(in this);
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_KeepsTheIndentationOfAWrappedArgument()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                private static Big _value;
+
+                static void Use({|E128217:Big value|}) { }
+
+                void M() => Use(
+                    _value);
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                private static Big _value;
+
+                static void Use(in Big value) { }
+
+                void M() => Use(
+                    in _value);
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_KeepsTheNameOfANamedArgument()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                private static Big _value;
+
+                static void Use({|E128217:Big value|}) { }
+
+                void M() => Use(value: _value);
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                private static Big _value;
+
+                static void Use(in Big value) { }
+
+                void M() => Use(value: in _value);
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_PassesNestedCallArgumentsByIn()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                private static Big _value;
+
+                private static readonly Big[] _values = new Big[1];
+
+                static int Use({|E128217:Big value|}) => 0;
+
+                int M() => Use(_values[Use(_value)]);
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                private static Big _value;
+
+                private static readonly Big[] _values = new Big[1];
+
+                static int Use(in Big value) => 0;
+
+                int M() => Use(in _values[Use(in _value)]);
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_LeavesAConvertedArgumentAlone()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|}) { }
+
+                static void M(Small small) => Use(small);
+            }
+
+            readonly struct Small
+            {
+                public readonly int A;
+
+                public static implicit operator Big(Small value) => default;
+            }
+            """ + Struct,
+            """
+            class C
+            {
+                static void Use(in Big value) { }
+
+                static void M(Small small) => Use(small);
+            }
+
+            readonly struct Small
+            {
+                public readonly int A;
+
+                public static implicit operator Big(Small value) => default;
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_LeavesAQueryRangeVariableAlone()
+    {
+        return VerifyFixAsync(
+            """
+            using System.Linq;
+            class C
+            {
+                static int Use({|E128217:Big value|}) => 0;
+
+                static object M(Big[] items) => from item in items select Use(item);
+            }
+            """ + Struct,
+            """
+            using System.Linq;
+            class C
+            {
+                static int Use(in Big value) => 0;
+
+                static object M(Big[] items) => from item in items select Use(item);
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_AppliesToAPrivateMethodWhenFriendAssembliesExist()
+    {
+        return VerifyFixAsync(
+            FriendAssembly + """
+            class C
+            {
+                private static void Use({|E128217:Big value|}) { }
+            }
+            """ + Struct,
+            FriendAssembly + """
+            class C
+            {
+                private static void Use(in Big value) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_AppliesToAPublicMethodInAnInternalContainingType()
+    {
+        return VerifyFixAsync(
+            """
+            internal class Outer
+            {
+                public class Inner
+                {
+                    public static void Use({|E128217:Big value|}) { }
+                }
+            }
+            """ + Struct,
+            """
+            internal class Outer
+            {
+                public class Inner
+                {
+                    public static void Use(in Big value) { }
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenAFriendAssemblySeesAnInternalMethod()
+    {
+        return VerifyNoFixAsync(
+            FriendAssembly + """
+            class C
+            {
+                internal static void Use({|E128217:Big value|}) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenASiblingOverloadHasTheFixedSignature()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|}) { }
+
+                static void Use(in Big value) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenASiblingOverloadDiffersOnlyByRef()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|}) { }
+
+                static void Use(ref Big value) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAnAbstractMethod()
+    {
+        return VerifyNoFixAsync(
+            """
+            abstract class C
+            {
+                internal abstract void Use({|E128217:Big value|});
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAnExternMethod()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                [System.Runtime.InteropServices.DllImport("native")]
+                private static extern void Use({|E128217:Big value|});
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAMethodThatHidesAnInheritedMember()
+    {
+        return VerifyNoFixAsync(
+            """
+            class B
+            {
+                internal void Use(in Big value) { }
+            }
+
+            class D : B
+            {
+                internal new void Use({|E128217:Big value|}) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAProtectedMethod()
+    {
+        return VerifyNoFixAsync(
+            """
+            public class C
+            {
+                protected static void Use({|E128217:Big value|}) { }
+            }
+            """ + PublicStruct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAPublicMethodInAPublicNestedType()
+    {
+        return VerifyNoFixAsync(
+            """
+            public class Outer
+            {
+                public class Inner
+                {
+                    public static void Use({|E128217:Big value|}) { }
+                }
+            }
+            """ + PublicStruct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterIsPostIncremented()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|})
+                {
+                    value++;
+                }
+            }
+            """ + IncrementableStruct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterIsPreDecremented()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|})
+                {
+                    --value;
+                }
+            }
+            """ + IncrementableStruct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterIsPassedByRef()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|})
+                {
+                    Take(ref value);
+                }
+
+                static void Take(ref Big other) { }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterIsPassedByOut()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static void Use({|E128217:Big value|})
+                {
+                    Fill(out value);
+                }
+
+                static void Fill(out Big other)
+                {
+                    other = default;
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterBecomesARefLocal()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static long Use({|E128217:Big value|})
+                {
+                    ref Big alias = ref value;
+                    return alias.A;
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheParameterIsATupleDeconstructionTarget()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static int Use({|E128217:Big value|})
+                {
+                    int count;
+                    (value, count) = (default(Big), 1);
+                    return count;
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenALocalFunctionCapturesTheParameter()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                static long Use({|E128217:Big value|})
+                {
+                    long Read() => value.A;
+                    return Read();
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenAQueryCapturesTheParameter()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Linq;
+            class C
+            {
+                static object Use({|E128217:Big value|})
+                {
+                    return from i in new[] { 1 } select value.A + i;
+                }
+            }
+            """ + Struct);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAnImplicitCollectionInitializerReference()
+    {
+        return VerifyNoFixAsync(
+            """
+            class Bag : System.Collections.IEnumerable
+            {
+                public void Add({|E128217:Big value|}) { }
+
+                System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => throw null!;
+            }
+
+            class D
+            {
+                static Bag M() => new Bag { default(Big) };
             }
             """ + Struct);
     }

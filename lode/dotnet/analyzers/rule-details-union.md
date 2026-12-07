@@ -1,5 +1,5 @@
 # Rule Detail Notes: Union and Hierarchy Rules
-*Updated: 2026-12-07T18:21:24Z*
+*Updated: 2026-12-07T19:56:30Z*
 
 Detection shape for the union rule family E128219 to E128221. The complete
 rule table lives in `src/E128.Analyzers/README.md`. The union language surface
@@ -58,11 +58,22 @@ the unwrapped receiver type, confirmed by `UnionTypes.IsUnion`.
   compiles is `case var _:`. The expression arm `_` is a discard.
 - Code fix: adds one arm per case type the switch does not handle, then
   replaces the discard pattern with a `null` constant pattern. Each added arm
-  copies the discard arm's expression, so the behavior is unchanged. A union
+  copies the discard arm's expression. A union
   case list comes from `ITypeSymbol.UnionCaseTypes` through reflection, because
   the fixer assembly compiles against 5.9 and the rule runs only on 5.12. A
-  closed hierarchy lists the leaves declared in the compilation. The fix
-  declines when the case list is unavailable. A
+  closed hierarchy lists the direct descendants declared in the compilation. A
+  descendant that is not closed is a case type, and only a closed descendant
+  gives way to its own descendants. The fix declines when the case list is
+  unavailable, when a closed base or a descendant is generic, or when the list
+  is empty.
+- Coverage: an unguarded type pattern, declaration pattern, or constant type
+  name covers its case type and every derived type. A guarded arm and a
+  constant value such as `Greeting.Hello` cover nothing, so the fix adds the
+  case type after them. The fixer reads `or` and parenthesized patterns. It
+  declines for `and`, `not`, property, recursive, relational, list, and `var`
+  patterns in any arm. A nested switch uses only the arms of the switch that
+  holds the discard. An added arm copies only the whitespace before the
+  discard arm, so comments and directives stay on the `null` arm. A
   `var` arm binds a value, so the fixer skips it. A guarded arm also gets no
   fix, because `null when cond =>` is not exhaustive. The fixed state still
   carries the diagnostic, and the fix test passes it through

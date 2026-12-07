@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -27,7 +29,7 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
-        if (FindSwitch(root, diagnostic.Location) is not { } target)
+        if (FindDiscard(root, diagnostic.Location) is not { } discard || SwitchOf(discard) is not { } switchNode)
         {
             return;
         }
@@ -38,13 +40,16 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
             return;
         }
 
-        var caseTypes = CaseTypes(GoverningType(model, target, context.CancellationToken), model.Compilation);
-        if (caseTypes.IsEmpty)
+        var caseTypes = CaseTypes(GoverningType(model, switchNode, context.CancellationToken), model.Compilation);
+        if (caseTypes.IsEmpty
+            || !TryGetMissingCaseTypes(caseTypes, switchNode, model, context.CancellationToken, out var missing))
         {
             return;
         }
 
-        var newRoot = BuildRoot(root, target, caseTypes, model, context.CancellationToken);
+        var newRoot = switchNode is SwitchExpressionSyntax switchExpression
+            ? WithMissingArms(root, switchExpression, discard, missing, model)
+            : WithMissingLabels(root, discard, missing, model);
         if (newRoot is null)
         {
             return;
@@ -58,9 +63,7 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
             _ => Task.FromResult(context.Document.WithSyntaxRoot(newRoot)));
     }
 
-    private static (DiscardPatternSyntax Pattern, SwitchExpressionSyntax? Expression, SwitchStatementSyntax? Statement)? FindSwitch(
-        SyntaxNode root,
-        Location location)
+    private static DiscardPatternSyntax? FindDiscard(SyntaxNode root, Location location)
     {
         if (root.FindNode(location.SourceSpan, getInnermostNodeForTie: true) is not DiscardPatternSyntax pattern
             || pattern.Parent is SwitchExpressionArmSyntax { WhenClause: not null }
@@ -69,36 +72,32 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
             return null;
         }
 
-        var expressionSwitch = pattern.FirstAncestorOrSelf<SwitchExpressionSyntax>();
-        var statementSwitch = pattern.FirstAncestorOrSelf<SwitchStatementSyntax>();
-        if (expressionSwitch is null && statementSwitch is null)
-        {
-            return null;
-        }
-
-        return (pattern, expressionSwitch, statementSwitch);
+        return pattern;
     }
 
-    private static SyntaxNode? BuildRoot(
-        SyntaxNode root,
-        (DiscardPatternSyntax Pattern, SwitchExpressionSyntax? Expression, SwitchStatementSyntax? Statement) target,
-        ImmutableArray<ITypeSymbol> caseTypes,
-        SemanticModel model,
-        CancellationToken cancellationToken)
+    private static SyntaxNode? SwitchOf(DiscardPatternSyntax pattern)
     {
-        var missing = MissingCaseTypes(caseTypes, target.Expression, target.Statement, model, cancellationToken);
-
-        return target.Expression is not null
-            ? WithMissingArms(root, target.Expression, target.Pattern, missing, model)
-            : WithMissingLabels(root, target.Pattern, missing, model);
+        return pattern.Parent switch
+        {
+            SwitchExpressionArmSyntax { Parent: SwitchExpressionSyntax switchExpression } => switchExpression,
+            CasePatternSwitchLabelSyntax { Parent: SwitchSectionSyntax { Parent: SwitchStatementSyntax switchStatement } } =>
+                switchStatement,
+            _ => null
+        };
     }
 
     private static ITypeSymbol? GoverningType(
         SemanticModel model,
-        (DiscardPatternSyntax Pattern, SwitchExpressionSyntax? Expression, SwitchStatementSyntax? Statement) target,
+        SyntaxNode switchNode,
         CancellationToken cancellationToken)
     {
-        var receiver = target.Expression?.GoverningExpression ?? target.Statement?.Expression;
+        var receiver = switchNode switch
+        {
+            SwitchExpressionSyntax switchExpression => switchExpression.GoverningExpression,
+            SwitchStatementSyntax switchStatement => switchStatement.Expression,
+            _ => null
+        };
+
         if (receiver is null)
         {
             return null;
@@ -112,8 +111,11 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
     ///     The case list for a union comes from the compiler, which exposes it on
     ///     <c lang="csharp">ITypeSymbol.UnionCaseTypes</c>. The fixer assembly compiles against the
     ///     5.9 band, where that member does not exist, so the read goes through reflection and
-    ///     returns empty on a host that lacks it. A closed hierarchy lists the leaves declared in
-    ///     this compilation, because the closed modifier forbids a leaf elsewhere.
+    ///     returns empty on a host that lacks it. A closed hierarchy lists the direct descendants
+    ///     of the closed type, declared in this compilation, because the closed modifier forbids a
+    ///     direct descendant elsewhere. A descendant that is itself closed gives way to its own
+    ///     direct descendants. A descendant that is not closed is a case type, even when it has
+    ///     further derived types.
     /// </summary>
     private static ImmutableArray<ITypeSymbol> CaseTypes(ITypeSymbol? type, Compilation compilation)
     {
@@ -127,164 +129,207 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
             return UnionCaseTypesProperty?.GetValue(type) is ImmutableArray<ITypeSymbol> cases ? cases : [];
         }
 
-        return type is INamedTypeSymbol named && ClosedHierarchy.IsClosed(named)
-            ? ClosedLeaves(named, compilation)
+        return type is INamedTypeSymbol named && !named.IsGenericType && ClosedHierarchy.IsClosed(named)
+            ? ClosedCases(named, compilation)
             : [];
     }
 
-    private static ImmutableArray<ITypeSymbol> ClosedLeaves(INamedTypeSymbol closed, Compilation compilation)
+    private static ImmutableArray<ITypeSymbol> ClosedCases(INamedTypeSymbol closed, Compilation compilation)
     {
-        var all = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
-        CollectTypes(compilation.Assembly.GlobalNamespace, all);
-        var types = all.ToImmutable();
+        var derivedByBase = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>(SymbolEqualityComparer.Default);
+        CollectDerivedTypes(compilation.Assembly.GlobalNamespace, derivedByBase);
 
-        var leave = ImmutableArray.CreateBuilder<ITypeSymbol>();
-        foreach (var candidate in types)
+        var cases = ImmutableArray.CreateBuilder<ITypeSymbol>();
+        return TryExpandClosed(closed, derivedByBase, cases) ? cases.ToImmutable() : [];
+    }
+
+    private static bool TryExpandClosed(
+        INamedTypeSymbol closed,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase,
+        ImmutableArray<ITypeSymbol>.Builder cases)
+    {
+        if (!derivedByBase.TryGetValue(closed, out var children))
         {
-            if (SymbolEqualityComparer.Default.Equals(candidate, closed) || !DerivesFrom(candidate, closed))
+            return true;
+        }
+
+        foreach (var child in children)
+        {
+            if (child.IsGenericType)
             {
-                continue;
+                return false;
             }
 
-            if (!HasDerivedType(candidate, types))
+            if (!ClosedHierarchy.IsClosed(child))
             {
-                leave.Add(candidate);
+                cases.Add(child);
+            }
+            else if (!TryExpandClosed(child, derivedByBase, cases))
+            {
+                return false;
             }
         }
 
-        return leave.ToImmutable();
+        return true;
     }
 
-    private static void CollectTypes(INamespaceOrTypeSymbol scope, ImmutableArray<INamedTypeSymbol>.Builder types)
+    private static void CollectDerivedTypes(
+        INamespaceOrTypeSymbol scope,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
     {
         foreach (var member in scope.GetMembers())
         {
             if (member is INamespaceSymbol @namespace)
             {
-                CollectTypes(@namespace, types);
+                CollectDerivedTypes(@namespace, derivedByBase);
             }
             else if (member is INamedTypeSymbol type)
             {
-                types.Add(type);
-                CollectTypes(type, types);
+                AddDerived(type, derivedByBase);
+                CollectDerivedTypes(type, derivedByBase);
             }
         }
     }
 
-    private static bool DerivesFrom(INamedTypeSymbol type, INamedTypeSymbol baseType)
+    private static void AddDerived(
+        INamedTypeSymbol type,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
     {
-        for (var current = type.BaseType; current is not null; current = current.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(current, baseType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HasDerivedType(INamedTypeSymbol type, ImmutableArray<INamedTypeSymbol> all)
-    {
-        foreach (var candidate in all)
-        {
-            if (DerivesFrom(candidate, type))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static ImmutableArray<ITypeSymbol> MissingCaseTypes(
-        ImmutableArray<ITypeSymbol> caseTypes,
-        SwitchExpressionSyntax? expressionSwitch,
-        SwitchStatementSyntax? statementSwitch,
-        SemanticModel model,
-        CancellationToken cancellationToken)
-    {
-        var covered = CoveredTypes(expressionSwitch, statementSwitch, model, cancellationToken);
-        var missing = ImmutableArray.CreateBuilder<ITypeSymbol>();
-
-        foreach (var caseType in caseTypes)
-        {
-            if (!covered.Contains(caseType))
-            {
-                missing.Add(caseType);
-            }
-        }
-
-        return missing.ToImmutable();
-    }
-
-    private static ImmutableHashSet<ITypeSymbol> CoveredTypes(
-        SwitchExpressionSyntax? expressionSwitch,
-        SwitchStatementSyntax? statementSwitch,
-        SemanticModel model,
-        CancellationToken cancellationToken)
-    {
-        var covered = ImmutableHashSet.CreateBuilder<ITypeSymbol>(SymbolEqualityComparer.Default);
-
-        if (expressionSwitch is not null)
-        {
-            foreach (var arm in expressionSwitch.Arms)
-            {
-                AddPatternType(arm.Pattern, covered, model, cancellationToken);
-            }
-        }
-
-        if (statementSwitch is not null)
-        {
-            AddLabelTypes(statementSwitch, covered, model, cancellationToken);
-        }
-
-        return covered.ToImmutable();
-    }
-
-    private static void AddLabelTypes(
-        SwitchStatementSyntax switchStatement,
-        ImmutableHashSet<ITypeSymbol>.Builder covered,
-        SemanticModel model,
-        CancellationToken cancellationToken)
-    {
-        foreach (var section in switchStatement.Sections)
-        {
-            foreach (var label in section.Labels)
-            {
-                if (label is CasePatternSwitchLabelSyntax typed)
-                {
-                    AddPatternType(typed.Pattern, covered, model, cancellationToken);
-                }
-                else if (label is CaseSwitchLabelSyntax constant
-                         && model.GetTypeInfo(constant.Value, cancellationToken).Type is { } type)
-                {
-                    _ = covered.Add(type);
-                }
-            }
-        }
-    }
-
-    private static void AddPatternType(
-        PatternSyntax pattern,
-        ImmutableHashSet<ITypeSymbol>.Builder covered,
-        SemanticModel model,
-        CancellationToken cancellationToken)
-    {
-        var type = pattern switch
-        {
-            ConstantPatternSyntax constant => model.GetTypeInfo(constant.Expression, cancellationToken).Type,
-            DeclarationPatternSyntax declaration => model.GetTypeInfo(declaration.Type, cancellationToken).Type,
-            TypePatternSyntax typePattern => model.GetTypeInfo(typePattern.Type, cancellationToken).Type,
-            _ => null
-        };
-
-        if (type is null)
+        if (type.BaseType is not { } baseType)
         {
             return;
         }
 
-        _ = covered.Add(type);
+        var key = baseType.OriginalDefinition;
+        if (!derivedByBase.TryGetValue(key, out var children))
+        {
+            children = [];
+            derivedByBase[key] = children;
+        }
+
+        children.Add(type);
+    }
+
+    private static bool TryGetMissingCaseTypes(
+        ImmutableArray<ITypeSymbol> caseTypes,
+        SyntaxNode switchNode,
+        SemanticModel model,
+        CancellationToken cancellationToken,
+        out ImmutableArray<ITypeSymbol> missing)
+    {
+        missing = [];
+        var covered = new List<ITypeSymbol>();
+        if (!TryCollectCovered(switchNode, covered, model, cancellationToken))
+        {
+            return false;
+        }
+
+        missing = [.. caseTypes.Where(caseType => !covered.Exists(armType => IsSubsumedBy(caseType, armType)))];
+        return true;
+    }
+
+    private static bool IsSubsumedBy(ITypeSymbol caseType, ITypeSymbol armType)
+    {
+        for (var current = caseType; current is not null; current = current.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(current, armType))
+            {
+                return true;
+            }
+        }
+
+        return caseType.AllInterfaces.Any(@interface => SymbolEqualityComparer.Default.Equals(@interface, armType));
+    }
+
+    private static bool TryCollectCovered(
+        SyntaxNode switchNode,
+        List<ITypeSymbol> covered,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        switch (switchNode)
+        {
+            case SwitchExpressionSyntax switchExpression:
+                return switchExpression.Arms.All(arm =>
+                    arm.WhenClause is not null || TryAddPattern(arm.Pattern, covered, model, cancellationToken));
+            case SwitchStatementSyntax switchStatement:
+                return switchStatement.Sections
+                    .SelectMany(static section => section.Labels)
+                    .All(label => TryAddLabel(label, covered, model, cancellationToken));
+            default:
+                return false;
+        }
+    }
+
+    private static bool TryAddLabel(
+        SwitchLabelSyntax label,
+        List<ITypeSymbol> covered,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        return label switch
+        {
+            CasePatternSwitchLabelSyntax typed =>
+                typed.WhenClause is not null || TryAddPattern(typed.Pattern, covered, model, cancellationToken),
+            CaseSwitchLabelSyntax constant => TryAddConstant(constant.Value, covered, model, cancellationToken),
+            _ => true
+        };
+    }
+
+    private static bool TryAddPattern(
+        PatternSyntax pattern,
+        List<ITypeSymbol> covered,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        switch (pattern)
+        {
+            case DiscardPatternSyntax:
+                return true;
+            case ParenthesizedPatternSyntax parenthesized:
+                return TryAddPattern(parenthesized.Pattern, covered, model, cancellationToken);
+            case BinaryPatternSyntax binary when binary.IsKind(SyntaxKind.OrPattern):
+                return TryAddPattern(binary.Left, covered, model, cancellationToken)
+                       && TryAddPattern(binary.Right, covered, model, cancellationToken);
+            case TypePatternSyntax typePattern:
+                return TryAddType(typePattern.Type, covered, model, cancellationToken);
+            case DeclarationPatternSyntax declaration:
+                return TryAddType(declaration.Type, covered, model, cancellationToken);
+            case ConstantPatternSyntax constant:
+                return TryAddConstant(constant.Expression, covered, model, cancellationToken);
+            default:
+                return false;
+        }
+    }
+
+    private static bool TryAddType(
+        TypeSyntax type,
+        List<ITypeSymbol> covered,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (model.GetTypeInfo(type, cancellationToken).Type is not { } symbol)
+        {
+            return true;
+        }
+
+        covered.Add(symbol);
+        return true;
+    }
+
+    private static bool TryAddConstant(
+        ExpressionSyntax expression,
+        List<ITypeSymbol> covered,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (model.GetSymbolInfo(expression, cancellationToken).Symbol is not ITypeSymbol symbol)
+        {
+            return true;
+        }
+
+        covered.Add(symbol);
+        return true;
     }
 
     private static SyntaxNode? WithMissingArms(
@@ -305,13 +350,7 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
 
         foreach (var caseType in missing)
         {
-            var arm = CreateArm(caseType, discardArm, model, pattern.SpanStart);
-            if (arm is null)
-            {
-                return null;
-            }
-
-            arms = arms.Insert(index, arm);
+            arms = arms.Insert(index, CreateArm(caseType, discardArm, model, pattern.SpanStart));
             index++;
         }
 
@@ -337,12 +376,8 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
         foreach (var caseType in missing)
         {
             var typeName = caseType.ToMinimalDisplayString(model, pattern.SpanStart);
-            if (typeName.Length is 0)
-            {
-                return null;
-            }
-
-            var label = SyntaxFactory.CaseSwitchLabel(SyntaxFactory.ParseExpression(typeName)).WithLeadingTrivia(discardLabel.GetLeadingTrivia());
+            var label = SyntaxFactory.CaseSwitchLabel(SyntaxFactory.ParseExpression(typeName))
+                .WithLeadingTrivia(Indentation(discardLabel));
             labels = labels.Insert(index, label);
             index++;
         }
@@ -350,22 +385,34 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
         return root.ReplaceNode(section, section.WithLabels(labels));
     }
 
-    private static SwitchExpressionArmSyntax? CreateArm(
+    private static SwitchExpressionArmSyntax CreateArm(
         ITypeSymbol caseType,
         SwitchExpressionArmSyntax discardArm,
         SemanticModel model,
         int position)
     {
         var typeName = caseType.ToMinimalDisplayString(model, position);
-        if (typeName.Length is 0)
-        {
-            return null;
-        }
 
         return SyntaxFactory.SwitchExpressionArm(
                 SyntaxFactory.ConstantPattern(SyntaxFactory.ParseExpression(typeName)),
                 discardArm.Expression.WithoutTrivia())
-            .WithLeadingTrivia(discardArm.GetLeadingTrivia());
+            .WithLeadingTrivia(Indentation(discardArm));
+    }
+
+    private static SyntaxTriviaList Indentation(SyntaxNode node)
+    {
+        var whitespace = new List<SyntaxTrivia>();
+        foreach (var trivia in node.GetLeadingTrivia().Reverse())
+        {
+            if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                break;
+            }
+
+            whitespace.Insert(0, trivia);
+        }
+
+        return SyntaxFactory.TriviaList(whitespace);
     }
 
     private static ConstantPatternSyntax NullPattern(DiscardPatternSyntax pattern)

@@ -1,3 +1,13 @@
+## Release 3.20.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128107 | E128-Testing | Info | E128-Testing | Info | MagicConstantEcho counts a literal again when the condition reads a member or a shadowing lambda parameter that has the same name as a production parameter
+E128108 | E128-Testing | Warning | E128-Testing | Warning | MagicConstantEcho counts a literal again when the condition reads a member or a shadowing lambda parameter that has the same name as a production parameter
+E128162 | E128-Reliability | Warning | E128-Reliability | Warning | Reports a method group that is not an argument, such as a delegate assigned to a local, after Dispose
+
 ## Release 3.19.1
 
 ### Changed Rules

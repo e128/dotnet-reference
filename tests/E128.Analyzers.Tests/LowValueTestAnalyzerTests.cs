@@ -518,6 +518,210 @@ public sealed partial class LowValueTestAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsSuggestion_WhenTheBranchIsDecidedByOtherState()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using Xunit;
+
+                           public static class Gate
+                           {
+                               public static bool Open { get; set; }
+
+                               public static string Check(string key)
+                               {
+                                   _ = key;
+
+                                   if (Open)
+                                   {
+                                       return "open";
+                                   }
+
+                                   return "closed";
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void {|E128107:Should_ReturnTheOpenAnswer|}()
+                               {
+                                   Assert.Equal("open", Gate.Check("door"));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsNothing_WhenTheLoopConditionSelectsOnTheArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using Xunit;
+
+                           public static class Waiter
+                           {
+                               public static string Wait(int limit)
+                               {
+                                   while (limit > 0)
+                                   {
+                                       return "waiting";
+                                   }
+
+                                   return "done";
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_KeepWaitingWhileTheLimitIsPositive()
+                               {
+                                   Assert.Equal("waiting", Waiter.Wait(1));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsNothing_WhenTheCatchFilterSelectsOnTheArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using System;
+                           using Xunit;
+
+                           public static class Guard
+                           {
+                               public static string Handle(int code)
+                               {
+                                   try
+                                   {
+                                       _ = code;
+                                   }
+                                   catch (InvalidOperationException) when (code > 0)
+                                   {
+                                       return "handled";
+                                   }
+
+                                   return "clean";
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_HandleAPositiveCode()
+                               {
+                                   Assert.Equal("handled", Guard.Handle(1));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsNothing_WhenTheSwitchArmFilterSelectsOnTheArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using Xunit;
+
+                           public static class Picker
+                           {
+                               public static string Mode { get; set; } = "base";
+
+                               public static string Pick(string key) => Mode switch
+                               {
+                                   { } when key.Length > 0 => "keyed",
+                                   _ => "plain"
+                               };
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_PickTheKeyedAnswer()
+                               {
+                                   Assert.Equal("keyed", Picker.Pick("alpha"));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsSuggestion_WhenAMemberIsNamedLikeTheParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using Xunit;
+
+                           public sealed class Box
+                           {
+                               public int count = 1;
+                           }
+
+                           public static class Gauge
+                           {
+                               public static string Read(int count)
+                               {
+                                   _ = count;
+                                   var other = new Box();
+
+                                   if (other.count > 0)
+                                   {
+                                       return "busy";
+                                   }
+
+                                   return "idle";
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void {|E128107:Should_ReturnTheBusyAnswer|}()
+                               {
+                                   Assert.Equal("busy", Gauge.Read(2));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsSuggestion_WhenALambdaParameterShadowsTheParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using System.Linq;
+                           using Xunit;
+
+                           public static class Verdict
+                           {
+                               public static string Decide(int n)
+                               {
+                                   _ = n;
+
+                                   if (new[] { 1, 2, 3 }.Any(n => n > 1))
+                                   {
+                                       return "affirmed";
+                                   }
+
+                                   return "denied";
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void {|E128107:Should_ReturnTheAffirmation|}()
+                               {
+                                   Assert.Equal("affirmed", Verdict.Decide(5));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task OrderLock_ReportsSuggestion_WhenExactOrderIsPinnedOnASetResult()
     {
         return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
