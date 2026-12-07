@@ -523,12 +523,12 @@ public sealed class LargeStructByValueBranchCoverageTests
     [Trait("Category", "CI")]
     public Task StructChainDeeperThanTheLimit_Fires()
     {
-        const int Levels = 20;
+        const int levels = 20;
         var code = new StringBuilder();
 
-        for (var level = 0; level < Levels; level++)
+        for (var level = 0; level < levels; level++)
         {
-            var next = level < Levels - 1 ? "S" + (level + 1).ToString(CultureInfo.InvariantCulture) : "byte";
+            var next = level < levels - 1 ? "S" + (level + 1).ToString(CultureInfo.InvariantCulture) : "byte";
             _ = code.Append(CultureInfo.InvariantCulture, $"struct S{level} {{ public {next} Next; }}\n");
         }
 

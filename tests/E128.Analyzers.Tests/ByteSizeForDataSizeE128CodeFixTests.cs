@@ -82,7 +82,7 @@ public sealed class ByteSizeForDataSizeE128CodeFixTests
     {
         // The type moved from Example.Core.Classes. The fix must use the type that
         // the compilation resolves, not the retired namespace.
-        const string MovedStub = """
+        const string movedStub = """
                                  namespace Example.Classes
                                  {
                                      public readonly struct ByteSize
@@ -113,7 +113,7 @@ public sealed class ByteSizeForDataSizeE128CodeFixTests
                 }
             }
             """,
-            MovedStub);
+            movedStub);
     }
 
     [Fact]

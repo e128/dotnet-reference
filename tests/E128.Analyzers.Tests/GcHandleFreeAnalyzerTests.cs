@@ -14,7 +14,7 @@ public sealed class GcHandleFreeAnalyzerTests
     ///     Removing every metadata reference makes GCHandle unresolvable, which is the fail-closed path the
     ///     analyzer takes when the type is absent.
     /// </summary>
-    private static Task VerifyWithoutGCHandleAsync(string code)
+    private static Task VerifyWithoutGcHandleAsync(string code)
     {
         var test = new CSharpAnalyzerTest<GcHandleFreeAnalyzer, DefaultVerifier>
         {
@@ -258,7 +258,7 @@ public sealed class GcHandleFreeAnalyzerTests
     [Trait("Category", "CI")]
     public Task CompilationWithoutGCHandle_DoesNotFire()
     {
-        return VerifyWithoutGCHandleAsync("""
+        return VerifyWithoutGcHandleAsync("""
                                             class C
                                             {
                                                 void M(object payload)

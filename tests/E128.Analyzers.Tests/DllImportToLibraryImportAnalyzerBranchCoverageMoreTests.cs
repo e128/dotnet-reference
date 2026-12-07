@@ -167,7 +167,7 @@ public sealed class DllImportToLibraryImportAnalyzerBranchCoverageMoreTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenOnlyTheReturnTypeIsNotBlittable()
     {
-        const string Code = """
+        const string code = """
             using System.Runtime.InteropServices;
             static class Native
             {
@@ -176,7 +176,7 @@ public sealed class DllImportToLibraryImportAnalyzerBranchCoverageMoreTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]

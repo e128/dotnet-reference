@@ -68,26 +68,26 @@ public sealed class SequentialRenameFixAllProviderBranchCoverageMoreTests
 
     private sealed class StaticDiagnosticProvider : FixAllContext.DiagnosticProvider
     {
-        private readonly ImmutableArray<Diagnostic> diagnostics;
+        private readonly ImmutableArray<Diagnostic> _diagnostics;
 
         internal StaticDiagnosticProvider(ImmutableArray<Diagnostic> diagnostics)
         {
-            this.diagnostics = diagnostics;
+            _diagnostics = diagnostics;
         }
 
         public override Task<IEnumerable<Diagnostic>> GetAllDiagnosticsAsync(Project project, CancellationToken cancellationToken)
         {
-            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
+            return Task.FromResult<IEnumerable<Diagnostic>>(_diagnostics);
         }
 
         public override Task<IEnumerable<Diagnostic>> GetProjectDiagnosticsAsync(Project project, CancellationToken cancellationToken)
         {
-            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
+            return Task.FromResult<IEnumerable<Diagnostic>>(_diagnostics);
         }
 
         public override Task<IEnumerable<Diagnostic>> GetDocumentDiagnosticsAsync(Document document, CancellationToken cancellationToken)
         {
-            return Task.FromResult<IEnumerable<Diagnostic>>(diagnostics);
+            return Task.FromResult<IEnumerable<Diagnostic>>(_diagnostics);
         }
     }
 }

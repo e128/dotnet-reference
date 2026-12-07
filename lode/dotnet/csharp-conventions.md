@@ -1,5 +1,5 @@
 # C# Conventions
-*Updated: 2026-12-05T16:18:40Z*
+*Updated: 2026-12-07T14:50:19Z*
 
 Write these idioms on the first pass. `.editorconfig` and the analyzer set
 cover most C# style. This file covers the gaps, the constructs to avoid, and
@@ -65,6 +65,22 @@ Choose buffer storage by size and lifetime. Do not pool only to avoid an allocat
 
 Implicit usings are disabled. Give every C# file explicit `using` directives.
 The format gate lives in [Quality Gates](../../.claude/rules/quality-gates.md).
+
+## Naming
+
+`.editorconfig` owns every enforced naming rule. An interface begins with `I`.
+A type and a non-field member use PascalCase. A private instance field uses a
+leading underscore and camelCase. A static readonly field and a constant use
+PascalCase. A local constant uses camelCase.
+
+Each rule is an error, so IDE1006 fails the build. The
+`NamingStyleCodeFixProvider` repairs a violation. Rider names the rules by its
+own labels, such as `Local constants`. The repository rules keep the IDE and
+the build in agreement.
+
+Rider normalizes an acronym inside a name, so `MLKem` becomes `MlKem` and
+`GCHandle` becomes `GcHandle`. Roslyn's PascalCase accepts both forms. Prefer
+the Rider form when a name carries an acronym.
 
 ## Repository Files
 

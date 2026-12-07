@@ -166,7 +166,7 @@ public sealed class FileInfoToctouAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private sealed class GuardedValue
     {
-        private readonly int cachedHash;
+        private readonly int _cachedHash;
 
         public GuardedValue(ISymbol? receiver, ISymbol? member)
         {
@@ -175,7 +175,7 @@ public sealed class FileInfoToctouAnalyzer : DiagnosticAnalyzer
 
             var receiverHash = receiver is null ? 0 : SymbolEqualityComparer.Default.GetHashCode(receiver);
             var memberHash = member is null ? 0 : SymbolEqualityComparer.Default.GetHashCode(member);
-            cachedHash = unchecked((receiverHash * HashMultiplier) ^ memberHash);
+            _cachedHash = unchecked((receiverHash * HashMultiplier) ^ memberHash);
         }
 
         public ISymbol? Receiver { get; }
@@ -193,7 +193,7 @@ public sealed class FileInfoToctouAnalyzer : DiagnosticAnalyzer
 
         public override int GetHashCode()
         {
-            return cachedHash;
+            return _cachedHash;
         }
     }
 

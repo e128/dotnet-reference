@@ -47,7 +47,7 @@ public sealed class StackAllocSafetyCodeFixTests
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheStackAllocIsInsideALoop()
     {
-        const string Code = """
+        const string code = """
             unsafe class C
             {
                 void M()
@@ -61,14 +61,14 @@ public sealed class StackAllocSafetyCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 
     [Fact]
     [Trait("Category", "CI")]
     public Task NoFix_WhenTheAddressOfAnElementIsTaken()
     {
-        const string Code = """
+        const string code = """
             unsafe class C
             {
                 void M()
@@ -79,6 +79,6 @@ public sealed class StackAllocSafetyCodeFixTests
             }
             """;
 
-        return VerifyFixAsync(Code, Code);
+        return VerifyFixAsync(code, code);
     }
 }

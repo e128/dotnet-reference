@@ -19,14 +19,14 @@ public sealed class AppSettingsSecretAnalyzerTests
     public async Task Reports_ForAConnectionStringPassword()
     {
         //lang=json
-        const string Json = """{ "ConnectionStrings": { "Db": "Server=x;User Id=a;Password=FAKE-pass" } }""";
+        const string json = """{ "ConnectionStrings": { "Db": "Server=x;User Id=a;Password=FAKE-pass" } }""";
 
-        var diagnostic = Assert.Single(await AnalyzeAsync("appsettings.json", Json));
+        var diagnostic = Assert.Single(await AnalyzeAsync("appsettings.json", json));
 
         Assert.Equal("E128284", diagnostic.Id);
         Assert.Equal(
             "\"Server=x;User Id=a;Password=FAKE-pass\"",
-            SpanText(Json, diagnostic));
+            SpanText(json, diagnostic));
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public sealed class AppSettingsSecretAnalyzerTests
     public async Task Reports_ForCredentialNamedKeys()
     {
         //lang=json
-        const string Json = """
+        const string json = """
                             {
                               "Jwt": { "Key": "FAKE-KEY-000000" },
                               "Auth": { "ClientSecret": "FAKE-000000" },
@@ -44,7 +44,7 @@ public sealed class AppSettingsSecretAnalyzerTests
                             }
                             """;
 
-        var diagnostics = await AnalyzeAsync("appsettings.Production.json", Json);
+        var diagnostics = await AnalyzeAsync("appsettings.Production.json", json);
 
         Assert.Equal(6, diagnostics.Length);
         Assert.All(diagnostics, static diagnostic => Assert.Equal("appsettings.Production.json", diagnostic.Location.GetLineSpan().Path));
@@ -55,7 +55,7 @@ public sealed class AppSettingsSecretAnalyzerTests
     public async Task Reports_WhenTheJsonCarriesCommentsAndTrailingCommas()
     {
         //lang=json
-        const string Json = """
+        const string json = """
                             {
                               // a comment
                               "Jwt": { "Key": "FAKE-KEY-000000" },
@@ -63,7 +63,7 @@ public sealed class AppSettingsSecretAnalyzerTests
                             }
                             """;
 
-        var diagnostic = Assert.Single(await AnalyzeAsync("appsettings.json", Json));
+        var diagnostic = Assert.Single(await AnalyzeAsync("appsettings.json", json));
 
         Assert.Equal("E128284", diagnostic.Id);
     }
@@ -73,7 +73,7 @@ public sealed class AppSettingsSecretAnalyzerTests
     public async Task Silent_ForPlaceholdersAndNonSecrets()
     {
         //lang=json
-        const string Json = """
+        const string json = """
                             {
                               "ConnectionStrings": {
                                 "A": "Server=x;Password=<password>",
@@ -88,7 +88,7 @@ public sealed class AppSettingsSecretAnalyzerTests
                             }
                             """;
 
-        Assert.Empty(await AnalyzeAsync("appsettings.json", Json));
+        Assert.Empty(await AnalyzeAsync("appsettings.json", json));
     }
 
     [Theory]
@@ -154,19 +154,19 @@ public sealed class AppSettingsSecretAnalyzerTests
 
     private sealed class InMemoryAdditionalText : AdditionalText
     {
-        private readonly string content;
+        private readonly string _content;
 
         internal InMemoryAdditionalText(string path, string content)
         {
             Path = path;
-            this.content = content;
+            _content = content;
         }
 
         public override string Path { get; }
 
         public override SourceText GetText(CancellationToken cancellationToken = default)
         {
-            return SourceText.From(content);
+            return SourceText.From(_content);
         }
     }
 }
