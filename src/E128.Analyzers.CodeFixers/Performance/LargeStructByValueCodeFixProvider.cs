@@ -74,14 +74,12 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
             return;
         }
 
-        var newParameter = AddInModifier(parameter);
-
         CodeFixRegistration.Register(
             context,
             diagnostic,
             "Pass the parameter by 'in'",
             nameof(LargeStructByValueCodeFixProvider),
-            ct => ApplyAsync(context.Document, root, parameter, newParameter, callSites.Value, ct));
+            ct => ApplyAsync(context.Document, root, parameter.Span, callSites.Value, ct));
     }
 
     private static bool CanChangeSignature(
@@ -118,7 +116,7 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
             return false;
         }
 
-        if (IsExternallyVisible(methodSymbol))
+        if (IsExternallyVisible(methodSymbol) || HasSiblingWithFixedSignature(methodSymbol, parameterSymbol))
         {
             return false;
         }
@@ -127,6 +125,11 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
     }
 
     private static bool IsExternallyVisible(IMethodSymbol method)
+    {
+        return IsPublicApi(method) || IsVisibleToFriendAssembly(method);
+    }
+
+    private static bool IsPublicApi(IMethodSymbol method)
     {
         if (method.DeclaredAccessibility is not (Accessibility.Public
             or Accessibility.Protected
@@ -138,6 +141,59 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
         for (var type = method.ContainingType; type is not null; type = type.ContainingType)
         {
             if (type.DeclaredAccessibility is not Accessibility.Public)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsVisibleToFriendAssembly(IMethodSymbol method)
+    {
+        var reachesFriends = method.DeclaredAccessibility is Accessibility.Internal
+            or Accessibility.ProtectedOrInternal
+            or Accessibility.ProtectedAndInternal;
+
+        return reachesFriends
+            && method.ContainingAssembly.GetAttributes().Any(static attribute =>
+                TypeSymbols.IsNamed(attribute.AttributeClass, "InternalsVisibleToAttribute", "System.Runtime.CompilerServices"));
+    }
+
+    private static bool HasSiblingWithFixedSignature(IMethodSymbol method, IParameterSymbol parameter)
+    {
+        foreach (var member in method.ContainingType.GetMembers(method.Name))
+        {
+            if (member is IMethodSymbol sibling
+                && !SymbolEqualityComparer.Default.Equals(sibling, method)
+                && CollidesAfterFix(sibling, method, parameter.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool CollidesAfterFix(IMethodSymbol sibling, IMethodSymbol method, int fixedOrdinal)
+    {
+        if (sibling.Parameters.Length != method.Parameters.Length
+            || sibling.TypeParameters.Length != method.TypeParameters.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < method.Parameters.Length; index++)
+        {
+            var other = sibling.Parameters[index];
+            var own = method.Parameters[index];
+            var ownByReference = index == fixedOrdinal || own.RefKind is not RefKind.None;
+            var otherByReference = other.RefKind is not RefKind.None;
+            if (otherByReference != ownByReference
+                || !string.Equals(
+                    other.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                    own.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
+                    StringComparison.Ordinal))
             {
                 return false;
             }
@@ -257,7 +313,7 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
             || argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword);
     }
 
-    private static async Task<ImmutableArray<(DocumentId Document, ArgumentSyntax Argument)>?> CollectCallSitesAsync(
+    private static async Task<ImmutableArray<(DocumentId Document, TextSpan Span)>?> CollectCallSitesAsync(
         Solution solution,
         IMethodSymbol methodSymbol,
         IParameterSymbol parameterSymbol,
@@ -266,7 +322,7 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
         var references = await SymbolFinder
             .FindReferencesAsync(methodSymbol, solution, cancellationToken)
             .ConfigureAwait(false);
-        var builder = ImmutableArray.CreateBuilder<(DocumentId, ArgumentSyntax)>();
+        var builder = ImmutableArray.CreateBuilder<(DocumentId, TextSpan)>();
 
         foreach (var reference in references)
         {
@@ -284,7 +340,7 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
         ReferencedSymbol reference,
         IMethodSymbol methodSymbol,
         IParameterSymbol parameterSymbol,
-        ImmutableArray<(DocumentId, ArgumentSyntax)>.Builder builder,
+        ImmutableArray<(DocumentId, TextSpan)>.Builder builder,
         CancellationToken cancellationToken)
     {
         foreach (var location in reference.Locations)
@@ -315,7 +371,7 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
         TextSpan span,
         IMethodSymbol methodSymbol,
         IParameterSymbol parameterSymbol,
-        ImmutableArray<(DocumentId, ArgumentSyntax)>.Builder builder,
+        ImmutableArray<(DocumentId, TextSpan)>.Builder builder,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -396,13 +452,13 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
         IInvocationOperation operation,
         IParameterSymbol parameterSymbol,
         Document document,
-        ImmutableArray<(DocumentId, ArgumentSyntax)>.Builder builder)
+        ImmutableArray<(DocumentId, TextSpan)>.Builder builder)
     {
         foreach (var argument in operation.Arguments)
         {
             if (IsPassableArgument(argument, parameterSymbol, out var syntax))
             {
-                builder.Add((document.Id, syntax));
+                builder.Add((document.Id, syntax.Span));
                 return;
             }
         }
@@ -483,82 +539,93 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
     private static async Task<Solution> ApplyAsync(
         Document declarationDocument,
         SyntaxNode declarationRoot,
-        ParameterSyntax parameter,
-        ParameterSyntax newParameter,
-        ImmutableArray<(DocumentId Document, ArgumentSyntax Argument)> callSites,
+        TextSpan parameterSpan,
+        ImmutableArray<(DocumentId Document, TextSpan Span)> callSites,
         CancellationToken cancellationToken)
     {
-        var edits = new List<(DocumentId Document, List<(SyntaxNode Original, SyntaxNode Replacement)> Edits)>();
-        AddEdit(edits, declarationDocument.Id, parameter, newParameter);
+        var spansByDocument = new Dictionary<DocumentId, List<TextSpan>> { [declarationDocument.Id] = [parameterSpan] };
 
-        foreach (var (document, argument) in callSites)
+        foreach (var (document, span) in callSites)
         {
-            AddEdit(edits, document, argument, AddIn(argument));
+            if (!spansByDocument.TryGetValue(document, out var spans))
+            {
+                spans = [];
+                spansByDocument.Add(document, spans);
+            }
+
+            spans.Add(span);
         }
 
-        var solution = declarationDocument.Project.Solution;
-        foreach (var (documentId, replacements) in edits)
+        var original = declarationDocument.Project.Solution;
+        var solution = original;
+        foreach (var entry in spansByDocument)
         {
+            var documentId = entry.Key;
+            var spans = entry.Value;
             var document = solution.GetDocument(documentId);
             if (document is null)
             {
-                continue;
+                return original;
             }
 
             var root = documentId.Equals(declarationDocument.Id)
                 ? declarationRoot
                 : await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-            if (root is null)
+            if (root is null || FindTargets(root, spans) is not { } targets)
             {
-                continue;
+                return original;
             }
 
-            solution = solution.WithDocumentSyntaxRoot(documentId, Replace(root, replacements));
+            solution = solution.WithDocumentSyntaxRoot(
+                documentId,
+                root.ReplaceNodes(targets, static (_, rewritten) => AddIn(rewritten)));
         }
 
         return solution;
     }
 
-    private static SyntaxNode Replace(
-        SyntaxNode root,
-        List<(SyntaxNode Original, SyntaxNode Replacement)> edits)
+    private static List<SyntaxNode>? FindTargets(SyntaxNode root, List<TextSpan> spans)
     {
-        return root.ReplaceNodes(
-            edits.Select(static edit => edit.Original),
-            (original, _) => FindReplacement(edits, original));
+        var targets = new List<SyntaxNode>();
+        foreach (var span in spans.Distinct())
+        {
+            if (!root.FullSpan.Contains(span))
+            {
+                return null;
+            }
+
+            if (FindTarget(root, span) is not { } target)
+            {
+                return null;
+            }
+
+            targets.Add(target);
+        }
+
+        return targets;
     }
 
-    private static SyntaxNode FindReplacement(
-        List<(SyntaxNode Original, SyntaxNode Replacement)> edits,
-        SyntaxNode original)
+    private static SyntaxNode? FindTarget(SyntaxNode root, TextSpan span)
     {
-        foreach (var (candidate, replacement) in edits)
+        foreach (var node in root.FindNode(span).AncestorsAndSelf())
         {
-            if (ReferenceEquals(candidate, original))
+            if (node.Span == span && node is ArgumentSyntax or ParameterSyntax)
             {
-                return replacement;
+                return node;
             }
         }
 
-        return original;
+        return null;
     }
 
-    private static void AddEdit(
-        List<(DocumentId Document, List<(SyntaxNode Original, SyntaxNode Replacement)> Edits)> edits,
-        DocumentId document,
-        SyntaxNode original,
-        SyntaxNode replacement)
+    private static SyntaxNode AddIn(SyntaxNode rewritten)
     {
-        foreach (var edit in edits)
+        return rewritten switch
         {
-            if (edit.Document.Equals(document))
-            {
-                edit.Edits.Add((original, replacement));
-                return;
-            }
-        }
-
-        edits.Add((document, [(original, replacement)]));
+            ParameterSyntax parameter => AddInModifier(parameter),
+            ArgumentSyntax argument => AddInKeyword(argument),
+            _ => rewritten,
+        };
     }
 
     private static ParameterSyntax AddInModifier(ParameterSyntax parameter)
@@ -579,9 +646,18 @@ public sealed class LargeStructByValueCodeFixProvider : E128CodeFixProviderBase
             .WithType(type.WithLeadingTrivia(default(SyntaxTriviaList)));
     }
 
-    private static ArgumentSyntax AddIn(ArgumentSyntax argument)
+    private static ArgumentSyntax AddInKeyword(ArgumentSyntax argument)
     {
-        return argument.WithRefKindKeyword(
-            SyntaxFactory.Token(SyntaxKind.InKeyword).WithTrailingTrivia(SyntaxFactory.Space));
+        var space = SyntaxFactory.TriviaList(SyntaxFactory.Space);
+        if (argument.NameColon is not null)
+        {
+            return argument.WithRefKindKeyword(
+                SyntaxFactory.Token(default, SyntaxKind.InKeyword, space));
+        }
+
+        var inToken = SyntaxFactory.Token(argument.GetLeadingTrivia(), SyntaxKind.InKeyword, space);
+        return argument
+            .WithLeadingTrivia(default(SyntaxTriviaList))
+            .WithRefKindKeyword(inToken);
     }
 }

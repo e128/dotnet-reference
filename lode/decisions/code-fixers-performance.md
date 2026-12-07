@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-07T16:42:47Z*
+*Updated: 2026-12-07T19:56:30Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -46,10 +46,15 @@ Read this page before you change or delete the matching check.
 - Adds `in` to the parameter and to each call-site argument that the language lets pass by reference. That argument is a local, a parameter, a field, an array element, or `this` inside a struct. MA0209 asks for `in` at every call site, and CS8156 rejects an expression, so the fix leaves an expression argument by value.
 - Declines a mutable struct type, including `T?` over a readonly struct. `in` on a mutable struct creates a defensive copy on every member access, and E128020 reports it.
 - Declines a method that is visible outside the assembly. `in` changes the metadata signature, and a caller compiled against the old one fails at run time.
+- Declines an `internal`, `protected internal`, or `private protected` method when the assembly carries `InternalsVisibleTo`. A friend assembly can call the method, and the fix cannot see its call sites.
+- Declines a method when its containing type already has a method of the same name that would match after the fix. The sibling takes the same types and has `in`, `ref`, or `out` at the same place. The fix would cause CS0111 or CS0663.
+- Accepts an aliasing hazard. The caller's variable replaces the copy, so a callee that writes the variable and then reads the parameter sees the new value. The write can reach a field, an array element, or a captured local.
+- Keeps that hazard because the analyzer cannot prove which writes alias. A refusal on every field or array argument would remove most of the fix. Copy the parameter into a local before the write to avoid the hazard. Pass an expression or a copied local at the call site to keep the by-value call.
 - Declines `partial`, `virtual`, `abstract`, `override`, `extern`, and `new`, because the signature change breaks another declaration that must match. The analyzer excludes `async` methods and iterators, where `in` is illegal.
 - Declines a parameter that the body captures in a lambda, a local function, or a query expression. Declines a body that assigns, increments, or passes the parameter as `ref` or `out`. The modified value would otherwise escape the call as a copy of the caller's variable.
 - Declines a method that any code uses outside an invocation argument, such as a method group or a delegate conversion. A `nameof` reference and a documentation comment reference are skipped and do not block the fix.
-- Moves the leading trivia of the type onto the `in` token, so a wrapped parameter list keeps its indentation.
+- Moves the leading trivia of the type onto the `in` token, so a wrapped parameter list keeps its indentation. A call-site argument gets the same move, unless it has a name colon.
+- Stores each call site as a text span and finds the node again in the current root. A nested call, such as `Use(items[Use(x)])`, then keeps the inner `in`, because the edit reads the rewritten node.
 - Offers no fix-all. The edit changes a second document, so a batch apply is not safe.
 
 ## LinearLookupInLoopCodeFixProvider

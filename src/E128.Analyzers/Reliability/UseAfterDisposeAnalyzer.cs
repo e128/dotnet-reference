@@ -165,7 +165,7 @@ public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
     {
         return identifier.Parent is MemberAccessExpressionSyntax access
                && access.Expression == identifier
-               && access.Parent is not InvocationExpressionSyntax
+               && access.Parent is ArgumentSyntax
                && model.GetSymbolInfo(access, cancellationToken).Symbol is IMethodSymbol;
     }
 }

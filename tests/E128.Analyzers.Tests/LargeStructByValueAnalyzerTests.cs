@@ -311,4 +311,35 @@ public sealed class LargeStructByValueAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task LocalIteratorInsideANormalMethod_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
+            using System.Collections.Generic;
+            struct Big
+            {
+                public long A;
+                public long B;
+                public long C;
+                public long D;
+            }
+
+            class C
+            {
+                void M({|E128217:Big value|})
+                {
+                    IEnumerable<int> Local()
+                    {
+                        yield return 1;
+                    }
+
+                    foreach (var item in Local())
+                    {
+                    }
+                }
+            }
+            """);
+    }
 }
