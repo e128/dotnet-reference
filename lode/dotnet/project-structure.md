@@ -1,5 +1,5 @@
 # .NET 11 Project Structure
-*Updated: 2026-12-06T12:48:43Z*
+*Updated: 2026-12-07T18:53:59Z*
 
 ## Solution Format
 
@@ -51,6 +51,27 @@ Key properties:
 `Directory.Packages.props` also declares the ReferenceTrimmer `GlobalPackageReference`, so every project runs the reference hygiene gate. See [Dependency Policy](../dependency-policy.md#pruning-unused-dependencies).
 
 `Directory.Build.props` also references the repository's own `E128.Analyzers` package. It excludes the six projects in the source-build closure of `src/E128.Analyzers`. The exclusion avoids the NU1108 restore cycle that a project reference and the same-identity package form. See [Analyzer Package Adoption](../decisions/analyzer-package-adoption.md).
+
+## AdditionalFiles Ownership
+
+A package that reads an `AdditionalFiles` item adds that item from its own
+`buildTransitive` targets. Microsoft.CodeAnalysis.Analyzers adds
+`AnalyzerReleases.Shipped.md` and `AnalyzerReleases.Unshipped.md`.
+Microsoft.CodeAnalysis.PublicApiAnalyzers adds `PublicAPI.Shipped.txt` and
+`PublicAPI.Unshipped.txt`.
+
+An explicit `<AdditionalFiles Include="..."/>` for one of those files duplicates
+the item. The compiler then reads the file twice, and the Roslyn project loader
+reports `Duplicate source file` for it. Declare none of the four, and confirm
+each item resolves once from the package:
+
+```bash
+dotnet msbuild <project>.csproj -nologo -t:CoreCompile -getItem:AdditionalFiles |
+    jq -r '.Items.AdditionalFiles[] | "\(.Identity) <- \(.DefiningProjectName)"'
+```
+
+The same rule covers any package that documents an `AdditionalFiles` input.
+Check the resolved `DefiningProjectName` before you add the item by hand.
 
 ## Directory.Build.props vs .targets
 

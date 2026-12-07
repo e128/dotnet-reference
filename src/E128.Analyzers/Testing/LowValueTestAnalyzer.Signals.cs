@@ -64,13 +64,93 @@ public sealed partial class LowValueTestAnalyzer
         MethodDeclarationSyntax production,
         ImmutableHashSet<string>.Builder literals)
     {
+        var parameters = ParameterNames(production);
+
         foreach (var node in production.DescendantNodes())
         {
-            if (node is LiteralExpressionSyntax literal && IsReturnedValue(literal))
+            if (node is LiteralExpressionSyntax literal
+                && IsReturnedValue(literal)
+                && !DiscriminatesOnAParameter(literal, parameters))
             {
                 _ = literals.Add(literal.Token.Text);
             }
         }
+    }
+
+    /// <summary>
+    ///     A literal returned from a branch the method selects with its own parameter is the answer for
+    ///     that input. A test that asserts it checks observable behavior, so the literal does not count
+    ///     as a magic constant. A literal returned with no branch condition, or behind a branch decided
+    ///     by other state, still counts.
+    /// </summary>
+    private static bool DiscriminatesOnAParameter(SyntaxNode literal, ImmutableHashSet<string> parameters)
+    {
+        for (var ancestor = literal.Parent; ancestor is not null; ancestor = ancestor.Parent)
+        {
+            if (ancestor is MethodDeclarationSyntax)
+            {
+                return false;
+            }
+
+            if (BranchCondition(ancestor) is { } condition && MentionsAny(condition, parameters))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ExpressionSyntax? BranchCondition(SyntaxNode node)
+    {
+        return node switch
+        {
+            IfStatementSyntax statement => statement.Condition,
+            ConditionalExpressionSyntax expression => expression.Condition,
+            SwitchExpressionSyntax expression => expression.GoverningExpression,
+            SwitchExpressionArmSyntax arm => arm.WhenClause?.Condition,
+            _ => LoopOrFilterCondition(node)
+        };
+    }
+
+    private static ExpressionSyntax? LoopOrFilterCondition(SyntaxNode node)
+    {
+        return node switch
+        {
+            WhileStatementSyntax statement => statement.Condition,
+            DoStatementSyntax statement => statement.Condition,
+            ForStatementSyntax statement => statement.Condition,
+            SwitchStatementSyntax statement => statement.Expression,
+            CasePatternSwitchLabelSyntax label => label.WhenClause?.Condition,
+            CatchClauseSyntax clause => clause.Filter?.FilterExpression,
+            _ => null
+        };
+    }
+
+    private static bool MentionsAny(SyntaxNode condition, ImmutableHashSet<string> names)
+    {
+        foreach (var node in condition.DescendantNodesAndSelf())
+        {
+            if (node is IdentifierNameSyntax identifier
+                && names.Contains(identifier.Identifier.ValueText))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ImmutableHashSet<string> ParameterNames(MethodDeclarationSyntax production)
+    {
+        var names = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
+
+        foreach (var parameter in production.ParameterList.Parameters)
+        {
+            _ = names.Add(parameter.Identifier.ValueText);
+        }
+
+        return names.ToImmutable();
     }
 
     private static bool IsReturnedValue(SyntaxNode node)

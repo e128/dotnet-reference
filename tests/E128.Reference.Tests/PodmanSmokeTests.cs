@@ -31,6 +31,7 @@ public sealed class PodmanSmokeTests : IAsyncLifetime, IDisposable
         }
 
         await RunPodmanAsync($"build --tag {ImageName} .");
+        await RunPodmanAsync($"rm -f {ContainerName}", false);
         await RunPodmanAsync($"run -d --name {ContainerName} -p {HostPort}:8080 {ImageName}");
         await WaitForHealthyAsync();
     }

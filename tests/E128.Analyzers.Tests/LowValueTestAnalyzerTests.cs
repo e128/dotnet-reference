@@ -458,6 +458,66 @@ public sealed partial class LowValueTestAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsNothing_WhenTheBranchSelectsOnTheArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using Xunit;
+
+                           public static class MimeTypes
+                           {
+                               public static string Resolve(string extension) => extension switch
+                               {
+                                   "png" => "image/png",
+                                   "jpeg" => "image/jpeg",
+                                   _ => "unknown"
+                               };
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_MapTheExtension()
+                               {
+                                   Assert.Equal("image/png", MimeTypes.Resolve("png"));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MagicConstantEcho_ReportsNothing_WhenTheGuardSelectsOnTheArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using System;
+                           using Xunit;
+
+                           public static class DurationReader
+                           {
+                               public static int ToSeconds(string unit)
+                               {
+                                   if (string.Equals(unit, "minute", StringComparison.Ordinal))
+                                   {
+                                       return 60;
+                                   }
+
+                                   return 1;
+                               }
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_ReadTheUnit()
+                               {
+                                   Assert.Equal(60, DurationReader.ToSeconds("minute"));
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task OrderLock_ReportsSuggestion_WhenExactOrderIsPinnedOnASetResult()
     {
         return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""

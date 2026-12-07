@@ -1,3 +1,13 @@
+## Release 3.19.1
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128107 | E128-Testing | Info | E128-Testing | Info | MagicConstantEcho keeps silent on a literal returned from a branch the production method selects with its own parameter
+E128220 | E128-Design | Warning | E128-Design | Warning | Code fix adds the missing case arms before the null arm, and its title names the SS019 conflict
+E128200 | E128-Unsafe | Warning | E128-Unsafe | Warning | Code fix rewrites a non-escaping function pointer local as a Func or Action delegate
+
 ## Release 3.19.0
 
 ### Changed Rules

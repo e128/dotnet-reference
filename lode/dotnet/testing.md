@@ -1,5 +1,5 @@
 # .NET 11 Testing
-*Updated: 2026-11-24T12:56:39Z*
+*Updated: 2026-12-07T18:23:08Z*
 
 ## Microsoft Testing Platform (MTP)
 
@@ -88,6 +88,12 @@ so `test.sh MyTests` reaches `*MyTests`. A name that matches no test returns
 `status: "no-match"` and exit code 3, so a typo cannot pass as a green run. A run with no filter (`--all` or an
 empty `--trait`) that parses zero tests returns `status: "no-summary"` and exit
 code 3.
+
+The wildcard covers one name segment only. `test.sh UnionSwitchDiscardArm`
+expands to `*UnionSwitchDiscardArm`, which matches no class, because the
+classes are `UnionSwitchDiscardArmAnalyzerTests` and
+`UnionSwitchDiscardArmCodeFixTests`. Pass a full class name that ends in
+`Tests`, or pass several names in one call.
 
 ## Test Categories
 

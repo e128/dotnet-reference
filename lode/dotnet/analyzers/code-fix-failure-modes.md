@@ -1,5 +1,5 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-04T19:27:28Z*
+*Updated: 2026-12-07T18:28:02Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
@@ -120,6 +120,29 @@ Rule: after a fixer change, read the analyzer remarks, the fixer remarks, and
 the decision page. Change all three in one edit.
 
 Test: one test per accepted shape and one per declined shape.
+
+## Removed Exhaustiveness
+
+A fix that changes the pattern set of a switch can remove the arm that made the
+switch exhaustive. The compiler then reports a missing case, and the fixer's
+own output fails the build gate that prompted the fix.
+
+The union discard arm fixer replaced `_ => body` with `null => body` and
+stopped. A switch that relied on the discard to cover an unhandled case type
+reported CS8509 after the fix.
+
+Rule: when a fix alters the arm or case list of a switch over a union, a closed
+hierarchy, or an enum, add the cases the switch does not handle before you
+apply the new terminator. Decline when the case list is unavailable.
+
+Test: one fix case where the switch omits a case type, and one no-fix case
+where the case list cannot be resolved.
+
+The defect escaped the test suite because `CSharpCodeFixTest` fails on
+compiler errors and allows compiler warnings. `CS8509` is a warning, so the
+test passed while the fixed code failed a consumer build that sets
+`TreatWarningsAsErrors`. A fix whose output can warn needs one assertion over
+the fixed text or a compile check with warnings promoted.
 
 ## Pre-Registration Checklist
 
