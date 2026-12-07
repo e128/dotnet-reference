@@ -108,8 +108,27 @@ internal static class CodeFixTestRunner
         }
 
         AddSources(test, options.Sources);
+        AddDocuments(test, options.Documents);
         AddReferences(test, options.AdditionalReferences);
         AddCompilationSettings(test, options);
+    }
+
+    private static void AddDocuments<TAnalyzer, TFixer>(
+        CSharpCodeFixTest<TAnalyzer, TFixer, DefaultVerifier> test,
+        IEnumerable<(string Name, string Source, string FixedSource)>? documents)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+        where TFixer : CodeFixProvider, new()
+    {
+        if (documents is null)
+        {
+            return;
+        }
+
+        foreach (var (name, source, fixedSource) in documents)
+        {
+            test.TestState.Sources.Add((name, source));
+            test.FixedState.Sources.Add((name, fixedSource));
+        }
     }
 
     private static void AddReferences<TAnalyzer, TFixer>(

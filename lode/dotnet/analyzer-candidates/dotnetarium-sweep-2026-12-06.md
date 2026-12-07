@@ -1,18 +1,18 @@
 # Dotnetarium Review Sweep 2026-12-06
-*Updated: 2026-12-06T21:58:22Z*
+*Updated: 2026-12-07T00:00:00Z*
 
 Read of the Dotnetarium 2.x security analyzer catalog ([dotnetarium/dotnetarium](https://github.com/dotnetarium/dotnetarium)) against the shipped E128 rules and the installed Sonar security rules. Dotnetarium is Apache-2.0, at stable release v2.10.0, with two contributors. The NuGet analyzer needs a Roslyn 5.0 host and targets .NET 8, 10, and 11.
 
-The catalog carries 24 rules, DNA0001 to DNA0024, each mapped to a CWE. Most duplicate a shipped E128 rule or an installed Sonar rule, so only four shapes became candidate rows in the open register.
+The catalog carries 24 rules, DNA0001 to DNA0024, each mapped to a CWE. Most duplicate a shipped E128 rule or an installed Sonar rule. The other four shapes shipped in E128.Analyzers 3.18.0.
 
-## Candidate Rows Added
+## Candidate Rows Taken
 
-| Dotnetarium | Shape | Score | Why it stays |
-|-------------|-------|-------|--------------|
-| DNA0015 | Fixed encryption IV or nonce | 3/5 | Sonar S3329 covers a predictable CBC IV only. A literal or reused nonce in another mode has no owner, and a literal assignment is decidable. |
-| DNA0018 | gRPC detailed errors enabled | 3/5 | `GrpcServiceOptions.EnableDetailedErrors = true` leaks exception text to clients. No installed rule reads the gRPC option. |
-| DNA0019 | gRPC call credentials over plaintext | 3/5 | E128146 covers the TLS version, not credentials sent on a plaintext channel. |
-| DNA0017 | Hardcoded post-quantum private key | 2/5 | E128165 owns hardcoded secrets. Add the PQC key-import sinks to E128165 rather than a new rule. |
+| Dotnetarium | Shape | Score | Result |
+|-------------|-------|-------|--------|
+| DNA0015 | Fixed encryption IV or nonce | 3/5 | E128296. Sonar S3329 covers a predictable CBC IV only. A literal or reused nonce in another mode had no owner, and a literal assignment is decidable. |
+| DNA0018 | gRPC detailed errors enabled | 3/5 | E128294. `GrpcServiceOptions.EnableDetailedErrors = true` leaks exception text to clients. No installed rule read the gRPC option. |
+| DNA0019 | gRPC call credentials over plaintext | 3/5 | E128295. E128146 covers the TLS version, not credentials sent on a plaintext channel. |
+| DNA0017 | Hardcoded post-quantum private key | 2/5 | E128165 widening. E128165 owns hardcoded secrets, so the PQC key-import sinks joined that rule rather than a new rule. |
 
 ## Owned Shapes
 
