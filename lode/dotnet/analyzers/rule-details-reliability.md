@@ -1,5 +1,5 @@
 # Reliability Rule Details
-*Updated: 2026-12-01T02:28:04Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 Behavior notes for the reliability rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -240,7 +240,7 @@ Overlap evidence lives in
 [session-fix-prevention.md](../analyzer-candidates/session-fix-prevention.md).
 
 ## Related
-
+- [rule-details-batch-2.md](rule-details-batch-2.md): the 2026-12-06 batch rules
 - [rule-details-reliability-concurrency.md](rule-details-reliability-concurrency.md):
   the async and concurrent rules
 - [rule-details-reliability-resources.md](rule-details-reliability-resources.md):

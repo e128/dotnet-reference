@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-04T14:51:34Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -72,12 +72,19 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `HttpContentChain.RootName` | The leftmost receiver identifier of a content chain. `HttpBodyReadWithoutSizeBoundAnalyzer` and its fixer share it. |
 | `CryptoFactorySuggestion` | The structured factory rewrite for E128142. One implementation serves the message and the fix. |
 | `EnclosingBody`, `StatementExits`, `ExclusiveBranches`, `DisposeCalls`, `LoopCount`, `InModifierHelper` | Body, control-flow, disposal, count, and modifier queries. |
+| `TaskDelegateConversions` | Delegate conversion queries and the discarded-task scan. E128280 and E128297 share it. |
+| `CommandSetAction` | Resolves `Command.SetAction` and its non-generic Task overload. |
+| `AngleSharpCollections` | Classifies an AngleSharp collection call as static or live. E128076 and E128298 share it. |
+| `ConstantSources` | Classifies a literal, byte array, base64 call, or static storage with a constant initializer. |
+| `PostQuantumImportSinks` | The post-quantum type-name table and the private-key import sink test. |
+| `AssertionDelegates` | True for a lambda argument to `Xunit.Assert.ThrowsAsync` or `ThrowsAnyAsync`. |
 
 ## Code Fix Helpers
 
 | Helper | Contract |
 | --- | --- |
 | `E128CodeFixProviderBase` | Owns the batch fix-all provider and the root fetch. Override `RegisterFixesAsync` for the normal shape. |
+| `FixSyntax.Await` / `FixSyntax.WrapAwaitReceiver` | Build an await and wrap it when the replaced node is a receiver. Every fixer uses the pair. |
 | `E128CodeFixProviderBase.RegisterNodeFix` | Resolves `Diagnostics[0]`, finds the node, type-tests it, and registers through `CodeFixRegistration`. An optional `canFix` predicate declines before registration, so no-op actions never appear. A guard that must compute a value for the fix keeps its own preamble. |
 | `E128NoOpCodeFixProvider` | Base for an intentional no-op fixer: no fix-all provider and an empty register. |
 | `FixSyntax.GetRootAndSemanticModelAsync` | Returns the root and semantic model, or null when the root is null. |
@@ -85,7 +92,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `CodeFixRegistration.Register` | Registers an action with its mandatory equivalence key. One overload takes a changed document, the other a changed solution. |
 | `UsingDirectives.AddIfMissing` | Adds a top-level using in sorted position, or returns the root unchanged. |
 | `UsingDirectives.EnsureAddedAsync` | Async form. Fetches the root and applies `AddIfMissing`. |
-| `FixSyntax.InsertFieldAsFirstMember` | Inserts a field at the head of a type with the indent and line break of the following member and exactly one blank line. |
+| `FixSyntax.InsertFieldAsFirstMember` | Inserts a member at the head of a type with the following member's indent and one blank line. |
 | `FixSyntax.ReplaceStatementFromText` | Parses replacement statement text and keeps the original trivia. |
 | `FixSyntax.BuildFieldName` | Builds a `_lowerSuffix` field name from receiver text, with a fallback when no letter remains. |
 | `FixSyntax.HasMemberNamed` | True when a field, and optionally a property or method, has the name. |

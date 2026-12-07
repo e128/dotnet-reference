@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Design
-*Updated: 2026-12-04T19:27:28Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -99,7 +99,7 @@ public contract, invent caller text, or pick an application value.
 - E128172: Rethrow, log, or narrow is a policy choice for a catch with a body. The empty-catch subset unwraps through SwallowedAssertionCodeFixProvider. That fixer declines when the only catch wraps a try whose parent is not a statement list. Removing the handler there would leave a try with no catch and no finally.
 - E128173: The justification text is caller data that the fix cannot supply.
 - E128174: Splitting the constructor changes the public signature.
-- E128218: Splitting the state into a type changes the public surface.
+- E128218: The scaffold adds a private enum and a transition method, then rewrites every plain bool co-write in the type. It declines a partial, generic, or record type, a name collision, and a co-write with more than one true.
 - E128232: The replacement type comes from the caller, so the fix cannot infer it.
 - E128236: The signal is the test's own event or task, which the fix cannot invent.
 - E128237: Skip, delete, or repair the test is a maintainer decision.

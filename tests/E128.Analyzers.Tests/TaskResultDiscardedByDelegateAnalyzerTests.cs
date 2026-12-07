@@ -131,4 +131,51 @@ public sealed class TaskResultDiscardedByDelegateAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheLambdaIsAnAssertThrowsAsyncArgument()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TaskResultDiscardedByDelegateAnalyzer>("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           namespace Xunit
+                           {
+                               public static class Assert
+                               {
+                                   public static Task<T> ThrowsAsync<T>(Func<Task> testCode) where T : Exception => null!;
+                               }
+                           }
+
+                           class C
+                           {
+                               static Task<int> GetAsync() => Task.FromResult(1);
+
+                               static Task M() => Xunit.Assert.ThrowsAsync<InvalidOperationException>(() => GetAsync());
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAUserHelperTakesTheLambda()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TaskResultDiscardedByDelegateAnalyzer>("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               static Task<int> GetAsync() => Task.FromResult(1);
+
+                               static void ThrowsAsync(Func<Task> testCode) { }
+
+                               void M()
+                               {
+                                   ThrowsAsync(() => {|E128280:GetAsync()|});
+                               }
+                           }
+                           """);
+    }
 }

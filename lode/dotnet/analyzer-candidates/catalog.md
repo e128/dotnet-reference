@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-06T16:41:48Z*
+*Updated: 2026-12-07T00:27:43Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -36,7 +36,7 @@ probe result: [session-fix-prevention.md](session-fix-prevention.md).
 
 The analyzer-candidates-batch plan on 2026-11-27 shipped eight rules:
 E128256 to E128263. That batch closed every open row from the pugworks review
-read, the unsafe best-practices read, the second BlazingFastDotnet pass, and
+read, the unsafe practices read, the second BlazingFastDotnet pass, and
 the naming read. All eight ship in release 3.8.0 of `AnalyzerReleases.Shipped.md`,
 together with E128264 to E128268.
 
@@ -62,6 +62,12 @@ ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 3.14.0 of `AnalyzerReleases.Shipped.md`. See
 [analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
+
+The 2026-12-06 candidate batch ships E128292 to E128298. It also narrows
+E128076 to live AngleSharp collections, widens E128165 to post-quantum
+private-key import sinks, and narrows E128280 to exempt assertion delegates.
+The batch closes the S6585 and CA1508 rows as documented skips. See
+[analyzer-candidates-batch-2-plan.md](../../../plans/analyzer-candidates-batch-2/analyzer-candidates-batch-2-plan.md).
 
 ## Catalog
 
@@ -166,6 +172,13 @@ The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 | E128289 | returned-disposed-instance             | implemented | n/a   | 2026-12-06 |
 | E128290 | task-returned-from-using               | implemented | n/a   | 2026-12-06 |
 | E128291 | reference-type-in-finalizer            | implemented | n/a   | 2026-12-06 |
+| E128292 | guard-predicate-returns-true           | implemented | 3/5   | 2026-12-06 |
+| E128293 | runtime-type-activation                | implemented | 3/5   | 2026-12-06 |
+| E128294 | grpc-detailed-errors                   | implemented | 3/5   | 2026-12-06 |
+| E128295 | grpc-credentials-over-plaintext        | implemented | 3/5   | 2026-12-06 |
+| E128296 | static-iv-or-nonce                     | implemented | 3/5   | 2026-12-06 |
+| E128297 | command-action-discards-exit-code      | implemented | 3/5   | 2026-12-06 |
+| E128298 | redundant-query-selector-all-to-list   | implemented | 3/5   | 2026-12-06 |
 
 ## ID Maps And Owned Shapes
 

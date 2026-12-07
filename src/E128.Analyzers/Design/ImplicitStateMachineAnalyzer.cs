@@ -294,6 +294,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
                 }
 
                 finding = new StateFinding(
+                    "lifecycle-pair",
                     [.. SortNames(flags[first], flags[second])],
                     MinClusterMembersPerSite,
                     FindEarliestWrite(bodyLocations, writeBodies[flags[first]], writeBodies[flags[second]]),
@@ -319,6 +320,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
             .First();
 
         finding = new StateFinding(
+            "nullable-union",
             [.. SortNames(earliest.Nullable, earliest.Bool)],
             MinClusterMembersPerSite,
             earliest.Location,
@@ -375,6 +377,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
                 if (IsNullableBoolPair(nullable, boolMember, transitionWrites))
                 {
                     finding = new StateFinding(
+                        "nullable-bool-pair",
                         [.. SortNames(nullable, boolMember)],
                         MinClusterMembersPerSite,
                         read.Location,
@@ -413,6 +416,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
     private static StateFinding CreateFinding(List<ISymbol> cluster, Location? coWrite, Location? coRead)
     {
         return new StateFinding(
+            "bool-cluster",
             [.. cluster.Select(static member => member.Name).OrderBy(static name => name, StringComparer.Ordinal)],
             cluster.Count,
             coWrite,
@@ -440,11 +444,15 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
             additional.Add(finding.SecondLocation);
         }
 
+        var properties = ImmutableDictionary<string, string?>.Empty
+            .Add("kind", finding.Kind)
+            .Add("members", string.Join(",", finding.Names));
+
         context.ReportDiagnostic(Diagnostic.Create(
             Rule,
             type.Locations[0],
             additional,
-            null,
+            properties,
             type.Name,
             finding.Count,
             string.Join(", ", finding.Names)));

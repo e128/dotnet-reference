@@ -18,19 +18,19 @@ public sealed class QuerySelectorAllMaterializationCodeFixProvider : E128CodeFix
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
-        RegisterNodeFix<InvocationExpressionSyntax>(
+        RegisterNodeFix<ExpressionSyntax>(
             context,
             root,
-            "Add .ToList() to materialize QuerySelectorAll result",
+            "Add .ToList() to materialize the live DOM collection",
             nameof(QuerySelectorAllMaterializationCodeFixProvider),
-            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct));
+            (collection, ct) => ApplyFixAsync(context.Document, collection, ct));
 
         return Task.CompletedTask;
     }
 
     private static async Task<Document> ApplyFixAsync(
         Document document,
-        InvocationExpressionSyntax qsaInvocation,
+        ExpressionSyntax liveCollection,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -41,16 +41,16 @@ public sealed class QuerySelectorAllMaterializationCodeFixProvider : E128CodeFix
 
         var toListAccess = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            qsaInvocation.WithoutTrivia(),
+            liveCollection.WithoutTrivia(),
             SyntaxFactory.IdentifierName("ToList"));
 
         var toListInvocation = SyntaxFactory.InvocationExpression(
                 toListAccess,
                 SyntaxFactory.ArgumentList())
-            .WithTriviaFrom(qsaInvocation);
+            .WithTriviaFrom(liveCollection);
 
         var newRoot = UsingDirectives.AddIfMissing(
-            root.ReplaceNode(qsaInvocation, toListInvocation), "System.Linq");
+            root.ReplaceNode(liveCollection, toListInvocation), "System.Linq");
         return document.WithSyntaxRoot(newRoot);
     }
 }
