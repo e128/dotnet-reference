@@ -189,6 +189,144 @@ public sealed class SwallowedAssertionCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_LiftsATryLocal_WhenNoNameCollides()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A()
+                {
+                    try
+                    {
+                        var r = 1;
+                        Assert.Equal(1, r);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+                }
+            }
+            """,
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A()
+                {
+                    var r = 1;
+                    Assert.Equal(1, r);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSiblingTriesDeclareTheSameLocal()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A()
+                {
+                    try
+                    {
+                        var r = 1;
+                        Assert.Equal(1, r);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+
+                    try
+                    {
+                        var r = 2;
+                        Assert.Equal(2, r);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSiblingTriesDeclareTheSameOutVariable()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A()
+                {
+                    try
+                    {
+                        _ = int.TryParse("1", out var n);
+                        Assert.Equal(1, n);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+
+                    try
+                    {
+                        _ = int.TryParse("2", out var n);
+                        Assert.Equal(2, n);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenALaterLambdaReusesTheLiftedName()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using Xunit;
+            public class T
+            {
+                [Fact]
+                public void A()
+                {
+                    try
+                    {
+                        var r = 1;
+                        Assert.Equal(1, r);
+                    }
+                    {|E128172:catch|} (Exception)
+                    {
+                    }
+
+                    Func<int, int> twice = r => r * 2;
+                    _ = twice(1);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheOnlyCatchWrapsABracelessMultiStatementTry()
     {
         return VerifyNoFixAsync(

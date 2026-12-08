@@ -254,4 +254,109 @@ public sealed class TaskFromResultSyncIoCodeFixTests
             }
             """);
     }
+
+    private static Task VerifyNoFixAsync(string source, CodeFixTestOptions? options = null)
+    {
+        return options is null
+            ? CodeFixTestRunner.NoFixAsync<TaskFromResultSyncIoAnalyzer, TaskFromResultSyncIoCodeFixProvider>(source)
+            : CodeFixTestRunner.NoFixAsync<TaskFromResultSyncIoAnalyzer, TaskFromResultSyncIoCodeFixProvider>(source, options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSyncCallSitsInsideLockStatement()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+            class C
+            {
+                private readonly object _gate = new();
+
+                Task<string> M(string path)
+                {
+                    string text;
+                    lock (_gate)
+                    {
+                        text = File.ReadAllText(path);
+                    }
+
+                    return {|E128028:Task.FromResult(text)|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSyncCallSitsInsideQueryExpression()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.IO;
+            using System.Linq;
+            using System.Threading.Tasks;
+            class C
+            {
+                Task<int> M(string[] paths)
+                {
+                    var texts = (from p in paths select File.ReadAllText(p)).ToList();
+                    return {|E128028:Task.FromResult(texts.Count)|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSyncCallSitsInsideCatchFilter()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.IO;
+            using System.Threading.Tasks;
+            class C
+            {
+                Task<int> M(string path)
+                {
+                    try
+                    {
+                        Console.WriteLine();
+                    }
+                    catch (Exception) when (File.ReadAllText(path).Length > 0)
+                    {
+                    }
+
+                    return {|E128028:Task.FromResult(1)|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenSyncCallSitsInsideUnsafeBlock()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+            class C
+            {
+                Task<string> M(string path)
+                {
+                    string text;
+                    unsafe
+                    {
+                        text = File.ReadAllText(path);
+                    }
+
+                    return {|E128028:Task.FromResult(text)|};
+                }
+            }
+            """,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

@@ -16,18 +16,27 @@ public sealed class CommandActionDiscardsExitCodeCodeFixProvider : E128CodeFixPr
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [CommandActionDiscardsExitCodeAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
-        RegisterNodeFix<AwaitExpressionSyntax>(
+        var diagnostic = context.Diagnostics[0];
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not AwaitExpressionSyntax awaitExpression
+            || !CanFix(awaitExpression))
+        {
+            return;
+        }
+
+        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (semanticModel?.GetTypeInfo(awaitExpression, context.CancellationToken).Type?.SpecialType is not SpecialType.System_Int32)
+        {
+            return;
+        }
+
+        CodeFixRegistration.Register(
             context,
-            root,
+            diagnostic,
             "Return the exit code from the command action",
             nameof(CommandActionDiscardsExitCodeCodeFixProvider),
-            CanFix,
-            (awaitExpression, ct) => ApplyFixAsync(context.Document, awaitExpression, ct),
-            getInnermostNodeForTie: true);
-
-        return Task.CompletedTask;
+            ct => ApplyFixAsync(context.Document, awaitExpression, ct));
     }
 
     private static bool CanFix(AwaitExpressionSyntax awaitExpression)
@@ -36,6 +45,7 @@ public sealed class CommandActionDiscardsExitCodeCodeFixProvider : E128CodeFixPr
             || statement.Parent is not BlockSyntax block
             || block.Statements.Last() != statement
             || awaitExpression.FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>() is not { } anonymous
+            || block != anonymous.Block
             || !AnonymousFunctions.HasAsyncModifier(anonymous))
         {
             return false;

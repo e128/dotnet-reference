@@ -19,7 +19,10 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzer : DiagnosticAnalyze
         "TryAdd",
         "AddOrUpdate",
         "GetOrAdd",
-        "Clear");
+        "Clear",
+        "TryRemove",
+        "TryUpdate",
+        "Remove");
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -206,6 +209,11 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzer : DiagnosticAnalyze
         SemanticModel semanticModel,
         CancellationToken cancellationToken)
     {
+        if (!SyntaxFactory.AreEquivalent(candidate, key))
+        {
+            return false;
+        }
+
         var candidateSymbol = semanticModel.GetSymbolInfo(candidate, cancellationToken).Symbol;
         var keySymbol = semanticModel.GetSymbolInfo(key, cancellationToken).Symbol;
         if (candidateSymbol is not null || keySymbol is not null)

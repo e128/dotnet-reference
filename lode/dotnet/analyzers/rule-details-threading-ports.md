@@ -1,5 +1,5 @@
 # Rule Details: Threading Ports
-*Updated: 2026-12-07T22:28:29Z*
+*Updated: 2026-12-08T15:26:26Z*
 
 Parity records for E128299 to E128325. Each rule is an independent E128
 implementation of a rule from `Microsoft.VisualStudio.Threading.Analyzers`
@@ -67,7 +67,9 @@ claims parity.
   private method only.
 - E128301 uses a fixed member list for `ThreadHelper`, `Dispatcher`, and
   `SynchronizationContext`. It reads no `vs-threading.*.txt` file and skips
-  method-group conversions.
+  method-group conversions. It registers only when
+  `Microsoft.VisualStudio.Threading.JoinableTaskFactory` resolves, the same gate
+  E128306 and E128307 use, so a project without the library gets no report.
 - E128302 reads no `SyncBlockingMethods.txt` file, proves completion in few
   cases, and has no fix. E128008 keeps `.Result` and `GetAwaiter`. Together the
   two rules split VSTHRD002.

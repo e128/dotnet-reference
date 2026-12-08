@@ -297,4 +297,78 @@ public sealed class SortHoistCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheReceiverIsAFieldThatAMethodMutates()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    private readonly List<int> _items = new();
+
+                                    void Refill()
+                                    {
+                                        _items.Add(1);
+                                    }
+
+                                    void M(int count)
+                                    {
+                                        for (var i = 0; i < count; i++)
+                                        {
+                                            Refill();
+                                            {|E128068:_items.Sort()|};
+                                        }
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheReceiverIsAThisQualifiedField()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    private readonly List<int> _items = new();
+
+                                    void M(int count)
+                                    {
+                                        for (var i = 0; i < count; i++)
+                                        {
+                                            {|E128068:this._items.Sort()|};
+                                        }
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenALambdaCapturesTheLocalReceiver()
+    {
+        return VerifyNoFixAsync("""
+                                using System;
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M(int count)
+                                    {
+                                        var list = new List<int>();
+                                        Action refill = () => list.Add(1);
+                                        for (var i = 0; i < count; i++)
+                                        {
+                                            refill();
+                                            {|E128068:list.Sort()|};
+                                        }
+                                    }
+                                }
+                                """);
+    }
 }

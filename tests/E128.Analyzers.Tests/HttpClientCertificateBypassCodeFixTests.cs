@@ -149,4 +149,24 @@ public sealed class HttpClientCertificateBypassCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheAssignmentStatementSitsInsideAConditionalDirective()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Net.Http;
+                                class C
+                                {
+                                    HttpClient M()
+                                    {
+                                        var handler = new HttpClientHandler();
+                                #if true
+                                        {|E128156:handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true|};
+                                #endif
+                                        return new HttpClient(handler);
+                                    }
+                                }
+                                """);
+    }
 }

@@ -23,7 +23,7 @@ public sealed class SyncOverAsyncCodeFixProvider : E128CodeFixProviderBase
         var diagnostic = context.Diagnostics[0];
         var node = root.FindNode(diagnostic.Location.SourceSpan);
 
-        if (!IsInOrdinaryMethod(node))
+        if (!IsInOrdinaryMethod(node) || FixSyntax.IsAwaitBlockedAt(node))
         {
             return Task.CompletedTask;
         }

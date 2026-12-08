@@ -237,4 +237,89 @@ public sealed class SyncOverAsyncCodeFixTests
     {
         return CodeFixTestRunner.NoFixAsync<SyncOverAsyncAnalyzer, SyncOverAsyncCodeFixProvider>(code);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenResultSitsInsideLockStatement()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            class C
+            {
+                private readonly object _gate = new();
+
+                int M(Task<int> task)
+                {
+                    lock (_gate)
+                    {
+                        return {|E128008:task.Result|};
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenResultSitsInsideQueryExpression()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Linq;
+            using System.Threading.Tasks;
+            class C
+            {
+                int M(Task<int>[] tasks)
+                {
+                    return (from t in tasks select {|E128008:t.Result|}).Sum();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenResultSitsInsideCatchFilter()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Threading.Tasks;
+            class C
+            {
+                void M(Task<int> task)
+                {
+                    try
+                    {
+                        Console.WriteLine();
+                    }
+                    catch (Exception) when ({|E128008:task.Result|} > 0)
+                    {
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenResultSitsInsideUnsafeBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<SyncOverAsyncAnalyzer, SyncOverAsyncCodeFixProvider>(
+            """
+            using System.Threading.Tasks;
+            class C
+            {
+                int M(Task<int> task)
+                {
+                    unsafe
+                    {
+                        return {|E128008:task.Result|};
+                    }
+                }
+            }
+            """,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

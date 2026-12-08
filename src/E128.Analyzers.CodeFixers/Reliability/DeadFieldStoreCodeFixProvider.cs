@@ -1,9 +1,11 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace E128.Analyzers.Reliability;
@@ -25,13 +27,15 @@ public sealed class DeadFieldStoreCodeFixProvider : E128CodeFixProviderBase
 
         if (root.FindNode(diagnostic.Location.SourceSpan) is not AssignmentExpressionSyntax assignment
             || assignment.FirstAncestorOrSelf<ExpressionStatementSyntax>() is not { } statement
-            || statement.Parent is not BlockSyntax)
+            || statement.Parent is not BlockSyntax block
+            || !DeadFieldStoreAnalyzer.IsOwnInstanceTarget(assignment.Left))
         {
             return;
         }
 
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
         if (semanticModel is null
+            || !IsOverwrittenLater(assignment, statement, block, semanticModel, context.CancellationToken)
             || !IsSideEffectFree(assignment.Right, semanticModel, context.CancellationToken))
         {
             return;
@@ -43,6 +47,32 @@ public sealed class DeadFieldStoreCodeFixProvider : E128CodeFixProviderBase
             "Remove the dead assignment",
             nameof(DeadFieldStoreCodeFixProvider),
             ct => RemoveStatementAsync(context.Document, statement, ct));
+    }
+
+    private static bool IsOverwrittenLater(
+        AssignmentExpressionSyntax assignment,
+        ExpressionStatementSyntax statement,
+        BlockSyntax block,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        if (semanticModel.GetSymbolInfo(assignment.Left, cancellationToken).Symbol is not IFieldSymbol field)
+        {
+            return false;
+        }
+
+        foreach (var next in block.Statements.SkipWhile(candidate => candidate != statement).Skip(1))
+        {
+            if (next is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax later }
+                && later.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                && DeadFieldStoreAnalyzer.IsOwnInstanceTarget(later.Left)
+                && SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(later.Left, cancellationToken).Symbol, field))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

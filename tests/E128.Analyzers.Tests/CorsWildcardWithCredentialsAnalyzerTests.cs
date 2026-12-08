@@ -227,6 +227,87 @@ public sealed class CorsWildcardWithCredentialsAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenABlockLambdaReturnsFalseForABlockedOrigin()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                static bool IsBlocked(string origin) => origin.EndsWith(".evil.example");
+
+                void M()
+                {
+                    var builder = new CorsPolicyBuilder();
+                    builder.SetIsOriginAllowed(origin =>
+                    {
+                        if (IsBlocked(origin))
+                        {
+                            return false;
+                        }
+
+                        return true;
+                    }).AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenABlockLambdaReturnsTrueOnEveryBranch()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M(CorsPolicyBuilder builder, bool flag)
+                {
+                    {|E128241:builder.SetIsOriginAllowed(origin =>
+                    {
+                        if (flag)
+                        {
+                            return true;
+                        }
+
+                        return true;
+                    })|}.AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyANestedLocalFunctionReturnsFalse()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Cors.Infrastructure;
+
+            class C
+            {
+                void M(CorsPolicyBuilder builder)
+                {
+                    {|E128241:builder.SetIsOriginAllowed(origin =>
+                    {
+                        bool Never() { return false; }
+
+                        return true;
+                    })|}.AllowCredentials();
+                }
+            }
+            """,
+            options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenCredentialsBelongToADifferentPolicy()
     {
         return AnalyzerTestRunner.VerifyAsync<CorsWildcardWithCredentialsAnalyzer>(

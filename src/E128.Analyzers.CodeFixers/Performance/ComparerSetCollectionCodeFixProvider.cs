@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Editing;
+using Microsoft.CodeAnalysis.Text;
 
 namespace E128.Analyzers.Performance;
 
@@ -23,6 +24,8 @@ namespace E128.Analyzers.Performance;
 [Shared]
 public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBase
 {
+    private const LanguageVersion CSharp15 = (LanguageVersion)1500;
+
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [ComparerSetConstructionAnalyzer.DiagnosticId];
 
@@ -49,7 +52,7 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
             || declaration.Declaration.Variables.Count is not 1
             || declaration.Declaration.Variables[0] != declarator
             || semanticModel.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local
-            || root.SyntaxTree.Options is not CSharpParseOptions { LanguageVersion: >= LanguageVersion.CSharp12 })
+            || root.SyntaxTree.Options is not CSharpParseOptions { LanguageVersion: >= CSharp15 })
         {
             return;
         }
@@ -89,6 +92,9 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
         var loop = TryMatchFillLoop(adds[0], scope, semanticModel, cancellationToken);
         if (loop is null
             || !FixSyntax.IsInStatementList(loop.Value.Loop)
+            || !IsLaterSibling(declaration, loop.Value.Loop)
+            || !IsSourceDeclaredBefore(declaration, loop.Value.Source, semanticModel, cancellationToken)
+            || IsSetUsedBetween(declaration, loop.Value.Loop, local, semanticModel, cancellationToken)
             || BuildReplacementStatement(declaration, creation, loop.Value.Source, semanticModel, cancellationToken)
                 is not { } replacement)
         {
@@ -96,6 +102,62 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
         }
 
         return (loop.Value.Loop, replacement);
+    }
+
+    private static bool IsLaterSibling(LocalDeclarationStatementSyntax declaration, StatementSyntax loop)
+    {
+        return loop.Parent == declaration.Parent
+               && loop.SpanStart >= declaration.Span.End;
+    }
+
+    private static bool IsSourceDeclaredBefore(
+        LocalDeclarationStatementSyntax declaration,
+        IdentifierNameSyntax source,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        if (semanticModel.GetSymbolInfo(source, cancellationToken).Symbol is not ILocalSymbol sourceLocal)
+        {
+            return true;
+        }
+
+        foreach (var reference in sourceLocal.DeclaringSyntaxReferences)
+        {
+            if (reference.SyntaxTree == declaration.SyntaxTree && reference.Span.Start >= declaration.Span.End)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsSetUsedBetween(
+        LocalDeclarationStatementSyntax declaration,
+        StatementSyntax loop,
+        ILocalSymbol set,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        if (declaration.Parent is not { } parent)
+        {
+            return true;
+        }
+
+        var between = TextSpan.FromBounds(declaration.Span.End, loop.SpanStart);
+
+        foreach (var identifier in parent.DescendantNodes(between).OfType<IdentifierNameSyntax>())
+        {
+            if (between.Contains(identifier.Span)
+                && SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol,
+                    set))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static (ForEachStatementSyntax Loop, IdentifierNameSyntax Source)? TryMatchFillLoop(
@@ -154,7 +216,7 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
                    + " = [with(" + argumentList.Arguments[0].Expression.WithoutTrivia().ToFullString()
                    + "), .. " + source.Identifier.ValueText + "];";
 
-        var replacement = SyntaxFactory.ParseStatement(text);
+        var replacement = SyntaxFactory.ParseStatement(text, options: declaration.SyntaxTree.Options);
         return replacement.ContainsDiagnostics ? null : replacement;
     }
 

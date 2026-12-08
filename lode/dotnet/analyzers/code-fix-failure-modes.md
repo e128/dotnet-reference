@@ -1,5 +1,5 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-07T18:28:02Z*
+*Updated: 2026-12-08T15:26:26Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
@@ -63,6 +63,59 @@ enclosing list, or add braces as part of the fix.
 
 Test: one braceless body shape asserts no fix, or asserts the braced rewrite. A
 loop under a braceless body counts as one of these shapes.
+
+A statement inside a conditional directive carries the directive in its trivia.
+The weak TLS, chain verification, and certificate bypass fixers removed such a
+statement with `KeepNoTrivia`, which dropped the `#if` line and left the
+`#endif`, and the result reported CS1028.
+
+Rule: decline a removed statement that carries directive trivia, or remove with
+`KeepUnbalancedDirectives`.
+
+Test: one no-fix test where the statement sits between `#if` and `#endif`.
+
+## Await Insertion Sites
+
+An inserted `await` is legal only where the language allows one. A `lock` body,
+a query expression, a `catch` filter, and an unsafe context each reject it.
+
+The sync-call-in-async-context fixer checked only that the enclosing function
+was async, so a call inside `lock` became `await` inside the lock (CS1996).
+
+Rule: gate every await-inserting fixer with `FixSyntax.CanAwaitAt`, or
+`FixSyntax.IsAwaitBlockedAt` when the fix promotes a sync method to async.
+`CanAwaitAt` holds the async-function check and the blocked-site check.
+
+Test: one no-fix test per rejected site: lock, query, catch filter, unsafe. A
+statement-only invocation cannot sit in a query or a catch filter, so those
+sites need no test there.
+
+## Lifted Locals
+
+Unwrapping a `try` moves its locals into the parent scope. Two lifted
+declarations of one name, or a lift that shadows a sibling, do not compile.
+
+The swallowed assertion fixer lifted `var r` from each of two sibling tries and
+emitted a duplicate (CS0128). Pattern, `out var`, and deconstruction variables
+lift the same way.
+
+Rule: check every lifted name against the target scope and the sibling
+statements, then decline on a collision.
+
+Test: two sibling tries that declare the same local, plus a `out var` variant.
+
+## Generated Type Display
+
+A symbol displayed with `ToMinimalDisplayString` keeps its nullable annotation,
+so an annotated parameter prints as `SynchronizationContext?`. A `?.` member
+access on that text does not compile.
+
+The joinable task context fixer emitted `SynchronizationContext?.Current`.
+
+Rule: print with `NullableAnnotation.NotAnnotated` before building member
+access text.
+
+Test: a `#nullable enable` stub whose parameter is annotated.
 
 ## Instance and Static State
 

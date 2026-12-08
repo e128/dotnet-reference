@@ -135,7 +135,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await this.MyTaskProperty;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
 
                 public Task<int> SomeOperationAsync2() => Task.FromResult(3);
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
 
                 private static int DoSomethingWith(Task t) => 3;
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -267,7 +267,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     }
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
 
                 public Task GetProperty() => CompletedProperty;
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await tcs2.Task;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -353,7 +353,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await Task.WhenAll(rpcs.Select(r => r.Completion));
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -378,7 +378,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return task;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -397,7 +397,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await (Task.Delay(1).ConfigureAwait(false));
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -416,7 +416,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await task;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -433,7 +433,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await task;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -452,7 +452,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     Func<Task> work = async () => await task;
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -479,7 +479,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     }
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -496,6 +496,6 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return value.value;
                 }
             }
-            """);
+            """ + Stubs);
     }
 }

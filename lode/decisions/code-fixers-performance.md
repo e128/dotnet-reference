@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Performance
-*Updated: 2026-12-07T19:56:30Z*
+*Updated: 2026-12-08T15:26:26Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -15,7 +15,8 @@ Read this page before you change or delete the matching check.
 ## ComparerSetCollectionCodeFixProvider
 - Collapses one declaration and one single-Add loop into `[with(comparer), .. items]`. The set must not escape, and the analyzer already proves that with HasOnlyReadUses.
 - Accepts a foreach whose body is exactly the Add statement and whose Add argument is the plain iteration variable. Extra statements in the body, a for or while fill, and an Add inside a lambda stay unfixed.
-- Reads the language version from the syntax tree options. A compilation below C# 12 has no collection expressions, so the fix registers nothing there.
+- Reads the language version from the syntax tree options. A `with` argument in a collection expression needs C# 15, so a compilation below C# 15 registers nothing. The fixer holds the version as `(LanguageVersion)1500`, because the Roslyn 5.9 build has no `CSharp15` member.
+- Requires the fill loop to be a later sibling of the declaration in the same block. The source collection must be declared before the set. Declines when the set is read between the declaration and the loop, because that read would change meaning.
 - Emits the target type through ToMinimalDisplayString when the declaration uses var. A collection expression has no type of its own, so the declaration needs an explicit type.
 - Declines a fill loop that sits outside a statement list, such as a braceless `if` body. Removing the loop needs a statement list parent, and the gate runs before registration.
 

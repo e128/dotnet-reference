@@ -16,7 +16,8 @@ internal static class AsyncSiblingCodeFixHelper
 {
     internal static bool HasFixableEnclosingMethod(SyntaxNode node)
     {
-        return node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault() is { } method
+        return !FixSyntax.IsAwaitBlockedAt(node)
+               && node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault() is { } method
                && node.Ancestors()
                    .TakeWhile(a => a != method)
                    .All(static a => a is not LocalFunctionStatementSyntax

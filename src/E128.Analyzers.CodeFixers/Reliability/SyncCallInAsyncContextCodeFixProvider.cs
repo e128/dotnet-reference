@@ -32,7 +32,8 @@ public sealed class SyncCallInAsyncContextCodeFixProvider : E128CodeFixProviderB
             nameof(SyncCallInAsyncContextCodeFixProvider),
             static invocation => IsRenameable(invocation.Expression)
                                  && ThreadingRuleScopes.FindEnclosingFunction(invocation) is MethodDeclarationSyntax method
-                                 && method.Modifiers.Any(SyntaxKind.AsyncKeyword),
+                                 && method.Modifiers.Any(SyntaxKind.AsyncKeyword)
+                                 && FixSyntax.CanAwaitAt(invocation),
             (invocation, ct) => FixAsync(context.Document, invocation, ct));
 
         return Task.CompletedTask;

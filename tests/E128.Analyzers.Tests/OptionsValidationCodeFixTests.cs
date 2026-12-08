@@ -8,8 +8,9 @@ public sealed class OptionsValidationCodeFixTests
 {
     /// <summary>
     ///     The options packages are not part of the reference set, so the snippet declares the
-    ///     public surface the rule and the fixer match. ValidateOnStart keeps the framework
-    ///     placement in the Microsoft.Extensions.Options extension class.
+    ///     public surface the rule and the fixer match. ValidateOnStart sits in the
+    ///     Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions class, as in the
+    ///     real package.
     /// </summary>
     private const string CoreStubs = """
                                      using System;
@@ -67,14 +68,6 @@ public sealed class OptionsValidationCodeFixTests
                                              public static ValidateOptionsResult Success { get; } = new ValidateOptionsResult();
                                          }
 
-                                         public static class OptionsBuilderExtensions
-                                         {
-                                             public static OptionsBuilder<TOptions> ValidateOnStart<TOptions>(this OptionsBuilder<TOptions> builder)
-                                                 where TOptions : class
-                                             {
-                                                 return builder;
-                                             }
-                                         }
                                      }
 
                                      namespace Microsoft.Extensions.DependencyInjection
@@ -144,6 +137,12 @@ public sealed class OptionsValidationCodeFixTests
 
                                          public static class OptionsBuilderExtensions
                                          {
+                                             public static OptionsBuilder<TOptions> ValidateOnStart<TOptions>(this OptionsBuilder<TOptions> builder)
+                                                 where TOptions : class
+                                             {
+                                                 return builder;
+                                             }
+
                                              public static OptionsBuilder<TOptions> ValidateEagerly<TOptions>(this OptionsBuilder<TOptions> builder)
                                                  where TOptions : class
                                              {

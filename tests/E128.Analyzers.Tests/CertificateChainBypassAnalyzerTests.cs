@@ -186,6 +186,98 @@ public sealed class CertificateChainBypassAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenTheChainStatusIsOnlyLogged()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System;
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               bool Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   [|chain.Build(certificate)|];
+                                   Console.WriteLine(chain.ChainStatus.Length);
+                                   return true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheChainStatusConditionOnlyLogs()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System;
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               bool Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   [|chain.Build(certificate)|];
+                                   if (chain.ChainStatus.Length > 0)
+                                   {
+                                       Console.WriteLine("chain has errors");
+                                   }
+
+                                   return true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheChainStatusGatesAFalseReturn()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               bool Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   chain.Build(certificate);
+                                   if (chain.ChainStatus.Length > 0)
+                                   {
+                                       return false;
+                                   }
+
+                                   return true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheChainStatusLoopGatesAThrow()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System;
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               void Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   chain.Build(certificate);
+                                   foreach (var status in chain.ChainStatus)
+                                   {
+                                       if (status.Status != X509ChainStatusFlags.NoError)
+                                       {
+                                           throw new InvalidOperationException(status.StatusInformation);
+                                       }
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenAnotherChainStatusIsRead()
     {
         return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""

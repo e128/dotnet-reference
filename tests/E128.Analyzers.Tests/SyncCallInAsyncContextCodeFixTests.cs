@@ -346,4 +346,102 @@ public sealed class SyncCallInAsyncContextCodeFixTests
 
         return VerifyFixAsync(source, fixedCode);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideLockStatement()
+    {
+        return CodeFixTestRunner.NoFixAsync<SyncCallInAsyncContextAnalyzer, SyncCallInAsyncContextCodeFixProvider>(
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                private readonly object _gate = new();
+
+                async Task M(string path)
+                {
+                    lock (_gate)
+                    {
+                        {|E128312:File.ReadAllText(path)|};
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideCatchFilter()
+    {
+        return CodeFixTestRunner.NoFixAsync<SyncCallInAsyncContextAnalyzer, SyncCallInAsyncContextCodeFixProvider>(
+            """
+            using System;
+            using System.IO;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(string path)
+                {
+                    try
+                    {
+                        await Task.Yield();
+                    }
+                    catch (Exception) when ({|E128312:File.ReadAllText(path)|}.Length > 0)
+                    {
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideQueryExpression()
+    {
+        return CodeFixTestRunner.NoFixAsync<SyncCallInAsyncContextAnalyzer, SyncCallInAsyncContextCodeFixProvider>(
+            """
+            using System.IO;
+            using System.Linq;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(string[] paths)
+                {
+                    var texts = (from p in paths select {|E128312:File.ReadAllText(p)|}).ToList();
+                    await Task.Yield();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideUnsafeBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<SyncCallInAsyncContextAnalyzer, SyncCallInAsyncContextCodeFixProvider>(
+            """
+            using System.IO;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async Task M(string path)
+                {
+                    unsafe
+                    {
+                        {|E128312:File.ReadAllText(path)|};
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

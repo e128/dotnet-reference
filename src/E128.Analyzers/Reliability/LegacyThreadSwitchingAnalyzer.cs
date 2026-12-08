@@ -21,6 +21,8 @@ public sealed class LegacyThreadSwitchingAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128301";
 
+    private const string FactoryMetadataName = "Microsoft.VisualStudio.Threading.JoinableTaskFactory";
+
     private static readonly ImmutableArray<LegacySwitchType> LegacyTypes =
     [
         new("Microsoft.VisualStudio.Shell", "ThreadHelper", ["Invoke", "BeginInvoke", "InvokeAsync"]),
@@ -50,7 +52,15 @@ public sealed class LegacyThreadSwitchingAnalyzer : DiagnosticAnalyzer
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(Analyze, SyntaxKind.InvocationExpression);
+        context.RegisterCompilationStartAction(static start =>
+        {
+            if (MetadataTypes.Find(start.Compilation, FactoryMetadataName).IsEmpty)
+            {
+                return;
+            }
+
+            start.RegisterSyntaxNodeAction(Analyze, SyntaxKind.InvocationExpression);
+        });
     }
 
     private static void Analyze(SyntaxNodeAnalysisContext context)

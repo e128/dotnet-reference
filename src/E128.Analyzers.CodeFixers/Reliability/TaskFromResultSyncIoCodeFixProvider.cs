@@ -22,16 +22,44 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [TaskFromResultSyncIoAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
-        RegisterNodeFix<InvocationExpressionSyntax>(
+        var diagnostic = context.Diagnostics[0];
+        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax invocation)
+        {
+            return;
+        }
+
+        var method = invocation.FirstAncestorOrSelf<MethodDeclarationSyntax>();
+        var semanticModel = await context.Document
+            .GetSemanticModelAsync(context.CancellationToken)
+            .ConfigureAwait(false);
+        if (method is not null
+            && (semanticModel is null || HasAwaitBlockedSyncIoCall(method, semanticModel, context.CancellationToken)))
+        {
+            return;
+        }
+
+        CodeFixRegistration.Register(
             context,
-            root,
+            diagnostic,
             "Convert to async/await",
             nameof(TaskFromResultSyncIoCodeFixProvider),
-            (invocation, ct) => ConvertToAsyncAsync(context.Document, invocation, ct));
+            ct => ConvertToAsyncAsync(context.Document, invocation, ct));
+    }
 
-        return Task.CompletedTask;
+    private static bool HasAwaitBlockedSyncIoCall(
+        MethodDeclarationSyntax method,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        var availableSyncIoMethods =
+            TaskFromResultSyncIoAnalyzer.FindAvailableSyncIoMethods(semanticModel.Compilation);
+        var syncIoOwnerTypes =
+            TaskFromResultSyncIoAnalyzer.ResolveSyncIoOwnerTypes(semanticModel.Compilation, availableSyncIoMethods);
+
+        return FindAllSyncIoCalls(method, semanticModel, availableSyncIoMethods, syncIoOwnerTypes, cancellationToken)
+            .Exists(static call => FixSyntax.IsAwaitBlockedAt(call));
     }
 
     private static async Task<Document> ConvertToAsyncAsync(

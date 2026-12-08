@@ -51,7 +51,7 @@ public sealed class UnawaitedSwitchToMainThreadCodeFixProvider : E128CodeFixProv
             return null;
         }
 
-        return IsInsideAsyncFunction(invocation) ? invocation : null;
+        return IsInsideAsyncFunction(invocation) && !FixSyntax.IsAwaitBlockedAt(invocation) ? invocation : null;
     }
 
     private static bool IsInsideAsyncFunction(SyntaxNode node)

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-07T18:53:44Z*
+*Updated: 2026-12-08T15:26:26Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,6 +36,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
+| Code fixer inserts `await` in a lock, query, catch filter, or unsafe body | `2026-12-08 fixer repair` | 4/5 | new | Six fixers shipped the same defect: AsyncSibling (two providers), SyncLocalFunctionCall, UnawaitedSwitchToMainThread, ThreadAssertionInAsyncMethod, TaskFromResultSyncIo, SyncOverAsync. Each emitted CS1996 or a language error in consumer code. `FixSyntax.CanAwaitAt` and `FixSyntax.IsAwaitBlockedAt` hold the guard. A Roslyn rule cannot read fixer output. The cheap enforcement is a script check that every provider creating an `AwaitExpression` reaches one of the two helpers. Frequency 2, coverage gap 1, expressibility 0, value 1. See [code-fix-failure-modes](../analyzers/code-fix-failure-modes.md). |
 
 No open row remains from the 2026-12-07 pugworks sweep. The E128107
 `MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer

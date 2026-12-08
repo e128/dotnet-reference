@@ -119,6 +119,55 @@ public sealed class CommandActionDiscardsExitCodeCodeFixTests
             """);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheDiscardIsTheLastStatementOfANestedBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<CommandActionDiscardsExitCodeAnalyzer, CommandActionDiscardsExitCodeCodeFixProvider>(
+            Stub + "\n" + """
+
+
+            class C
+            {
+                static Task<int> HandleAsync(CancellationToken cancellationToken) => Task.FromResult(1);
+
+                void M(Command command)
+                {
+                    command.SetAction(async (parseResult, cancellationToken) =>
+                    {
+                        if (parseResult is not null)
+                        {
+                            _ = {|E128297:await HandleAsync(cancellationToken)|};
+                        }
+                    });
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheAwaitedTaskIsNotATaskOfInt()
+    {
+        return CodeFixTestRunner.NoFixAsync<CommandActionDiscardsExitCodeAnalyzer, CommandActionDiscardsExitCodeCodeFixProvider>(
+            Stub + "\n" + """
+
+
+            class C
+            {
+                static Task<string> HandleAsync(CancellationToken cancellationToken) => Task.FromResult("done");
+
+                void M(Command command)
+                {
+                    command.SetAction(async (parseResult, cancellationToken) =>
+                    {
+                        _ = {|E128297:await HandleAsync(cancellationToken)|};
+                    });
+                }
+            }
+            """);
+    }
+
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
         return CodeFixTestRunner.RunAsync<CommandActionDiscardsExitCodeAnalyzer, CommandActionDiscardsExitCodeCodeFixProvider>(
