@@ -78,7 +78,7 @@ public sealed class ChainVerificationFlagsCodeFixProvider : E128CodeFixProviderB
         AssignmentExpressionSyntax assignment)
     {
         if (assignment.Parent is not ExpressionStatementSyntax { } statement
-            || !FixSyntax.IsInStatementList(statement))
+            || !CertificateValidationBypassCodeFixProvider.CanRemoveStatement(statement))
         {
             return;
         }

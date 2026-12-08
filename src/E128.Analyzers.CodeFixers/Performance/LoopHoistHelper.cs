@@ -102,13 +102,32 @@ internal static class LoopHoistHelper
     {
         foreach (var read in reads)
         {
-            if (IsWrittenInside(loop, read, semanticModel, cancellationToken))
+            if (IsDeclaredInside(loop, read)
+                || IsWrittenInside(loop, read, semanticModel, cancellationToken))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static bool IsDeclaredInside(StatementSyntax loop, ISymbol symbol)
+    {
+        if (symbol is not (ILocalSymbol or IParameterSymbol))
+        {
+            return false;
+        }
+
+        foreach (var reference in symbol.DeclaringSyntaxReferences)
+        {
+            if (reference.SyntaxTree == loop.SyntaxTree && loop.Span.Contains(reference.Span))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsWrittenInside(
@@ -122,13 +141,40 @@ internal static class LoopHoistHelper
             if (SymbolEqualityComparer.Default.Equals(
                     semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol,
                     symbol)
-                && SyntaxWriteChecks.IsWriteTarget(identifier))
+                && SyntaxWriteChecks.IsWriteTarget(ClimbToAccessChainTop(identifier)))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private static ExpressionSyntax ClimbToAccessChainTop(IdentifierNameSyntax identifier)
+    {
+        ExpressionSyntax current = identifier;
+
+        if (current.Parent is MemberAccessExpressionSyntax named && named.Name == current)
+        {
+            current = named;
+        }
+
+        while (true)
+        {
+            var parent = current.Parent;
+            if (parent is MemberAccessExpressionSyntax access && access.Expression == current)
+            {
+                current = access;
+            }
+            else if (parent is ElementAccessExpressionSyntax element && element.Expression == current)
+            {
+                current = element;
+            }
+            else
+            {
+                return current;
+            }
+        }
     }
 
     private static bool IsCapturedInsideNestedFunction(

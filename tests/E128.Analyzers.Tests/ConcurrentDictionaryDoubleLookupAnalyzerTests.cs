@@ -165,4 +165,76 @@ public sealed class ConcurrentDictionaryDoubleLookupAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task SameMemberOnDifferentReceivers_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConcurrentDictionaryDoubleLookupAnalyzer>("""
+            using System.Collections.Concurrent;
+            class Item
+            {
+                public string Id = "";
+            }
+
+            class C
+            {
+                int M(ConcurrentDictionary<string, int> map, Item first, Item second)
+                {
+                    if (map.ContainsKey(first.Id))
+                    {
+                        return map[second.Id];
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task TryRemoveInBody_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConcurrentDictionaryDoubleLookupAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                int M(ConcurrentDictionary<string, int> map, string key)
+                {
+                    if (map.ContainsKey(key))
+                    {
+                        var before = map[key];
+                        map.TryRemove(key, out _);
+                        return before + map[key];
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task TryUpdateInBody_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ConcurrentDictionaryDoubleLookupAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                int M(ConcurrentDictionary<string, int> map, string key)
+                {
+                    if (map.ContainsKey(key))
+                    {
+                        var before = map[key];
+                        map.TryUpdate(key, 1, before);
+                        return before + map[key];
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
 }

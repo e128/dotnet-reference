@@ -25,7 +25,7 @@ public sealed class OptionsValidationCodeFixProvider : E128CodeFixProviderBase
     private const string Title = "Add ValidateDataAnnotations and ValidateOnStart";
 
     private const string DataAnnotationsExtensionsMetadataName = "Microsoft.Extensions.DependencyInjection.OptionsBuilderDataAnnotationsExtensions";
-    private const string HostingExtensionsMetadataName = "Microsoft.Extensions.Options.OptionsBuilderExtensions";
+    private const string HostingExtensionsMetadataName = "Microsoft.Extensions.DependencyInjection.OptionsBuilderExtensions";
     private const string OptionsBuilderMetadataName = "Microsoft.Extensions.Options.OptionsBuilder`1";
 
     private const string ValidateDataAnnotationsMethodName = "ValidateDataAnnotations";

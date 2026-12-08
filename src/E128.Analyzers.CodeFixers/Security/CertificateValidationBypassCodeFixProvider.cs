@@ -53,11 +53,31 @@ public sealed class CertificateValidationBypassCodeFixProvider : E128CodeFixProv
         }
     }
 
+    internal static bool CanRemoveStatement(StatementSyntax statement)
+    {
+        return FixSyntax.IsInStatementList(statement)
+               && !HasDirectiveTrivia(statement.GetLeadingTrivia())
+               && !HasDirectiveTrivia(statement.GetTrailingTrivia());
+    }
+
+    private static bool HasDirectiveTrivia(SyntaxTriviaList trivia)
+    {
+        foreach (var item in trivia)
+        {
+            if (item.IsDirective)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsRemovableAssignment(AssignmentExpressionSyntax assignment)
     {
         return assignment.Parent switch
         {
-            ExpressionStatementSyntax statement => FixSyntax.IsInStatementList(statement),
+            ExpressionStatementSyntax statement => CanRemoveStatement(statement),
             InitializerExpressionSyntax => true,
             _ => false
         };

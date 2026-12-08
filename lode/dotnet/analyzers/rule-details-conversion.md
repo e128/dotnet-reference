@@ -1,5 +1,5 @@
 # Conversion Rules E128223 to E128226
-*Updated: 2026-12-04T19:03:15Z*
+*Updated: 2026-12-08T15:26:26Z*
 
 Detection shape for the .NET 11 conversion family. The rules move working code onto a
 mechanism the band carries. Sources: [net11-conversion-sweep.md](../analyzer-candidates/net11-conversion-sweep.md).
@@ -13,7 +13,9 @@ because the replacement moves error handling or assumes a read-only consumer. E1
 carries a code fix, because the modifier change is local. E128226 carries a code fix
 that rewrites the declaration and the fill loop into the collection expression. It
 registers only for a single loop whose body is the `Add` call with the iteration
-variable, on a compiler of C# 12 or later.
+variable, on a compiler of C# 15 or later. A `with` argument in a collection expression
+needs C# 15. The loop must be a later sibling of the declaration in the same block, and
+the source collection must be declared before the set.
 
 Scopes come from `BlockScope.GetScope`. A lambda body is the scope for a node inside a
 callback. A field initializer has no scope, so a field declaration stays silent.

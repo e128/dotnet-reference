@@ -45,4 +45,53 @@ public sealed class AsyncDbIoCodeFixTests
 
         return VerifyFixAsync(source, fixedCode);
     }
+
+    private static Task VerifyNoFixAsync(string source, CodeFixTestOptions? options = null)
+    {
+        var withStub = TestStubs.AsyncDbIoFakeConnection + "\n" + source;
+        return options is null
+            ? CodeFixTestRunner.NoFixAsync<AsyncDbIoAnalyzer, AsyncDbIoCodeFixProvider>(withStub)
+            : CodeFixTestRunner.NoFixAsync<AsyncDbIoAnalyzer, AsyncDbIoCodeFixProvider>(withStub, options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideLockStatement()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                private readonly object _gate = new();
+
+                void M(FakeConnection connection)
+                {
+                    lock (_gate)
+                    {
+                        {|E128093:connection.Open()|};
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideUnsafeBlock()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                void M(FakeConnection connection)
+                {
+                    unsafe
+                    {
+                        {|E128093:connection.Open()|};
+                    }
+                }
+            }
+            """,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

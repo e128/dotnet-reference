@@ -139,6 +139,57 @@ public sealed class DeadFieldStoreCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenAnotherInstanceStoreFollowsACopyOfTheSameField()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                private object _data;
+
+                void Steal(C other)
+                {
+                    _data = other._data;
+                    other._data = null;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_DeletesTheDeadStoreBeforeAnotherInstanceStore()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                private int _value;
+
+                void M(C other)
+                {
+                    {|E128250:_value = 1|};
+                    _value = 2;
+                    other._value = 3;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                private int _value;
+
+                void M(C other)
+                {
+                    _value = 2;
+                    other._value = 3;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenTheRightSideReadsAProperty()
     {
         return VerifyNoFixAsync(

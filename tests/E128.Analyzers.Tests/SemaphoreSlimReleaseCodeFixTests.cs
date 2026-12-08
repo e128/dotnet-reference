@@ -104,6 +104,48 @@ public sealed class SemaphoreSlimReleaseCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenAPlainReleaseAlreadyFollowsTheWait()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Threading;
+                                class C
+                                {
+                                    private readonly SemaphoreSlim _sem = new(1, 1);
+                                    void M()
+                                    {
+                                        {|E128175:_sem.Wait()|};
+                                        DoWork();
+                                        _sem.Release();
+                                    }
+
+                                    private static void DoWork()
+                                    {
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheWaitSitsInAnExpressionBodiedLambda()
+    {
+        return VerifyNoFixAsync("""
+                                using System;
+                                using System.Threading;
+                                class C
+                                {
+                                    private readonly SemaphoreSlim _sem = new(1, 1);
+                                    void M()
+                                    {
+                                        Action acquire = () => {|E128175:_sem.Wait()|};
+                                        acquire();
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenAGotoCrossesTheWrappedRegion()
     {
         return VerifyNoFixAsync("""

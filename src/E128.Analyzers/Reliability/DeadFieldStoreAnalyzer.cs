@@ -19,7 +19,9 @@ namespace E128.Analyzers.Reliability;
 ///     property read, element read, or control-flow statement clears the tracked writes, because
 ///     it can read the field or skip the next write. A read of the field also clears its tracked
 ///     write. The final write of a block stays silent, because the field lives after the method
-///     returns. A compound assignment and a field that another type declares stay out. The fix
+///     returns. A compound assignment and a field that another type declares stay out. A store
+///     through another instance (<c lang="csharp">other._value = x</c>) stays out and clears the
+///     tracked writes, because that instance can be this one. The fix
 ///     removes the first assignment when its right side is a literal, an identifier, or a field
 ///     or parameter access chain.
 /// </remarks>
@@ -167,7 +169,8 @@ public sealed class DeadFieldStoreAnalyzer : DiagnosticAnalyzer
         SyntaxNodeAnalysisContext context)
     {
         if (statement is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax assignment }
-            || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+            || !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+            || !IsOwnInstanceTarget(assignment.Left))
         {
             return null;
         }
@@ -175,6 +178,11 @@ public sealed class DeadFieldStoreAnalyzer : DiagnosticAnalyzer
         var field = context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol
             as IFieldSymbol;
         return field is not null && IsPrivateFieldOfType(field, containingType) ? assignment : null;
+    }
+
+    internal static bool IsOwnInstanceTarget(ExpressionSyntax target)
+    {
+        return target is IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax };
     }
 
     private static bool IsPrivateFieldOfType(IFieldSymbol field, INamedTypeSymbol containingType)

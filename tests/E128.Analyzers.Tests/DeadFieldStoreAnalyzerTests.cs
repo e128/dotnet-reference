@@ -103,6 +103,61 @@ public sealed class DeadFieldStoreAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAnotherInstanceStoreFollowsACopyOfTheSameField()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DeadFieldStoreAnalyzer>("""
+            class C
+            {
+                private object _data;
+
+                void Steal(C other)
+                {
+                    _data = other._data;
+                    other._data = null;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnotherInstanceStoreFollowsAThisStore()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DeadFieldStoreAnalyzer>("""
+            class C
+            {
+                private int _value;
+
+                void M(C other)
+                {
+                    _value = 1;
+                    other._value = 2;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenATrueDeadStorePrecedesAnotherInstanceStore()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DeadFieldStoreAnalyzer>("""
+            class C
+            {
+                private int _value;
+
+                void M(C other)
+                {
+                    {|E128250:_value = 1|};
+                    _value = 2;
+                    other._value = 3;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheValueIsReadBetweenTheWrites()
     {
         return AnalyzerTestRunner.VerifyAsync<DeadFieldStoreAnalyzer>("""

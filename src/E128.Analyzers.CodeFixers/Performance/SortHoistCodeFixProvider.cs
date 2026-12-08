@@ -16,8 +16,10 @@ namespace E128.Analyzers.Performance;
 /// <summary>
 ///     Code fix for E128068: moves a statement-position <c lang="csharp">Sort()</c> on a
 ///     <c lang="csharp">List&lt;T&gt;</c> or an array out of the enclosing loop. The hoist
-///     registers only when the receiver and every sort argument stay invariant across
-///     iterations and the loop body never mutates or escapes the receiver.
+///     registers only for a local or parameter receiver that no lambda or local function
+///     captures. A field receiver stays unfixed, because a call in the loop can mutate it. The
+///     receiver and every sort argument must stay invariant across iterations, and the loop
+///     body never mutates or escapes the receiver.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(SortHoistCodeFixProvider))]
 [Shared]
@@ -106,13 +108,40 @@ public sealed class SortHoistCodeFixProvider : E128CodeFixProviderBase
         }
 
         var receiverSymbol = semanticModel.GetSymbolInfo(scanTarget, cancellationToken).Symbol;
-        if (receiverSymbol is not (ILocalSymbol or IParameterSymbol or IFieldSymbol))
+        if (receiverSymbol is not (ILocalSymbol or IParameterSymbol)
+            || IsCapturedByNestedFunction(body, receiverSymbol, semanticModel, cancellationToken))
         {
             return false;
         }
 
         return IsInvariantSort(scanTarget, invocation, body, semanticModel, cancellationToken)
             && LoopBodyNeverMutatesReceiver(body, sortStatement, receiverSymbol, semanticModel, cancellationToken);
+    }
+
+    private static bool IsCapturedByNestedFunction(
+        BlockSyntax body,
+        ISymbol receiverSymbol,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        var member = body.Ancestors().OfType<MemberDeclarationSyntax>().FirstOrDefault();
+        if (member is null)
+        {
+            return true;
+        }
+
+        foreach (var identifier in member.DescendantNodes().OfType<IdentifierNameSyntax>())
+        {
+            if (SyntaxBoundary.IsInsideNestedFunction(identifier, member)
+                && SymbolEqualityComparer.Default.Equals(
+                    semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol,
+                    receiverSymbol))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static ExpressionSyntax? GetScanTarget(InvocationExpressionSyntax invocation, IMethodSymbol method)

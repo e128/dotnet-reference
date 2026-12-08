@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.21.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.21.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -2064,7 +2064,7 @@ e128_max_ctor_dependencies = 5
 
 Flags a `SemaphoreSlim.Wait` or `WaitAsync` call that no later `try`/`finally` pairs with a `Release` call on the same semaphore. An exception between the wait and the release leaves the permit held. The rule reads the plain overloads only. A timeout overload supports the try-acquire shape, where no permit is held on the false path, so the rule skips it. The rule stays silent when an enclosing `try` already releases.
 
-Code fix wraps the statements after the wait in a `try` block and adds `Release` in `finally`. It declines a `goto` that crosses the wrapped region.
+Code fix wraps the statements after the wait in a `try` block and adds `Release` in `finally`. It declines a `goto` that crosses the wrapped region, a statement after the wait that already calls `Release` on the same semaphore, and a wait inside a lambda or local function.
 
 ```csharp
 // Before (warns)
@@ -3576,7 +3576,7 @@ Flags a `HashSet<T>` that a comparer constructor creates and a later loop fills.
 
 A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent.
 
-The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 12.
+The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable, and the loop is a later sibling of the declaration. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 15.
 
 ```csharp
 // Before (warns)
@@ -3854,7 +3854,7 @@ lock (_gate)
 
 Flags one `CorsPolicyBuilder` chain that calls both `AllowAnyOrigin` and `AllowCredentials`, in either order. A browser rejects a credentialed request to a wildcard origin, so the policy cannot work as written. It also states an intent to trust every origin with credentials.
 
-The rule resolves `Microsoft.AspNetCore.Cors.Infrastructure.CorsPolicyBuilder`, so it stays silent without an ASP.NET Core reference. It reports the chain once, at the `AllowAnyOrigin` call. The rule carries no code fix, because the remedy needs the allowed origin list.
+The rule resolves `Microsoft.AspNetCore.Cors.Infrastructure.CorsPolicyBuilder`, so it stays silent without an ASP.NET Core reference. It reports the chain once, at the `AllowAnyOrigin` call. A `SetIsOriginAllowed` lambda that returns `false` on any path is a real origin filter, so that chain stays silent. The rule carries no code fix, because the remedy needs the allowed origin list.
 
 ```csharp
 // Before (warns)
@@ -4003,7 +4003,7 @@ for (var i = 0; i < items.Length; i++)
 
 Flags a simple assignment to a private field that a later statement in the same block overwrites before any read. The first value is never observable.
 
-The rule clears its tracked writes at any call, object creation, or control-flow statement, because those can read the field or skip the next write. A read clears the field's tracked write. The final write of a block stays silent, because the field lives after the method returns. A compound assignment and a field another type declares stay out.
+The rule clears its tracked writes at any call, object creation, or control-flow statement, because those can read the field or skip the next write. A read clears the field's tracked write. The final write of a block stays silent, because the field lives after the method returns. A compound assignment and a field another type declares stay out. The rule tracks only an unqualified or `this.` target, so a store through another instance neither pairs with a `this` store nor reports.
 
 The code fix deletes the dead store when its right side is a literal, an identifier, or a field access. A right side that reads a property or indexer can carry a side effect and keeps the manual decision.
 
@@ -4139,7 +4139,7 @@ Flags a `Regex` constructor or a static `Regex.Match`, `Matches`, `IsMatch`, `Co
 
 ### E128266 &mdash; Certificate chain result ignored or policy weakened
 
-Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. The rule also flags an `|=` assignment, an object initializer, and any other nonzero `VerificationFlags` value. A `Build` result that feeds a branch or a return stays silent, and so does a later read of `ChainStatus` on the same chain.
+Flags a bare `X509Chain.Build(...)` statement, a `VerificationFlags` value that sets `AllowUnknownCertificateAuthority`, `IgnoreNotTimeValid`, `IgnoreWrongUsage`, or `IgnoreCtlNotTimeValid`, and a `RevocationMode.NoCheck` assignment. The rule also flags an `|=` assignment, an object initializer, and any other nonzero `VerificationFlags` value. A `Build` result that feeds a branch or a return stays silent. So does a later read of `ChainStatus` on the same chain when that read gates a return or a throw. A read that only logs the status no longer suppresses the report.
 
 The code fix replaces a constant weakening with `X509VerificationFlags.NoFlag` and deletes an `|=` statement. It offers no fix for the `RevocationMode.NoCheck` and discarded-`Build` shapes, because offline revocation checking and a handled failure branch can be intentional.
 
@@ -4161,7 +4161,7 @@ Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSynt
 
 Flags a local variable assigned from `ArrayPool<T>.Rent(...)` when the containing member, local function, or lambda holds no pool `Return` call and no `return` of that variable. The rule reads a declared local only. An inline rent expression, a field assignment, and a custom pool type stay silent. A helper that returns the buffer stays silent only when the same scope also calls `Return`.
 
-Code fix wraps the statements after `Rent` in a `try` block and zeroes and returns the buffer in `finally`. It emits `CryptographicOperations.ZeroMemory` only when the consumer compilation carries that type. It declines a `goto` that crosses the wrapped region.
+Code fix wraps the statements after `Rent` in a `try` block and zeroes and returns the buffer in `finally`. It zeroes the whole rented array. A `byte[]` buffer takes `CryptographicOperations.ZeroMemory`. Any other unmanaged element type takes `MemoryMarshal.AsBytes`, so the zeroing still covers every byte. It emits the zeroing only when the consumer compilation carries `CryptographicOperations`. It declines a `goto` that crosses the wrapped region, a managed element type such as `string`, and a rent whose result is not an array.
 
 ```csharp
 // Warns: the buffer stays checked out
@@ -4600,7 +4600,7 @@ This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threa
 
 ### E128301: Legacy Thread-Switching Call
 
-Flags a call to `ThreadHelper.Invoke`, `BeginInvoke`, or `InvokeAsync`, to `Dispatcher.Invoke`, `BeginInvoke`, or `InvokeAsync`, and to `SynchronizationContext.Send` or `Post`. A call through a derived type, or an override of a listed member, also reports.
+Flags a call to `ThreadHelper.Invoke`, `BeginInvoke`, or `InvokeAsync`, to `Dispatcher.Invoke`, `BeginInvoke`, or `InvokeAsync`, and to `SynchronizationContext.Send` or `Post`. A call through a derived type, or an override of a listed member, also reports. The rule registers only when `Microsoft.VisualStudio.Threading.JoinableTaskFactory` resolves, so a project without the library gets no report.
 
 ```csharp
 // Before (warns)
@@ -4638,6 +4638,8 @@ This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threa
 Flags an await or a return of a task that another context started. The rule reports a field, a property, and a member of a field, property, parameter, or type name when the function does not assign it first. A parameter reports in the return of a task-returning function.
 
 A completed task stays silent. That covers the framework factories, a read-only member initialized from one, and a member marked `[CompletedTask]`.
+
+The rule registers only when `Microsoft.VisualStudio.Threading.JoinableTaskFactory` resolves, so a project without the library gets no report.
 
 ```csharp
 // Before (warns)

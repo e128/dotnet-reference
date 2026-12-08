@@ -98,6 +98,62 @@ public sealed class PooledBufferLeakCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_ZeroesTheWholeArrayAsBytes_WhenTheElementTypeIsNotByte()
+    {
+        return VerifyFixAsync(
+            """
+            using System.Buffers;
+            class C
+            {
+                void M()
+                {
+                    var buffer = {|E128270:ArrayPool<int>.Shared.Rent(32)|};
+                    buffer[0] = 1;
+                }
+            }
+            """,
+            """
+            using System.Buffers;
+            using System.Security.Cryptography;
+
+            class C
+            {
+                void M()
+                {
+                    var buffer = ArrayPool<int>.Shared.Rent(32);
+                    try
+                    {
+                        buffer[0] = 1;
+                    }
+                    finally
+                    {
+                        CryptographicOperations.ZeroMemory(System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.MemoryExtensions.AsSpan(buffer)));
+                        ArrayPool<int>.Shared.Return(buffer);
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheElementTypeCannotBeViewedAsBytes()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Buffers;
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var buffer = {|E128270:ArrayPool<string>.Shared.Rent(32)|};
+                                        buffer[0] = "a";
+                                    }
+                                }
+                                """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenAGotoCrossesTheWrappedRegion()
     {
         return VerifyNoFixAsync("""

@@ -124,4 +124,23 @@ public sealed class ChainVerificationFlagsCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheCompoundAssignmentSitsInsideAConditionalDirective()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Security.Cryptography.X509Certificates;
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var policy = new X509ChainPolicy();
+                                #if true
+                                        {|E128266:policy.VerificationFlags |= X509VerificationFlags.AllowUnknownCertificateAuthority|};
+                                #endif
+                                    }
+                                }
+                                """);
+    }
 }

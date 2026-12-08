@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Linq;
@@ -97,7 +99,88 @@ public sealed class SwallowedAssertionCodeFixProvider : E128CodeFixProviderBase
     private static bool CanUnwrap(TryStatementSyntax tryStatement)
     {
         return tryStatement.Block.Statements.Count is not 0
-               && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax;
+               && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax
+               && !CollidesWithEnclosingScope(tryStatement);
+    }
+
+    private static bool CollidesWithEnclosingScope(TryStatementSyntax tryStatement)
+    {
+        var liftedNames = CollectLiftedNames(tryStatement.Block);
+        if (liftedNames.Count is 0)
+        {
+            return false;
+        }
+
+        foreach (var sibling in GetScopeStatements(tryStatement))
+        {
+            if (sibling == tryStatement)
+            {
+                continue;
+            }
+
+            foreach (var token in sibling.DescendantTokens())
+            {
+                if (token.IsKind(SyntaxKind.IdentifierToken) && liftedNames.Contains(token.ValueText))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<StatementSyntax> GetScopeStatements(TryStatementSyntax tryStatement)
+    {
+        return tryStatement.Parent switch
+        {
+            BlockSyntax block => block.Statements,
+            SwitchSectionSyntax { Parent: SwitchStatementSyntax switchStatement } =>
+                switchStatement.Sections.SelectMany(static section => section.Statements),
+            SwitchSectionSyntax section => section.Statements,
+            _ => []
+        };
+    }
+
+    private static HashSet<string> CollectLiftedNames(BlockSyntax block)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var statement in block.Statements)
+        {
+            AddLiftedNames(statement, names);
+        }
+
+        return names;
+    }
+
+    private static void AddLiftedNames(StatementSyntax statement, HashSet<string> names)
+    {
+        if (statement is LocalFunctionStatementSyntax function)
+        {
+            names.Add(function.Identifier.ValueText);
+            return;
+        }
+
+        if (statement is LocalDeclarationStatementSyntax declaration)
+        {
+            foreach (var declarator in declaration.Declaration.Variables)
+            {
+                names.Add(declarator.Identifier.ValueText);
+            }
+        }
+
+        if (statement is not (LocalDeclarationStatementSyntax or ExpressionStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax))
+        {
+            return;
+        }
+
+        foreach (var designation in statement
+                     .DescendantNodes(static node => node is not (AnonymousFunctionExpressionSyntax or QueryExpressionSyntax))
+                     .OfType<SingleVariableDesignationSyntax>())
+        {
+            names.Add(designation.Identifier.ValueText);
+        }
     }
 
     private static Document UnwrapTryStatement(

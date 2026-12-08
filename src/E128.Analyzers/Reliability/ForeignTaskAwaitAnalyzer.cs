@@ -58,6 +58,12 @@ public sealed class ForeignTaskAwaitAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static start =>
         {
             var factories = MetadataTypes.Find(start.Compilation, FactoryMetadataName);
+
+            if (factories.IsEmpty)
+            {
+                return;
+            }
+
             start.RegisterSyntaxNodeAction(
                 nodeContext => Analyze(nodeContext, factories),
                 SyntaxKind.AwaitExpression,
@@ -214,8 +220,7 @@ public sealed class ForeignTaskAwaitAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        if (factories.IsEmpty
-            || lambda.Parent is not ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax call } }
+        if (lambda.Parent is not ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax call } }
             || ThreadingInvocationSyntax.GetNameNode(call) is not { Identifier.ValueText: var name }
             || name is not ("Run" or "RunAsync"))
         {

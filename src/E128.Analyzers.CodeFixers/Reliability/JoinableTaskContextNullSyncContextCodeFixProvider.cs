@@ -59,7 +59,9 @@ public sealed class JoinableTaskContextNullSyncContextCodeFixProvider : E128Code
         }
 
         var position = creation.SpanStart;
-        var currentText = syncParameter.Type.ToMinimalDisplayString(semanticModel, position) + ".Current";
+        var currentText = syncParameter.Type
+            .WithNullableAnnotation(NullableAnnotation.NotAnnotated)
+            .ToMinimalDisplayString(semanticModel, position) + ".Current";
         if (!TryGetReplacedArgument(syncArgument, out var replacedArgument))
         {
             return;

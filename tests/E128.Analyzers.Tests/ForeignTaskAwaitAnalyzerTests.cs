@@ -15,6 +15,30 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheThreadingLibraryIsAbsent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ForeignTaskAwaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            class Tests
+            {
+                Task _field;
+
+                public Task Property { get; set; }
+
+                public async Task TestAsync()
+                {
+                    await _field;
+                    await Property;
+                }
+
+                public Task Forward(Task task) => task;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenLocalTasksAreDefinedOutsideRunDelegate()
     {
         return AnalyzerTestRunner.VerifyAsync<ForeignTaskAwaitAnalyzer>("""
@@ -332,7 +356,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return {|E128303:task|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -348,7 +372,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
 
                 public Task GetTask() => {|E128303:task|};
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -362,7 +386,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
             {
                 public Task GetTask(Task task) => {|E128303:task|};
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -381,7 +405,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return await {|E128303:task|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -400,7 +424,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await {|E128303:task|}.ConfigureAwait(false);
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -419,7 +443,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await {|E128303:this.task|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -436,7 +460,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await {|E128303:tcs.Task|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -460,7 +484,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     this.tcs.TrySetResult(true);
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -480,7 +504,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     await {|E128303:MyTaskProperty|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -502,7 +526,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
             {
                 internal static Task Task = System.Threading.Tasks.Task.Delay(1);
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -527,7 +551,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return LocalFunction();
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -546,7 +570,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return {|E128303:CompletedTask|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -565,7 +589,7 @@ public sealed partial class ForeignTaskAwaitAnalyzerTests
                     return {|E128303:SomeTask|};
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]

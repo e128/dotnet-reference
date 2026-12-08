@@ -280,4 +280,55 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenAssertionSitsInsideLockStatement()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            using Microsoft.VisualStudio.Shell;
+
+            class Test
+            {
+                private readonly object _gate = new();
+
+                async Task FooAsync()
+                {
+                    lock (_gate)
+                    {
+                        ThreadHelper.{|E128317:ThrowIfNotOnUIThread|}();
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenAssertionSitsInsideUnsafeBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<ThreadAssertionInAsyncMethodAnalyzer, ThreadAssertionInAsyncMethodCodeFixProvider>(
+            """
+            using System.Threading.Tasks;
+            using Microsoft.VisualStudio.Shell;
+
+            class Test
+            {
+                async Task FooAsync()
+                {
+                    unsafe
+                    {
+                        ThreadHelper.{|E128317:ThrowIfNotOnUIThread|}();
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """,
+            new CodeFixTestOptions { Sources = [VsThreading101To110Stubs.Source], AllowUnsafe = true });
+    }
 }
