@@ -11,7 +11,17 @@ namespace E128.Analyzers.Tests;
 /// </summary>
 public sealed class LegacyThreadSwitchingAnalyzerTests
 {
-    private const string Stubs = """
+    private const string Stubs = LegacyApiStubs + FactoryStub;
+
+    private const string FactoryStub = """
+
+        namespace Microsoft.VisualStudio.Threading
+        {
+            public class JoinableTaskFactory { }
+        }
+        """;
+
+    private const string LegacyApiStubs = """
 
         namespace Microsoft.VisualStudio.Shell
         {
@@ -159,7 +169,7 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
                     SynchronizationContext.Current.{|E128301:Send|}(s => { }, null);
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -176,7 +186,7 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
                     SynchronizationContext.Current.{|E128301:Post|}(s => { }, null);
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -198,7 +208,7 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
                     context.{|E128301:Post|}(s => { }, null);
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -218,6 +228,25 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
                 }
             }
             """ + Stubs);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheThreadingLibraryIsAbsent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LegacyThreadSwitchingAnalyzer>("""
+            using System.Threading;
+            using System.Windows.Threading;
+
+            class Test
+            {
+                void Foo(Dispatcher dispatcher)
+                {
+                    dispatcher.Invoke(delegate { }, DispatcherPriority.Normal);
+                    SynchronizationContext.Current.Post(s => { }, null);
+                }
+            }
+            """ + LegacyApiStubs);
     }
 
     [Fact]
@@ -262,7 +291,7 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
             {
                 SynchronizationContext Foo() => SynchronizationContext.Current.CreateCopy();
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -287,7 +316,7 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
                     }
                 }
             }
-            """);
+            """ + Stubs);
     }
 
     [Fact]
@@ -301,6 +330,6 @@ public sealed class LegacyThreadSwitchingAnalyzerTests
             {
                 string Foo() => nameof(SynchronizationContext.Post);
             }
-            """);
+            """ + Stubs);
     }
 }

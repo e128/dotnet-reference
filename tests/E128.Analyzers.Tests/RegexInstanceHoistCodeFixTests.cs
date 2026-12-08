@@ -162,4 +162,86 @@ public sealed class RegexInstanceHoistCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheCreationReadsAPatternVariableDeclaredInTheLoop()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Collections.Generic;
+            using System.Text.RegularExpressions;
+            class C
+            {
+                void M(IReadOnlyList<object> items)
+                {
+                    foreach (object item in items)
+                    {
+                        if (item is string pattern && {|E128210:new Regex(pattern)|}.IsMatch("x"))
+                        {
+                            continue;
+                        }
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheCreationReadsAnOutVariableDeclaredInTheLoop()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Collections.Generic;
+            using System.Text.RegularExpressions;
+            class C
+            {
+                void M(IReadOnlyList<string> inputs)
+                {
+                    foreach (string input in inputs)
+                    {
+                        if (Take(out var options) && {|E128210:new Regex("a", options)|}.IsMatch(input))
+                        {
+                            continue;
+                        }
+                    }
+                }
+
+                static bool Take(out RegexOptions value)
+                {
+                    value = RegexOptions.None;
+                    return true;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheLoopAssignsAMemberOfAReadObject()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Collections.Generic;
+            using System.Text.RegularExpressions;
+            class Config
+            {
+                public string Pattern = "a";
+            }
+
+            class C
+            {
+                void M(IReadOnlyList<string> inputs, Config config)
+                {
+                    foreach (string input in inputs)
+                    {
+                        config.Pattern = input;
+                        var regex = {|E128210:new Regex(config.Pattern)|};
+                        regex.IsMatch(input);
+                    }
+                }
+            }
+            """);
+    }
 }

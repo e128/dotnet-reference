@@ -22,6 +22,23 @@ public sealed class JoinableTaskContextNullSyncContextCodeFixProviderTests
         }
         """;
 
+    private const string NullableJoinableTaskContextStub = """
+        #nullable enable
+        namespace Microsoft.VisualStudio.Threading
+        {
+            public class JoinableTaskContext
+            {
+                public JoinableTaskContext(
+                    System.Threading.Thread? mainThread = null,
+                    System.Threading.SynchronizationContext? synchronizationContext = null)
+                {
+                }
+
+                public static JoinableTaskContext CreateNoOpContext() => new JoinableTaskContext();
+            }
+        }
+        """;
+
     private const string Preamble = """
         using System.Threading;
         using Microsoft.VisualStudio.Threading;
@@ -160,6 +177,30 @@ public sealed class JoinableTaskContextNullSyncContextCodeFixProviderTests
             }
             """,
             JoinableTaskContextNullSyncContextCodeFixProvider.NoOpContextEquivalenceKey);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PassesCurrentContext_WithoutNullableAnnotation_WhenParameterIsAnnotated()
+    {
+        return CodeFixTestRunner.RunAsync<JoinableTaskContextNullSyncContextAnalyzer, JoinableTaskContextNullSyncContextCodeFixProvider>(
+            Preamble + "\n\n" + """
+            class Test
+            {
+                void Create1() => {|E128322:new JoinableTaskContext(null)|};
+            }
+            """,
+            Preamble + "\n\n" + """
+            class Test
+            {
+                void Create1() => new JoinableTaskContext(null, SynchronizationContext.Current);
+            }
+            """,
+            options: new CodeFixTestOptions
+            {
+                Sources = [NullableJoinableTaskContextStub],
+                CodeActionEquivalenceKey = JoinableTaskContextNullSyncContextCodeFixProvider.CurrentContextEquivalenceKey
+            });
     }
 
     [Fact]

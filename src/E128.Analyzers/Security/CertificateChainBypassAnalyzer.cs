@@ -122,7 +122,51 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
         return member.DescendantNodes()
             .OfType<MemberAccessExpressionSyntax>()
-            .Any(access => IsChainStatusRead(access, invocation, chainSymbol, context));
+            .Any(access => IsChainStatusRead(access, invocation, chainSymbol, context)
+                           && GatesOutcome(access));
+    }
+
+    private static bool GatesOutcome(SyntaxNode read)
+    {
+        for (var current = read; current.Parent is { } parent; current = parent)
+        {
+            if (ClassifyGate(parent, current) is { } gates)
+            {
+                return gates;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool? ClassifyGate(SyntaxNode parent, SyntaxNode child)
+    {
+        if (parent is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or MemberDeclarationSyntax)
+        {
+            return false;
+        }
+
+        return parent is ReturnStatementSyntax or ThrowStatementSyntax or ThrowExpressionSyntax
+            ? true
+            : ClassifyCondition(parent, child);
+    }
+
+    private static bool? ClassifyCondition(SyntaxNode parent, SyntaxNode child)
+    {
+        return parent switch
+        {
+            IfStatementSyntax ifStatement when ifStatement.Condition == child => DecidesOutcome(ifStatement),
+            WhileStatementSyntax whileStatement when whileStatement.Condition == child => DecidesOutcome(whileStatement),
+            ForEachStatementSyntax forEach when forEach.Expression == child => DecidesOutcome(forEach.Statement),
+            _ => null,
+        };
+    }
+
+    private static bool DecidesOutcome(SyntaxNode statement)
+    {
+        return statement
+            .DescendantNodesAndSelf(static node => node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+            .Any(static node => node is ReturnStatementSyntax or ThrowStatementSyntax or ThrowExpressionSyntax);
     }
 
     private static ExpressionSyntax? ChainReceiver(InvocationExpressionSyntax invocation)

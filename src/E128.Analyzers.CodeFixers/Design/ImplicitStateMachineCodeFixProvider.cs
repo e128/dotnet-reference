@@ -19,6 +19,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
 {
     private const string Title = "Replace the flag cluster with a state enum";
     private const int MinimumClusterMembers = 2;
+    private const string TransitionMethodName = "TransitionTo";
 
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [ImplicitStateMachineAnalyzer.DiagnosticId];
@@ -81,10 +82,10 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
 
         if (!TryReadDiagnostic(diagnostic, out var memberNames)
             || TryGetTypeSymbol(root, semanticModel, diagnostic, cancellationToken) is not { } target
-            || !IsSupportedType(target.Type, target.Symbol)
             || !TryResolveMembers(target.Symbol, memberNames, out var members)
             || TryResolveCoWrite(root, semanticModel, diagnostic, members, cancellationToken) is null
-            || !TryBuildEnum(target.Symbol, members, out var enumName, out var enumMembers))
+            || !TryBuildEnum(target.Symbol, members, out var enumName, out var enumMembers)
+            || !TryRewriteAllCoWrites(target.Type, semanticModel, members, cancellationToken, out var rewritten))
         {
             return false;
         }
@@ -92,7 +93,6 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         var indent = target.Type.Members.Count is 0
             ? "    "
             : FixSyntax.MemberIndentation(target.Type.Members[0]);
-        var rewritten = RewriteAllCoWrites(target.Type, semanticModel, members, cancellationToken);
         var method = SyntaxFactory.ParseMemberDeclaration(
             BuildTransitionMethod(enumName, members, indent));
         var enumDeclaration = SyntaxFactory.ParseMemberDeclaration(
@@ -133,7 +133,8 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         CancellationToken cancellationToken)
     {
         if (FindType(root, diagnostic) is not { } type
-            || semanticModel.GetDeclaredSymbol(type, cancellationToken) is not { } symbol)
+            || semanticModel.GetDeclaredSymbol(type, cancellationToken) is not { } symbol
+            || !IsSupportedType(type, symbol))
         {
             return null;
         }
@@ -152,6 +153,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         return type.Parent is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax
                && !type.Modifiers.Any(SyntaxKind.PartialKeyword)
                && !typeSymbol.IsGenericType
+               && !typeSymbol.IsStatic
                && !typeSymbol.IsRecord;
     }
 
@@ -201,6 +203,20 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         };
     }
 
+    private static ExpressionStatementSyntax? FindCoWriteStatement(SyntaxNode root, Diagnostic diagnostic)
+    {
+        if (diagnostic.AdditionalLocations.Count is 0
+            || diagnostic.AdditionalLocations[0].SourceTree != root.SyntaxTree)
+        {
+            return null;
+        }
+
+        return root.FindNode(
+                diagnostic.AdditionalLocations[0].SourceSpan,
+                getInnermostNodeForTie: true)
+            .FirstAncestorOrSelf<ExpressionStatementSyntax>();
+    }
+
     private static (BlockSyntax Block, StatementSyntax First, StatementSyntax Last,
         List<(ISymbol Member, bool Value)> Assigned)? TryResolveCoWrite(
         SyntaxNode root,
@@ -209,17 +225,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         List<ISymbol> members,
         CancellationToken cancellationToken)
     {
-        if (diagnostic.AdditionalLocations.Count is 0)
-        {
-            return null;
-        }
-
-        var statement = root.FindNode(
-                diagnostic.AdditionalLocations[0].SourceSpan,
-                getInnermostNodeForTie: true)
-            .FirstAncestorOrSelf<ExpressionStatementSyntax>();
-
-        if (statement?.Parent is not BlockSyntax block)
+        if (FindCoWriteStatement(root, diagnostic) is not { Parent: BlockSyntax block } statement)
         {
             return null;
         }
@@ -256,17 +262,30 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
             end = current;
         }
 
-        return IsCoWrite(assigned)
+        return IsFullCoWrite(assigned, members.Count)
             ? (block, block.Statements[start], block.Statements[end], assigned)
             : null;
     }
 
-    private static bool IsCoWrite(List<(ISymbol Member, bool Value)> assigned)
+    private static int CountDistinct(List<(ISymbol Member, bool Value)> assigned)
     {
-        var distinct = assigned.Select(static item => item.Member.Name).Distinct(StringComparer.Ordinal).Count();
-        var trueCount = assigned.Count(static item => item.Value);
+        return assigned.Select(static item => item.Member.Name).Distinct(StringComparer.Ordinal).Count();
+    }
 
-        return distinct >= MinimumClusterMembers && trueCount <= 1;
+    private static bool CoversCluster(List<(ISymbol Member, bool Value)> assigned, int memberCount)
+    {
+        return assigned.Count == memberCount && CountDistinct(assigned) == memberCount;
+    }
+
+    private static bool IsFullCoWrite(List<(ISymbol Member, bool Value)> assigned, int memberCount)
+    {
+        return CoversCluster(assigned, memberCount)
+               && !assigned.Where(static item => item.Value).Skip(1).Any();
+    }
+
+    private static bool IsPartialCoWrite(List<(ISymbol Member, bool Value)> assigned, int memberCount)
+    {
+        return !CoversCluster(assigned, memberCount) && CountDistinct(assigned) >= MinimumClusterMembers;
     }
 
     private static bool TryReadAssignment(
@@ -283,6 +302,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
             || literalAssignment.Right is not LiteralExpressionSyntax literal
             || !literal.IsKind(SyntaxKind.TrueLiteralExpression)
                && !literal.IsKind(SyntaxKind.FalseLiteralExpression)
+            || !IsOwnMemberTarget(literalAssignment.Left)
             || semanticModel.GetSymbolInfo(literalAssignment.Left, cancellationToken).Symbol is not { } target)
         {
             return false;
@@ -300,6 +320,12 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         return false;
     }
 
+    private static bool IsOwnMemberTarget(ExpressionSyntax target)
+    {
+        return target is IdentifierNameSyntax
+               or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax };
+    }
+
     private static bool TryBuildEnum(
         INamedTypeSymbol typeSymbol,
         List<ISymbol> members,
@@ -310,7 +336,8 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         enumName = name;
         enumMembers = [];
 
-        if (members.Exists(member => string.Equals(member.Name, name, StringComparison.Ordinal)))
+        if (!typeSymbol.GetMembers(name).IsEmpty
+            || !typeSymbol.GetMembers(TransitionMethodName).IsEmpty)
         {
             return false;
         }
@@ -319,8 +346,9 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
 
         foreach (var member in members)
         {
-            var stateName = StripStatePrefix(member.Name);
-            if (string.Equals(stateName, "None", StringComparison.Ordinal)
+            var stateName = StateName(member.Name);
+            if (!SyntaxFacts.IsValidIdentifier(stateName)
+                || string.Equals(stateName, "None", StringComparison.Ordinal)
                 || names.Contains(stateName, StringComparer.Ordinal))
             {
                 return false;
@@ -331,6 +359,15 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
 
         enumMembers = [.. names];
         return true;
+    }
+
+    private static string StateName(string memberName)
+    {
+        var stripped = StripStatePrefix(memberName);
+
+        return stripped.Length is 0
+            ? stripped
+            : char.ToUpperInvariant(stripped[0]) + stripped.Substring(1);
     }
 
     private static string StripStatePrefix(string name)
@@ -350,19 +387,54 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         return candidate;
     }
 
-    private static TypeDeclarationSyntax RewriteAllCoWrites(
+    private static bool IsStaticOrNestedContext(BlockSyntax block, TypeDeclarationSyntax type)
+    {
+        for (var current = block.Parent; current is not null && current != type; current = current.Parent)
+        {
+            if (current is TypeDeclarationSyntax)
+            {
+                return true;
+            }
+
+            var modifiers = current switch
+            {
+                BaseMethodDeclarationSyntax method => method.Modifiers,
+                BasePropertyDeclarationSyntax property => property.Modifiers,
+                BaseFieldDeclarationSyntax field => field.Modifiers,
+                _ => default
+            };
+
+            if (modifiers.Any(SyntaxKind.StaticKeyword))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool TryRewriteAllCoWrites(
         TypeDeclarationSyntax type,
         SemanticModel semanticModel,
         List<ISymbol> members,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        [NotNullWhen(true)] out TypeDeclarationSyntax? result)
     {
+        result = null;
         var edits = new List<(BlockSyntax Block, int First, int Last, string StateName)>();
 
         foreach (var block in type.DescendantNodes().OfType<BlockSyntax>())
         {
-            if (!SyntaxBoundary.IsInsideNestedFunction(block, type))
+            if (SyntaxBoundary.IsInsideNestedFunction(block, type))
             {
-                CollectCoWriteRuns(block, semanticModel, members, edits, cancellationToken);
+                continue;
+            }
+
+            var before = edits.Count;
+            if (!TryCollectCoWriteRuns(block, semanticModel, members, edits, cancellationToken)
+                || edits.Count > before && IsStaticOrNestedContext(block, type))
+            {
+                return false;
             }
         }
 
@@ -376,9 +448,10 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
             rewritten.Add(RewriteBlock(group.Key, [.. group], enumName));
         }
 
-        return type.ReplaceNodes(
+        result = type.ReplaceNodes(
             originals,
             (original, _) => FindReplacement(originals, rewritten, original));
+        return true;
     }
 
     private static SyntaxNode FindReplacement(
@@ -397,7 +470,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         return original;
     }
 
-    private static void CollectCoWriteRuns(
+    private static bool TryCollectCoWriteRuns(
         BlockSyntax block,
         SemanticModel semanticModel,
         List<ISymbol> members,
@@ -422,11 +495,18 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
                 i++;
             }
 
-            if (IsCoWrite(assigned))
+            if (IsPartialCoWrite(assigned, members.Count))
+            {
+                return false;
+            }
+
+            if (IsFullCoWrite(assigned, members.Count))
             {
                 edits.Add((block, start, i - 1, ResolveStateName(assigned)));
             }
         }
+
+        return true;
     }
 
     private static string ResolveStateName(List<(ISymbol Member, bool Value)> assigned)
@@ -439,7 +519,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
             if (value)
             {
                 trueCount++;
-                stateName = StripStatePrefix(member.Name);
+                stateName = StateName(member.Name);
             }
         }
 
@@ -460,7 +540,7 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
         {
             if (editIndex < ordered.Length && ordered[editIndex].First == index)
             {
-                updated.Add(SyntaxFactory.ParseStatement($"TransitionTo({enumName}.{ordered[editIndex].StateName});")
+                updated.Add(SyntaxFactory.ParseStatement($"{TransitionMethodName}({enumName}.{ordered[editIndex].StateName});")
                     .WithLeadingTrivia(block.Statements[ordered[editIndex].First].GetLeadingTrivia())
                     .WithTrailingTrivia(block.Statements[ordered[editIndex].Last].GetTrailingTrivia()));
                 index = ordered[editIndex].Last + 1;
@@ -490,15 +570,22 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
 
     private static string BuildTransitionMethod(string enumName, List<ISymbol> members, string indent)
     {
-        var lines = new List<string> { $"private void TransitionTo({enumName} state)", "{" };
+        var lines = new List<string> { $"private void {TransitionMethodName}({enumName} state)", "{" };
 
         foreach (var member in members)
         {
-            lines.Add($"    {member.Name} = state == {enumName}.{StripStatePrefix(member.Name)};");
+            lines.Add($"    {EscapeKeyword(member.Name)} = state == {enumName}.{StateName(member.Name)};");
         }
 
         lines.Add("}");
         return IndentAfterFirst(lines, indent);
+    }
+
+    private static string EscapeKeyword(string identifier)
+    {
+        return SyntaxFacts.GetKeywordKind(identifier) is SyntaxKind.None
+            ? identifier
+            : "@" + identifier;
     }
 
     private static string IndentAfterFirst(List<string> lines, string indent)

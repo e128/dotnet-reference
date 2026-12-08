@@ -32,7 +32,7 @@ public sealed class AwaitTaskInUsingExpressionCodeFixProvider : E128CodeFixProvi
         var diagnostic = context.Diagnostics[0];
         if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not ExpressionSyntax expression
             || expression is AwaitExpressionSyntax
-            || !CanAwaitAt(expression))
+            || !FixSyntax.CanAwaitAt(expression))
         {
             return;
         }
@@ -49,73 +49,6 @@ public sealed class AwaitTaskInUsingExpressionCodeFixProvider : E128CodeFixProvi
             Title,
             nameof(AwaitTaskInUsingExpressionCodeFixProvider),
             ct => ApplyFixAsync(context.Document, expression, ct));
-    }
-
-    private static bool CanAwaitAt(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is LockStatementSyntax or QueryExpressionSyntax)
-            {
-                return false;
-            }
-
-            if (TryReadFunction(ancestor, out var isAsync))
-            {
-                return isAsync && !IsInsideUnsafeScope(node);
-            }
-        }
-
-        return false;
-    }
-
-    private static bool TryReadFunction(SyntaxNode node, out bool isAsync)
-    {
-        switch (node)
-        {
-            case MethodDeclarationSyntax method:
-                isAsync = method.Modifiers.Any(SyntaxKind.AsyncKeyword);
-                return true;
-            case LocalFunctionStatementSyntax local:
-                isAsync = local.Modifiers.Any(SyntaxKind.AsyncKeyword);
-                return true;
-            case AnonymousFunctionExpressionSyntax lambda:
-                isAsync = lambda.AsyncKeyword.IsKind(SyntaxKind.AsyncKeyword);
-                return true;
-            case BaseMethodDeclarationSyntax or AccessorDeclarationSyntax:
-                isAsync = false;
-                return true;
-            default:
-                isAsync = false;
-                return false;
-        }
-    }
-
-    private static bool IsInsideUnsafeScope(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (IsUnsafeScope(ancestor))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsUnsafeScope(SyntaxNode node)
-    {
-        return node switch
-        {
-            UnsafeStatementSyntax => true,
-            BaseTypeDeclarationSyntax type => type.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            BaseMethodDeclarationSyntax method => method.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            LocalFunctionStatementSyntax local => local.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            BasePropertyDeclarationSyntax property => property.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            BaseFieldDeclarationSyntax field => field.Modifiers.Any(SyntaxKind.UnsafeKeyword),
-            _ => false
-        };
     }
 
     private static bool IsSafeToAwait(

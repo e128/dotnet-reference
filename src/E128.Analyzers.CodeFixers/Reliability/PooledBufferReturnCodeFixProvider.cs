@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -24,6 +25,8 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
 
     private const string ZeroMemoryTypeMetadataName = "System.Security.Cryptography.CryptographicOperations";
 
+    private const string MemoryMarshalTypeMetadataName = "System.Runtime.InteropServices.MemoryMarshal";
+
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [PooledBufferLeakAnalyzer.DiagnosticId];
 
@@ -43,14 +46,65 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
         }
 
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
-        var canZero = semanticModel?.Compilation.GetTypeByMetadataName(ZeroMemoryTypeMetadataName) is not null;
+        if (semanticModel is null)
+        {
+            return;
+        }
+
+        if (!TryResolveZeroStatement(semanticModel, rent, bufferName, context.CancellationToken, out var zeroStatement))
+        {
+            return;
+        }
 
         CodeFixRegistration.Register(
             context,
             diagnostic,
             "Return the rented buffer",
             nameof(PooledBufferReturnCodeFixProvider),
-            ct => FixAsync(context.Document, block, index, access.Expression.ToString(), bufferName, canZero, ct));
+            ct => FixAsync(context.Document, block, index, access.Expression.ToString(), bufferName, zeroStatement, ct));
+    }
+
+    private static bool TryResolveZeroStatement(
+        SemanticModel semanticModel,
+        InvocationExpressionSyntax rent,
+        string bufferName,
+        CancellationToken cancellationToken,
+        out string? zeroStatement)
+    {
+        zeroStatement = null;
+
+        return semanticModel.Compilation.GetTypeByMetadataName(ZeroMemoryTypeMetadataName) is null
+               || TryBuildZeroStatement(semanticModel, rent, bufferName, cancellationToken, out zeroStatement);
+    }
+
+    private static bool TryBuildZeroStatement(
+        SemanticModel semanticModel,
+        InvocationExpressionSyntax rent,
+        string bufferName,
+        CancellationToken cancellationToken,
+        [NotNullWhen(true)] out string? zeroStatement)
+    {
+        zeroStatement = null;
+
+        if (semanticModel.GetTypeInfo(rent, cancellationToken).Type is not IArrayTypeSymbol { Rank: 1 } array)
+        {
+            return false;
+        }
+
+        if (array.ElementType.SpecialType is SpecialType.System_Byte)
+        {
+            zeroStatement = $"CryptographicOperations.ZeroMemory({bufferName});";
+            return true;
+        }
+
+        if (!array.ElementType.IsUnmanagedType
+            || semanticModel.Compilation.GetTypeByMetadataName(MemoryMarshalTypeMetadataName) is null)
+        {
+            return false;
+        }
+
+        zeroStatement = $"CryptographicOperations.ZeroMemory({MemoryMarshalTypeMetadataName}.AsBytes(System.MemoryExtensions.AsSpan({bufferName})));";
+        return true;
     }
 
     private static bool IsSimpleReceiver(ExpressionSyntax receiver)
@@ -74,14 +128,14 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
         int index,
         string poolText,
         string bufferName,
-        bool canZero,
+        string? zeroStatement,
         CancellationToken cancellationToken)
     {
         var finallyStatements = new List<StatementSyntax>();
 
-        if (canZero)
+        if (zeroStatement is not null)
         {
-            finallyStatements.Add(SyntaxFactory.ParseStatement($"CryptographicOperations.ZeroMemory({bufferName});"));
+            finallyStatements.Add(SyntaxFactory.ParseStatement(zeroStatement));
         }
 
         finallyStatements.Add(SyntaxFactory.ParseStatement($"{poolText}.Return({bufferName});"));
@@ -90,7 +144,7 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
             .WrapAfterAsync(document, block, index, finallyStatements, cancellationToken)
             .ConfigureAwait(false);
 
-        if (!canZero)
+        if (zeroStatement is null)
         {
             return newDocument;
         }

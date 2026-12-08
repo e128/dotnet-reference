@@ -116,4 +116,22 @@ public sealed class WeakTlsSwitchCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheSwitchSitsInsideAConditionalDirective()
+    {
+        return VerifyNoFixAsync("""
+                                using System;
+                                class C
+                                {
+                                    void M()
+                                    {
+                                #if true
+                                        {|E128146:AppContext.SetSwitch("Switch.System.Net.DontEnableSchUseStrongCrypto", true)|};
+                                #endif
+                                    }
+                                }
+                                """);
+    }
 }

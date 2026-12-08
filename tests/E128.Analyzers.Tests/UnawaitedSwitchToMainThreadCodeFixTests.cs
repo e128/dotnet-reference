@@ -211,4 +211,56 @@ public sealed class UnawaitedSwitchToMainThreadCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_NotOffered_InsideLockStatement()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+
+            class Test
+            {
+                Microsoft.VisualStudio.Threading.JoinableTaskFactory jtf;
+                private readonly object _gate = new();
+
+                async Task FooAsync()
+                {
+                    lock (_gate)
+                    {
+                        jtf.{|E128304:SwitchToMainThreadAsync|}();
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_NotOffered_InsideUnsafeBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<UnawaitedSwitchToMainThreadAnalyzer, UnawaitedSwitchToMainThreadCodeFixProvider>(
+            """
+            using System.Threading.Tasks;
+
+            class Test
+            {
+                Microsoft.VisualStudio.Threading.JoinableTaskFactory jtf;
+
+                async Task FooAsync()
+                {
+                    unsafe
+                    {
+                        jtf.{|E128304:SwitchToMainThreadAsync|}();
+                    }
+
+                    await Task.Yield();
+                }
+            }
+            """ + Stubs,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

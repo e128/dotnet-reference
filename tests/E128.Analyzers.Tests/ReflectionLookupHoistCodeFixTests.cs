@@ -146,4 +146,58 @@ public sealed class ReflectionLookupHoistCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheLoopAssignsAMemberOfAReadObject()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class Holder
+            {
+                public Type Target = typeof(C);
+            }
+
+            class C
+            {
+                void M(IReadOnlyList<Type> types, Holder holder)
+                {
+                    foreach (Type type in types)
+                    {
+                        holder.Target = type;
+                        if ({|E128207:holder.Target.GetMethod("M")|} is null)
+                        {
+                            continue;
+                        }
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheLookupReadsAPatternVariableDeclaredInTheLoop()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                void M(IReadOnlyList<object> items)
+                {
+                    foreach (object item in items)
+                    {
+                        if (item is Type type && {|E128207:type.GetMethod("M")|} is null)
+                        {
+                            continue;
+                        }
+                    }
+                }
+            }
+            """);
+    }
 }

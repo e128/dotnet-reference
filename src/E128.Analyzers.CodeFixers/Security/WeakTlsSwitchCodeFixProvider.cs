@@ -39,7 +39,7 @@ public sealed class WeakTlsSwitchCodeFixProvider : E128CodeFixProviderBase
         if (semanticModel?.GetOperation(invocation, context.CancellationToken) is not IInvocationOperation operation
             || !IsWeakSwitch(operation)
             || invocation.Parent is not ExpressionStatementSyntax { } statement
-            || !FixSyntax.IsInStatementList(statement))
+            || !CertificateValidationBypassCodeFixProvider.CanRemoveStatement(statement))
         {
             return;
         }

@@ -114,4 +114,89 @@ public sealed class AsyncFileIoCodeFixTests
 
         return VerifyFixAsync(source, fixedCode);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideLockStatement()
+    {
+        return CodeFixTestRunner.NoFixAsync<AsyncFileIoAnalyzer, AsyncFileIoCodeFixProvider>(
+            """
+            using System.IO;
+            class C
+            {
+                private readonly object _gate = new();
+
+                void M(string path)
+                {
+                    lock (_gate)
+                    {
+                        {|E128092:File.ReadAllText(path)|};
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideQueryExpression()
+    {
+        return CodeFixTestRunner.NoFixAsync<AsyncFileIoAnalyzer, AsyncFileIoCodeFixProvider>(
+            """
+            using System.IO;
+            using System.Linq;
+            class C
+            {
+                void M(string[] paths)
+                {
+                    var texts = (from p in paths select {|E128092:File.ReadAllText(p)|}).ToList();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideCatchFilter()
+    {
+        return CodeFixTestRunner.NoFixAsync<AsyncFileIoAnalyzer, AsyncFileIoCodeFixProvider>(
+            """
+            using System;
+            using System.IO;
+            class C
+            {
+                void M(string path)
+                {
+                    try
+                    {
+                        Console.WriteLine();
+                    }
+                    catch (Exception) when ({|E128092:File.ReadAllText(path)|}.Length > 0)
+                    {
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenCallSitsInsideUnsafeBlock()
+    {
+        return CodeFixTestRunner.NoFixAsync<AsyncFileIoAnalyzer, AsyncFileIoCodeFixProvider>(
+            """
+            using System.IO;
+            class C
+            {
+                void M(string path)
+                {
+                    unsafe
+                    {
+                        {|E128092:File.ReadAllText(path)|};
+                    }
+                }
+            }
+            """,
+            new CodeFixTestOptions { AllowUnsafe = true });
+    }
 }

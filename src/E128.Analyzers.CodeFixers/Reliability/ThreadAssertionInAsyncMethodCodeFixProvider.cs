@@ -30,7 +30,7 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixProvider : E128CodeFixPro
         var invocation = root.FindNode(diagnostic.Location.SourceSpan)
             .FirstAncestorOrSelf<InvocationExpressionSyntax>();
         if (invocation is not { Expression: MemberAccessExpressionSyntax access, Parent: ExpressionStatementSyntax statement }
-            || !ThreadingRuleScopes.HasAsyncModifier(ThreadingRuleScopes.FindEnclosingFunction(invocation)))
+            || !CanAwaitAt(invocation))
         {
             return;
         }
@@ -56,6 +56,12 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixProvider : E128CodeFixPro
                 ct => FixAsync(context.Document, statement, access, passToken ? tokenName : null, ct),
                 nameof(ThreadAssertionInAsyncMethodCodeFixProvider)),
             diagnostic);
+    }
+
+    private static bool CanAwaitAt(InvocationExpressionSyntax invocation)
+    {
+        return ThreadingRuleScopes.HasAsyncModifier(ThreadingRuleScopes.FindEnclosingFunction(invocation))
+               && !FixSyntax.IsAwaitBlockedAt(invocation);
     }
 
     private static async Task<Document> FixAsync(

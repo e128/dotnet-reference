@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -30,12 +32,17 @@ public sealed class SemaphoreReleaseCodeFixProvider : E128CodeFixProviderBase
             || wait.Expression is not MemberAccessExpressionSyntax access
             || !IsSimpleReceiver(access.Expression)
             || wait.FirstAncestorOrSelf<StatementSyntax>() is not { } acquisition
+            || SyntaxBoundary.IsInsideNestedFunction(wait, acquisition)
             || !TryFinallyWrapHelper.TryGetWrapRegion(acquisition, out var block, out var index))
         {
             return Task.CompletedTask;
         }
 
         var receiverText = access.Expression.ToString();
+        if (ReleasesReceiverAfter(block, index, receiverText))
+        {
+            return Task.CompletedTask;
+        }
 
         CodeFixRegistration.Register(
             context,
@@ -50,6 +57,24 @@ public sealed class SemaphoreReleaseCodeFixProvider : E128CodeFixProviderBase
     private static bool IsSimpleReceiver(ExpressionSyntax receiver)
     {
         return receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or ThisExpressionSyntax or BaseExpressionSyntax;
+    }
+
+    private static bool ReleasesReceiverAfter(BlockSyntax block, int index, string receiverText)
+    {
+        for (var i = index + 1; i < block.Statements.Count; i++)
+        {
+            foreach (var invocation in block.Statements[i].DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
+            {
+                if (invocation.Expression is MemberAccessExpressionSyntax release
+                    && string.Equals(release.Name.Identifier.ValueText, ReleaseName, StringComparison.Ordinal)
+                    && string.Equals(release.Expression.ToString(), receiverText, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static Task<Document> FixAsync(

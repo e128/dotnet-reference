@@ -1,19 +1,22 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
+using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
 
 public sealed class ComparerSetCollectionCodeFixTests
 {
+    private static readonly CodeFixTestOptions PreviewOptions = new() { LanguageVersion = LanguageVersion.Preview };
+
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(source, fixedCode, options: PreviewOptions);
     }
 
     private static Task VerifyNoFixAsync(string source)
     {
-        return CodeFixTestRunner.NoFixAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(source);
+        return CodeFixTestRunner.NoFixAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(source, PreviewOptions);
     }
 
     [Fact]
@@ -171,5 +174,101 @@ public sealed class ComparerSetCollectionCodeFixTests
                 }
             }
             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheFillLoopIsNestedInAnotherLoop()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                void M(string[] items)
+                {
+                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    for (var round = 0; round < 2; round++)
+                    {
+                        foreach (var item in items)
+                        {
+                            set.Add(item);
+                        }
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheSourceLocalIsDeclaredAfterTheSet()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                void M(string[] values)
+                {
+                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    var items = values;
+                    foreach (var item in items)
+                    {
+                        set.Add(item);
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheSetIsReadBeforeTheFillLoop()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                int M(string[] items)
+                {
+                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    var before = set.Count;
+                    foreach (var item in items)
+                    {
+                        set.Add(item);
+                    }
+
+                    return before;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_BelowCSharp15()
+    {
+        return CodeFixTestRunner.NoFixAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(
+            """
+            using System;
+            using System.Collections.Generic;
+            class C
+            {
+                void M(string[] items)
+                {
+                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    foreach (var item in items)
+                    {
+                        set.Add(item);
+                    }
+                }
+            }
+            """,
+            new CodeFixTestOptions { LanguageVersion = LanguageVersion.CSharp14 });
     }
 }

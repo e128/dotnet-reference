@@ -211,4 +211,51 @@ public sealed class ConcurrentDictionaryTryGetValueCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task OnlyReadsWithTheSameKeyExpression_BecomeTheOutLocal()
+    {
+        return VerifyFixAsync(
+            """
+            using System.Collections.Concurrent;
+            class Item
+            {
+                public string Id = "";
+            }
+
+            class C
+            {
+                int M(ConcurrentDictionary<string, int> map, Item first, Item second)
+                {
+                    if ({|E128208:map.ContainsKey(first.Id)|})
+                    {
+                        return map[first.Id] + map[second.Id];
+                    }
+
+                    return 0;
+                }
+            }
+            """,
+            """
+            using System.Collections.Concurrent;
+            class Item
+            {
+                public string Id = "";
+            }
+
+            class C
+            {
+                int M(ConcurrentDictionary<string, int> map, Item first, Item second)
+                {
+                    if (map.TryGetValue(first.Id, out var mapValue))
+                    {
+                        return mapValue + map[second.Id];
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
 }
