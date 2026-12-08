@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-12-05T18:32:06Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -7,12 +7,18 @@ holds no Workspaces reference. Rules use semantic checks when the subject
 requires symbols. A rule with a code fix reports only the shapes that its fix
 can repair.
 
+The 26 threading ports are E128299 to E128307 and E128309 to E128325.
+E128308 stays unused. The source package stays installed, because the E128
+rules are narrower. See
+[rule-details-threading-ports.md](rule-details-threading-ports.md).
+
 ## Reading Order
 
 | Question                                         | File                                              |
 | ------------------------------------------------ | ------------------------------------------------- |
 | How do I add a rule?                             | [authoring.md](authoring.md)                      |
 | How do I port a third-party rule?                | [porting-third-party-rules.md](porting-third-party-rules.md) |
+| What does each threading port omit?              | [rule-details-threading-ports.md](rule-details-threading-ports.md) |
 | Which pitfalls apply before I write a rule?      | [new-analyzer-checklist.md](new-analyzer-checklist.md) |
 | How does the rule read a user option?            | [configuration.md](configuration.md)              |
 | Which Roslyn API answers this question?          | [symbol-lookups.md](symbol-lookups.md)            |

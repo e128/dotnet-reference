@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-07T19:56:30Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 ## Strategy: Deny by Default
 
@@ -107,6 +107,13 @@ callbacks in the shipped analyzer. Marking one adds a public attribute
 reference to the analyzer package, and the package adds no rule that E128 does
 not already own. The decision is in
 [skipped-decisions.md](analyzer-candidates/skipped-decisions.md).
+
+`Microsoft.VisualStudio.Threading.Analyzers` stays installed after the 26
+E128 threading ports. The E128 rules are narrower than their sources, so
+removing the package would drop coverage. VSTHRD111 stays at `none` under the
+ConfigureAwait policy. Do not set VSTHRD010 to `none`. The decision and the
+conditions for revisiting removal live in
+[analyzer-package-ports.md](../decisions/analyzer-package-ports.md).
 
 ## Suppression Policy
 

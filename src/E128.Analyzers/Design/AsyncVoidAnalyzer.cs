@@ -60,7 +60,7 @@ public sealed class AsyncVoidAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, method.Identifier.GetLocation(), method.Identifier.ValueText));
     }
 
-    private static bool IsEventHandlerSignature(
+    internal static bool IsEventHandlerSignature(
         MethodDeclarationSyntax method,
         SemanticModel semanticModel,
         CancellationToken cancellationToken)

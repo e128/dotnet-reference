@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-12-07T00:31:46Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -16,7 +16,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 - [analyzer-design.md](analyzer-design.md): Design and maintainability rule shapes.
 - [analyzer-style.md](analyzer-style.md): Style rule decisions.
 - [analyzer-package-adoption.md](analyzer-package-adoption.md): Eight adopted third-party packages plus the self-consumed E128 package, with licenses and dispositions.
-- [analyzer-package-ports.md](analyzer-package-ports.md): Three rules ported from third-party packages, with source licenses and divergences.
+- [analyzer-package-ports.md](analyzer-package-ports.md): Rules ported from third-party packages, including the 26 VSTHRD ports and the decision to keep the threading package, with source licenses and divergences.
 - [analyzer-helpers.md](analyzer-helpers.md): Shared analyzer helpers and union types.
 - [code-fixers-design.md](code-fixers-design.md): Design code fix providers.
 - [code-fixers-reliability.md](code-fixers-reliability.md): Reliability code fix providers.
