@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-07T16:05:09Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 ## Generated Docs
 
@@ -30,7 +30,7 @@
 - [analyzer-design.md](decisions/analyzer-design.md): Design and maintainability rule shapes
 - [analyzer-style.md](decisions/analyzer-style.md): Style rule decisions
 - [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Eight adopted third-party packages plus the self-consumed E128 package, with licenses and dispositions
-- [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Three ported rules, source licenses, and divergences
+- [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Ported rules, source licenses, divergences, and the threading package decision
 - [analyzer-helpers.md](decisions/analyzer-helpers.md): Shared analyzer helpers and union types
 - [code-fixers-design.md](decisions/code-fixers-design.md): Design code fix providers
 - [code-fixers-reliability.md](decisions/code-fixers-reliability.md): Reliability code fix providers
@@ -122,6 +122,7 @@
 - [rule-details-roadmap.md](dotnet/analyzers/rule-details-roadmap.md): Detection shape for the roadmap rules E128232 to E128237
 - [rule-details-candidates-batch.md](dotnet/analyzers/rule-details-candidates-batch.md): Detection shape for the 2026-11-27 batch E128256 to E128263 and the E128033 fix
 - [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes and parity records for the ported rules E128275 to E128277
+- [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
 
 ## dotnet-reference/
 

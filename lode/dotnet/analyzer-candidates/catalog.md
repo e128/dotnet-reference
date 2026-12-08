@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-07T18:21:24Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -82,6 +82,13 @@ iterator, where `in` is illegal. E128162 exempts a method group passed
 as an argument, so an assertion helper call stays silent. See
 [code-fixers-performance.md](../../decisions/code-fixers-performance.md) and
 [analyzer-reliability.md](../../decisions/analyzer-reliability.md).
+
+The 2026-12-07 threading port ships E128299 to E128307 and E128309 to E128325,
+26 rules in all. Each is an E128 implementation of a rule from
+`Microsoft.VisualStudio.Threading.Analyzers` 18.12.1. E128308 stays unused. The
+package stays installed, because each E128 rule is narrower than its source. See
+[analyzer-package-ports.md](../../decisions/analyzer-package-ports.md) and
+[rule-details-threading-ports.md](../analyzers/rule-details-threading-ports.md).
 
 ## Catalog
 

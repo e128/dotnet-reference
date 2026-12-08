@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.20.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.21.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -126,6 +126,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128257 | Bound options property is not public                                                 | No       |
 | E128259 | Type name is the plural of a sibling type (default: Info)                              | No       |
 | E128262 | IHttpContextAccessor injected into a plain service (default: Info)                   | No       |
+| E128309 | Avoid `async void` event handlers and local functions (E128007 owns other methods)                   | No       |
 
 ### Reliability
 
@@ -222,6 +223,30 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128280 | Task result is discarded by the delegate conversion                                   | No       |
 | E128292 | Guard predicate returns true from a catch block                                       | No       |
 | E128297 | Command action discards the exit code                                                 | Yes      |
+| E128299 | `using` resource is a `Task` of a disposable result                                   | Yes      |
+| E128301 | Legacy thread-switching call such as `Dispatcher.Invoke`                              | No       |
+| E128302 | `Task.Wait`, `WaitAll`, `WaitAny`, or `GetResult` on a configured awaiter             | No       |
+| E128303 | Await or return of a `Task` that the function did not start                           | No       |
+| E128304 | Discarded `SwitchToMainThreadAsync` awaitable                                         | Yes      |
+| E128305 | Main-thread type used before a thread check                                           | No       |
+| E128306 | `Lazy<Task>` or `JoinableTaskFactory.Run` inside a `Lazy` factory                     | No       |
+| E128307 | Call omits the `JoinableTaskFactory` overload                                         | No       |
+| E128310 | Async lambda converts to a void delegate                                              | No       |
+| E128311 | `JoinableTaskFactory.Run` or `Join` in a non-public member                            | No       |
+| E128312 | Blocking call inside an async context                                                 | Yes      |
+| E128313 | Public sync method blocks in `Run` and has no async option                            | No       |
+| E128314 | `ContinueWith` or `StartNew` without a `TaskScheduler`                                | No       |
+| E128315 | `AsyncEventHandler` invoked directly                                                  | No       |
+| E128316 | Thread assertion inside a conditional or loop body                                    | No       |
+| E128317 | Thread assertion in an async method                                                   | Yes      |
+| E128318 | Dropped awaitable in a function that is not async                                     | No       |
+| E128319 | Type implements only the VS `IAsyncDisposable` (default: Info)                        | Yes      |
+| E128320 | Type test on only the VS `IAsyncDisposable` (default: Info)                           | No       |
+| E128321 | `null` returned from a `Task`-returning member                                        | Yes      |
+| E128322 | `JoinableTaskContext` created with a null `SynchronizationContext`                    | Yes      |
+| E128323 | `ThreadStatic` on an instance member                                                  | No       |
+| E128324 | `ThreadStatic` member written in a type initializer                                   | No       |
+| E128325 | Async method whose only await ends the body (default: Info)                           | Yes      |
 
 ### Performance
 
@@ -367,6 +392,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128063 | Mid-name underscore in private static member (IDE1006 rename artifact) (default: Error, silent in test code) | Yes      |
 | E128065 | `#pragma warning disable` with multiple IDs — use one pragma per ID                     | Yes      |
 | E128094 | `#pragma warning disable` before file-scoped namespace (default: Error)                 | Yes      |
+| E128300 | Async suffix does not match the return type (code fix renames private methods only)     | Yes      |
 
 ### Testing
 
@@ -4535,6 +4561,533 @@ The code fix changes the discard to `return await ...` and makes the lambda retu
 Flags `.ToList()` over a static `QuerySelectorAll` result when the local is used only by a `foreach` that mutates the DOM. The snapshot is unnecessary because `QuerySelectorAll` already returns a static `NodeList`. A materialized result used for another purpose stays silent.
 
 No code fix applies, because the safe rewrite depends on the loop.
+
+### E128299: `using` Resource Is a `Task` of a Disposable Result
+
+Flags a `using` statement or `using` declaration whose resource is a `Task<T>` and whose result type is disposable. `Task` implements `IDisposable`, so the statement compiles and disposes the task. The result stays open.
+
+An awaited resource, a `await using`, and a result type that is not disposable stay silent.
+
+```csharp
+// Before (warns)
+using var stream = OpenAsync();
+
+// After
+using var stream = await OpenAsync();
+```
+
+The code fix adds `await` to the expression or the initializer. It offers no action unless the enclosing method, local function, or lambda is already `async`. It also declines a declaration that names a task type.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD107.
+
+### E128300: Async Suffix Does Not Match the Return Type
+
+Flags a method that returns `Task`, `ValueTask`, `IAsyncEnumerable<T>`, or `IAsyncEnumerator<T>` without the `Async` suffix. It also flags a method that ends in `Async` and returns a type that nothing can await.
+
+An override, an interface implementation, an operator, `Main`, a parameterless `DisposeAsyncCore`, and a test compilation stay silent. The rule does not read the configurable async-type list.
+
+```csharp
+// Before (warns)
+private Task<int> LoadCount() => Task.FromResult(1);
+
+// After
+private Task<int> LoadCountAsync() => Task.FromResult(1);
+```
+
+The code fix renames a private, non-partial method whose new name collides with no member of the type. It updates every caller. A public, protected, or internal method keeps its name, because a rename changes the public contract.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD200. The rule exempts a parameterless `DisposeAsyncCore` as an E128 choice that can differ from VSTHRD200.
+
+### E128301: Legacy Thread-Switching Call
+
+Flags a call to `ThreadHelper.Invoke`, `BeginInvoke`, or `InvokeAsync`, to `Dispatcher.Invoke`, `BeginInvoke`, or `InvokeAsync`, and to `SynchronizationContext.Send` or `Post`. A call through a derived type, or an override of a listed member, also reports.
+
+```csharp
+// Before (warns)
+Dispatcher.CurrentDispatcher.Invoke(Refresh);
+
+// After
+await joinableTaskFactory.SwitchToMainThreadAsync();
+Refresh();
+```
+
+No code fix applies, because the replacement needs a `JoinableTaskFactory` and an async context.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD001. The member list is fixed. The rule reads no `vs-threading.*.txt` configuration file and does not report method-group conversions.
+
+### E128302: Blocking Wait on a `Task`
+
+Flags `Task.Wait`, `Task.WaitAll`, `Task.WaitAny`, and `GetResult` on a configured task awaiter. E128008 reports `.Result` and `GetAwaiter().GetResult()`, so this rule skips both.
+
+The rule stays silent inside a task-returning method, a static `Main`, and `Dispose`. It also stays silent when the task is provably complete.
+
+```csharp
+// Before (warns)
+task.Wait();
+
+// After
+await task;
+```
+
+No code fix applies, because the right replacement depends on the caller.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD002. E128008 and E128302 together split VSTHRD002. The rule reads no `SyncBlockingMethods.txt` configuration, proves completion in few cases, and has no code fix.
+
+### E128303: Await or Return of a `Task` That the Function Did Not Start
+
+Flags an await or a return of a task that another context started. The rule reports a field, a property, and a member of a field, property, parameter, or type name when the function does not assign it first. A parameter reports in the return of a task-returning function.
+
+A completed task stays silent. That covers the framework factories, a read-only member initialized from one, and a member marked `[CompletedTask]`.
+
+```csharp
+// Before (warns)
+await this.pendingTask;
+
+// After
+await this.StartAsync();
+```
+
+No code fix applies, because the owner of the work must change.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD003. It is a deliberate subset. A read-only field that another file initializes with a completed task is not exempt, because rule RS1030 forbids the cross-tree lookup. A task that a delegate passed to `JoinableTaskFactory.Run` receives as an argument is not reported.
+
+### E128304: Discarded `SwitchToMainThreadAsync` Awaitable
+
+Flags a `JoinableTaskFactory.SwitchToMainThreadAsync` call whose awaitable is discarded. The call switches threads only when the caller awaits it. The rule covers an expression statement, a void expression-bodied function, and a lambda that converts to a void delegate.
+
+A stored or chained awaitable stays silent.
+
+```csharp
+// Before (warns)
+joinableTaskFactory.SwitchToMainThreadAsync();
+
+// After
+await joinableTaskFactory.SwitchToMainThreadAsync();
+```
+
+The code fix adds `await`. It applies only inside a method, local function, or anonymous function that is already `async`.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD004. It does not report a discarded chain such as `SwitchToMainThreadAsync().NoThrowAwaitable()`, and it reads no configuration file.
+
+### E128305: Main-Thread Type Used Before a Thread Check
+
+Flags a call, member access, event hookup, or cast that uses a main-thread type before the same member or lambda checks or switches to the main thread. The default main-thread types are the `IVs*` interfaces in `Microsoft.VisualStudio.Shell.Interop`.
+
+A use after `ThreadHelper.ThrowIfNotOnUIThread()` or after `await SwitchToMainThreadAsync()` stays silent. A constructor, a field, and a method group are not reported.
+
+```csharp
+// Before (warns)
+void Refresh(IVsSolution solution)
+{
+    solution.CloseSolutionElement(0, null, 0);
+}
+
+// After
+void Refresh(IVsSolution solution)
+{
+    ThreadHelper.ThrowIfNotOnUIThread();
+    solution.CloseSolutionElement(0, null, 0);
+}
+```
+
+No code fix applies, because the check depends on the call context.
+
+Set `e128_main_thread_affine_types`, `e128_main_thread_asserting_methods`, and `e128_main_thread_switching_methods` in `.globalconfig` to extend the lists. Separate entries with commas, because a semicolon starts a comment in an analyzer config file.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD010. It has no transitive caller analysis and no negated-method configuration. The default type set is small. The rule stays silent when the project has no `Microsoft.VisualStudio.Shell.Interop` namespace, unless you configure types. Do not set VSTHRD010 to `none`, because it keeps the wider coverage.
+
+### E128306: `Lazy<Task>` or Blocking `Run` Inside a `Lazy` Factory
+
+Flags a `Lazy<Task>` or `Lazy<Task<T>>` creation. It also flags a `JoinableTaskFactory.Run` call inside the value factory of a `Lazy<T>`. The factory runs once in the context of the first caller.
+
+```csharp
+// Before (warns)
+var value = new Lazy<Task<int>>(() => LoadAsync());
+
+// After
+var value = new AsyncLazy<int>(() => LoadAsync(), joinableTaskFactory);
+```
+
+No code fix applies, because `AsyncLazy<T>` needs a `JoinableTaskFactory`.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD011. It stays silent when the project does not reference `Microsoft.VisualStudio.Threading`, although the source rule still reports. The rule does not report several shapes.
+
+### E128307: Call Omits the `JoinableTaskFactory` Overload
+
+Flags a call or object creation that omits a `JoinableTaskFactory` or `JoinableTaskContext` when a sibling overload adds exactly one such parameter. Pass `null` to opt out.
+
+```csharp
+// Before (warns)
+var queue = new WorkQueue();
+
+// After
+var queue = new WorkQueue(joinableTaskFactory);
+```
+
+No code fix applies, because the factory instance comes from the caller.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD012. It stays silent when the project does not reference `Microsoft.VisualStudio.Threading`, although the source rule still reports. The rule does not report several shapes.
+
+### E128309: `async void` Event Handlers and Local Functions
+
+Flags an `async void` method with an event-handler signature (two parameters, the second derived from `EventArgs`) and an `async void` local function. E128007 reports every other `async void` method, so one declaration never carries both diagnostics.
+
+```csharp
+// Before (warns)
+private async void OnClick(object sender, EventArgs e)
+{
+    await SaveAsync();
+}
+
+// After
+private void OnClick(object sender, EventArgs e)
+{
+    _ = SaveSafelyAsync();
+}
+```
+
+No code fix applies, because the error handling depends on the handler.
+
+This rule is a residual E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD100. E128007 owns the remaining shapes of that source rule.
+
+### E128310: Async Lambda Converts to a Void Delegate
+
+Flags an `async` lambda or anonymous method whose target delegate returns `void`. The compiler builds an `async void` method, so an exception escapes to the synchronization context.
+
+```csharp
+// Before (warns)
+Action action = async () => await SaveAsync();
+
+// After
+Func<Task> action = async () => await SaveAsync();
+```
+
+No code fix applies, because the target delegate type decides the repair.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD101. MA0147 overlaps this rule.
+
+### E128311: `JoinableTaskFactory.Run` or `Join` in a Non-Public Member
+
+Flags `JoinableTaskFactory.Run` and `JoinableTask.Join` in a private or internal method or constructor. The member can run asynchronously, so a public async caller blocks for no reason.
+
+A task-returning method, a static `Main`, and a member that implements or overrides a visible member stay silent.
+
+```csharp
+// Before (warns)
+private void Load()
+{
+    joinableTaskFactory.Run(() => LoadAsync());
+}
+
+// After
+private async Task LoadAsync()
+{
+    await LoadCoreAsync();
+}
+```
+
+No code fix applies, because the change moves up to every caller.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD102.
+
+### E128312: Blocking Call Inside an Async Context
+
+Flags a blocking call inside an `async` or task-returning function. The calls are a synchronous method with an accessible `Async` sibling, `Task.Wait`, `Task.WaitAll`, `Task.WaitAny`, `JoinableTaskFactory.Run`, and `JoinableTask.Join`.
+
+E128008 owns `Task.Result` and `GetAwaiter().GetResult()`. E128092 and E128093 own the file and database calls in a task-returning method that is not `async`, so this rule skips those receivers.
+
+```csharp
+// Before (warns)
+public async Task RunAsync()
+{
+    service.Save();
+}
+
+// After
+public async Task RunAsync()
+{
+    await service.SaveAsync();
+}
+```
+
+The code fix awaits the `Async` sibling.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD103. The rule has no `IVsTask` handling and no completion-guard exemptions.
+
+### E128313: Public Sync Method Blocks in `Run` and Has No Async Option
+
+Flags a publicly visible synchronous method that calls `JoinableTaskFactory.Run` and has no visible `Async` counterpart. An async caller cannot avoid the block.
+
+A task-returning method, a static `Main`, and a member that implements or overrides a visible member stay silent.
+
+```csharp
+// Before (warns)
+public void Load()
+{
+    joinableTaskFactory.Run(() => LoadCoreAsync());
+}
+
+// After
+public void Load()
+{
+    joinableTaskFactory.Run(() => LoadAsync());
+}
+
+public Task LoadAsync() => LoadCoreAsync();
+```
+
+No code fix applies, because the new public method extends the API.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD104. E128008 keeps the `Task.Result` check that VSTHRD104 also reports.
+
+### E128314: `ContinueWith` or `StartNew` Without a `TaskScheduler`
+
+Flags `Task.ContinueWith` and `Task.Factory.StartNew` overloads that take no `TaskScheduler`. Both then use `TaskScheduler.Current`, which the caller decides at run time.
+
+```csharp
+// Before (warns)
+task.ContinueWith(Notify);
+
+// After
+task.ContinueWith(Notify, TaskScheduler.Default);
+```
+
+No code fix applies, because the right scheduler depends on the design.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD105. CA2008 reports a superset, because it also reports `StartNew` on a private `TaskFactory`.
+
+### E128315: `AsyncEventHandler` Invoked Directly
+
+Flags a direct call of an `AsyncEventHandler` delegate, through the delegate syntax or through `Invoke`. C# does not await each handler in the invocation list, so only the last task comes back.
+
+The `InvokeAsync` helper in `TplExtensions` stays silent.
+
+```csharp
+// Before (warns)
+Changed(this, EventArgs.Empty);
+
+// After
+await Changed.InvokeAsync(this, EventArgs.Empty);
+```
+
+No code fix applies, because the call site must be async to await the result.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD106.
+
+### E128316: Thread Assertion Inside a Conditional or Loop Body
+
+Flags a main-thread assertion that runs on some paths only. The shapes are an assertion inside an `if`, `else`, `while`, or `for` body, and a thread check inside the argument of a conditional method such as `Debug.Assert`.
+
+```csharp
+// Before (warns)
+if (verbose)
+{
+    ThreadHelper.ThrowIfNotOnUIThread();
+}
+
+// After
+ThreadHelper.ThrowIfNotOnUIThread();
+```
+
+No code fix applies, because the right position depends on the member.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD108. The default assertion methods come from the upstream tests, and a `vs-threading.MainThreadAssertingMethods.txt` additional file adds more. Only `if`, `else`, `while`, and `for` count as conditional.
+
+### E128317: Thread Assertion in an Async Method
+
+Flags a main-thread assertion in an `async` or task-returning function. The function can switch to the main thread itself, so an assertion pushes the threading burden onto every caller.
+
+```csharp
+// Before (warns)
+public async Task RunAsync()
+{
+    ThreadHelper.ThrowIfNotOnUIThread();
+    await SaveAsync();
+}
+
+// After
+public async Task RunAsync()
+{
+    await joinableTaskFactory.SwitchToMainThreadAsync();
+    await SaveAsync();
+}
+```
+
+The code fix replaces the assertion with `await SwitchToMainThreadAsync()`. It declines a task-returning method that is not `async`.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD109. A `vs-threading.MainThreadAssertingMethods.txt` additional file adds assertion methods.
+
+### E128318: Dropped Awaitable in a Function That Is Not Async
+
+Flags an expression statement that drops an awaitable result in a function that is not `async`. The compiler reports the same call in an `async` function as CS4014.
+
+A dropped awaitable in an expression-bodied lambda and a chained null-conditional call stay silent. MA0134 owns the lambda shape.
+
+```csharp
+// Before (warns)
+void Save()
+{
+    SaveAsync();
+}
+
+// After
+void Save()
+{
+    joinableTaskFactory.Run(() => SaveAsync());
+}
+```
+
+No code fix applies, because the right handling depends on the caller.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD110. MA0134 overlaps it.
+
+### E128319: Type Implements Only the VS `IAsyncDisposable`
+
+Flags a type whose base list names the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` when `System.IAsyncDisposable` does not reach the type. The default severity is Info. The rule reports the base-list entry. It stays silent when the compilation lacks either interface.
+
+```csharp
+// Before (reports)
+public sealed class Session : Microsoft.VisualStudio.Threading.IAsyncDisposable
+{
+    public Task DisposeAsync() => Task.CompletedTask;
+}
+
+// After
+public sealed class Session : Microsoft.VisualStudio.Threading.IAsyncDisposable, IAsyncDisposable
+{
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    ValueTask IAsyncDisposable.DisposeAsync() => new(DisposeAsync());
+}
+```
+
+The code fix adds `System.IAsyncDisposable` and an explicit `DisposeAsync` that forwards to the existing `Task DisposeAsync()`. It declines an interface, a type with no members, and a type whose obsolete implementation is explicit or inherited.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD112. It does not support Visual Basic.
+
+### E128320: Type Test on Only the VS `IAsyncDisposable`
+
+Flags a type test, cast, or `as` conversion to the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` in a member that never tests for `System.IAsyncDisposable`. The default severity is Info. A switch or property pattern that names either interface counts as a test.
+
+```csharp
+// Before (reports)
+if (resource is Microsoft.VisualStudio.Threading.IAsyncDisposable legacy)
+{
+    await legacy.DisposeAsync();
+}
+
+// After
+if (resource is IAsyncDisposable disposable)
+{
+    await disposable.DisposeAsync();
+}
+else if (resource is Microsoft.VisualStudio.Threading.IAsyncDisposable legacy)
+{
+    await legacy.DisposeAsync();
+}
+```
+
+No code fix applies, because the second branch depends on the control flow.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD113. It does not support Visual Basic.
+
+### E128321: `null` Returned From a `Task`-Returning Member
+
+Flags a `return` of a constant `null` from a non-async method, local function, or lambda that returns `Task` or `Task<T>`. The rule reads each branch of a conditional and each arm of a switch expression.
+
+A return type with the nullable annotation and a variable that holds `null` stay silent. CS8603 covers this shape only in nullable-enabled code, so this rule also covers oblivious code.
+
+```csharp
+// Before (warns)
+Task SaveAsync() => null;
+
+// After
+Task SaveAsync() => Task.CompletedTask;
+```
+
+The code fix returns `Task.CompletedTask` or `Task.FromResult<T>`. It declines a result type that a nullable-enabled context forbids from holding `null`.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD114. It does not support Visual Basic.
+
+### E128322: `JoinableTaskContext` Created With a Null `SynchronizationContext`
+
+Flags a `JoinableTaskContext` creation whose `SynchronizationContext` argument is an explicit `null`, or is omitted while the call passes another argument. The constructor replaces `null` with `SynchronizationContext.Current`, so `null` does not mean "no main thread".
+
+A creation with no argument stays silent. A derived type stays silent.
+
+```csharp
+// Before (warns)
+var context = new JoinableTaskContext(Thread.CurrentThread, null);
+
+// After
+var context = new JoinableTaskContext(Thread.CurrentThread, SynchronizationContext.Current);
+```
+
+The code fix offers two actions. The first passes `SynchronizationContext.Current` and keeps the run-time behavior. The second calls `JoinableTaskContext.CreateNoOpContext()` when the factory method exists.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD115. The rule stays silent for a parameterless constructor. It does not support Visual Basic.
+
+### E128323: `ThreadStatic` on an Instance Member
+
+Flags `[ThreadStatic]` on an instance field, an instance auto-property backing field, or an instance field-like event. The attribute has no effect on an instance member.
+
+```csharp
+// Before (warns)
+[ThreadStatic]
+private int counter;
+
+// After
+[ThreadStatic]
+private static int counter;
+```
+
+No code fix applies, because removing the attribute and making the member static have different meanings.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD116. CA2259 reports the same shape. The rule does not support Visual Basic.
+
+### E128324: `ThreadStatic` Member Written in a Type Initializer
+
+Flags a write to a static `[ThreadStatic]` member from a type initializer. Every other thread reads the default value. The shapes are an inline field or auto-property initializer. They also include an assignment, compound assignment, increment, decrement, deconstruction, event subscription, or `ref` or `out` argument in a static constructor or static initializer of the same type.
+
+An initializer that assigns the default value reports at Info severity. A write inside a lambda or local function stays silent.
+
+```csharp
+// Before (warns)
+[ThreadStatic]
+private static int counter = 5;
+
+// After
+[ThreadStatic]
+private static int counter;
+```
+
+No code fix applies, because the right per-thread initialization depends on the use.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD117. CA2019 reports the same shape. The rule uses a second Info descriptor with the same ID for default-value initializers, and it does not support Visual Basic.
+
+### E128325: Async Method Whose Only Await Ends the Body
+
+Flags an `async` method or local function whose only `await` ends the body and returns a task of the declared type. The default severity is Info. The rule reports the `async` modifier. It recognizes `ConfigureAwait(bool)` and `ConfigureAwaitRunInline()` on the awaited task.
+
+A lambda, a second `await`, an early `return`, a `try` or `using` scope, and a return type other than `Task` or `Task<T>` stay silent.
+
+```csharp
+// Before (reports)
+public async Task SaveAsync()
+{
+    await repository.SaveAsync();
+}
+
+// After
+public Task SaveAsync()
+{
+    return repository.SaveAsync();
+}
+```
+
+The code fix removes `async` and returns the task. It applies when the `await` is the only statement or the expression body. A member with earlier statements gets no action, because a synchronous exception would escape instead of faulting the task.
+
+This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD202. RCS1174 overlaps it. The rule lacks the exception-preserving fix and does not support Visual Basic.
 
 ## Requirements
 

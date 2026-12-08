@@ -1,7 +1,7 @@
 # Analyzer Package Ports
-*Updated: 2026-12-06T21:05:20Z*
+*Updated: 2026-12-07T22:31:16Z*
 
-Eleven rules from the analyzer package reviews are reimplemented as E128 rules.
+Rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
 implementation reads the published rule documentation, not the source code.
 
@@ -191,8 +191,56 @@ implementation reads the published rule documentation, not the source code.
 - The rule skips a test compilation through `XunitTestHelper.IsTestCompilation`.
 - IDisposableAnalyzers is not installed, so no `none` entry is needed.
 
+## E128299 to E128325: VSTHRD Threading Rules
+
+- Decision: add 26 E128 rules as independent implementations of rules from the
+  threading package, and keep the package installed.
+- Source: Microsoft.VisualStudio.Threading.Analyzers 18.12.1, MIT.
+- URL: https://microsoft.github.io/vs-threading/analyzers/
+- Repository: https://github.com/microsoft/vs-threading
+- The rules map to VSTHRD001 to VSTHRD004, VSTHRD010 to VSTHRD012, VSTHRD100
+  to VSTHRD117 (without VSTHRD111), VSTHRD107, VSTHRD200, and VSTHRD202.
+  E128308 stays unused.
+- The author wrote each rule from the public documentation and tests. The MIT
+  license allows reuse, but this repository prefers its own messages and IDs.
+- Not ported: VSTHRD013, because the package ships no such rule and holds only
+  an unused resource string. VSTHRD111, because the ConfigureAwait policy keeps
+  it at `none`.
+
+### Why the Package Stays
+
+Package removal was evaluated and is blocked. Each E128 rule is narrower than
+its source, so removal would drop coverage. Examples:
+
+- E128301 has a fixed member list and no `vs-threading.*.txt` configuration.
+- E128302 and E128008 together split VSTHRD002, and E128302 has no
+  `SyncBlockingMethods.txt` configuration.
+- E128303 is a deliberate subset of VSTHRD003.
+- E128305 has no transitive caller analysis and a small default type set. Do
+  not set VSTHRD010 to `none`.
+- E128306 and E128307 are silent without a reference to
+  `Microsoft.VisualStudio.Threading`.
+- E128312 has no `IVsTask` handling. E128325 lacks the exception-preserving fix.
+
+The full list lives in
+[Rule Details: Threading Ports](../dotnet/analyzers/rule-details-threading-ports.md).
+No E128 rule in this batch claims parity with its source.
+
+### How to Revisit
+
+1. List the divergences for each source rule in the parity page.
+2. Close each divergence in the E128 rule, or record why the gap is accepted.
+3. Compare the two rules on a probe project, as the overlap probe does.
+4. Remove the package and its `.globalconfig` lines only after every gap is
+   closed or accepted. Then rerun the rule counts.
+
+Both rules can report the same line, so a fix for either one clears both. The
+overlaps with CA2008, CA2019, CA2259, CS8603, MA0134, MA0147, and RCS1174 are in
+[Overlapping E128 Rules](../dotnet/analyzers/redundant-rules.md).
+
 ## Related
 
 - [Decision Records](summary.md): how to use this page
 - [Porting Third-Party Rules](../dotnet/analyzers/porting-third-party-rules.md)
 - [Rule Details: Package Ports](../dotnet/analyzers/rule-details-package-ports.md)
+- [Rule Details: Threading Ports](../dotnet/analyzers/rule-details-threading-ports.md)
