@@ -1,3 +1,36 @@
+## Release 3.21.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128299 | E128-Reliability | Warning | Reports a using expression that holds a Task of a disposable result instead of the result
+E128300 | E128-Style | Warning | Reports an Async suffix that does not match the awaitable return type
+E128301 | E128-Reliability | Warning | Reports legacy thread-switching calls such as ThreadHelper.Invoke, Dispatcher.Invoke, and SynchronizationContext.Post
+E128302 | E128-Reliability | Warning | Reports Task.Wait, Task.WaitAll, Task.WaitAny, and GetResult on a configured awaiter
+E128303 | E128-Reliability | Warning | Reports an await or return of a Task that the function did not start
+E128304 | E128-Reliability | Warning | Reports a discarded SwitchToMainThreadAsync awaitable and offers an await fix
+E128305 | E128-Reliability | Warning | Reports use of a main-thread type before a thread check or a switch to the main thread
+E128306 | E128-Reliability | Warning | Reports Lazy of Task and JoinableTaskFactory.Run inside a Lazy value factory
+E128307 | E128-Reliability | Warning | Reports a call that omits the JoinableTaskFactory or JoinableTaskContext overload
+E128309 | E128-Design | Warning | Reports async void event-handler methods and local functions that E128007 does not inspect
+E128310 | E128-Reliability | Warning | Reports an async lambda or anonymous method converted to a void delegate
+E128311 | E128-Reliability | Warning | Reports JoinableTaskFactory.Run and JoinableTask.Join in a non-public member
+E128312 | E128-Reliability | Warning | Reports a blocking call in an async context and offers an await of the Async sibling
+E128313 | E128-Reliability | Warning | Reports JoinableTaskFactory.Run in a public sync method that has no Async sibling
+E128314 | E128-Reliability | Warning | Reports ContinueWith and StartNew overloads that omit a TaskScheduler
+E128315 | E128-Reliability | Warning | Reports a direct invocation of an AsyncEventHandler
+E128316 | E128-Reliability | Warning | Reports a thread assertion inside a conditional or loop body
+E128317 | E128-Reliability | Warning | Reports a thread assertion in an async method and offers a switch to the main thread
+E128318 | E128-Reliability | Warning | Reports a dropped awaitable in a function that is not async
+E128319 | E128-Reliability | Info | Reports a type that implements the VS IAsyncDisposable without System.IAsyncDisposable and offers a fix
+E128320 | E128-Reliability | Info | Reports a type test on the VS IAsyncDisposable without a test for System.IAsyncDisposable
+E128321 | E128-Reliability | Warning | Reports null returned from a Task-returning method and offers a completed task fix
+E128322 | E128-Reliability | Warning | Reports a JoinableTaskContext created with a null SynchronizationContext and offers two fixes
+E128323 | E128-Reliability | Warning | Reports ThreadStatic on an instance field, property, or event
+E128324 | E128-Reliability | Warning | Reports initialization of a ThreadStatic member in a type initializer
+E128325 | E128-Reliability | Info | Reports an async method whose only await ends the body and offers to remove async
+
 ## Release 3.20.0
 
 ### Changed Rules

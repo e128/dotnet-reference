@@ -1,9 +1,13 @@
 # Async Fire-And-Forget Sweep
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 Closed 2026-11-11. No E128 rule ships from this sweep. A probe of every
 installed rule set found an owner for each async shape, and the two shapes with
 no owner fail the value test.
+
+The 2026-12-07 threading port later added E128310 and E128318, which report a
+narrower copy of the VSTHRD101 and VSTHRD110 shapes. The package rules stay
+installed. See [rule-details-threading-ports.md](../analyzers/rule-details-threading-ports.md).
 
 The shapes came from the rules that the `AsyncAwaitBestPractices` library
 encodes by convention. That library ships no analyzers, so each candidate was an

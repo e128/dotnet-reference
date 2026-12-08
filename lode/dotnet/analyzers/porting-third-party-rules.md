@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-06T16:41:48Z*
+*Updated: 2026-12-07T22:31:16Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -123,26 +123,66 @@ reason and the evidence. The E128 rule must not report a wider shape.
 
 ## Ported
 
-| Source rule | Package | Target | Status |
-| ----------- | ------- | ------ | ------ |
-| SES1513 | SecuritySharp.Analyzers | E128275 | Shipped in 3.14.0 |
-| PSH1022 | PerformanceSharp.Analyzers | E128276 | Shipped in 3.14.0 |
-| HCR087 | HttpClient.Resilience.Analyzers | E128277 | Shipped in 3.14.0 |
-| DSA001 | DotnetSecurityAnalyzers | E128281 | In 3.16.0 |
-| DSA003 | DotnetSecurityAnalyzers | E128282 | In 3.16.0 |
-| DSA005 | DotnetSecurityAnalyzers | E128283 | In 3.16.0 |
-| DSA006 | DotnetSecurityAnalyzers | E128284 | In 3.16.0 |
-| DSA007 | DotnetSecurityAnalyzers | E128285 | In 3.16.0 |
-| IDISP001 | IDisposableAnalyzers | E128286 | In 3.17.0 |
-| IDISP004 | IDisposableAnalyzers | E128287 | In 3.17.0 |
-| IDISP007 | IDisposableAnalyzers | E128288 | In 3.17.0 |
-| IDISP011 | IDisposableAnalyzers | E128289 | In 3.17.0 |
-| IDISP013 | IDisposableAnalyzers | E128290 | In 3.17.0 |
-| IDISP023 | IDisposableAnalyzers | E128291 | In 3.17.0 |
+| Source rule | Package                                    | Target  | Status            |
+| ----------- | ------------------------------------------ | ------- | ----------------- |
+| SES1513     | SecuritySharp.Analyzers                    | E128275 | Shipped in 3.14.0 |
+| PSH1022     | PerformanceSharp.Analyzers                 | E128276 | Shipped in 3.14.0 |
+| HCR087      | HttpClient.Resilience.Analyzers            | E128277 | Shipped in 3.14.0 |
+| DSA001      | DotnetSecurityAnalyzers                    | E128281 | In 3.16.0         |
+| DSA003      | DotnetSecurityAnalyzers                    | E128282 | In 3.16.0         |
+| DSA005      | DotnetSecurityAnalyzers                    | E128283 | In 3.16.0         |
+| DSA006      | DotnetSecurityAnalyzers                    | E128284 | In 3.16.0         |
+| DSA007      | DotnetSecurityAnalyzers                    | E128285 | In 3.16.0         |
+| IDISP001    | IDisposableAnalyzers                       | E128286 | In 3.17.0         |
+| IDISP004    | IDisposableAnalyzers                       | E128287 | In 3.17.0         |
+| IDISP007    | IDisposableAnalyzers                       | E128288 | In 3.17.0         |
+| IDISP011    | IDisposableAnalyzers                       | E128289 | In 3.17.0         |
+| IDISP013    | IDisposableAnalyzers                       | E128290 | In 3.17.0         |
+| IDISP023    | IDisposableAnalyzers                       | E128291 | In 3.17.0         |
+| VSTHRD107   | Microsoft.VisualStudio.Threading.Analyzers | E128299 | In 3.21.0         |
+| VSTHRD200   | Microsoft.VisualStudio.Threading.Analyzers | E128300 | In 3.21.0         |
+| VSTHRD001   | Microsoft.VisualStudio.Threading.Analyzers | E128301 | In 3.21.0         |
+| VSTHRD002   | Microsoft.VisualStudio.Threading.Analyzers | E128302 | In 3.21.0         |
+| VSTHRD003   | Microsoft.VisualStudio.Threading.Analyzers | E128303 | In 3.21.0         |
+| VSTHRD004   | Microsoft.VisualStudio.Threading.Analyzers | E128304 | In 3.21.0         |
+| VSTHRD010   | Microsoft.VisualStudio.Threading.Analyzers | E128305 | In 3.21.0         |
+| VSTHRD011   | Microsoft.VisualStudio.Threading.Analyzers | E128306 | In 3.21.0         |
+| VSTHRD012   | Microsoft.VisualStudio.Threading.Analyzers | E128307 | In 3.21.0         |
+| VSTHRD100   | Microsoft.VisualStudio.Threading.Analyzers | E128309 | In 3.21.0         |
+| VSTHRD101   | Microsoft.VisualStudio.Threading.Analyzers | E128310 | In 3.21.0         |
+| VSTHRD102   | Microsoft.VisualStudio.Threading.Analyzers | E128311 | In 3.21.0         |
+| VSTHRD103   | Microsoft.VisualStudio.Threading.Analyzers | E128312 | In 3.21.0         |
+| VSTHRD104   | Microsoft.VisualStudio.Threading.Analyzers | E128313 | In 3.21.0         |
+| VSTHRD105   | Microsoft.VisualStudio.Threading.Analyzers | E128314 | In 3.21.0         |
+| VSTHRD106   | Microsoft.VisualStudio.Threading.Analyzers | E128315 | In 3.21.0         |
+| VSTHRD108   | Microsoft.VisualStudio.Threading.Analyzers | E128316 | In 3.21.0         |
+| VSTHRD109   | Microsoft.VisualStudio.Threading.Analyzers | E128317 | In 3.21.0         |
+| VSTHRD110   | Microsoft.VisualStudio.Threading.Analyzers | E128318 | In 3.21.0         |
+| VSTHRD112   | Microsoft.VisualStudio.Threading.Analyzers | E128319 | In 3.21.0         |
+| VSTHRD113   | Microsoft.VisualStudio.Threading.Analyzers | E128320 | In 3.21.0         |
+| VSTHRD114   | Microsoft.VisualStudio.Threading.Analyzers | E128321 | In 3.21.0         |
+| VSTHRD115   | Microsoft.VisualStudio.Threading.Analyzers | E128322 | In 3.21.0         |
+| VSTHRD116   | Microsoft.VisualStudio.Threading.Analyzers | E128323 | In 3.21.0         |
+| VSTHRD117   | Microsoft.VisualStudio.Threading.Analyzers | E128324 | In 3.21.0         |
+| VSTHRD202   | Microsoft.VisualStudio.Threading.Analyzers | E128325 | In 3.21.0         |
 
 The parity matrices and divergences live in
 [Rule Details: Package Ports](rule-details-package-ports.md). The source
 licenses live in [Analyzer Package Ports](../../decisions/analyzer-package-ports.md).
+
+## Threading Ports
+
+The 26 VSTHRD ports come from `Microsoft.VisualStudio.Threading.Analyzers`
+18.12.1, which uses the MIT license. The author wrote each E128 rule from the
+public rule documentation and tests. The ports follow the Parity Matrix rule:
+each E128 rule reports the same shape as its source or a narrower one.
+
+The package stays installed, because the E128 rules are narrower than their
+sources. Both rules can report the same line, so a fix for either one clears
+both. VSTHRD013 is not ported, because the package ships no such rule.
+VSTHRD111 stays at `none` under the ConfigureAwait policy. E128308 stays unused.
+The parity records live in
+[Rule Details: Threading Ports](rule-details-threading-ports.md).
 
 ## Related
 
@@ -151,3 +191,4 @@ licenses live in [Analyzer Package Ports](../../decisions/analyzer-package-ports
 - [Testing](testing.md): markup forms and the test harness
 - [Code Fix Patterns](code-fix-patterns.md): fix structure
 - [Analyzer Candidates](../analyzer-candidates/index.md): the open register
+- [Rule Details: Threading Ports](rule-details-threading-ports.md): VSTHRD parity records

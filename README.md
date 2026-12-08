@@ -161,7 +161,7 @@ scripts/podman.sh test
 | **E128.Reference.Web**        | Minimal API web app with Kestrel and a health endpoint                         |
 | **E128.Reference.Cli**        | System.CommandLine CLI with a `--name` option                                  |
 | **E128.Reference.Core**       | Shared library (Greeter service, models, repositories, services)               |
-| **E128.Analyzers**            | Roslyn analyzers (E128001 to E128231), published to nuget.org                  |
+| **E128.Analyzers**            | Roslyn analyzers (E128001 to E128325), published to nuget.org                  |
 | **Documentation site**        | Generated GitHub Pages docs ([site](https://e128.github.io/dotnet-reference/)) |
 | **E128.Analyzers.CodeFixers** | Code fix providers for the analyzer rules, shipped in the same package         |
 | **E128.Analyzers.Union**      | Union rules E128220 and E128221, Roslyn 5.12 and later                         |
@@ -390,6 +390,12 @@ Issues and pull requests are welcome. For a large change, open an issue first to
 
 The performance rule set and its measurement method take inspiration from
 [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet).
+
+The threading rule set takes inspiration from the
+[Microsoft.VisualStudio.Threading.Analyzers](https://microsoft.github.io/vs-threading/analyzers/index.html)
+rules (VSTHRD) in [vs-threading](https://github.com/microsoft/vs-threading), which Microsoft
+publishes under the MIT license. The E128 rules are independent implementations written from the
+public rule documentation and tests. They use their own IDs and messages.
 
 ## License
 
