@@ -152,7 +152,7 @@ parse_report() {
             if (!match(line, name "=\"[^\"]*\"")) return ""
             s = substr(line, RSTART, RLENGTH)
             sub("^" name "=\"", "", s)
-            sub(/\"$/, "", s)
+            sub(/"$/, "", s)
             return s
         }
 
@@ -247,7 +247,7 @@ list_packages() {
                 if (!match(line, name "=\"[^\"]*\"")) return ""
                 s = substr(line, RSTART, RLENGTH)
                 sub("^" name "=\"", "", s)
-                sub(/\"$/, "", s)
+                sub(/"$/, "", s)
                 return s
             }
             /^package / {
