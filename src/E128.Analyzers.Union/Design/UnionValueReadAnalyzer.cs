@@ -21,7 +21,7 @@ namespace E128.Analyzers.Design;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnionValueReadAnalyzer : DiagnosticAnalyzer
 {
-    internal const string DiagnosticId = "E128221";
+    internal const string DiagnosticId = UnionRuleIds.UnionValueRead;
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,

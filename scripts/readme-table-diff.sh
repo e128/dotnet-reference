@@ -91,10 +91,16 @@ if [[ "$ANALYZER" == true ]]; then
             }
         }' | sort -u > "$WORK/map.tsv"
 
+    # A shared id table keeps its constants out of an analyzer class, so map them too.
+    rg -o --no-heading --no-filename -g '*RuleIds.cs' \
+        -e 'const string[[:space:]]+([A-Za-z0-9_]+)[[:space:]]*=[[:space:]]*"(E128[0-9]{3})"' \
+        -r 'UnionRuleIds.$1'$'\t''$2' "${ANALYZER_SOURCE_DIRS[@]}" --type cs 2>/dev/null \
+        | sort -u >> "$WORK/map.tsv"
+
     # Fixable ids: extract every FixableDiagnosticIds block, pull ClassName.ConstName
     # references and literal "E128nnn" tokens, resolve refs through the map.
     rg -U -o --no-heading -e 'FixableDiagnosticIds[[:space:]]*=>[[:space:]]*\[[^]]*\]' "${ANALYZER_SOURCE_DIRS[@]}" "$FIXER_DIR" --type cs 2>/dev/null \
-        | grep -oE '([A-Za-z0-9_]+\.[A-Za-z0-9_]*DiagnosticId|"E128[0-9]{3}")' \
+        | grep -oE '([A-Za-z0-9_]+\.[A-Za-z0-9_]*DiagnosticId|UnionRuleIds\.[A-Za-z0-9_]+|"E128[0-9]{3}")' \
         | sed -E 's/"//g' | sort -u > "$WORK/refs.txt" || true
     awk -F'\t' '
         NR == FNR { m[$1] = $2; next }

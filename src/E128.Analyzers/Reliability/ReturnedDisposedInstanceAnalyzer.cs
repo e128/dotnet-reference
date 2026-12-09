@@ -78,7 +78,7 @@ public sealed class ReturnedDisposedInstanceAnalyzer : DiagnosticAnalyzer
         var returnStatement = (ReturnStatementSyntax)context.Node;
 
         if (FindReturnedSymbol(returnStatement, context) is not { } target
-            || !IsDisposable(target.Type, disposable, asyncDisposable)
+            || !DisposableTypes.IsDisposable(target.Type, disposable, asyncDisposable)
             || !IsDisposedBefore(returnStatement, target.Symbol, disposable, asyncDisposable, context))
         {
             return;
@@ -96,7 +96,7 @@ public sealed class ReturnedDisposedInstanceAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        var expression = Unwrap(returnStatement.Expression);
+        var expression = ExpressionUnwrapper.ParenthesesAndAwaits(returnStatement.Expression);
 
         if (expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax)
             || context.SemanticModel.GetSymbolInfo(expression, context.CancellationToken).Symbol is not { } symbol
@@ -216,7 +216,7 @@ public sealed class ReturnedDisposedInstanceAnalyzer : DiagnosticAnalyzer
         SyntaxNodeAnalysisContext context)
     {
         if (statement is not ExpressionStatementSyntax expressionStatement
-            || Unwrap(expressionStatement.Expression) is not InvocationExpressionSyntax invocation
+            || ExpressionUnwrapper.ParenthesesAndAwaits(expressionStatement.Expression) is not InvocationExpressionSyntax invocation
             || invocation.Expression is not MemberAccessExpressionSyntax member
             || invocation.ArgumentList.Arguments.Count is not 0
             || !IsDisposeName(member.Name.Identifier.ValueText)
@@ -229,7 +229,7 @@ public sealed class ReturnedDisposedInstanceAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return IsDisposable(receiverType, disposable, asyncDisposable);
+        return DisposableTypes.IsDisposable(receiverType, disposable, asyncDisposable);
     }
 
     private static bool IsDisposeName(string name)
@@ -253,58 +253,4 @@ public sealed class ReturnedDisposedInstanceAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    private static bool IsDisposable(
-        ITypeSymbol type,
-        INamedTypeSymbol? disposable,
-        INamedTypeSymbol? asyncDisposable)
-    {
-        return !IsTaskLike(type)
-               && (Implements(type, disposable) || Implements(type, asyncDisposable));
-    }
-
-    private static bool IsTaskLike(ITypeSymbol type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
-               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
-    }
-
-    private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
-    {
-        if (interfaceType is null)
-        {
-            return false;
-        }
-
-        if (SymbolEqualityComparer.Default.Equals(type, interfaceType))
-        {
-            return true;
-        }
-
-        foreach (var implemented in type.AllInterfaces)
-        {
-            if (SymbolEqualityComparer.Default.Equals(implemented, interfaceType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        while (current is AwaitExpressionSyntax awaitExpression)
-        {
-            current = awaitExpression.Expression;
-        }
-
-        return current;
-    }
 }

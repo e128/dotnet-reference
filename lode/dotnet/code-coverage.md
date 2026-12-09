@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-11-24T13:20:33Z*
+*Updated: 2026-12-09T02:00:38Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -89,17 +89,18 @@ needs. The gate needs `jq` and nothing else, so CI installs no XML tool.
 CI runs:
 
 ```bash
-bash scripts/coverage-areas.sh --min-line 80 --min-assembly 80
+bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
 ```
 
-The gate fails in four cases:
+The gate fails in five cases:
 
 1. Total line coverage is below the floor.
-2. Any measured assembly is below the assembly floor.
-3. Any expected module is absent from the reports.
-4. The reports hold no line data.
+2. Total branch coverage is below the branch floor.
+3. Any measured assembly is below the assembly floor.
+4. Any expected module is absent from the reports.
+5. The reports hold no line data.
 
-`--min-line 0` and `--min-assembly 0` disable the two floors. `--namespace`
+The branch floor is 85, measured at 85.99 on the whole solution. Raise it when the measured value holds above the new floor for two runs. `--min-line 0`, `--min-branch 0`, and `--min-assembly 0` disable the three floors. `--namespace`
 checks one namespace for any line or branch gap. `--source-file` checks one
 source file and exits 1 when no class matches or the file is below the floor.
 `--self-test` proves the gate against its fixtures.
@@ -152,7 +153,7 @@ bash scripts/coverage.sh --no-open               # Generate without opening
 bash scripts/coverage.sh --configuration Release # Collect from a Release build
 bash scripts/coverage.sh --filter "Category=CI"  # Set the trait filter
 bash scripts/coverage.sh --json                  # Totals as JSON
-bash scripts/coverage-areas.sh --min-line 80 --min-assembly 80
+bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
 bash scripts/coverage-areas.sh --source-file Greeter.cs --min-line 80
 bash scripts/coverage-areas.sh --self-test
 ```

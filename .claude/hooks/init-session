@@ -87,6 +87,18 @@ if [ -n "$latest_digest" ]; then
     fi
 fi
 
+# --- Subagent model preflight ---
+# A subagent inherits the session model unless its definition pins one. A pin
+# survives a model retirement and leaves the agent unavailable, so report it.
+session_model=$(echo "$INPUT" | jq -r '.model // empty' 2>/dev/null)
+model_pins=$(rg -l '^model:' .claude/agents 2>/dev/null)
+if [ -n "$model_pins" ]; then
+    echo ""
+    echo "**Subagent model**: a definition pins its own model instead of inheriting the session model (${session_model:-unknown})."
+    echo "$model_pins" | while IFS= read -r pin_file; do echo "- $pin_file"; done
+    echo "Remove the pin unless the task needs a model the session lacks."
+fi
+
 echo ""
 echo "---"
 echo "_Before starting work, ask: Run CI tests automatically after code changes? (yes / no / ask-each-time)_"

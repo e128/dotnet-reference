@@ -40,7 +40,7 @@ internal static class ConstantStringValue
         HashSet<ISymbol> visited,
         CancellationToken cancellationToken)
     {
-        var current = Unwrap(expression);
+        var current = ExpressionUnwrapper.Parentheses(expression);
 
         if (model.GetConstantValue(current, cancellationToken) is { HasValue: true, Value: string text })
         {
@@ -93,18 +93,6 @@ internal static class ConstantStringValue
 
         return (field.IsConst || field.IsReadOnly)
                && field.DeclaringSyntaxReferences.Any(reference => reference.SyntaxTree == syntaxTree);
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 
     internal static ExpressionSyntax? Initializer(ISymbol symbol, CancellationToken cancellationToken)

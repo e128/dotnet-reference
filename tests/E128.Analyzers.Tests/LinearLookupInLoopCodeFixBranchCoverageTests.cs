@@ -8,7 +8,10 @@ public sealed class LinearLookupInLoopCodeFixBranchCoverageTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<LinearLookupInLoopAnalyzer, LinearLookupInLoopCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<LinearLookupInLoopAnalyzer, LinearLookupInLoopCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string source)

@@ -39,4 +39,14 @@ internal static class TaskTypes
                && string.Equals(named.Name, "Task", StringComparison.Ordinal)
                && Namespaces.Equals(named.ContainingNamespace, "System.Threading.Tasks");
     }
+
+    /// <summary>
+    ///     Returns true for <c lang="csharp">Task</c> and <c lang="csharp">ValueTask</c>,
+    ///     including their generic forms.
+    /// </summary>
+    internal static bool IsTaskLike(ITypeSymbol type)
+    {
+        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
+               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
+    }
 }

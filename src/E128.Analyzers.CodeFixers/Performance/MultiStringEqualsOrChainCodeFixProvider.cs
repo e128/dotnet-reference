@@ -156,7 +156,7 @@ public sealed class MultiStringEqualsOrChainCodeFixProvider : E128CodeFixProvide
             if (!string.Equals(info.OperandText, pivot.OperandText, StringComparison.Ordinal)
                 || !string.Equals(info.ComparisonKey, pivot.ComparisonKey, StringComparison.Ordinal))
             {
-                return false; // Heterogeneous chain — no fix.
+                return false;
             }
         }
 

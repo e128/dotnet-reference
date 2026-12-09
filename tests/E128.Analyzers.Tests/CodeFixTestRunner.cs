@@ -1,4 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -15,7 +19,18 @@ namespace E128.Analyzers.Tests;
 /// </summary>
 internal static class CodeFixTestRunner
 {
-    internal static Task RunAsync<TAnalyzer, TFixer>(
+    /// <summary>
+    ///     Options that also validate compiler warnings. A consumer build sets
+    ///     <c lang="csharp">TreatWarningsAsErrors</c>, so a fix whose output warns fails that build.
+    ///     Use these options for a fixer that synthesizes code.
+    /// </summary>
+    internal static readonly CodeFixTestOptions StrictWarnings = new()
+    {
+        CompilerDiagnostics = CompilerDiagnostics.Warnings,
+        ResidualDiagnosticIds = [],
+    };
+
+    internal static async Task RunAsync<TAnalyzer, TFixer>(
         string source,
         string fixedCode,
         ReferenceAssemblies? references = null,
@@ -47,7 +62,134 @@ internal static class CodeFixTestRunner
 
         ApplyOptions(test, options);
 
-        return test.RunAsync(Xunit.TestContext.Current.CancellationToken);
+        var cancellationToken = Xunit.TestContext.Current.CancellationToken;
+        await test.RunAsync(cancellationToken);
+
+        if (options.ResidualDiagnosticIds is not { } allowed)
+        {
+            return;
+        }
+
+        await AssertNoNewDiagnosticsAsync(source, fixedCode, references, options, allowed, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Runs every analyzer over the source and over the fixed text, then fails
+    ///     on a rule that the fixed text reports and the source did not. A fix that
+    ///     clears its own rule and trips another one now fails here. A rule the
+    ///     input already tripped stays quiet, because the test snippet, not the
+    ///     fix, owns that diagnostic.
+    /// </summary>
+    private static async Task AssertNoNewDiagnosticsAsync(
+        string source,
+        string fixedCode,
+        ReferenceAssemblies? references,
+        CodeFixTestOptions options,
+        IEnumerable<string> allowed,
+        CancellationToken cancellationToken)
+    {
+        var before = await AnalyzerIdsAsync(source, references, options, cancellationToken);
+        var after = await AnalyzerIdsAsync(fixedCode, references, options, cancellationToken);
+
+        var allowedSet = new HashSet<string>(allowed, StringComparer.Ordinal);
+        var unexpected = after
+            .Where(id => !before.Contains(id) && !allowedSet.Contains(id))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        Xunit.Assert.True(
+            unexpected is [],
+            "The fixed code reports rules the source does not:" + Environment.NewLine
+            + string.Join(Environment.NewLine, unexpected));
+    }
+
+    private static async Task<HashSet<string>> AnalyzerIdsAsync(
+        string code,
+        ReferenceAssemblies? references,
+        CodeFixTestOptions options,
+        CancellationToken cancellationToken)
+    {
+        var resolved = await (references ?? ReferenceAssemblies.Net.Net100)
+            .ResolveAsync(LanguageNames.CSharp, cancellationToken);
+        var extra = options.AdditionalReferences ?? [];
+        var tree = CSharpSyntaxTree.ParseText(
+            StripMarkup(code),
+            new CSharpParseOptions(options.LanguageVersion ?? LanguageVersion.Preview),
+            path: "Residual.cs",
+            encoding: null,
+            cancellationToken: cancellationToken);
+        var compilation = CSharpCompilation.Create(
+            "Residual",
+            [tree],
+            [.. resolved, .. extra],
+            new CSharpCompilationOptions(
+                options.OutputKind ?? OutputKind.DynamicallyLinkedLibrary,
+                allowUnsafe: options.AllowUnsafe ?? false,
+                nullableContextOptions: NullableContextOptions.Enable));
+
+        var analyzerOptions = new CompilationWithAnalyzersOptions(
+            new AnalyzerOptions([]),
+            static (_, _, _) => { },
+            concurrentAnalysis: false,
+            logAnalyzerExecutionTime: false,
+            reportSuppressedDiagnostics: false);
+
+        var diagnostics = await compilation
+            .WithAnalyzers(AllAnalyzers.Instances, analyzerOptions)
+            .GetAnalyzerDiagnosticsAsync(cancellationToken);
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var diagnostic in diagnostics)
+        {
+            if (diagnostic.Id.StartsWith("E128", StringComparison.Ordinal))
+            {
+                ids.Add(diagnostic.Id);
+            }
+        }
+
+        return ids;
+    }
+
+    /// <summary>
+    ///     Removes the test framework markup so the text compiles. A span opens
+    ///     with a bracket and a pipe, and an ID-tagged span opens with a brace,
+    ///     a pipe, and the ID followed by a colon. Both close with a pipe and a
+    ///     bracket or brace.
+    /// </summary>
+    private static string StripMarkup(string code)
+    {
+        var result = new StringBuilder(code.Length);
+        var index = 0;
+
+        while (index < code.Length)
+        {
+            if (code[index] == '[' && index + 1 < code.Length && code[index + 1] == '|')
+            {
+                index += 2;
+                continue;
+            }
+
+            if (code[index] == '|' && index + 1 < code.Length && (code[index + 1] == ']' || code[index + 1] == '}'))
+            {
+                index += 2;
+                continue;
+            }
+
+            if (code[index] == '{' && index + 1 < code.Length && code[index + 1] == '|')
+            {
+                var colon = code.IndexOf(':', index + 2, StringComparison.Ordinal);
+                if (colon >= 0)
+                {
+                    index = colon + 1;
+                    continue;
+                }
+            }
+
+            result.Append(code[index]);
+            index++;
+        }
+
+        return result.ToString();
     }
 
     private static void ApplyOptions<TAnalyzer, TFixer>(
@@ -85,6 +227,8 @@ internal static class CodeFixTestRunner
         {
             test.CodeActionIndex = actionIndex;
         }
+
+        test.MarkupOptions = options.MarkupOptions ?? test.MarkupOptions;
 
         if (options.AllowUnsafe is true)
         {

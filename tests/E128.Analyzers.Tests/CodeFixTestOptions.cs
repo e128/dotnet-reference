@@ -32,6 +32,12 @@ internal sealed record CodeFixTestOptions
 
     internal int? CodeActionIndex { get; init; }
 
+    /// <summary>
+    ///     Markup handling for the diagnostic markers. Use
+    ///     <see cref="MarkupOptions.UseFirstDescriptor" /> when several descriptors share an ID.
+    /// </summary>
+    internal MarkupOptions? MarkupOptions { get; init; }
+
     internal bool? AllowUnsafe { get; init; }
 
     internal (string Name, string Content)? AnalyzerConfig { get; init; }
@@ -39,4 +45,11 @@ internal sealed record CodeFixTestOptions
     internal OutputKind? OutputKind { get; init; }
 
     internal IEnumerable<MetadataReference>? AdditionalReferences { get; init; }
+
+    /// <summary>
+    ///     Diagnostic IDs that may survive the fix. When set, the runner also
+    ///     compiles the fixed code with every E128 analyzer and fails on any
+    ///     diagnostic that this set does not name. An empty set allows none.
+    /// </summary>
+    internal IEnumerable<string>? ResidualDiagnosticIds { get; init; }
 }

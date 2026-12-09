@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2026-12-08T23:10:00Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
@@ -63,6 +63,11 @@ in this repository, so `analyze` is the post-test command.
 
 The classifier reads the TRX result, the registry, and the changed files.
 The order is fixed, and the first match wins.
+
+The classifier is a C# file-based app in `tools/tdd-track`. `scripts/tdd-track.sh`
+calls it for `classify` and `analyze`. Run `dotnet run tools/tdd-track/Program.cs
+-- self-test` for the property cases over the branch table and the failure-kind
+signatures.
 
 ```mermaid
 flowchart TD

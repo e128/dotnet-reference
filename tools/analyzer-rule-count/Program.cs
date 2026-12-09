@@ -12,6 +12,7 @@
 #:include DescriptorInfo.cs
 #:include PackageInspector.cs
 #:include RuleCountBuilder.cs
+#:include ReleaseAudit.cs
 #:include ReportRenderer.cs
 #:include SnapshotDocument.cs
 
@@ -40,6 +41,13 @@ if (options.ShowHelp)
 
 try
 {
+    if (options.Release)
+    {
+        var descriptors = ReleaseAudit.Read(options.Root);
+        await Console.Out.WriteLineAsync(ReleaseAudit.RenderJson(descriptors).AsMemory(), CancellationToken.None);
+        return 0;
+    }
+
     var builder = new RuleCountBuilder(options.Root);
     var counts = await builder.BuildAsync();
     var output = options.Json ? ReportRenderer.RenderJson(counts) : ReportRenderer.RenderMarkdown(counts);

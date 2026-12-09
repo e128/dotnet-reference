@@ -16,6 +16,33 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
+ROOT="$(find_repo_root)"
+LOCK="$ROOT/.claude/tmp/check.lock"
+mkdir -p "$ROOT/.claude/tmp"
+
+# Two runs share the artifacts tree, so a second run corrupts the first build.
+# Reclaim a lock whose owner is gone, so a killed run cannot block later runs.
+# Shape and rationale copy lock_ledger in scripts/tdd-track.sh.
+if ! mkdir "$LOCK" 2> /dev/null; then
+    owner="$(cat "$LOCK/pid" 2> /dev/null || true)"
+    if [[ -z "$owner" ]]; then
+        sleep 0.2
+        owner="$(cat "$LOCK/pid" 2> /dev/null || true)"
+    fi
+    if [[ -n "$owner" ]] && ps -p "$owner" > /dev/null 2>&1; then
+        err "check.sh is already running as pid $owner. Wait for it, then retry."
+        exit 1
+    fi
+    rm -f "$LOCK/pid"
+    rmdir "$LOCK" 2> /dev/null || true
+    if ! mkdir "$LOCK" 2> /dev/null; then
+        err "check.sh is already running: $LOCK"
+        exit 1
+    fi
+fi
+printf '%s\n' "$$" > "$LOCK/pid"
+trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
+
 STEPS=()
 RESULTS=()
 EXIT=0
@@ -38,6 +65,15 @@ else
     EXIT=1
 fi
 
+# Step 1a1: Analyzer README drift
+STEPS+=("readme-diff")
+if "$SCRIPTS/readme-table-diff.sh" --analyzer > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
 # Step 1a2: Instruction tier prose gate
 STEPS+=("prose")
 if "$SCRIPTS/prose-gate.sh" > /dev/null 2>&1; then
@@ -47,7 +83,6 @@ else
     EXIT=1
 fi
 
-ROOT="$(find_repo_root)"
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 
 # Step 1b: Shipping tests. The suite takes about a minute, so --all runs it only
@@ -72,6 +107,33 @@ fi
 # Step 1b2: Guard hook behavior
 STEPS+=("hook-test")
 if "$SCRIPTS/hook-test.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1b2a: Harness permission parity
+STEPS+=("permission-parity")
+if "$SCRIPTS/permission-parity.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1b2b: Every code fixer has a decline test or an allowlist entry
+STEPS+=("fixer-decline")
+if "$SCRIPTS/internal/fixer-decline-coverage.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1b3: Coverage gate fixtures
+STEPS+=("coverage-fixtures")
+if "$SCRIPTS/coverage-areas.sh" --self-test > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")
@@ -123,6 +185,15 @@ fi
 # E128.Analyzers row reads the local analyzer assembly.
 STEPS+=("rule-count")
 if "$SCRIPTS/rule-count.sh" --check > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    [[ $EXIT -eq 0 ]] && EXIT=1
+fi
+
+# Step 3b: Rule category and severity against the release rows. Reads the built assemblies.
+STEPS+=("release-metadata")
+if "$SCRIPTS/internal/analyzer-metadata-check.sh" > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")

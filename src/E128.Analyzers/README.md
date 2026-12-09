@@ -660,7 +660,7 @@ void DoThing() { }
 void DoThing() { }
 ```
 
-The analyzer is `NonXmlDocCommentE128Analyzer` in `Style/NonXmlDocCommentE128Analyzer.cs`. It skips a member whose leading trivia holds a `#pragma warning disable` directive (a `restore` does not skip), because the comment explains the suppression. The old review notes call this analyzer `XmlDocCommentAnalyzer`, which does not exist.
+The analyzer is `NonXmlDocCommentAnalyzer` in `Style/NonXmlDocCommentAnalyzer.cs`. It skips a member whose leading trivia holds a `#pragma warning disable` directive (a `restore` does not skip), because the comment explains the suppression. The old review notes call this analyzer `XmlDocCommentAnalyzer`, which does not exist.
 
 ### E128025 &mdash; Guid.NewGuid() in temp paths
 

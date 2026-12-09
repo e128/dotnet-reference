@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Security;
+using Microsoft.CodeAnalysis.Testing;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -8,7 +9,10 @@ public sealed class DecompressionBoundCodeFixTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<DecompressionWithoutBoundAnalyzer, DecompressionBoundCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<DecompressionWithoutBoundAnalyzer, DecompressionBoundCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)
@@ -171,7 +175,11 @@ public sealed class DecompressionBoundCodeFixTests
                 }
             }
             """,
-            options: new CodeFixTestOptions { AnalyzerConfig = ("/.editorconfig", "is_global = true\ne128_decompression_max_output_bytes = 8192") });
+            options: new CodeFixTestOptions
+            {
+                CompilerDiagnostics = CompilerDiagnostics.Warnings,
+                AnalyzerConfig = ("/.editorconfig", "is_global = true\ne128_decompression_max_output_bytes = 8192"),
+            });
     }
 
     [Fact]

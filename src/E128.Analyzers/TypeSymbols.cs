@@ -121,4 +121,31 @@ internal static class TypeSymbols
 
         return null;
     }
+
+    /// <summary>
+    ///     Returns true when <paramref name="type" /> is <paramref name="interfaceType" />
+    ///     or implements it. A null interface matches nothing.
+    /// </summary>
+    internal static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
+    {
+        if (interfaceType is null)
+        {
+            return false;
+        }
+
+        if (SymbolEqualityComparer.Default.Equals(type, interfaceType))
+        {
+            return true;
+        }
+
+        foreach (var implemented in type.AllInterfaces)
+        {
+            if (SymbolEqualityComparer.Default.Equals(implemented, interfaceType))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

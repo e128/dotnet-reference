@@ -220,7 +220,7 @@ public sealed class FipsUnapprovedHashAnalyzer : DiagnosticAnalyzer
 
     private static void CheckCmsSignerOid(OperationAnalysisContext context, IOperation value, SyntaxNode syntax)
     {
-        if (FipsSymbolHelpers.Unwrap(value) is not IObjectCreationOperation oid ||
+        if (FipsSymbolHelpers.UnwrapConversion(value) is not IObjectCreationOperation oid ||
             !FipsSymbolHelpers.IsCryptographyType(oid.Type, "Oid") ||
             !FipsSymbolHelpers.TryGetConstant<string>(FipsSymbolHelpers.ArgumentAt(oid.Arguments, 0)?.Value, out var oidValue) ||
             !ForbiddenHashOids.Contains(oidValue.Trim()))
@@ -496,7 +496,7 @@ public sealed class FipsUnapprovedHashAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (TryGetForbiddenHashValue(FipsSymbolHelpers.Unwrap(argument.Value), out name))
+            if (TryGetForbiddenHashValue(FipsSymbolHelpers.UnwrapConversion(argument.Value), out name))
             {
                 return true;
             }
@@ -512,7 +512,7 @@ public sealed class FipsUnapprovedHashAnalyzer : DiagnosticAnalyzer
             string.Equals(mapper.Name, "MapNameToOID", StringComparison.Ordinal) &&
             FipsSymbolHelpers.IsCryptographyType(mapper.ContainingType, "CryptoConfig"))
         {
-            value = FipsSymbolHelpers.Unwrap(FipsSymbolHelpers.ArgumentAt(map.Arguments, 0)?.Value);
+            value = FipsSymbolHelpers.UnwrapConversion(FipsSymbolHelpers.ArgumentAt(map.Arguments, 0)?.Value);
         }
 
         if (FipsSymbolHelpers.TryGetConstant<string>(value, out var constantName) &&

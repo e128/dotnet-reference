@@ -81,7 +81,7 @@ public sealed class TaskReturnedFromUsingAnalyzer : DiagnosticAnalyzer
         var returnStatement = (ReturnStatementSyntax)context.Node;
         if (returnStatement.Expression is null
             || returnStatement.Expression is AwaitExpressionSyntax
-            || Unwrap(returnStatement.Expression) is not InvocationExpressionSyntax invocation
+            || ExpressionUnwrapper.Parentheses(returnStatement.Expression) is not InvocationExpressionSyntax invocation
             || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
             is not IMethodSymbol method
             || !IsTaskLike(method.ReturnType, task, taskOfT, valueTask, valueTaskOfT)
@@ -219,17 +219,5 @@ public sealed class TaskReturnedFromUsingAnalyzer : DiagnosticAnalyzer
         }
 
         return null;
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 }

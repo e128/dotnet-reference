@@ -36,7 +36,7 @@ internal static partial class FipsSymbolHelpers
         out ImmutableArray<IOperation> values)
     {
         if (assignment.Target is ITupleOperation target &&
-            Unwrap(assignment.Value) is ITupleOperation value &&
+            UnwrapConversion(assignment.Value) is ITupleOperation value &&
             target.Elements.Length == value.Elements.Length)
         {
             targets = target.Elements;

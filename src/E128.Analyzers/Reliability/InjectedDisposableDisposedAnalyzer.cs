@@ -112,11 +112,11 @@ public sealed class InjectedDisposableDisposedAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? asyncDisposable,
         SyntaxNodeAnalysisContext context)
     {
-        var current = Unwrap(expression);
+        var current = ExpressionUnwrapper.Parentheses(expression);
 
         if (context.SemanticModel.GetSymbolInfo(current, context.CancellationToken).Symbol
             is not IParameterSymbol { RefKind: RefKind.None } parameter
-            || !IsDisposable(parameter.Type, disposable, asyncDisposable))
+            || !DisposableTypes.IsDisposable(parameter.Type, disposable, asyncDisposable))
         {
             return null;
         }
@@ -130,53 +130,4 @@ public sealed class InjectedDisposableDisposedAnalyzer : DiagnosticAnalyzer
                || string.Equals(name, DisposeAsyncMethodName, StringComparison.Ordinal);
     }
 
-    private static bool IsDisposable(
-        ITypeSymbol type,
-        INamedTypeSymbol? disposable,
-        INamedTypeSymbol? asyncDisposable)
-    {
-        return !IsTaskLike(type)
-               && (Implements(type, disposable) || Implements(type, asyncDisposable));
-    }
-
-    private static bool IsTaskLike(ITypeSymbol type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
-               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
-    }
-
-    private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
-    {
-        if (interfaceType is null)
-        {
-            return false;
-        }
-
-        if (SymbolEqualityComparer.Default.Equals(type, interfaceType))
-        {
-            return true;
-        }
-
-        foreach (var implemented in type.AllInterfaces)
-        {
-            if (SymbolEqualityComparer.Default.Equals(implemented, interfaceType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
-    }
 }

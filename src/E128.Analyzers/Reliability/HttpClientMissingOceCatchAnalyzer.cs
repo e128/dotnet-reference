@@ -199,7 +199,7 @@ public sealed class HttpClientMissingOceCatchAnalyzer : DiagnosticAnalyzer
 
         if (catchClause.Declaration is null)
         {
-            return true; // bare catch { } catches everything
+            return true;
         }
 
         return SymbolEqualityComparer.Default.Equals(GetCatchType(context, catchClause), exceptionType);

@@ -8,7 +8,10 @@ public sealed class SortHoistCodeFixTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<SortInLoopAnalyzer, SortHoistCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<SortInLoopAnalyzer, SortHoistCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)

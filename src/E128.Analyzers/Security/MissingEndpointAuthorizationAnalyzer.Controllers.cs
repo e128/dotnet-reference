@@ -124,10 +124,10 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
     private static bool IsAuthorizationAttribute(INamedTypeSymbol attributeType, AuthorizationTypes types)
     {
         return TypeSymbols.DerivesFrom(attributeType, types.AuthorizeAttribute)
-               || Implements(attributeType, types.AuthorizeData)
-               || Implements(attributeType, types.AllowAnonymous)
-               || Implements(attributeType, types.AuthorizationFilter)
-               || Implements(attributeType, types.AsyncAuthorizationFilter)
+               || TypeSymbols.Implements(attributeType, types.AuthorizeData)
+               || TypeSymbols.Implements(attributeType, types.AllowAnonymous)
+               || TypeSymbols.Implements(attributeType, types.AuthorizationFilter)
+               || TypeSymbols.Implements(attributeType, types.AsyncAuthorizationFilter)
                || (TypeSymbols.DerivesFrom(attributeType, types.FilterAttribute)
                    && HasAuthorizationFilterName(attributeType.Name));
     }
@@ -137,29 +137,6 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         foreach (var word in AuthorizationFilterNames)
         {
             if (name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
-    {
-        if (interfaceType is null)
-        {
-            return false;
-        }
-
-        if (SymbolEqualityComparer.Default.Equals(type, interfaceType))
-        {
-            return true;
-        }
-
-        foreach (var implemented in type.AllInterfaces)
-        {
-            if (SymbolEqualityComparer.Default.Equals(implemented, interfaceType))
             {
                 return true;
             }

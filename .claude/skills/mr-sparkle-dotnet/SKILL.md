@@ -35,7 +35,6 @@ This lens reads tool output. It does not guess. Spawn it as one subagent, or run
 | Step                      | Command                              |
 | ------------------------- | ------------------------------------ |
 | Build diagnostics         | `scripts/diagnostics.sh --group`     |
-| Analyzer and pattern scan | `scripts/violation-scan.sh`          |
 | Suppression inventory     | `scripts/suppression-scan.sh --json` |
 | Analyzer rule stats       | `scripts/analyzer-stats.sh --json`   |
 

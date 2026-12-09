@@ -1,5 +1,5 @@
 # .NET 11 Upgrade Practices
-*Updated: 2026-12-05T16:18:40Z*
+*Updated: 2026-12-09T13:52:00Z*
 
 Rules this repository follows on the `net11.0` band. Each rule came from a probe
 on the GA SDK. See [project-structure.md](project-structure.md)
@@ -139,6 +139,13 @@ Never apply the switch to a `netstandard2.0` analyzer.
 `scripts/format.sh` runs `jb cleanupcode` over the whole solution. On a new SDK
 band that tool rewrites far more than the reported findings. Pass `--no-jb`
 with an explicit file list, then fix only what the check reports.
+
+On .NET SDK 11.0.100 the cleanup tool exits non-zero before it edits a file. Its
+Roslyn worker loads `Microsoft.CodeAnalysis.CSharp.NetAnalyzers` from the SDK
+and fails to resolve `System.Composition.AttributedModel, Version=11.0.0.0`.
+The SDK analyzer folder ships no copy of that assembly. Set `E128_NO_JB=1` to
+make `scripts/format.sh` and `scripts/verify-and-ship.sh` skip the cleanup step.
+Unset it after the tool and the SDK agree again.
 
 One rewrite is unsafe. The formatter turns `new SyntaxList<StatementSyntax>(body)`
 into `[with(body)]`, which fails with `CS9359`. Use `SyntaxFactory.SingletonList`

@@ -1,0 +1,11 @@
+tests/Corpus/AsyncWork.cs:10:16 E128008
+tests/Corpus/AsyncWork.cs:13:32 E128007
+tests/Corpus/AsyncWork.cs:20:16 E128004
+tests/Corpus/AsyncWork.cs:8:25 E128300
+tests/Corpus/Disposal.cs:9:22 E128286
+tests/Corpus/Loops.cs:13:13 E128067
+tests/Corpus/Loops.cs:24:17 E128066
+tests/Corpus/Loops.cs:35:16 E128003
+tests/Corpus/Security.cs:12:16 E128075
+tests/Corpus/Security.cs:17:16 E128071
+tests/Corpus/Security.cs:8:46 E128165

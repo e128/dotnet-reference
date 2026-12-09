@@ -15,9 +15,9 @@ public sealed class InModifierCodeFixProvider : E128CodeFixProviderBase
 {
     public override ImmutableArray<string> FixableDiagnosticIds =>
     [
-        InCancellationTokenE128Analyzer.DiagnosticId,
-        InMutableStructE128Analyzer.DiagnosticId,
-        InRefStructE128Analyzer.DiagnosticId
+        InCancellationTokenAnalyzer.DiagnosticId,
+        InMutableStructAnalyzer.DiagnosticId,
+        InRefStructAnalyzer.DiagnosticId
     ];
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)

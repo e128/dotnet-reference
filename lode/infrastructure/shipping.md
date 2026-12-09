@@ -1,19 +1,20 @@
 # Shipping
-*Updated: 2026-12-07T17:44:07Z*
+*Updated: 2026-12-08T21:42:43Z*
 
-`scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill does not call it.
+`scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
 ## Contract
 
 ```bash
-scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--json]
+scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json]
 ```
 
-| Option              | Effect                                                    |
-| ------------------- | --------------------------------------------------------- |
-| `--message`, `-m`   | Sets the commit message. The option is required.          |
-| `--no-version-bump` | Skips `scripts/internal/version-bump.sh`.                 |
-| `--json`            | Prints one JSON object and hides the output of each step. |
+| Option              | Effect                                             |
+| ------------------- | -------------------------------------------------- |
+| `--message`, `-m`   | Sets the commit message. The option is required.   |
+| `--no-version-bump` | Skips `scripts/internal/version-bump.sh`.          |
+| `--skip-tests`      | Skips the full check and runs a format check.      |
+| `--json`            | Prints one JSON object and hides the step output.  |
 
 The message must hold no email address. The script rejects every address, including a reserved placeholder such as `user@example.com`.
 
@@ -25,7 +26,7 @@ The script has no squash option. Every run squashes the unpushed commits. An unk
 flowchart TD
     A[Validate] --> B[format.sh --changed]
     B --> C[version-bump.sh]
-    C --> D[check.sh --all]
+    C --> D[check.sh --all or format.sh --check]
     D --> E[stage.sh --include-new]
     E --> F[Squash unpushed commits]
     F --> G[commit.sh with precommit scan]
@@ -36,7 +37,7 @@ The diagram shows seven steps after validation. Each step runs only when the ste
 
 1. Format the changed files.
 2. Bump the version. The bump comes before the check, so the check verifies the final file contents.
-3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs.
+3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs. `--skip-tests` runs `scripts/format.sh --check` in this place, for a change set that holds no `.cs` file.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
 6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
@@ -112,3 +113,4 @@ The cases cover these behaviors:
 - One squashed commit on a first push.
 - The gate order: format, bump, check, precommit. The check runs after the bump and keeps the format step.
 - The `--no-version-bump` and `--json` options.
+- The `--skip-tests` option replaces the full check with a format check.

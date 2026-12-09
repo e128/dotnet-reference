@@ -16,11 +16,28 @@
     { "action": "shell", "resource": "*", "effect": "allow" },
     { "action": "shell", "resource": "gh release create *", "effect": "ask" },
     { "action": "shell", "resource": "git clean -fd *", "effect": "ask" },
-    { "action": "shell", "resource": "git rebase *", "effect": "ask" }
+    { "action": "shell", "resource": "git rebase *", "effect": "ask" },
+    { "action": "read", "resource": "./.env*", "effect": "deny" },
+    { "action": "read", "resource": "~/.aws/**", "effect": "deny" },
+    { "action": "read", "resource": "~/.ssh/**", "effect": "deny" }
   ],
   "policies": [
+    { "action": "tool.use", "resource": "shell:gh api --method DELETE*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh api -X DELETE*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh release delete*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:gh repo delete*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git branch -D *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git checkout -- *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git push * --delete*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git push --force*", "effect": "deny" },
     { "action": "tool.use", "resource": "shell:git push -f*", "effect": "deny" },
-    { "action": "tool.use", "resource": "shell:git reset --hard*", "effect": "deny" }
+    { "action": "tool.use", "resource": "shell:git push origin :*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git reset --hard*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git restore *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash clear*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:git stash drop*", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -fr *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:rm -rf *", "effect": "deny" },
+    { "action": "tool.use", "resource": "shell:security find-*password*", "effect": "deny" }
   ]
 }

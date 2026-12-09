@@ -283,7 +283,7 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
 
     private static void CheckPrf(OperationAnalysisContext context, IOperation value, Location location)
     {
-        var operation = FipsSymbolHelpers.Unwrap(value);
+        var operation = FipsSymbolHelpers.UnwrapConversion(value);
 
         if (operation is IFieldReferenceOperation { Field: { } field } &&
             FipsSymbolHelpers.IsType(field.ContainingType, "KeyDerivationPrf", KeyDerivationNamespace))

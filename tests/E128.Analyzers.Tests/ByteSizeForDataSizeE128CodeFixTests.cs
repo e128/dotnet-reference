@@ -121,19 +121,14 @@ public sealed class ByteSizeForDataSizeE128CodeFixTests
     public Task ParameterWithDefaultValue_OffersNoFix()
     {
         // A default value must stay a compile-time constant, and ByteSize.FromBytes is a method call,
-        // so the fixed state keeps the diagnostic instead of gaining a rewritten parameter.
-        return VerifyFixAsync(
+        // so the fixer declines the parameter instead of offering a rewrite.
+        return CodeFixTestRunner.NoFixAsync<ByteSizeForDataSizeAnalyzer, ByteSizeForDataSizeCodeFixProvider>(
             """
             class C
             {
                 public void M(long {|E128080:MaxSizeBytes|} = 0) { }
             }
             """,
-            """
-            class C
-            {
-                public void M(long {|E128080:MaxSizeBytes|} = 0) { }
-            }
-            """);
+            new CodeFixTestOptions { Sources = [ByteSizeStub] });
     }
 }

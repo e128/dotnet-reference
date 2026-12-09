@@ -8,7 +8,10 @@ public sealed class ChainVerificationFlagsCodeFixTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<CertificateChainBypassAnalyzer, ChainVerificationFlagsCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<CertificateChainBypassAnalyzer, ChainVerificationFlagsCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)

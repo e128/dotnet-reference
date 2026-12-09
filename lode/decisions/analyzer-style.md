@@ -11,7 +11,7 @@ Read this page before you change or delete the matching check.
 ## MidNameUnderscoreAnalyzer
 - Returns early for the implementation part of a partial member. Roslyn raises the symbol action once per declaring part. As a result, the guard prevents a duplicate diagnostic.
 
-## NonXmlDocCommentE128Analyzer
+## NonXmlDocCommentAnalyzer
 - Ignores a comment covered by an open #pragma warning disable. The code fix removes the comment, which would drop the suppression reason and trip IDE0079. As a result, the rule leaves it alone. Only a disable counts. This holds because a restore that ends an earlier block lands in the next member's leading trivia.
 
 ## ObsoleteWithoutMessageAnalyzer

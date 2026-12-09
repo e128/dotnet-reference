@@ -1,6 +1,5 @@
 # Analyzer Testing
-
-*Updated: 2026-12-03T15:13:45Z*
+*Updated: 2026-12-09T02:50:39Z*
 
 How a test drives an analyzer and a code fix. The harness types live in
 `Microsoft.CodeAnalysis.CSharp.Testing`. The repo wrapper lives in
@@ -138,8 +137,52 @@ confirm the test count in the run output.
 - Route a code fix test through `CodeFixTestRunner.RunAsync` for a fix and
   `CodeFixTestRunner.NoFixAsync` for a decline. `CodeFixTestOptions` carries the
   compiler-diagnostics, test-behavior, equivalence-key, action-index,
-  unsafe-compilation, and fix-all-iteration settings. It also carries
-  `AdditionalReferences`, as `AnalyzerTestOptions` does.
+  unsafe-compilation, markup-handling, and fix-all-iteration settings. It also
+  carries `AdditionalReferences`, as `AnalyzerTestOptions` does.
+- A fixer that synthesizes code passes `options: CodeFixTestRunner.StrictWarnings`.
+  It validates compiler warnings, matching the consumer's `TreatWarningsAsErrors`.
+  Keep the input snippet warning-free, so the check lands on the fixed output.
+- A snippet declares its own stub for a framework type the analyzer resolves by
+  metadata name. The stub keeps the reference set package-free, so no CS1701
+  arrives from an older `System.Runtime`. `Xunit.Assert` and `Xunit.FactAttribute`
+  are the working example, and the analyzer finds them through
+  `Compilation.GetTypesByMetadataName`.
+- A snippet that trips a warning by design disables that warning with a
+  `#pragma` line inside the snippet. The pragma is fixture text, not a repository
+  suppression, so the runner keeps `CompilerDiagnostics.Warnings`. CS4014 on the
+  unawaited call under test and CS0649 on an unassigned field are the cases.
+- A snippet names only internal types, so no public member needs an XML comment.
+  A stub type that must stay public carries a `<summary>` line.
+- Two warnings can also come from the snippet's own declaration form. A public
+  test class under documentation analysis raises CS1591, and a field that no code
+  assigns raises CS0649. Disable them in the same `#pragma` line.
+- `StrictWarnings` also sets `ResidualDiagnosticIds`. That option runs every
+  E128 analyzer over the source and over the fixed text, then fails on a rule
+  that only the fixed text reports. The comparison is by rule ID, so a rule the
+  snippet already tripped stays quiet. A fix that clears its own rule and trips
+  another one fails here.
+- `scripts/internal/fixer-decline-coverage.sh` fails when a fixer has no test
+  file that calls `NoFixAsync`. A test file counts when its text names the
+  provider and calls `NoFixAsync`, so a provider covered by an analyzer-named
+  test file counts as covered. The allowlist in
+  `scripts/internal/fixer-decline-allowlist.txt` holds the providers that
+  predate the gate. Each line is a ratchet target: add the decline case, then
+  delete the line. A new fixer ships with its decline test.
+- A decline test needs a reachable guard. The analyzer must report a diagnostic
+  where the guard fails. A guard that only rechecks the reported node type
+  cannot fire. Confirm reachability before you author the test. Keep the
+  allowlist line and record the reason when no input reaches the guard.
+- Every allowlisted line carries one of two reasons. A `defensive guard` line
+  means the analyzer reports only where the guard passes. A `no decline branch`
+  line means the fixer offers an action for every reported diagnostic.
+- A fixer that registers an action and then returns the document unchanged
+  fails `NoFixAsync` with "a fix was offered that made no changes". Move the
+  unsatisfiable check in front of `CodeFixRegistration.Register`, so the fixer
+  declines instead of offering a no-op.
+- A reachable decline comes from an analyzer that accepts more shapes than the
+  fixer can rewrite. Four shapes recur: a value default, a signature change the
+  fixer refuses, syntax the rewrite cannot express, and an unbraced statement
+  that the try/finally wrapper cannot wrap.
 - A snippet that models analyzer-author code takes `RoslynApiReferences.All`
   as its additional references. The set holds the host `Microsoft.CodeAnalysis`
   and `Microsoft.CodeAnalysis.CSharp` assemblies, so no package restore runs.

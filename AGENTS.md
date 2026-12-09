@@ -30,7 +30,7 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 - Build a repeated operation as a C# file-based app under `tools/` first. A shell script is the fallback: a shim that forwards to a tool, or a text pipeline too small to earn a compile step. Contract: `lode/infrastructure/tooling-home.md`. Run `scripts/help.sh` for the live catalog.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
-- Write no `//` or `/* */` comment in `src/`. Record a non-obvious constraint in `lode/decisions/` instead. `scripts/comment-scan.sh` blocks the rest.
+- Write no `//` or `/* */` comment in `src/`. The rule owner is `.claude/rules/quality-gates.md`.
 - Follow `.claude/rules/quality-gates.md` for verification after the final edit.
 - Test observable behavior. Validate user-facing changes in the real interface when applicable.
 - Keep changes focused. Fix the root cause when a friction point repeats.
@@ -107,6 +107,7 @@ Read a reference when its condition applies. These files sit outside the always-
 - Shipping-script changes: `lode/infrastructure/shipping.md`.
 - Instruction or harness changes: `lode/infrastructure/claude-code-maintenance.md`.
 - Documentation-site or GitHub Pages changes: `lode/infrastructure/github-pages.md`.
+- Full-repository hardening audit across architecture, analysis, testing, verification, runtime, feedback, instructions, and history: the `hardening-auditor` agent in `.claude/agents/hardening-auditor.md`.
 
 ## Design Thinking
 
@@ -125,3 +126,22 @@ Module depth, ownership, and interface rules live in `lode/practices.md` (Design
 Change instructions from verified evidence. Give each requirement one owner and link to it elsewhere.
 Record the failure behind a changed instruction in its owning file. Keep project knowledge in `lode/`.
 The maintenance method lives in `lode/infrastructure/instruction-file-maintenance.md`.
+
+## Codebase Gardening
+
+Treat the repository as a garden. Read the repository and the new pull requests
+before you change anything.
+
+1. List the weeds: dead code, duplicated logic, sloppy patterns, and the
+   mistakes that agents keep repeating.
+2. Wait for the maintainer to approve the list.
+3. Fix the approved items in one pull request for review.
+4. Turn each fix into a rule that stops the repeat: a lint rule, a test, a
+   stricter type, or a line in this file. Prefer a rule that fails loudly over
+   prose.
+
+A later sweep reads only the pull requests that are new since the last sweep.
+Report an empty sweep in one line.
+
+The deep pass over the eight hardening areas belongs to the `hardening-auditor`
+agent. This section governs the recurring weekly sweep.

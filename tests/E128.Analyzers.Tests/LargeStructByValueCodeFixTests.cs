@@ -14,17 +14,34 @@ public sealed class LargeStructByValueCodeFixTests
                                       public readonly long B;
                                       public readonly long C;
                                       public readonly long D;
+
+                                      public Big(long value)
+                                      {
+                                          A = value;
+                                          B = value;
+                                          C = value;
+                                          D = value;
+                                      }
                                   }
                                   """;
 
     private const string PublicStruct = """
 
+                                        /// <summary>A large struct with an internal surface.</summary>
                                         public readonly struct Big
                                         {
-                                            public readonly long A;
-                                            public readonly long B;
-                                            public readonly long C;
-                                            public readonly long D;
+                                            internal readonly long A;
+                                            internal readonly long B;
+                                            internal readonly long C;
+                                            internal readonly long D;
+
+                                            internal Big(long value)
+                                            {
+                                                A = value;
+                                                B = value;
+                                                C = value;
+                                                D = value;
+                                            }
                                         }
                                         """;
 
@@ -42,6 +59,14 @@ public sealed class LargeStructByValueCodeFixTests
                                                    public readonly long C;
                                                    public readonly long D;
 
+                                                   public Big(long value)
+                                                   {
+                                                       A = value;
+                                                       B = value;
+                                                       C = value;
+                                                       D = value;
+                                                   }
+
                                                    public static Big operator ++({|E128217:Big value|}) => value;
 
                                                    public static Big operator --({|E128217:Big value|}) => value;
@@ -53,12 +78,14 @@ public sealed class LargeStructByValueCodeFixTests
         return CodeFixTestRunner.RunAsync<LargeStructByValueAnalyzer, LargeStructByValueCodeFixProvider>(
             source,
             fixedCode,
-            options: options);
+            options: options ?? CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)
     {
-        return CodeFixTestRunner.NoFixAsync<LargeStructByValueAnalyzer, LargeStructByValueCodeFixProvider>(code);
+        return CodeFixTestRunner.NoFixAsync<LargeStructByValueAnalyzer, LargeStructByValueCodeFixProvider>(
+            code,
+            CodeFixTestRunner.StrictWarnings);
     }
 
     [Fact]
@@ -88,7 +115,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use({|E128217:Big value|}) { }
 
@@ -98,7 +125,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use(in Big value) { }
 
@@ -210,7 +237,7 @@ public sealed class LargeStructByValueCodeFixTests
                         """
                         class D
                         {
-                            private static Big _value;
+                            private static Big _value = default;
 
                             void M() => C.Use(_value);
                         }
@@ -218,7 +245,7 @@ public sealed class LargeStructByValueCodeFixTests
                         """
                         class D
                         {
-                            private static Big _value;
+                            private static Big _value = default;
 
                             void M() => C.Use(in _value);
                         }
@@ -287,16 +314,27 @@ public sealed class LargeStructByValueCodeFixTests
     public Task NoFix_ForAPublicMethod()
     {
         return VerifyNoFixAsync("""
+            /// <summary>A host type.</summary>
             public class C
             {
+                /// <summary>Accepts the struct.</summary>
                 public static void Use({|E128217:Big value|}) { }
             }
+            /// <summary>A large public struct.</summary>
             public readonly struct Big
             {
-                public readonly long A;
-                public readonly long B;
-                public readonly long C;
-                public readonly long D;
+                internal readonly long A;
+                internal readonly long B;
+                internal readonly long C;
+                internal readonly long D;
+
+                internal Big(long value)
+                {
+                    A = value;
+                    B = value;
+                    C = value;
+                    D = value;
+                }
             }
             """);
     }
@@ -316,8 +354,16 @@ public sealed class LargeStructByValueCodeFixTests
                 public long B;
                 public long C;
                 public long D;
+
+                public MutableBig(long value)
+                {
+                    A = value;
+                    B = value;
+                    C = value;
+                    D = value;
+                }
             }
-            """);
+            """, CodeFixTestRunner.StrictWarnings);
     }
 
     [Fact]
@@ -485,6 +531,14 @@ public sealed class LargeStructByValueCodeFixTests
                 public readonly long C;
                 public readonly long D;
 
+                public Big(long value)
+                {
+                    A = value;
+                    B = value;
+                    C = value;
+                    D = value;
+                }
+
                 public void Call() => Host.Use(this);
             }
             """,
@@ -501,6 +555,14 @@ public sealed class LargeStructByValueCodeFixTests
                 public readonly long C;
                 public readonly long D;
 
+                public Big(long value)
+                {
+                    A = value;
+                    B = value;
+                    C = value;
+                    D = value;
+                }
+
                 public void Call() => Host.Use(in this);
             }
             """);
@@ -514,7 +576,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use({|E128217:Big value|}) { }
 
@@ -525,7 +587,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use(in Big value) { }
 
@@ -543,7 +605,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use({|E128217:Big value|}) { }
 
@@ -553,7 +615,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 static void Use(in Big value) { }
 
@@ -570,7 +632,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 private static readonly Big[] _values = new Big[1];
 
@@ -582,7 +644,7 @@ public sealed class LargeStructByValueCodeFixTests
             """
             class C
             {
-                private static Big _value;
+                private static Big _value = default;
 
                 private static readonly Big[] _values = new Big[1];
 
@@ -610,6 +672,8 @@ public sealed class LargeStructByValueCodeFixTests
             {
                 public readonly int A;
 
+                public Small(int value) => A = value;
+
                 public static implicit operator Big(Small value) => default;
             }
             """ + Struct,
@@ -624,6 +688,8 @@ public sealed class LargeStructByValueCodeFixTests
             readonly struct Small
             {
                 public readonly int A;
+
+                public Small(int value) => A = value;
 
                 public static implicit operator Big(Small value) => default;
             }
@@ -775,16 +841,18 @@ public sealed class LargeStructByValueCodeFixTests
     {
         return VerifyNoFixAsync(
             """
-            class B
+            /// <summary>A base host.</summary>
+            public class B
             {
-                internal void Use(in Big value) { }
+                /// <summary>Accepts the struct.</summary>
+                public void Use({|E128217:Big value|}) { }
             }
 
             class D : B
             {
                 internal new void Use({|E128217:Big value|}) { }
             }
-            """ + Struct);
+            """ + PublicStruct);
     }
 
     [Fact]
@@ -793,8 +861,10 @@ public sealed class LargeStructByValueCodeFixTests
     {
         return VerifyNoFixAsync(
             """
+            /// <summary>A host type.</summary>
             public class C
             {
+                /// <summary>Accepts the struct.</summary>
                 protected static void Use({|E128217:Big value|}) { }
             }
             """ + PublicStruct);
@@ -806,10 +876,13 @@ public sealed class LargeStructByValueCodeFixTests
     {
         return VerifyNoFixAsync(
             """
+            /// <summary>An outer host.</summary>
             public class Outer
             {
+                /// <summary>An inner host.</summary>
                 public class Inner
                 {
+                    /// <summary>Accepts the struct.</summary>
                     public static void Use({|E128217:Big value|}) { }
                 }
             }

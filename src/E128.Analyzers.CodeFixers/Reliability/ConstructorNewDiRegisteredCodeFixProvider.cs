@@ -6,11 +6,11 @@ using Microsoft.CodeAnalysis.CodeFixes;
 namespace E128.Analyzers.Reliability;
 
 /// <summary>
-///     Code fix provider for E128034. This diagnostic flags <see langword="new" /> T() inside constructors
-///     where T is DI-registered, but the correct fix (adding a constructor parameter, removing
-///     the <see langword="new" />, and updating all callers) is too complex and context-dependent for a
-///     safe automatic code action. This provider is intentionally a no-op — it exists to satisfy
-///     the convention that every analyzer has a paired code fix provider, but registers zero fixes.
+///     Intentional no-op code fix for E128034. The diagnostic flags <see langword="new" /> T() inside a
+///     constructor where T is DI-registered. The correct fix adds a constructor parameter, removes the
+///     <see langword="new" />, and updates every caller, so the change needs a human decision. This
+///     provider registers the diagnostic ID to keep the "Suppress or Configure" lightbulb available,
+///     and it offers no action.
 /// </summary>
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(ConstructorNewDiRegisteredCodeFixProvider))]
 [Shared]

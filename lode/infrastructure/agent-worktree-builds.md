@@ -1,5 +1,5 @@
 # Agent Worktree Builds
-*Updated: 2026-11-18T09:52:20Z*
+*Updated: 2026-12-09T04:09:21Z*
 
 A subagent spawned with worktree isolation lands under
 `.claude/worktrees/agent-<id>/`. That worktree holds a full copy of the
@@ -53,6 +53,15 @@ When the worktree is nested, the parent supplies baseline diagnostics and test r
 The agent returns its edits with verification pending. It does not run build, test, diagnostics, format, or check scripts there.
 The parent integrates the edits and runs `scripts/check.sh --json` in the primary checkout.
 A failed gate returns diagnostics to the agent for the next pass.
+
+## Concurrent Gate Runs
+
+`scripts/check.sh` holds `.claude/tmp/check.lock` for the length of the run.
+A second run stops before the first step with an `already running as pid` message.
+Two runs share `artifacts/`, so the second build overwrites the first.
+The lock reclaims a stale owner, so a killed run cannot block later runs.
+The owner pid is the lock holder, and the trap removes the directory on exit.
+The lock covers `check.sh` only. A separate `build.sh` or `test.sh` call still races a gate run.
 
 Give each agent write access to its own new files only. The parent edits the
 shared surfaces: `src/E128.Analyzers/README.md`,

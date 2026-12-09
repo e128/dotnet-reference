@@ -49,6 +49,7 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.HangDump" Version="2.5.3" />
     <PackageVersion Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
+    <PackageVersion Include="CsCheck" Version="5.0.2" />
     <!-- CLI -->
     <PackageVersion Include="System.CommandLine" Version="3.0.0" />
     <!-- Transitive pins -->

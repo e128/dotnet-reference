@@ -11,15 +11,11 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class AwaitExpressionConstructionTests
 {
-    private const string SolutionFileName = "E128.Reference.slnx";
-
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
-
     [Fact]
     [Trait("Category", "CI")]
     public async Task OnlyFixSyntax_ConstructsAwaitExpressions()
     {
-        var codeFixers = Path.Combine(RepositoryRoot, "src", "E128.Analyzers.CodeFixers");
+        var codeFixers = Path.Combine(RepositoryLayout.Root, "src", "E128.Analyzers.CodeFixers");
         var offenders = new List<string>();
 
         foreach (var file in EnumerateSourceFiles(codeFixers))
@@ -42,19 +38,5 @@ public sealed class AwaitExpressionConstructionTests
     private static IEnumerable<string> EnumerateSourceFiles(string root)
     {
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories);
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (directory is not null
-               && !File.Exists(Path.Combine(directory.FullName, SolutionFileName)))
-        {
-            directory = directory.Parent;
-        }
-
-        return directory?.FullName
-               ?? throw new InvalidOperationException("The repository root was not found.");
     }
 }

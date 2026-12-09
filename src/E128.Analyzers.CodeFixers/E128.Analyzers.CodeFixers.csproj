@@ -35,9 +35,12 @@
   </ItemGroup>
 
   <!-- The analyzer types supply the diagnostic ids the fix providers register.
-       InternalsVisibleTo on the analyzer project exposes them across the boundary. -->
+       InternalsVisibleTo on the analyzer project exposes them across the boundary.
+       The union assembly compiles at Roslyn 5.12, so its analyzer types stay out of
+       reach. This link compiles the shared union rule ids into this assembly. -->
   <ItemGroup>
     <ProjectReference Include="..\E128.Analyzers\E128.Analyzers.csproj" />
+    <Compile Include="..\E128.Analyzers.Union\UnionRuleIds.cs" Link="UnionRuleIds.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -209,4 +209,22 @@ public sealed class StaticNumericIncrementCodeFixTests
     }
 
     #endregion Value position
+
+    #region No fix
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_WhenFloatLivesInAStaticClass_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<StaticNumericIncrementAnalyzer, StaticNumericIncrementCodeFixProvider>(
+            """
+            static class C
+            {
+                private static double _value;
+                public static void M() { _value{|E128087:++|}; }
+            }
+            """);
+    }
+
+    #endregion No fix
 }

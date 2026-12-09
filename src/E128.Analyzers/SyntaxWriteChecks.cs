@@ -17,7 +17,7 @@ internal static class SyntaxWriteChecks
     /// </summary>
     internal static bool IsWriteTarget(ExpressionSyntax expression)
     {
-        var target = Unwrap(expression);
+        var target = EnclosingParentheses(expression);
 
         return IsAssignmentTarget(target)
                || IsIncrementOrDecrementTarget(target)
@@ -30,7 +30,7 @@ internal static class SyntaxWriteChecks
     /// </summary>
     internal static bool IsAssignmentTarget(ExpressionSyntax expression)
     {
-        var target = Unwrap(expression);
+        var target = EnclosingParentheses(expression);
 
         return target.Parent is AssignmentExpressionSyntax assignment && assignment.Left == target;
     }
@@ -56,7 +56,7 @@ internal static class SyntaxWriteChecks
                    || argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword));
     }
 
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax EnclosingParentheses(ExpressionSyntax expression)
     {
         var current = expression;
 

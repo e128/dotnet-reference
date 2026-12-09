@@ -194,6 +194,12 @@ internal sealed class PackageInspector
         }
     }
 
+    internal static IReadOnlyList<DescriptorInfo> Descriptors(string assemblyPath)
+    {
+        var assembly = TryLoad(assemblyPath);
+        return assembly is null ? [] : ReadAssemblyDescriptors(assembly);
+    }
+
     private static List<DescriptorInfo> ReadAssemblyDescriptors(Assembly assembly)
     {
         var types = Types(assembly);

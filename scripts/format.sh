@@ -43,7 +43,8 @@ fi
 # jb cleanupcode — runs first (semantic cleanup: naming, arrangement, null patterns)
 # Skipped in --check mode: jb has no verify-only equivalent, so format --check only
 # validates dotnet format compliance. --no-jb bypasses jb when it is not installed.
-if [[ "$CHECK" == false && "$NO_JB" == false ]]; then
+# E128_NO_JB=1 does the same for a caller that cannot pass a flag, such as the ship script.
+if [[ "$CHECK" == false && "$NO_JB" == false && "${E128_NO_JB:-0}" != "1" ]]; then
     if ! command -v jb &>/dev/null; then
         echo "Format: jb not found — skipping ReSharper cleanup (install JetBrains.ReSharper.GlobalTools)"
     else

@@ -249,13 +249,13 @@ public sealed class EfQueryInLoopAnalyzer : DiagnosticAnalyzer
                 return true;
             }
 
-            current = Unwrap(current);
+            current = UnwrapQuerySource(current);
         }
 
         return false;
     }
 
-    private static ExpressionSyntax? Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax? UnwrapQuerySource(ExpressionSyntax expression)
     {
         var stripped = ExpressionUnwrapper.ParenthesesAndCasts(expression);
 

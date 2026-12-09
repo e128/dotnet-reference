@@ -11,7 +11,7 @@ public sealed class LinearLookupInLoopE128CodeFixTests
         return CodeFixTestRunner.RunAsync<LinearLookupInLoopAnalyzer, LinearLookupInLoopCodeFixProvider>(
             source,
             fixedCode,
-            options: new CodeFixTestOptions { FixAllIterations = fixAllIterations });
+            options: CodeFixTestRunner.StrictWarnings with { FixAllIterations = fixAllIterations });
     }
 
     [Fact]

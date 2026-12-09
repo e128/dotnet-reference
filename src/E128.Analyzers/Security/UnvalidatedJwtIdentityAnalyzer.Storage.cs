@@ -115,7 +115,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
 
         private static IEnumerable<ILocalSymbol> PassedResults(IOperation condition)
         {
-            condition = Unwrap(condition);
+            condition = UnwrapValueConversion(condition);
             if (condition is IBinaryOperation { OperatorKind: BinaryOperatorKind.ConditionalAnd } both)
             {
                 return PassedResults(both.LeftOperand).Concat(PassedResults(both.RightOperand));
@@ -141,7 +141,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
 
         private static ILocalSymbol? FailedResult(IOperation condition)
         {
-            var failed = Unwrap(condition) switch
+            var failed = UnwrapValueConversion(condition) switch
             {
                 IUnaryOperation { OperatorKind: UnaryOperatorKind.Not } not => not.Operand,
                 IBinaryOperation
@@ -180,7 +180,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
 
         private static ISymbol? StorageSymbol(IOperation? operation)
         {
-            return operation is null ? null : Unwrap(operation) switch
+            return operation is null ? null : UnwrapValueConversion(operation) switch
             {
                 ILocalReferenceOperation local => local.Local,
                 IParameterReferenceOperation parameter => parameter.Parameter,
@@ -206,8 +206,8 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
                 return left is null && right is null;
             }
 
-            left = Unwrap(left);
-            right = Unwrap(right);
+            left = UnwrapValueConversion(left);
+            right = UnwrapValueConversion(right);
             return left is IInstanceReferenceOperation leftThis && right is IInstanceReferenceOperation rightThis
                 ? leftThis.ReferenceKind == rightThis.ReferenceKind
                   && SymbolEqualityComparer.Default.Equals(leftThis.Type, rightThis.Type)
@@ -226,7 +226,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer
             };
         }
 
-        private static IOperation Unwrap(IOperation operation)
+        private static IOperation UnwrapValueConversion(IOperation operation)
         {
             while (operation is IConversionOperation { OperatorMethod: null } conversion)
             {

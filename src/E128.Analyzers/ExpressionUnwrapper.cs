@@ -26,6 +26,22 @@ internal static class ExpressionUnwrapper
     }
 
     /// <summary>
+    ///     Strips any enclosing parentheses and then any enclosing await from
+    ///     <paramref name="expression" />.
+    /// </summary>
+    internal static ExpressionSyntax ParenthesesAndAwaits(ExpressionSyntax expression)
+    {
+        var current = Parentheses(expression);
+
+        while (current is AwaitExpressionSyntax awaitExpression)
+        {
+            current = awaitExpression.Expression;
+        }
+
+        return current;
+    }
+
+    /// <summary>
     ///     Strips any enclosing parentheses and explicit casts from <paramref name="expression" />.
     /// </summary>
     internal static ExpressionSyntax ParenthesesAndCasts(ExpressionSyntax expression)
