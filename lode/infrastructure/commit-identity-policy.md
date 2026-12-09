@@ -1,5 +1,5 @@
 # Commit Identity Policy
-*Updated: 2026-12-09T18:53:09Z*
+*Updated: 2026-12-09T19:13:32Z*
 
 Every commit uses an approved author and committer identity. The gate rejects a
 personal name or email before the change reaches a remote.
@@ -32,6 +32,13 @@ scripts/internal/commit-identity-check.sh
 scripts/internal/commit-identity-check.sh --self-test
 scripts/internal/commit-identity-check.sh --repo PATH
 ```
+
+## Configured Identity
+
+The check also reads the effective `user.name` and `user.email` for the
+repository. An unapproved value fails before the commit is made. A fresh clone
+inherits the global identity, so set the repository identity in every clone.
+The check skips an empty value, because git refuses the commit in that case.
 
 ## Apply
 
