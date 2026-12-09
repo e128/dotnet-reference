@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-08T19:16:07Z*
+*Updated: 2026-12-09T18:47:38Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -106,7 +106,9 @@ selects nothing.
 ## Compiler Host Guard
 
 `build/E128.Analyzers.targets` checks the compiler host before it runs. The
-package packs that file to `build`, so every consumer imports it.
+package packs that file to `build`, so every consumer imports it. The
+repository imports the local file from `Directory.Build.targets`, because the
+repository does not reference its own package.
 
 The target `E128CheckCompilerVersion` runs before `CoreCompile`. It reads the
 version of `Microsoft.CodeAnalysis.dll` beside the compiler. It fails with
@@ -194,6 +196,12 @@ A consumer inside this repository references the analyzer project directly:
 `Directory.Build.targets` adds that item for every project except the analyzer
 itself. A consumer outside the repository takes a plain `PackageReference`,
 because the DLL sits under a Roslyn-versioned analyzer folder.
+
+The repository does not reference the published package. It imports
+`src/E128.Analyzers/build/E128.Analyzers.targets` directly in
+`Directory.Build.targets`. A second copy of the analyzer DLLs from the package
+collides with the local copy in the compiler load context, and that collision
+produced `AD0001` on the main build.
 
 ## Analyzer Dependencies
 

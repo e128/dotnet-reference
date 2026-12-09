@@ -15,7 +15,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 - [analyzer-testing.md](analyzer-testing.md): Test-code rule heuristics.
 - [analyzer-design.md](analyzer-design.md): Design and maintainability rule shapes.
 - [analyzer-style.md](analyzer-style.md): Style rule decisions.
-- [analyzer-package-adoption.md](analyzer-package-adoption.md): Eight adopted third-party packages plus the self-consumed E128 package, with licenses and dispositions.
+- [analyzer-package-adoption.md](analyzer-package-adoption.md): Eight adopted third-party packages and the local E128 analyzer projects, with licenses and dispositions.
 - [analyzer-package-ports.md](analyzer-package-ports.md): Rules ported from third-party packages, including the 26 VSTHRD ports and the decision to keep the threading package, with source licenses and divergences.
 - [analyzer-helpers.md](analyzer-helpers.md): Shared analyzer helpers and union types.
 - [code-fixers-design.md](code-fixers-design.md): Design code fix providers.

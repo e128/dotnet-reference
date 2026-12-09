@@ -1,5 +1,8 @@
 using System;
 using System.CommandLine;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using E128.Reference.Core;
 using E128.Reference.Core.Models;
 using E128.Reference.Core.Repositories;
@@ -12,6 +15,11 @@ internal static class CliApp
     internal const int SuccessExitCode = 0;
     internal const int ExpectedFailureExitCode = 1;
     internal const int UnknownResultExitCode = 2;
+
+    internal static Task<int> RunAsync(string[] args, CancellationToken cancellationToken)
+    {
+        return CreateRootCommand().Parse(args).InvokeAsync(cancellationToken: cancellationToken);
+    }
 
     internal static RootCommand CreateRootCommand()
     {
@@ -28,17 +36,24 @@ internal static class CliApp
             var configuration = parseResult.InvocationConfiguration;
             var result = await service.GreetAsync(new GreetingRequest(name), cancellationToken);
 
-            var (writer, text, exitCode) = result switch
-            {
-                Greeting greeting => (configuration.Output, greeting.Message, SuccessExitCode),
-                GreetingError error => (configuration.Error, error.Message, ExpectedFailureExitCode),
-                null => (configuration.Error, "Unknown greeting result.", UnknownResultExitCode)
-            };
+            var (writer, text, exitCode) = MapResult(result, configuration);
 
             await writer.WriteLineAsync(text, cancellationToken);
             return exitCode;
         });
 
         return rootCommand;
+    }
+
+    internal static (TextWriter Writer, string Text, int ExitCode) MapResult(
+        GreetingResult? result,
+        InvocationConfiguration configuration)
+    {
+        return result switch
+        {
+            Greeting greeting => (configuration.Output, greeting.Message, SuccessExitCode),
+            GreetingError error => (configuration.Error, error.Message, ExpectedFailureExitCode),
+            null => (configuration.Error, "Unknown greeting result.", UnknownResultExitCode)
+        };
     }
 }

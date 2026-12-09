@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-09T18:47:38Z*
 
 ## Generated Docs
 
@@ -29,7 +29,7 @@
 - [analyzer-testing.md](decisions/analyzer-testing.md): Test-code rule heuristics
 - [analyzer-design.md](decisions/analyzer-design.md): Design and maintainability rule shapes
 - [analyzer-style.md](decisions/analyzer-style.md): Style rule decisions
-- [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Eight adopted third-party packages plus the self-consumed E128 package, with licenses and dispositions
+- [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Eight adopted third-party packages and the local E128 analyzer projects, with licenses and dispositions
 - [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Ported rules, source licenses, divergences, and the threading package decision
 - [analyzer-helpers.md](decisions/analyzer-helpers.md): Shared analyzer helpers and union types
 - [code-fixers-design.md](decisions/code-fixers-design.md): Design code fix providers

@@ -1,5 +1,5 @@
 # Commit Identity Policy
-*Updated: 2026-12-09T18:21:55Z*
+*Updated: 2026-12-09T18:53:09Z*
 
 Every commit uses an approved author and committer identity. The gate rejects a
 personal name or email before the change reaches a remote.
@@ -15,6 +15,11 @@ personal name or email before the change reaches a remote.
 A new identity needs an entry in `scripts/internal/commit-identity-check.sh`.
 A name and an email are checked separately, so an approved email does not excuse
 a personal name.
+
+GitHub writes the account display name into the author of a merge commit. The
+script approves that display name, because every merged pull request would
+otherwise fail the gate. The display name is the one exception to the neutral
+identity. The script holds the value. Record the reason here, never the value.
 
 ## Gate
 

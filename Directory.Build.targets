@@ -50,4 +50,10 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <!-- The local build owns the package targets too: the compiler-host guard and
+       the Directory.Packages.props AdditionalFiles item for E128326. Importing
+       the file here replaces the targets that the package used to supply. -->
+  <Import Project="$(MSBuildThisFileDirectory)src/E128.Analyzers/build/E128.Analyzers.targets"
+          Condition="'$(IsRoslynComponent)' != 'true' and Exists('$(MSBuildThisFileDirectory)src/E128.Analyzers/build/E128.Analyzers.targets')" />
+
 </Project>
