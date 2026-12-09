@@ -335,72 +335,6 @@ attach_test_files() {
         "$results_file"
 }
 
-# The attribution classifier. Input: {results, registry, changes}.
-# Output: one classification object per result.
-CLASSIFY_JQ="$(cat <<'JQ'
-def failure_kind($text):
-  if ($text | test("Assert\\.[A-Za-z0-9.]+\\(\\) Failure|Xunit\\.Sdk\\.[A-Za-z0-9_]+Exception|^Assert\\.|\\bExpected:|\\bActual:"))
-  then "assertion"
-  elif ($text | test("TimeoutException|TaskCanceledException|OperationCanceledException|timed? ?out|SocketException|HttpRequestException|connection refused|no such host|Could not load file or assembly|FileNotFoundException|TypeLoadException|MissingMethodException|MissingFieldException|DllNotFoundException|BadImageFormatException|OutOfMemoryException|StackOverflowException|MockException|Moq\\.|NSubstitute|AutoFixture|fixture|threw in its constructor|constructor parameters did not have matching|IAsyncLifetime|Exception during test discovery|test host|active test run was aborted|CS[0-9]{4}|MSB[0-9]{4}|build failed|compilation error"; "i"))
-  then "environment"
-  else "behavior" end;
-
-. as $in
-| ($in.registry.tests // {}) as $tests
-| ($in.registry.files // {}) as $files
-| ($in.changes.prod // []) as $prod
-| ($in.changes.tests // []) as $changed_tests
-| ($in.results // [])
-| map(
-    . as $r
-    | ($r.test_file // "") as $tf
-    | ($tf + "::" + ($r.test_name // "")) as $key
-    | ($tests[$key]
-       // (($tests | to_entries)
-           | map(select(.key | endswith("::" + ($r.test_name // ""))))
-           | .[0].value)
-       // null) as $entry
-    | (($r.message // "") + "\n" + ($r.stack // "")) as $text
-    | failure_kind($text) as $kind
-    | (($entry.origin) // ($files[$tf].origin) // "human-written") as $origin
-    | (($entry.verified_baseline // false) == true) as $verified
-    | (if $r.outcome == "Passed" then "passed"
-       elif $r.outcome != "Failed" then "not_passed"
-       elif $kind == "environment" then "harness_or_env_error"
-       elif ($verified | not) then "unverified_red"
-       elif (($prod | length) == 0) and (($changed_tests | length) > 0)
-         then "harness_or_env_error"
-       elif ($prod | length) > 0 then "confirmed_regression"
-       else "harness_or_env_error" end) as $class
-    | (if $class == "passed" then "passed"
-       elif $class == "not_passed" then "outcome_not_passed"
-       elif $kind == "environment" then "environment_failure"
-       elif ($verified | not) then "no_verified_baseline"
-       elif (($prod | length) == 0) and (($changed_tests | length) > 0)
-         then "test_only_change"
-       elif ($prod | length) > 0 then "production_change_with_behavior_failure"
-       else "no_production_change" end) as $reason
-    | {
-        test_file: (if $tf == "" then null else $tf end),
-        test_name: ($r.test_name // ""),
-        method_name: ($r.method_name // ""),
-        class_name: ($r.class_name // ""),
-        outcome: ($r.outcome // ""),
-        classification: $class,
-        reason: $reason,
-        failure_kind: (if $r.outcome == "Failed" then $kind else "none" end),
-        origin: $origin,
-        verified_baseline: $verified,
-        first_green_commit: ($entry.first_green_commit // null),
-        failure_summary: {
-          kind: (if $r.outcome == "Failed" then $kind else "none" end),
-          message: (($r.message // "") | split("\n")[0] | .[0:240])
-        }
-      }
-  )
-JQ
-)"
-
 # Build caught and resolved events from classifications, the ledger, and state.
 # Input: {timestamp, head, base, run_id, changes, classifications, ledger, state}.
 EVENTS_JQ="$(cat <<'JQ'
@@ -774,7 +708,7 @@ cmd_analyze() {
          changes: {prod: $prod, tests: $tests}}' > "$input_file"
 
     classified_file="$TDD_DIR/tmp/classified.json"
-    jq "$CLASSIFY_JQ" "$input_file" > "$classified_file"
+    dotnet run "$ROOT/tools/tdd-track/Program.cs" -- classify "$input_file" > "$classified_file"
 
     registry_tmp="$(mktemp "$REGISTRY.XXXXXX")"
     jq --slurpfile results "$results_file" --arg head "$head" --arg ts "$ts" \
@@ -1135,7 +1069,7 @@ cmd_classify() {
         err "Usage: tdd-track.sh classify INPUT.json"
         exit 1
     fi
-    jq "$CLASSIFY_JQ" "$input"
+    dotnet run "$ROOT/tools/tdd-track/Program.cs" -- classify "$input"
 }
 
 main() {

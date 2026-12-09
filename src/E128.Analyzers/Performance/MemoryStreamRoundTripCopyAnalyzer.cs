@@ -67,7 +67,7 @@ public sealed class MemoryStreamRoundTripCopyAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var receiver = Unwrap(access.Expression);
+        var receiver = ExpressionUnwrapper.Parentheses(access.Expression);
         if (receiver is not BaseObjectCreationExpressionSyntax creation
             || creation.ArgumentList is not { Arguments.Count: 1 } argumentList
             || !IsByteArray(argumentList.Arguments[0].Expression, context))
@@ -85,17 +85,6 @@ public sealed class MemoryStreamRoundTripCopyAnalyzer : DiagnosticAnalyzer
             Rule,
             invocation.GetLocation(),
             argumentList.Arguments[0].Expression.ToString()));
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 
     private static bool IsByteArray(ExpressionSyntax expression, SyntaxNodeAnalysisContext context)

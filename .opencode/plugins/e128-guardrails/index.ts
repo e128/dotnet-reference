@@ -13,7 +13,6 @@ import { join } from "node:path"
 
 // Claude Code PreToolUse hooks that can block. Each exits 2 on a block.
 const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands"]
-const EDIT_BLOCKERS = ["pre-tool-use-guard"]
 
 const TIMEOUT_MS = 5000
 
@@ -65,18 +64,6 @@ export default {
         }
       }
 
-      if (event.action === "edit") {
-        for (const path of event.resources) {
-          for (const name of EDIT_BLOCKERS) {
-            const verdict = runHook(root, name, pathPayload(path, "Edit"))
-            if (verdict.blocked) {
-              event.effect = "deny"
-              event.message = verdict.stderr.trim()
-              return
-            }
-          }
-        }
-      }
     })
 
     // Logging and reminders. These hooks never block.

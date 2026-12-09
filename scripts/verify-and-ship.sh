@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
 # Verify, squash, commit, and push a feature branch: format → bump → check → stage → squash → scan and commit → push.
-# Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--json] [--help]
+# Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
 cd "$ROOT" || exit 1
 JSON=false
 VERSION_BUMP=true
+SKIP_TESTS=false
 MESSAGE=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --json)             JSON=true ;;
         --no-version-bump)  VERSION_BUMP=false ;;
+        --skip-tests)       SKIP_TESTS=true ;;
         --message|-m)       shift; MESSAGE="${1:?--message requires a value}" ;;
         --help)
-            echo "Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--json]"
+            echo "Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json]"
             echo "  Ship the current feature branch as one commit."
             echo "  Pipeline: format → bump → check → stage → squash → scan and commit → push."
             echo "  The script squashes only commits that no remote has seen and never force-pushes."
@@ -23,6 +25,7 @@ while [[ $# -gt 0 ]]; do
             echo "Options:"
             echo "  --message, -m MSG    Commit message (required)"
             echo "  --no-version-bump    Skip version-bump.sh"
+            echo "  --skip-tests         Replace the full check with format.sh --check"
             echo "  --json               Print one JSON object"
             echo "  --help               Show this help"
             exit 0
@@ -120,7 +123,11 @@ run_gate() {
     fi
 }
 
-run_gate "Formatting changed files" "$ROOT/scripts/format.sh" --changed
+FORMAT_ARGS=(--changed)
+if [[ "${E128_NO_JB:-0}" == "1" ]]; then
+    FORMAT_ARGS+=(--no-jb)
+fi
+run_gate "Formatting changed files" "$ROOT/scripts/format.sh" "${FORMAT_ARGS[@]}"
 
 if [[ "$VERSION_BUMP" == true ]]; then
     run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE"
@@ -128,7 +135,11 @@ else
     report_step "Skipping version bump"
 fi
 
-run_gate "Running check (shell lint, format check, build, test)" "$ROOT/scripts/check.sh" --all
+if [[ "$SKIP_TESTS" == true ]]; then
+    run_gate "Checking format" "$ROOT/scripts/format.sh" --check
+else
+    run_gate "Running check (shell lint, format check, build, test)" "$ROOT/scripts/check.sh" --all
+fi
 run_gate "Staging all changes" "$ROOT/scripts/internal/stage.sh" --include-new
 
 report_step "Squashing unpushed commits"
@@ -154,7 +165,7 @@ if ! push_out="$(git push -u origin "$BRANCH" 2>&1)"; then
 fi
 
 if [[ "$JSON" == true ]]; then
-    json_object status=ok branch="$BRANCH" commit="$(git rev-parse HEAD)" message="$MESSAGE" version_bumped="$VERSION_BUMP"
+    json_object status=ok branch="$BRANCH" commit="$(git rev-parse HEAD)" message="$MESSAGE" version_bumped="$VERSION_BUMP" tests_skipped="$SKIP_TESTS"
 else
     ok "Shipped $BRANCH"
 fi

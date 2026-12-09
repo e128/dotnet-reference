@@ -244,7 +244,7 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
     {
         if (body is ExpressionSyntax expression)
         {
-            return Unwrap(expression).IsKind(SyntaxKind.TrueLiteralExpression);
+            return ExpressionUnwrapper.Parentheses(expression).IsKind(SyntaxKind.TrueLiteralExpression);
         }
 
         if (body is not BlockSyntax block)
@@ -261,18 +261,6 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
                && block.Statements.LastOrDefault() is ReturnStatementSyntax
                && returns.TrueForAll(static statement =>
                    statement.Expression is not null
-                   && Unwrap(statement.Expression).IsKind(SyntaxKind.TrueLiteralExpression));
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
+                   && ExpressionUnwrapper.Parentheses(statement.Expression).IsKind(SyntaxKind.TrueLiteralExpression));
     }
 }

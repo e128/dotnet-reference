@@ -1,5 +1,5 @@
 # Roslyn Analyzer Release Tracking
-*Updated: 2026-12-02T15:11:35Z*
+*Updated: 2026-12-09T14:05:00Z*
 
 ## Overview
 
@@ -93,12 +93,25 @@ skips an existing version.
 
 **Pre-first-release:** keep all rules in `Unshipped.md`; `Shipped.md` starts with `; No shipped releases yet.`
 
+`scripts/internal/analyzer-metadata-check.sh` runs after the build. It compares
+the built descriptor category and severity with the New and Changed rows. It
+normalizes the legacy bare category, such as `Performance`, to `E128-Performance`.
+The file lists the newest release first, so the first row for an id wins. Inside
+one release, a Changed row wins over a New row for the same id. Read the rows in
+the other order and an old release section overrides the current one.
+
 The `/yeet` skill enforces the whole workflow on every run. `scripts/check.sh`
 runs `scripts/internal/analyzer-release-check.sh` when the diff touches
 `src/E128.Analyzers/`. The skill also calls that script directly for the release
 files. It calls `scripts/readme-table-diff.sh --analyzer` for the analyzer
 README and `scripts/internal/analyzer-promote.sh` after the version bump. A rule
 that is missing from either file blocks the ship, even on a docs-only change set.
+
+`scripts/readme-table-diff.sh --analyzer` and `scripts/analyzer-stats.sh` read a
+rule id from every source form. A rule can declare its id in the analyzer class
+or in a shared `*RuleIds.cs` table. A fixer can name the id through either form.
+A new declaration form needs both readers, or the README check reports a fixer
+that exists as absent.
 
 ## Consumers
 

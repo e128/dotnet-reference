@@ -8,17 +8,28 @@ public sealed class UnawaitedSwitchToMainThreadCodeFixTests
 {
     private const string Stubs = UnawaitedSwitchToMainThreadAnalyzerTests.Stubs;
 
+    // The unawaited call is the subject of the rule, so CS4014 is expected. The
+    // synthetic snippet carries no XML documentation either.
+    private const string WarningPragmas = "#pragma warning disable CS0649, CS1591, CS4014\n";
+
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
         return CodeFixTestRunner.RunAsync<UnawaitedSwitchToMainThreadAnalyzer, UnawaitedSwitchToMainThreadCodeFixProvider>(
-            source + Stubs,
-            fixedCode + Stubs);
+            Snippet(source, Stubs),
+            Snippet(fixedCode, Stubs),
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string source)
     {
         return CodeFixTestRunner.NoFixAsync<UnawaitedSwitchToMainThreadAnalyzer, UnawaitedSwitchToMainThreadCodeFixProvider>(
-            source + Stubs);
+            Snippet(source, Stubs),
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    private static string Snippet(string source, string stubs)
+    {
+        return WarningPragmas + source + stubs;
     }
 
     [Fact]

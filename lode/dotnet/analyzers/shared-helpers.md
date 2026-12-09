@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-08T19:22:42Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -24,6 +24,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `TypeSymbols.IsNamed` | True when a type has the given simple name and namespace. A nested type matches only when `requireTopLevel` is false. |
 | `TypeSymbols.WalkBaseTypes` | Walks the type and its base chain against a predicate. `includeSelf: false` starts at the direct base type. |
 | `TypeSymbols.FindBaseType` | Returns the first type in the base chain that matches the predicate, or null. |
+| `TypeSymbols.Implements` | True when a type is, or implements, a target interface. A null interface matches nothing. |
 | `SyntaxWriteChecks.IsWriteTarget` | True when an expression is assigned, incremented, decremented, or passed by `ref` or `out`. Parentheses are ignored. |
 | `SyntaxWriteChecks.IsAssignmentTarget` | True when an expression is only the left side of an assignment. |
 | `SyntaxBoundary.IsInsideNestedFunction` | True when a node sits inside a lambda or local function before the walk reaches the boundary. |
@@ -40,6 +41,8 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `PathNamePatterns` | One path-name classifier. `IsPathName` gates a parameter name, `IsPathCliName` adds the CLI terms, and `Classify` returns `File`, `Directory`, or `Ambiguous`. |
 | `DiskIoCatalog.FileMethodKinds` | One map from a `System.IO.File` method name to its `IoKind`. The write, read, and factory predicates derive from it. |
 | `TaskTypes.IsTaskOrValueTask` | True for `Task` and `ValueTask`, including their generic forms. |
+| `TaskTypes.IsTaskLike` | The `ITypeSymbol` form of `IsTaskOrValueTask`. |
+| `DisposableTypes.IsDisposable` | True for a type that implements the disposable or async-disposable interface, unless it is a task. |
 | `Blittability.IsBlittable` | True when a type copies as a raw bit pattern. A struct that holds a bool or decimal returns false. |
 | `TrackerReference` | Reads `e128_tracked_ref_pattern` and matches a work-item reference. A regex timeout counts as no match, so the rule still reports. |
 | `InvocationNames.GetName` | Returns the called method name text for `Type.Method(...)` and a bare `Method(...)`. A generic invocation such as `Method<int>(...)` returns the simple name. |
@@ -55,6 +58,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `InitializerAssignments.Assigns` | True when an object initializer assigns the named property. `GetAssignedName` reads the left side. |
 | `ExpressionUnwrapper.Parentheses` | Strips enclosing parentheses. |
 | `ExpressionUnwrapper.ParenthesesAndCasts` | Strips parentheses and explicit casts. |
+| `ExpressionUnwrapper.ParenthesesAndAwaits` | Strips parentheses, then enclosing awaits. |
 | `ExpressionUnwrapper.Receiver` | Returns the receiver of a member-access invocation. |
 | `LoopContext.FindEnclosingLoopBody` | Returns the loop body that runs once per iteration. A loop header, a lambda, or a local function returns null. |
 | `LoopContext.FindEnclosingLoop` | Returns the enclosing loop statement. |
@@ -126,6 +130,11 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 - A helper reads the same table as the analyzer. A private copy drifts in silence.
 - A fix helper returns a changed document or declines at registration. It never
   offers an action that leaves the document unchanged.
+- Name a local unwrap by its contract. `UnwrapConversion` strips operation
+  conversions, `EnclosingParentheses` walks outward, and `StripParentheses`
+  accepts a null. A private method named `Unwrap` is banned by
+  `AnalyzerStructureTests.NoPrivateUnwrapHelper`, because the bare name hid 24
+  copies of the same loop.
 
 ## Related
 

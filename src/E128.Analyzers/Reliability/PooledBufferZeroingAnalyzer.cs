@@ -276,13 +276,13 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var target = Unwrap(call.ArgumentList.Arguments[0].Expression);
+        var target = StripSpanAccess(call.ArgumentList.Arguments[0].Expression);
         return SymbolEqualityComparer.Default.Equals(
             model.GetSymbolInfo(target, cancellationToken).Symbol,
             bufferSymbol);
     }
 
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax StripSpanAccess(ExpressionSyntax expression)
     {
         while (expression is InvocationExpressionSyntax invocation)
         {

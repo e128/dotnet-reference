@@ -16,6 +16,31 @@ public sealed class DisposableSingletonFactoryE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_WhenTheConstructorTakesAnArgument_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<DisposableSingletonFactoryAnalyzer, DisposableSingletonFactoryCodeFixProvider>(
+            """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            interface IMyService { }
+            class MyService : IMyService, IDisposable
+            {
+                public MyService(int value) { }
+                public void Dispose() { }
+            }
+            class Startup
+            {
+                void Configure(IServiceCollection services)
+                {
+                    services.AddSingleton({|E128031:sp => new MyService(1)|});
+                }
+            }
+            """,
+            references: TestReferences.Net100WithDependencyInjection);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_RewritesToGenericOverload_WhenInterfaceAvailable()
     {
         return VerifyFixAsync(

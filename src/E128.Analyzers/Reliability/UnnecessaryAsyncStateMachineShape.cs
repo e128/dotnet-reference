@@ -102,7 +102,7 @@ internal static class UnnecessaryAsyncStateMachineShape
             return null;
         }
 
-        var inner = Unwrap(semanticModel, terminal.Await.Expression, cancellationToken);
+        var inner = UnwrapOperand(semanticModel, terminal.Await.Expression, cancellationToken);
         return SymbolEqualityComparer.Default.Equals(semanticModel.GetTypeInfo(inner, cancellationToken).Type, returnType)
             ? new Match(function, asyncToken, terminal.Await, inner, terminal.Statement, terminal.IsSole)
             : null;
@@ -170,7 +170,7 @@ internal static class UnnecessaryAsyncStateMachineShape
         };
     }
 
-    private static ExpressionSyntax Unwrap(SemanticModel semanticModel, ExpressionSyntax operand, CancellationToken cancellationToken)
+    private static ExpressionSyntax UnwrapOperand(SemanticModel semanticModel, ExpressionSyntax operand, CancellationToken cancellationToken)
     {
         var current = operand;
         while (current is ParenthesizedExpressionSyntax parenthesized)

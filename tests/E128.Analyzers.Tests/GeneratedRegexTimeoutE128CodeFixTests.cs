@@ -15,6 +15,23 @@ public sealed class GeneratedRegexTimeoutE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NamedArgument_OffersNoFix()
+    {
+        const string source = $$"""
+                       using System.Text.RegularExpressions;
+                       partial class C
+                       {
+                           [{|E128011:GeneratedRegex(pattern: @"\d+")|}]
+                           private static partial Regex DigitsOnly();
+                           {{PartialImpl}}
+                       }
+                       """;
+
+        return CodeFixTestRunner.NoFixAsync<GeneratedRegexAnalyzer, GeneratedRegexTimeoutCodeFixProvider>(source);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task PatternOnly_InsertsOptionsAndTimeout()
     {
         const string source = $$"""

@@ -104,7 +104,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
             || IsServiceResolution(initializer, context.SemanticModel, serviceProvider, context.CancellationToken)
             || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken)
             is not ILocalSymbol local
-            || !IsDisposable(local.Type, disposable, asyncDisposable))
+            || !DisposableTypes.IsDisposable(local.Type, disposable, asyncDisposable))
         {
             return null;
         }
@@ -122,7 +122,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
 
     private static bool IsCreation(ExpressionSyntax expression)
     {
-        var current = Unwrap(expression);
+        var current = ExpressionUnwrapper.ParenthesesAndAwaits(expression);
 
         return current is ObjectCreationExpressionSyntax
             or ImplicitObjectCreationExpressionSyntax
@@ -136,7 +136,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken)
     {
         if (serviceProvider is null
-            || Unwrap(expression) is not InvocationExpressionSyntax invocation
+            || ExpressionUnwrapper.ParenthesesAndAwaits(expression) is not InvocationExpressionSyntax invocation
             || invocation.Expression is not MemberAccessExpressionSyntax member
             || !IsServiceMethodName(member.Name.Identifier.ValueText))
         {
@@ -144,7 +144,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
         }
 
         return model.GetTypeInfo(member.Expression, cancellationToken).Type is { } receiverType
-               && Implements(receiverType, serviceProvider);
+               && TypeSymbols.Implements(receiverType, serviceProvider);
     }
 
     private static bool IsServiceMethodName(string name)
@@ -311,60 +311,5 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
     {
         return expression is IdentifierNameSyntax identifier
                && string.Equals(identifier.Identifier.ValueText, "_", StringComparison.Ordinal);
-    }
-
-    private static bool IsDisposable(
-        ITypeSymbol type,
-        INamedTypeSymbol? disposable,
-        INamedTypeSymbol? asyncDisposable)
-    {
-        return !IsTaskLike(type)
-               && (Implements(type, disposable) || Implements(type, asyncDisposable));
-    }
-
-    private static bool IsTaskLike(ITypeSymbol type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
-               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
-    }
-
-    private static bool Implements(ITypeSymbol type, INamedTypeSymbol? interfaceType)
-    {
-        if (interfaceType is null)
-        {
-            return false;
-        }
-
-        if (SymbolEqualityComparer.Default.Equals(type, interfaceType))
-        {
-            return true;
-        }
-
-        foreach (var implemented in type.AllInterfaces)
-        {
-            if (SymbolEqualityComparer.Default.Equals(implemented, interfaceType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        while (current is AwaitExpressionSyntax awaitExpression)
-        {
-            current = awaitExpression.Expression;
-        }
-
-        return current;
     }
 }

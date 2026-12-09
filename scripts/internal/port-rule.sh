@@ -66,10 +66,11 @@ done
 [[ "$ID" =~ ^E128[0-9]{3}$ ]] || { err "--id must match E128NNN"; exit 1; }
 [[ "$SOURCE_URL" =~ ^https:// ]] || { err "--source-url must start with https://"; exit 1; }
 
-case "$CATEGORY" in
-    Design|FileSystem|Maintainability|Performance|Reliability|Security|Style|Testing|Unsafe) ;;
-    *) err "--category must be one of Design, FileSystem, Maintainability, Performance, Reliability, Security, Style, Testing, Unsafe"; exit 1 ;;
-esac
+# The analyzer directories are the category list, so a new folder needs no edit here.
+[[ "$CATEGORY" =~ ^[A-Z][A-Za-z]*$ ]] \
+    || { err "--category must be an analyzer directory name, for example Reliability"; exit 1; }
+compgen -G "$ROOT/src/E128.Analyzers/$CATEGORY/*Analyzer.cs" > /dev/null \
+    || { err "--category has no analyzer directory under src/E128.Analyzers: $CATEGORY"; exit 1; }
 
 case "$SEVERITY" in
     Warning|Error|Info) ;;

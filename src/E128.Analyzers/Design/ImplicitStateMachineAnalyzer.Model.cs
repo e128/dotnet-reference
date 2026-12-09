@@ -409,12 +409,12 @@ public sealed partial class ImplicitStateMachineAnalyzer
 
     private static bool IsNullConstant(IOperation operation)
     {
-        var unwrapped = Unwrap(operation);
+        var unwrapped = UnwrapConversion(operation);
         return unwrapped is IDefaultValueOperation
                || unwrapped.ConstantValue is { HasValue: true, Value: null };
     }
 
-    private static IOperation Unwrap(IOperation operation)
+    private static IOperation UnwrapConversion(IOperation operation)
     {
         var current = operation;
         while (true)

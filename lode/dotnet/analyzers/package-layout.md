@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-07T17:44:07Z*
+*Updated: 2026-12-08T19:16:07Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -27,9 +27,11 @@ provider read alike. The base project declares `InternalsVisibleTo` for both
 projects. That exposes the `DiagnosticId` constants, `InModifierHelper`,
 `TypeSymbols`, and `ClosedHierarchy`.
 
-The union fix provider does not reference the analyzer type. It names E128220
-as a literal id, because the fixer assembly compiles at 5.9 and the analyzer
-needs 5.12. Roslyn matches a fixer to a diagnostic by id.
+The union fix provider does not reference the analyzer type, because the fixer
+assembly compiles at 5.9 and the union analyzer needs 5.12. The two union rule
+ids live in `src/E128.Analyzers.Union/UnionRuleIds.cs`. The fixer project links
+that file, so both assemblies carry one internal constant and no literal id.
+Roslyn matches a fixer to a diagnostic by id.
 
 `dotnet pack` builds one project, so the base analyzer project runs a
 `BuildComponentsBeforePack` target first. That target restores and builds the

@@ -38,17 +38,18 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track.sh`                   | Classify test failures and keep the regression ledger                                                | `register`, `analyze`, `report`, `close`, `--trx`, `--dry-run`      |
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
-| `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`                                     |
-| `check.sh`                       | Verify format, build, tests, and repository gates. `--all` includes analyzer package tests.          | `--all`, `--no-format`, `--json`                                      |
+| `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`, env `E128_NO_JB=1`                |
+| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests. One run at a time.               | `--all`, `--no-format`, `--json`                                      |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, check, squash, scan, commit, push)             | `--message`/`-m` (required), `--no-version-bump`, `--json`            |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, check, squash, scan, commit, push)             | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
 
 ## Package Verification
 
 | Script                        | Purpose                                                                   |
 | ----------------------------- | ------------------------------------------------------------------------- |
+| `analyzer-metadata-check.sh`  | Compare rule category and severity with the release rows (`--json`, `--self-test`) |
 | `analyzer-package-inspect.sh` | Inspect a NuGet analyzer package: metadata, assets, and rule IDs          |
 | `analyzer-package-test.sh`    | Test pack-time guidance with MSBuild fixtures and local package consumers |
 
@@ -75,9 +76,10 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `gh-actions-update.sh` | Check GitHub Actions for outdated versions                    |
 | `lint-yaml.sh`         | Validate YAML syntax                                          |
 | `lint-shell.sh`        | Lint shell scripts with shellcheck                            |
-| `comment-scan.sh`      | Ban non-doc comments in src/ above the baseline count         |
+| `comment-scan.sh`      | Ban non-doc comments in src/, trailing comments too           |
 | `prose-gate.sh`        | Gate the instruction tier for prose style                     |
-| `hook-test.sh`         | Test the PreToolUse guard hooks                               |
+| `hook-test.sh`         | Test every hook with a payload fixture (--json)               |
+| `permission-parity.sh` | Compare the deny and ask tiers of both harness configs (--json) |
 | `sdk-version.sh`       | Read SDK version from global.json                             |
 | `build-budget.sh`      | Per-session build cycle budget enforcer                       |
 | `format-invalidate.sh` | List .cs files modified by last format run                    |
@@ -112,7 +114,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `analyzer-context.sh`  | Analyzer project context: version, rules, fix providers, and public API surface |
 | `analyzer-stats.sh`    | Analyzer rule and source file statistics                                        |
-| `rule-count.sh`        | Analyzer rule counts per package and effective error severity (--json, --write, --check) |
+| `rule-count.sh`        | Analyzer rule counts per package and effective error severity (--json, --write, --check, --release) |
 | `catalog-stats.sh`     | Inventory all agents and skills with frontmatter fields, description lengths, and line counts |
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |
@@ -126,7 +128,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `coverage-areas.sh`    | Report Cobertura coverage by feature area, with line and assembly gates         |
 | `session-health.sh`    | Session analytics: error trends, tool counts, bash commands                     |
 | `session-mine.sh`      | Mine Claude Code session transcripts for repeated patterns                      |
-| `violation-scan.sh`    | Scan for .NET anti-patterns and rule violations                                 |
+
 
 ## Internal Scripts
 
@@ -138,6 +140,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/analyzer-promote.sh`       | Move Unshipped rule rows into a new Shipped release section                                |
 | `internal/commit.sh`                 | Commit helper: blocks email addresses and Claude Code attribution in the message           |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
+| `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |
 | `internal/mechanical-diff.sh`        | Classify each changed file in the working diff as MECHANICAL (namespace rename) or SUBSTANTIVE |
 | `internal/opencode-agents.sh`        | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the opencode v2 mirror (agents/ + agent-assets/) |

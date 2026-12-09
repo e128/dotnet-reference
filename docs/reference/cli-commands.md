@@ -42,7 +42,6 @@ flowchart LR
 | Type dependencies     | `scripts/deps.sh TYPE --callers`                            | dependency graph                          |
 | Dependency health     | `scripts/dep-check.sh --outdated --vulnerable --json`       | NuGet health                              |
 | Podman                | `scripts/podman.sh`                                         | build, run, test the web container        |
-| Violation scan        | `scripts/violation-scan.sh`                                 | anti-pattern scan                         |
 | Ship                  | `/yeet`                                                     | preflight, commit, push, and pull request |
 
 Internal scripts sit under `scripts/internal/` and are invoked by a skill or an agent. The important ones are `analyzer-release-check.sh`, `analyzer-promote.sh`, `version-bump.sh`, `precommit.sh`, `readme-audit.sh`, and `opencode-agents.sh`.

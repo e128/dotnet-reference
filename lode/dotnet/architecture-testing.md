@@ -1,5 +1,5 @@
 # Architecture Testing
-*Updated: 2026-12-07T02:27:39Z*
+*Updated: 2026-12-09T04:25:26Z*
 
 ## Overview
 
@@ -106,6 +106,14 @@ The inventory checks snapshot consistency. The discovery test in `ProjectReferen
 
 Coverage instrumentation injects a tracker type with one full name into each instrumented assembly. ArchUnitNET merges that type across assemblies, so the rules exclude the `Microsoft.CodeCoverage.Instrumentation.Static.Tracker` namespace. Without the exclusion, `scripts/coverage.sh` fails the boundary rules.
 
+## Dependency And File Shape Gates
+
+Three tests read repository files without MSBuild evaluation. Each one fails with the offending path, so a reviewer sees the file and the expected state.
+
+- `PackageReferenceTests` holds the frozen list of project to package edges. A new `PackageReference`, or a removed one, needs an entry in the list. A second test requires every central pin to use an exact version, so no range or floating pin enters the graph. Central package management already rejects an unpinned reference, so the edge list is the part that needs a gate.
+- `FileLengthTests` ratchets the length of each file under `src/`. A file above the ceiling needs an entry that records its current length, and the entry is a hard upper bound. Split the file, or raise the entry in the same change that explains the growth.
+- `DocumentationTests` keeps the hand-written pages under `docs/` true: a relative link resolves, a cited `scripts/` path exists, and a cited rule ID appears in `AnalyzerReleases.Shipped.md` or `AnalyzerReleases.Unshipped.md`.
+
 ## Adding New Rules
 
 1. Create a new test class in `tests/Architecture.Tests/`
@@ -117,7 +125,7 @@ Coverage instrumentation injects a tracker type with one full name into each ins
 
 ## Repository Root Discovery
 
-File-based rules locate the repository root by walking up from `AppContext.BaseDirectory` until they find `E128.Reference.slnx`. `ProjectReferenceGraphTests` and `AwaitExpressionConstructionTests` use this pattern.
+`RepositoryLayout` locates the repository root once, by walking up from `AppContext.BaseDirectory` until it finds `E128.Reference.slnx`. It also lists the source files under `src/` and skips build output. Use `RepositoryLayout.Root` and `RepositoryLayout.SourceFiles()`. Do not add a private copy of either helper.
 
 Do not walk up from `[CallerFilePath]`. Deterministic builds map source paths to a fixed root such as `/_/`. The walk then finds no repository marker and fails in CI while passing locally.
 

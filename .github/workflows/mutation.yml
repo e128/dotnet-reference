@@ -1,0 +1,59 @@
+name: Mutation
+
+# Mutation sample. Manual only until the Stryker mutate filter works in this
+# repository. Stryker 5.2.0 ignores every form of --mutate and the mutate config
+# key, and creates 35,695 mutants for the whole analyzer project. A weekly run
+# would time out, so the schedule stays off until the upstream defect is fixed.
+# The job never runs on a pull request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  mutation:
+    name: Stryker sample
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Install Stryker
+        run: dotnet tool install --global dotnet-stryker
+
+      # Stryker treats the repository as solution context when a solution file
+      # sits in the working directory. Run from the project directory so the
+      # config selects one project and one test project.
+      - name: Run the mutation sample
+        working-directory: src/E128.Analyzers
+        run: dotnet-stryker
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-report
+          path: src/E128.Analyzers/StrykerOutput/
+          retention-days: 30

@@ -1,5 +1,5 @@
 # .NET 11 Testing
-*Updated: 2026-12-07T18:23:08Z*
+*Updated: 2026-12-09T02:46:55Z*
 
 ## Microsoft Testing Platform (MTP)
 
@@ -29,6 +29,9 @@ Test `.csproj` files only need `<IsTestProject>true</IsTestProject>`, everything
 
 - `xunit.v3.mtp-v2`, MTP v2 runner (recommended for the .NET SDK). Direct MTP integration.
 - `xunit.v3`, includes MTP v1 runner + VSTest adapter. Needed only for IDE compatibility with older tooling.
+- `CsCheck`, property tests for a pure helper. Pin it in `Directory.Packages.props` and reference it from the test project that needs it.
+
+Write a property as `Gen<T>.Sample(property)`. Use a static lambda, because MA0217 and PSH1000 reject a capturing one. Avoid the `Gen` indexer syntax, because SS004 reads it as a collection lookup. Generate from `Gen.Int.Select` instead.
 
 ### Key Differences from v2
 
@@ -165,6 +168,19 @@ The `merged/` tree that `dotnet test` writes is skipped to avoid double counts.
 Every test project references `Microsoft.Testing.Extensions.TrxReport`.
 The registry, classifier, ledger, and LLM workflow live in
 [TDD Regression Tracking](../infrastructure/tdd-regression-tracking.md).
+
+## Mutation Sampling
+
+`src/E128.Analyzers/stryker-config.json` configures Stryker for one analyzer
+family. Run it from `src/E128.Analyzers`, never from the repository root, because
+a solution file in the working directory forces solution context. Stryker
+rejects explicit test projects in solution context.
+
+`.github/workflows/mutation.yml` runs the sample by hand only. Stryker 5.2.0
+ignores the mutate filter, in the CLI flag and in the config key, so a run
+creates about 35,700 mutants for the whole analyzer project. The schedule stays
+off until the filter works. The configuration also needs the MTP test runner,
+which Stryker marks as preview.
 
 ## Related
 

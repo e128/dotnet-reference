@@ -99,12 +99,13 @@ JSON
 make_fixture() {
     FIX="$(mktemp -d "$SANDBOX/case.XXXXXX")"
     WORK="$FIX/work"
-    mkdir -p "$WORK/scripts" "$WORK/src/Demo" "$WORK/tests/Demo" "$WORK/.tdd"
+    mkdir -p "$WORK/scripts" "$WORK/src/Demo" "$WORK/tests/Demo" "$WORK/.tdd" "$WORK/tools/tdd-track"
     git init -q -b main "$WORK"
     g config user.name "Fixture User"
     g config user.email "fixture@example.com"
     g config commit.gpgsign false
     cp "$SCRIPTS_DIR/lib.sh" "$SCRIPTS_DIR/tdd-track.sh" "$WORK/scripts/"
+    cp "$SCRIPTS_DIR/../tools/tdd-track/Program.cs" "$WORK/tools/tdd-track/"
     chmod +x "$WORK/scripts/tdd-track.sh"
     printf 'namespace Demo;\npublic sealed class Calc { public int Add(int a, int b) => a + b; }\n' \
         > "$WORK/src/Demo/Calc.cs"

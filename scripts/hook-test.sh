@@ -4,7 +4,6 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
-HOOK="$ROOT/.claude/hooks/block-raw-commands"
 JSON=false
 [[ "${1:-}" == "--json" ]] && JSON=true
 
@@ -12,11 +11,8 @@ PASS=0
 FAIL=0
 FAILED=()
 
-case_check() {
-    local want="$1" cmd="$2" name="$3" payload actual
-    payload=$(jq -nc --arg c "$cmd" '{tool_name:"Bash",tool_input:{command:$c}}')
-    actual=0
-    printf '%s' "$payload" | bash "$HOOK" > /dev/null 2>&1 || actual=$?
+record() {
+    local want=$1 actual=$2 name=$3
     if [[ "$actual" -eq "$want" ]]; then
         PASS=$((PASS + 1))
     else
@@ -25,22 +21,253 @@ case_check() {
     fi
 }
 
-case_check 2 "dotnet test MyClass" "dotnet-test"
-case_check 2 "dotnet build" "dotnet-build"
-case_check 2 "dotnet format" "dotnet-format"
-case_check 2 "dotnet run --project src/App" "dotnet-run"
-case_check 2 "python3 -c pass" "python"
-case_check 2 "cd src && grep -r 'pattern' ." "recursive-grep"
-case_check 2 "grep -Rn 'pattern' ." "recursive-grep-upper"
-case_check 2 "find . -name '*.cs' -exec rm {} \\;" "find-exec"
-case_check 2 "sed -i 's/a/b/' file.md" "sed-in-place"
-case_check 0 "rg 'pattern' src" "rg-allowed"
-case_check 0 "fd -e cs ." "fd-allowed"
-case_check 0 "sd 'a' 'b' file.md" "sd-allowed"
-case_check 0 "grep -n 'pattern' docs/index.md" "flat-grep-allowed"
-case_check 0 "find . -name '*.cs'" "find-allowed"
-case_check 0 "sed -n '1,5p' file.md" "read-sed-allowed"
-case_check 0 "scripts/build.sh" "script-allowed"
+case_check() {
+    local hook=$1 want=$2 cmd=$3 name=$4 payload actual=0
+    payload=$(jq -nc --arg c "$cmd" '{tool_name:"Bash",tool_input:{command:$c}}')
+    printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" > /dev/null 2>&1 || actual=$?
+    record "$want" "$actual" "$name"
+}
+
+raw_check() {
+    local hook=$1 name=$2 actual=0
+    printf 'not-json' | bash "$ROOT/.claude/hooks/$hook" > /dev/null 2>&1 || actual=$?
+    record 2 "$actual" "$name"
+}
+
+verdict() {
+    if [[ "$1" == true ]]; then
+        PASS=$((PASS + 1))
+    else
+        FAIL=$((FAIL + 1))
+        FAILED+=("$2 ($3)")
+    fi
+}
+
+# Fixture sandboxes. A hook that reads the working tree or writes a file runs
+# in a throwaway directory under .claude/tmp, so the repository stays clean.
+
+# Every sandbox for this run shares the pid prefix, because a command
+# substitution cannot append to the parent array.
+cleanup_sandboxes() {
+    rm -rf "$ROOT/.claude/tmp/hook-test/$$-"* || true
+}
+trap cleanup_sandboxes EXIT
+
+new_sandbox() {
+    local d="$ROOT/.claude/tmp/hook-test/$$-$RANDOM"
+    mkdir -p "$d" || return 1
+    printf '%s' "$d"
+}
+
+git_sandbox() {
+    local d
+    d=$(new_sandbox) || return 1
+    git -C "$d" init -q > /dev/null 2>&1 || return 1
+    printf '%s' "$d"
+}
+
+# payload_check <hook> <want-rc> <want-text> <payload> <name> [dir]
+payload_check() {
+    local hook=$1 want=$2 text=$3 payload=$4 name=$5 dir=${6:-$ROOT} out rc=0
+    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" 2>&1) || rc=$?
+    if [[ "$rc" -ne "$want" ]]; then
+        verdict false "$name" "want rc $want, got $rc"
+    elif [[ -n "$text" && "$out" != *"$text"* ]]; then
+        verdict false "$name" "missing '$text'"
+    else
+        verdict true "$name" ""
+    fi
+}
+
+silent_check() {
+    local hook=$1 payload=$2 name=$3 dir=${4:-$ROOT} out rc=0
+    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" 2>&1) || rc=$?
+    if [[ "$rc" -ne 0 ]]; then
+        verdict false "$name" "want rc 0, got $rc"
+    elif [[ -n "$out" ]]; then
+        verdict false "$name" "unexpected output: $out"
+    else
+        verdict true "$name" ""
+    fi
+}
+
+# Raw command guard
+case_check block-raw-commands 2 "dotnet test MyClass" "dotnet-test"
+case_check block-raw-commands 2 "dotnet build" "dotnet-build"
+case_check block-raw-commands 2 "dotnet format" "dotnet-format"
+case_check block-raw-commands 2 "dotnet run --project src/App" "dotnet-run"
+case_check block-raw-commands 2 "dotnet msbuild -t:VSTest" "dotnet-msbuild"
+case_check block-raw-commands 2 "python3 -c pass" "python"
+case_check block-raw-commands 2 "python -c pass" "python-bare"
+case_check block-raw-commands 2 "perl -i -pe 's/a/b/' file.md" "perl-in-place"
+case_check block-raw-commands 2 "bash -c 'git commit'" "shell-in-line"
+case_check block-raw-commands 2 "sh -lc 'dotnet test'" "shell-login-in-line"
+case_check block-raw-commands 2 'echo $(date)' "command-substitution"
+case_check block-raw-commands 0 'echo $((1 + 1))' "arithmetic-allowed"
+case_check block-raw-commands 2 "xargs sed -i 's/a/b/' file.md" "xargs-sed"
+case_check block-raw-commands 2 "shellcheck foo.sh" "raw-shellcheck"
+case_check block-raw-commands 2 "cd src && grep -r 'pattern' ." "recursive-grep"
+case_check block-raw-commands 2 "grep -i -r 'pattern' ." "recursive-grep-flag-order"
+case_check block-raw-commands 2 "grep -Rn 'pattern' ." "recursive-grep-upper"
+case_check block-raw-commands 2 "find . -name '*.cs' -exec rm {} \\;" "find-exec"
+case_check block-raw-commands 2 "find . -delete" "find-delete"
+case_check block-raw-commands 2 "sed -i 's/a/b/' file.md" "sed-in-place"
+case_check block-raw-commands 0 "rg 'pattern' src" "rg-allowed"
+case_check block-raw-commands 0 "rg 'dotnet test' docs" "rg-pattern-allowed"
+case_check block-raw-commands 0 "fd -e cs ." "fd-allowed"
+case_check block-raw-commands 0 "sd 'a' 'b' file.md" "sd-allowed"
+case_check block-raw-commands 0 "grep -n 'pattern' docs/index.md" "flat-grep-allowed"
+case_check block-raw-commands 0 "find . -name '*.cs'" "find-allowed"
+case_check block-raw-commands 0 "sed -n '1,5p' file.md" "read-sed-allowed"
+case_check block-raw-commands 0 "scripts/build.sh" "script-allowed"
+case_check block-raw-commands 0 "bash scripts/build.sh" "bash-script-allowed"
+
+# Raw git guard
+case_check block-raw-git 2 "git commit -m x" "git-commit"
+case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
+case_check block-raw-git 2 "git status" "git-status"
+case_check block-raw-git 2 "git status --short" "git-status-short"
+case_check block-raw-git 2 "git -C src status" "git-status-path"
+case_check block-raw-git 2 "git log --oneline" "git-log-oneline"
+case_check block-raw-git 2 "git diff --name-only src/Foo.cs" "git-diff-cs"
+case_check block-raw-git 0 "git rev-parse HEAD" "git-rev-parse-allowed"
+case_check block-raw-git 0 "git add -A" "git-add-allowed"
+
+# Settings path through a shell command
+case_check block-raw-commands 2 "cat .claude/settings.json" "settings-shell-read"
+case_check block-raw-commands 2 "jq . .claude/settings.json > /tmp/x" "settings-shell-write"
+case_check block-raw-commands 0 "rg settings.json docs" "settings-name-allowed"
+
+# Session start context
+sb=$(git_sandbox)
+payload_check init-session 0 "Auto Session Context" \
+    "{\"cwd\":\"$sb\",\"source\":\"startup\"}" "init-session-context" "$sb"
+payload_check init-session 0 "**Branch**" "{\"cwd\":\"$sb\"}" "init-session-branch" "$sb"
+
+# A pinned subagent model is reported, and an inheriting tree stays quiet
+pin_sb=$(new_sandbox)
+mkdir -p "$pin_sb/.claude/agents"
+printf '%s\n' '---' 'name: pinned' 'model: example-model' '---' > "$pin_sb/.claude/agents/pinned.md"
+payload_check init-session 0 "Subagent model" "{\"cwd\":\"$pin_sb\"}" "init-session-model-pin" "$pin_sb"
+clean_out=$(cd "$sb" && printf '%s' "{\"cwd\":\"$sb\"}" | bash "$ROOT/.claude/hooks/init-session" 2>&1)
+if [[ "$clean_out" == *"Subagent model"* ]]; then
+    verdict false "init-session-no-model-pin" "reported a pin in a tree with none"
+else
+    verdict true "init-session-no-model-pin" ""
+fi
+
+# Prompt hints and the exit-intent handoff
+long_prompt=$(printf 'word %.0s' $(seq 1 60))
+payload_check user-prompt-submit 0 "desired outcome clear" "$long_prompt" "prompt-long-hint"
+payload_check user-prompt-submit 0 "sub-agent" "$(printf '"name":"Bash",%.0s' $(seq 1 8))" "prompt-tool-volume-hint"
+payload_check user-prompt-submit 0 "/compact" '{"context_window":{"remaining_percentage":20}}' "prompt-context-warning"
+silent_check user-prompt-submit "hello" "prompt-short-silent"
+sb=$(git_sandbox)
+printf 'scratch\n' > "$sb/dirty.txt"
+payload_check user-prompt-submit 0 "Handoff saved" "bye" "prompt-exit-handoff" "$sb"
+if [[ -f "$sb/.claude/tmp/session-handoff.md" ]]; then
+    verdict true "prompt-exit-handoff-file" ""
+else
+    verdict false "prompt-exit-handoff-file" "handoff missing"
+fi
+
+# Post-format re-read reminder
+payload_check post-format-reread-reminder 0 "Re-read any file" \
+    '{"tool_name":"Bash","tool_input":{"command":"scripts/check.sh"}}' "format-reminder-emitted"
+silent_check post-format-reread-reminder \
+    '{"tool_name":"Bash","tool_input":{"command":"rg foo"}}' "format-reminder-skip-other-command"
+silent_check post-format-reread-reminder \
+    '{"tool_name":"Read","tool_input":{"file_path":"x"}}' "format-reminder-skip-other-tool"
+
+# Stop failure handoff, and the fresh-handoff guard
+sb=$(git_sandbox)
+payload_check stop-failure 0 "" "{\"cwd\":\"$sb\"}" "stop-failure-runs" "$sb"
+if rg -q 'Session interrupted by API error' "$sb/.claude/tmp/session-handoff.md" 2>/dev/null; then
+    verdict true "stop-failure-handoff" ""
+else
+    verdict false "stop-failure-handoff" "handoff missing"
+fi
+printf 'keep me\n' > "$sb/.claude/tmp/session-handoff.md"
+payload_check stop-failure 0 "" "{\"cwd\":\"$sb\"}" "stop-failure-fresh-guard" "$sb"
+if rg -q '^keep me$' "$sb/.claude/tmp/session-handoff.md" 2>/dev/null; then
+    verdict true "stop-failure-preserves-fresh-handoff" ""
+else
+    verdict false "stop-failure-preserves-fresh-handoff" "fresh handoff overwritten"
+fi
+
+# Staged agent frontmatter
+sb=$(git_sandbox)
+mkdir -p "$sb/.claude/agents"
+cat > "$sb/.claude/agents/partial.md" <<'AGENT'
+---
+name: partial
+---
+AGENT
+git -C "$sb" add -A
+payload_check validate-agent-frontmatter 0 "missing" \
+    '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' "frontmatter-missing-fields" "$sb"
+sb=$(git_sandbox)
+mkdir -p "$sb/.claude/agents"
+cat > "$sb/.claude/agents/complete.md" <<'AGENT'
+---
+name: complete
+description: does the work
+tools: Read, Edit
+maxTurns: 5
+---
+AGENT
+git -C "$sb" add -A
+silent_check validate-agent-frontmatter \
+    '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' "frontmatter-complete-silent" "$sb"
+silent_check validate-agent-frontmatter \
+    '{"tool_name":"Bash","tool_input":{"command":"git add -A"}}' "frontmatter-skip-other-command" "$sb"
+sb=$(git_sandbox)
+mkdir -p "$sb/.claude/agents"
+cat > "$sb/.claude/agents/pinned.md" <<'AGENT'
+---
+name: pinned
+description: pins a model
+tools: Read
+maxTurns: 5
+model: example-model
+---
+AGENT
+git -C "$sb" add -A
+payload_check validate-agent-frontmatter 0 "pins a model" \
+    '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' "frontmatter-model-pin-warns" "$sb"
+
+# Session event log
+sb=$(new_sandbox)
+silent_check post-tool-use-memory-sync \
+    '{"tool_name":"Write","tool_input":{"file_path":"src/Foo.cs"}}' "memory-sync-runs" "$sb"
+if rg -q 'Foo.cs' "$sb/.claude/tmp/session-events.jsonl" 2>/dev/null; then
+    verdict true "memory-sync-logs-code-write" ""
+else
+    verdict false "memory-sync-logs-code-write" "no entry"
+fi
+sb=$(new_sandbox)
+silent_check post-tool-use-memory-sync \
+    '{"tool_name":"Write","tool_input":{"file_path":"notes.txt"}}' "memory-sync-ignores-other" "$sb"
+if [[ -f "$sb/.claude/tmp/session-events.jsonl" ]]; then
+    verdict false "memory-sync-ignores-other-file" "log written"
+else
+    verdict true "memory-sync-ignores-other-file" ""
+fi
+
+# Coverage: every hook file except the sourced segment helper has a case
+for hook_path in "$ROOT"/.claude/hooks/*; do
+    hook_name=$(basename "$hook_path")
+    [[ "$hook_name" == "hook-segments.sh" ]] && continue
+    if rg -qF "$hook_name" "$ROOT/scripts/hook-test.sh"; then
+        verdict true "hook-coverage-$hook_name" ""
+    else
+        verdict false "hook-coverage-$hook_name" "no case runs this hook"
+    fi
+done
+
+# Fail closed on a malformed payload
+raw_check block-raw-commands "malformed-command-payload"
+raw_check block-raw-git "malformed-git-payload"
 
 if [[ "$JSON" == true ]]; then
     jf='[]'

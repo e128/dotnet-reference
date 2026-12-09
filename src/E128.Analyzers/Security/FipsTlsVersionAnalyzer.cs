@@ -158,7 +158,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
 
     private static bool IsComplement(IOperation operation)
     {
-        return FipsSymbolHelpers.Unwrap(operation) is IUnaryOperation { OperatorKind: UnaryOperatorKind.BitwiseNegation };
+        return FipsSymbolHelpers.UnwrapConversion(operation) is IUnaryOperation { OperatorKind: UnaryOperatorKind.BitwiseNegation };
     }
 
     private static bool IsProtocolType(ITypeSymbol? type)
@@ -174,7 +174,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool IsAllowedProtocolValue(IOperation operation)
     {
-        switch (FipsSymbolHelpers.Unwrap(operation))
+        switch (FipsSymbolHelpers.UnwrapConversion(operation))
         {
             case IFieldReferenceOperation field:
                 return IsProtocolType(field.Field.ContainingType) && !ForbiddenMembers.Contains(field.Field.Name);

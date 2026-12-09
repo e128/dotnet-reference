@@ -146,7 +146,7 @@ Read this page before you change or delete the matching check.
 ## HandRolledProcessCaptureAnalyzer
 - An object initializer has no receiver. The visibility flag belongs to the ProcessStartInfo instance the initializer builds, and that instance must reach the process start call.
 
-## HardcodedTmpPathE128Analyzer
+## HardcodedTmpPathAnalyzer
 - The code fix builds its replacement from PropRelativeSuffix. As a result, the path prefixes live in the analyzer only. This keeps the fix and the analyzer on one source of truth.
 - Each temp-path prefix ends with a path separator. The folder names are assembled from parts so the analyzer source never contains a literal temp path that its own rule would flag.
 

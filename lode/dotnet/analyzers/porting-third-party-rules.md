@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T04:25:31Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -80,6 +80,10 @@ scripts/internal/port-rule.sh \
   --source-rule SES1513 \
   --source-url https://github.com/glennawatson/RoslynCommonAnalyzers/blob/main/docs/rules/SES1513.md
 ```
+
+`--category` accepts an analyzer directory name under `src/E128.Analyzers/`, for
+example `Security`. The script reads the directory tree, so a new category needs
+no script edit.
 
 The scaffold writes a no-op analyzer. Add `--fix` when the rewrite is
 mechanical. The flag adds a no-op code fixer, a fixer test, and a `yes` in the

@@ -30,7 +30,7 @@ if [[ ! -d "$ANALYZER_DIR" ]]; then
     exit 1
 fi
 
-mapfile -t diagnostic_ids < <(rg 'DiagnosticId\s*=\s*"(E128[0-9]{3})"' "$ANALYZER_DIR/" "$UNION_DIR/" -or '$1' --no-filename 2>/dev/null | sort -u)
+mapfile -t diagnostic_ids < <(rg 'DiagnosticId\s*=\s*"(E128[0-9]{3})"|const string\s+\w+\s*=\s*"(E128[0-9]{3})"' "$ANALYZER_DIR/" "$UNION_DIR/" -or '$1$2' --no-filename 2>/dev/null | sort -u)
 id_count=${#diagnostic_ids[@]}
 
 # One walk labels each match as analyzer or fixer, then counts files per kind.

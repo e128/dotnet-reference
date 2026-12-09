@@ -30,34 +30,24 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# One comment line per file. The pattern matches a line whose first non-blank
-# characters are // but not ///. A multi-line block comment is rare enough that
-# the line rule catches its opening line.
-count_file() {
-    awk '
-        /^[[:space:]]*\/\// && !/^[[:space:]]*\/\/\// { n++ }
-        /^[[:space:]]*\/\*/ { n++ }
-        END { print n + 0 }
-    ' "$1"
-}
+# The line rule lives in tools/comment-scan. A line counts when its first
+# non-blank characters are // but not ///, or are /*.
+TOOL="$ROOT/tools/comment-scan/Program.cs"
+
+mapfile -t REL_FILES < <(git -C "$ROOT" ls-files --cached --others --exclude-standard '*.cs' | awk '/^src\//')
 
 declare -A COUNTS=()
 FILES=()
-while IFS= read -r rel; do
-    [[ -z "$rel" ]] && continue
-    n="$(count_file "$ROOT/$rel")"
-    (( n == 0 )) && continue
+while IFS= read -r row; do
+    [[ -z "$row" ]] && continue
+    rel="${row%%  *}"
+    n="${row##*  }"
     COUNTS["$rel"]=$n
     FILES+=("$rel")
-done < <(git -C "$ROOT" ls-files --cached --others --exclude-standard '*.cs' | awk '/^src\//')
+done < <(cd "$ROOT" && dotnet run "$TOOL" -- count "${REL_FILES[@]}")
 
 if [[ "$LIST" == true ]]; then
-    for rel in "${FILES[@]}"; do
-        awk -v f="$rel" '
-            /^[[:space:]]*\/\// && !/^[[:space:]]*\/\/\// { printf "%s:%d:%s\n", f, NR, $0 }
-            /^[[:space:]]*\/\*/ { printf "%s:%d:%s\n", f, NR, $0 }
-        ' "$ROOT/$rel"
-    done
+    (cd "$ROOT" && dotnet run "$TOOL" -- list "${REL_FILES[@]}")
     exit 0
 fi
 

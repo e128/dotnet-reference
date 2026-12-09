@@ -11,6 +11,11 @@ public sealed class TimeSpanForDurationE128CodeFixTests
         return CodeFixTestRunner.RunAsync<TimeSpanForDurationAnalyzer, TimeSpanForDurationCodeFixProvider>(source, fixedCode);
     }
 
+    private static Task VerifyNoFixAsync(string source)
+    {
+        return CodeFixTestRunner.NoFixAsync<TimeSpanForDurationAnalyzer, TimeSpanForDurationCodeFixProvider>(source);
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task PropertyIntToTimeSpan_Fixed()
@@ -69,15 +74,8 @@ public sealed class TimeSpanForDurationE128CodeFixTests
                               }
                               """;
 
-        // No fix is offered, so the fixed state keeps the diagnostic. The marker states that
-        // expectation instead of asserting the diagnostic disappears.
-        return VerifyFixAsync(source, """
-                                       using System;
-                                       public class Service
-                                       {
-                                           public void Run(double {|E128050:DelayMs|} = 0) { }
-                                       }
-                                       """);
+        // A default value must stay a compile-time constant, so the fixer declines the parameter.
+        return VerifyNoFixAsync(source);
     }
 
     [Fact]
@@ -93,6 +91,6 @@ public sealed class TimeSpanForDurationE128CodeFixTests
                               """;
 
         // Changing the type alone would leave `= 5000` next to TimeSpan, which does not compile.
-        return VerifyFixAsync(source, source);
+        return VerifyNoFixAsync(source);
     }
 }

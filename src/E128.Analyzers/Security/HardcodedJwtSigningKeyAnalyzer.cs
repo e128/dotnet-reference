@@ -137,7 +137,7 @@ public sealed class HardcodedJwtSigningKeyAnalyzer : DiagnosticAnalyzer
         HashSet<ISymbol> visited,
         CancellationToken cancellationToken)
     {
-        var current = Unwrap(expression);
+        var current = ExpressionUnwrapper.ParenthesesAndCasts(expression);
 
         if (current is ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax)
         {
@@ -249,7 +249,7 @@ public sealed class HardcodedJwtSigningKeyAnalyzer : DiagnosticAnalyzer
     private static bool IsUtf8Array(IMethodSymbol method, MemberAccessExpressionSyntax member)
     {
         return string.Equals(method.Name, ToArrayMethodName, StringComparison.Ordinal)
-               && Unwrap(member.Expression) is LiteralExpressionSyntax literal
+               && ExpressionUnwrapper.ParenthesesAndCasts(member.Expression) is LiteralExpressionSyntax literal
                && literal.IsKind(SyntaxKind.Utf8StringLiteralExpression);
     }
 
@@ -281,23 +281,4 @@ public sealed class HardcodedJwtSigningKeyAnalyzer : DiagnosticAnalyzer
         return true;
     }
 
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (true)
-        {
-            switch (current)
-            {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    current = parenthesized.Expression;
-                    break;
-                case CastExpressionSyntax cast:
-                    current = cast.Expression;
-                    break;
-                default:
-                    return current;
-            }
-        }
-    }
 }

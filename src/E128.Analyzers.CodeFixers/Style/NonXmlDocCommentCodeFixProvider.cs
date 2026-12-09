@@ -13,7 +13,7 @@ namespace E128.Analyzers.Style;
 public sealed class NonXmlDocCommentCodeFixProvider : E128CodeFixProviderBase
 {
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        [NonXmlDocCommentE128Analyzer.DiagnosticId];
+        [NonXmlDocCommentAnalyzer.DiagnosticId];
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {

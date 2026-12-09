@@ -250,7 +250,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        var symbol = model.GetSymbolInfo(Unwrap(expression), cancellationToken).Symbol;
+        var symbol = model.GetSymbolInfo(UnwrapComparisonOperand(expression), cancellationToken).Symbol;
 
         if (symbol is null)
         {
@@ -318,7 +318,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var value = Unwrap(expression);
+        var value = UnwrapComparisonOperand(expression);
         var symbol = model.GetSymbolInfo(value, cancellationToken).Symbol;
 
         return (symbol is not null && HasSecretName(symbol.Name))
@@ -351,7 +351,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         int depth,
         CancellationToken cancellationToken)
     {
-        return Unwrap(expression) switch
+        return UnwrapComparisonOperand(expression) switch
         {
             InvocationExpressionSyntax invocation =>
                 IsSecretProducer(invocation, model, cancellationToken)
@@ -367,7 +367,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
     ///     Removes the wrappers that do not change the value, so a parenthesized expression, a span
     ///     view, and a case change of it resolve to the same producer.
     /// </summary>
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax UnwrapComparisonOperand(ExpressionSyntax expression)
     {
         var current = expression;
 
@@ -510,7 +510,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        var value = Unwrap(expression);
+        var value = UnwrapComparisonOperand(expression);
 
         if (IsCreateHmacCall(value, model, cancellationToken))
         {
@@ -531,7 +531,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
                     Initializer.Value: { } initializer
                 } declarator
                 && declarator.SyntaxTree == model.SyntaxTree
-                && IsCreateHmacCall(Unwrap(initializer), model, cancellationToken))
+                && IsCreateHmacCall(UnwrapComparisonOperand(initializer), model, cancellationToken))
             {
                 return true;
             }

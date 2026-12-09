@@ -88,7 +88,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
 
         var parameters = method.ReducedFrom is { } reduced ? reduced.Parameters : method.Parameters;
 
-        return !parameters.IsEmpty && Implements(parameters[0].Type, types.EndpointRouteBuilder);
+        return !parameters.IsEmpty && TypeSymbols.Implements(parameters[0].Type, types.EndpointRouteBuilder);
     }
 
     private static bool IsAppRoot(ITypeSymbol? type, AuthorizationTypes types)
@@ -163,7 +163,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
             return false;
         }
 
-        var handler = Unwrap(invocation.ArgumentList.Arguments.Last().Expression);
+        var handler = UnwrapEndpointSource(invocation.ArgumentList.Arguments.Last().Expression);
 
         if (handler is LambdaExpressionSyntax lambda)
         {
@@ -200,7 +200,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         SyntaxNodeAnalysisContext context,
         AuthorizationTypes types)
     {
-        var current = Unwrap(expression);
+        var current = UnwrapEndpointSource(expression);
 
         return HasAuthorizationInChain(current)
                || IsProtectedOuterGroup(current, context, types)
@@ -286,7 +286,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         };
     }
 
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax UnwrapEndpointSource(ExpressionSyntax expression)
     {
         var current = expression;
 

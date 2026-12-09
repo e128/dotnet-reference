@@ -200,7 +200,7 @@ public sealed class FipsHmacKeyLengthAnalyzer : DiagnosticAnalyzer
         }
 
         if (FipsSymbolHelpers.DerivesFromCryptographyType(instanceType, "HMAC") &&
-            FipsSymbolHelpers.Unwrap(FipsSymbolHelpers.ResolveInitializer(property.Instance)) is IObjectCreationOperation created)
+            FipsSymbolHelpers.UnwrapConversion(FipsSymbolHelpers.ResolveInitializer(property.Instance)) is IObjectCreationOperation created)
         {
             return created.Type;
         }

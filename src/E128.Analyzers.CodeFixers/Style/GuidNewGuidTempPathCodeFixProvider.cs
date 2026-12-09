@@ -14,7 +14,7 @@ namespace E128.Analyzers.Style;
 public sealed class GuidNewGuidTempPathCodeFixProvider : E128CodeFixProviderBase
 {
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        [GuidNewGuidTempPathE128Analyzer.DiagnosticId];
+        [GuidNewGuidTempPathAnalyzer.DiagnosticId];
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {

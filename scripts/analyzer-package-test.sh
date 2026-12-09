@@ -198,4 +198,64 @@ run_case 'Multi-target package consumer with build' 1 Pack -p:NoBuild=false
 run_case 'Multi-target dependencies suppressed' 0 Pack -p:SuppressDependenciesWhenPacking=true
 run_case 'Multi-target ordinary build' 0 Build
 
+# A packaged analyzer must load and fire in a real consumer build. The guidance
+# fixtures pack only the targets file, so they never run a rule.
+E2E_FEED="$FIXTURE/e2e-feed"
+E2E_CONSUMER="$FIXTURE/e2e-consumer"
+E2E_VERSION="9.9.9-e2e"
+mkdir -p "$E2E_FEED" "$E2E_CONSUMER"
+
+if ! dotnet pack "$ROOT/src/E128.Analyzers/E128.Analyzers.csproj" \
+    -c Release -o "$E2E_FEED" "-p:Version=$E2E_VERSION" \
+    "${DOTNET_SAFEGUARDS[@]}" -clp:ErrorsOnly > /dev/null 2>&1; then
+    err "Failed to pack E128.Analyzers for the consumer fixture"
+    exit 1
+fi
+
+printf '%s\n' '<configuration><packageSources><clear /></packageSources></configuration>' \
+    > "$FIXTURE/e2e.NuGet.Config"
+printf '%s\n' '<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="E128.Analyzers" Version="'"$E2E_VERSION"'" />
+  </ItemGroup>
+</Project>' > "$E2E_CONSUMER/Directory.Packages.props"
+printf '%s\n' '<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="E128.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+</Project>' > "$E2E_CONSUMER/Consumer.csproj"
+printf '%s\n' 'using System;
+
+internal static class Violation
+{
+    internal static DateTime Now() => DateTime.Now;
+}' > "$E2E_CONSUMER/Violation.cs"
+
+if OUTPUT=$(cd "$E2E_CONSUMER" && dotnet build Consumer.csproj -c Release \
+    -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false \
+    -p:NuGetAudit=false \
+    "-p:RestoreSources=$E2E_FEED" \
+    "-p:RestorePackagesPath=$FIXTURE/e2e-packages" \
+    "-p:RestoreConfigFile=$FIXTURE/e2e.NuGet.Config" 2>&1); then
+    err "The packaged analyzer did not fail the consumer build"
+    printf '%s\n' "$OUTPUT"
+    exit 1
+fi
+
+if [[ "$OUTPUT" != *"E128003"* ]]; then
+    err "The consumer build did not report E128003"
+    printf '%s\n' "$OUTPUT"
+    exit 1
+fi
+
+PASSED=$((PASSED + 1))
+ok 'Packaged analyzer fires in a consumer build'
+
 ok "$PASSED package guidance tests passed"

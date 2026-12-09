@@ -298,7 +298,7 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static IEnumerable<string> HashAlgorithmNames(IOperation? operation, int depth = 0)
     {
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
         if (operation is null || depth > MaxResolveDepth)
         {
             yield break;
@@ -593,7 +593,7 @@ internal static partial class FipsSymbolHelpers
     /// <summary>
     ///     Removes conversion wrappers to reach the value an expression produces.
     /// </summary>
-    internal static IOperation? Unwrap(IOperation? operation)
+    internal static IOperation? UnwrapConversion(IOperation? operation)
     {
         while (operation is IConversionOperation conversion)
         {
@@ -628,7 +628,7 @@ internal static partial class FipsSymbolHelpers
     /// <typeparam name="T">The constant type.</typeparam>
     internal static bool TryGetResolvedConstant<T>(IOperation? operation, [MaybeNullWhen(false)] out T value, int depth = 0)
     {
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
 
         return TryGetConstant(operation, out value) ||
             (depth < MaxResolveDepth &&
@@ -644,7 +644,7 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static IOperation? ResolveInitializer(IOperation? operation)
     {
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
 
         if (operation?.SemanticModel is not { } model)
         {
@@ -692,7 +692,7 @@ internal static partial class FipsSymbolHelpers
     internal static bool TryGetHashAlgorithmName(IOperation? operation, out string name, int depth = 0)
     {
         name = string.Empty;
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
 
         return TryGetDirectHashAlgorithmName(operation, out name) ||
             (depth < MaxResolveDepth &&
@@ -702,7 +702,7 @@ internal static partial class FipsSymbolHelpers
 
     private static bool TryGetDirectHashAlgorithmName(IOperation? operation, out string name)
     {
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
 
         return TryGetPropertyHashName(operation, out name) ||
             TryGetConstructedHashName(operation, out name) ||

@@ -251,7 +251,7 @@ public sealed class UncontainedRootJoinAnalyzer : DiagnosticAnalyzer
     {
         foreach (var argument in guard.ArgumentList.Arguments)
         {
-            var value = Unwrap(argument.Expression);
+            var value = UnwrapJoinSource(argument.Expression);
 
             if (ReferenceEquals(value, join))
             {
@@ -330,7 +330,7 @@ public sealed class UncontainedRootJoinAnalyzer : DiagnosticAnalyzer
         InvocationExpressionSyntax join,
         HashSet<string> boundNames)
     {
-        var core = Unwrap(value);
+        var core = UnwrapJoinSource(value);
 
         if (ReferenceEquals(core, join))
         {
@@ -386,7 +386,7 @@ public sealed class UncontainedRootJoinAnalyzer : DiagnosticAnalyzer
     ///     construction, so a guard call that receives <c lang="csharp">new FileInfo(join)</c>
     ///     reads as a guard call that receives the join.
     /// </summary>
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax UnwrapJoinSource(ExpressionSyntax expression)
     {
         var value = ExpressionUnwrapper.Parentheses(expression);
 

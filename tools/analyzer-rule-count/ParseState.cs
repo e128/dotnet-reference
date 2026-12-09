@@ -12,5 +12,7 @@ internal sealed class ParseState
 
     internal bool Check { get; set; }
 
+    internal bool Release { get; set; }
+
     internal bool ShowHelp { get; set; }
 }

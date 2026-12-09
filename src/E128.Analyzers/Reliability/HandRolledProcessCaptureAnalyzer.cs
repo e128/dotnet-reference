@@ -223,7 +223,7 @@ public sealed class HandRolledProcessCaptureAnalyzer : DiagnosticAnalyzer
                 return model.GetDeclaredSymbol(declarator, cancellationToken) is { } local
                        && LocalLinksToProcess(scope, local, processSymbol, model, cancellationToken);
 
-            case AssignmentExpressionSyntax assignment when ProcessLaunchScope.Unwrap(assignment.Right) == creation:
+            case AssignmentExpressionSyntax assignment when ProcessLaunchScope.UnwrapNullForgiving(assignment.Right) == creation:
                 return AssignmentTargetBinds(assignment, processSymbol, model, cancellationToken);
 
             case ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax:
@@ -335,7 +335,7 @@ public sealed class HandRolledProcessCaptureAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken)
     {
         return SymbolEqualityComparer.Default.Equals(
-            model.GetSymbolInfo(ProcessLaunchScope.Unwrap(expression), cancellationToken).Symbol,
+            model.GetSymbolInfo(ProcessLaunchScope.UnwrapNullForgiving(expression), cancellationToken).Symbol,
             symbol);
     }
 
@@ -362,7 +362,7 @@ public sealed class HandRolledProcessCaptureAnalyzer : DiagnosticAnalyzer
                 SymbolEqualityComparer.Default.Equals(
                     model.GetDeclaredSymbol(declarator, cancellationToken),
                     processSymbol),
-            AssignmentExpressionSyntax assignment when ProcessLaunchScope.Unwrap(assignment.Right) == current =>
+            AssignmentExpressionSyntax assignment when ProcessLaunchScope.UnwrapNullForgiving(assignment.Right) == current =>
                 SymbolEqualityComparer.Default.Equals(
                     model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol,
                     processSymbol),

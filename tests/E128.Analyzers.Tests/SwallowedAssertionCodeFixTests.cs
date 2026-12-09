@@ -1,26 +1,47 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Testing;
-using Microsoft.CodeAnalysis.Testing;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
 
 public sealed class SwallowedAssertionCodeFixTests
 {
-    private static readonly ReferenceAssemblies Net100WithXunit = ReferenceAssemblies.Net.Net100
-        .AddPackages([
-                         new PackageIdentity("xunit.v3.core", "3.2.2"),
-                         new PackageIdentity("xunit.v3.assert", "3.2.2")
-                     ]);
+    // The analyzer finds Xunit.Assert by metadata name, so a source stub keeps
+    // the snippet warning-free. The real xunit packages bind an older
+    // System.Runtime and raise CS1701 on every run.
+    private const string XunitStub = """
+        namespace Xunit
+        {
+            internal sealed class FactAttribute : System.Attribute { }
+
+            internal static class Assert
+            {
+                internal static void True(bool condition) { }
+
+                internal static void Equal<T>(T expected, T actual) { }
+            }
+        }
+        """;
 
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, fixedCode, Net100WithXunit);
+        return CodeFixTestRunner.RunAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(
+            WithStub(source),
+            WithStub(fixedCode),
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string source)
     {
-        return CodeFixTestRunner.NoFixAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(source, Net100WithXunit);
+        return CodeFixTestRunner.NoFixAsync<SwallowedAssertionAnalyzer, SwallowedAssertionCodeFixProvider>(
+            WithStub(source),
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    private static string WithStub(string source)
+    {
+        // The snippet is synthetic, so it carries no XML documentation.
+        return "#pragma warning disable CS1591\n" + source + "\n\n" + XunitStub;
     }
 
     [Fact]

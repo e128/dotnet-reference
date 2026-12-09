@@ -1,40 +1,131 @@
-#!/bin/bash
-# PreToolUse guard — blocks raw git commands that have script equivalents.
-# Enforces token-efficiency.md rules at execution time.
-#
-# Exit 2 + stderr = block the tool call.
-# Exit 0 = allow.
+#!/usr/bin/env bash
+# PreToolUse guard - blocks raw git commands that have a script equivalent or
+# that skip a commit guard.
+# Exit code 2 blocks the tool call. Exit 0 allows it.
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+if [ ! -f "$script_dir/hook-segments.sh" ]; then
+    echo "BLOCKED: guard helper hook-segments.sh is missing." >&2
+    exit 2
+fi
+# shellcheck source=hook-segments.sh
+source "$script_dir/hook-segments.sh"
 
 input=$(cat)
-
-# Only check Bash tool calls
-if ! echo "$input" | jq -e '.tool_name == "Bash"' > /dev/null 2>&1; then
-    exit 0
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
 fi
+[ "$tool" = "Bash" ] || exit 0
 
-cmd=$(echo "$input" | jq -r '.tool_input.command // ""')
-
-# Allow empty commands
+if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command // ""' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
 [ -z "$cmd" ] && exit 0
 
-# --- Rule: git status --short / git status (bare) ---
-# Allow: git status inside && chains where it follows git commit/add/mv (verification after action)
-# Block: standalone git status as a primary information-gathering command
-if echo "$cmd" | grep -qE '^\s*git\s+status\s*(--short|-s)?\s*$'; then
-    echo "BLOCKED: Use 'scripts/status.sh --json' instead of raw 'git status'. See token-efficiency.md." >&2
-    exit 2
-fi
+case "$cmd" in
+    *'`'*)
+        echo "BLOCKED: command substitution hides the real command." >&2
+        echo "Run the inner command directly, or use a repository script." >&2
+        exit 2
+        ;;
+    *'$('*)
+        # An arithmetic expansion starts with $(( and runs no command.
+        if printf '%s' "$cmd" | grep -qE '\$\([^(]|\$\($'; then
+            echo "BLOCKED: command substitution hides the real command." >&2
+            echo "Run the inner command directly, or use a repository script." >&2
+            exit 2
+        fi
+        ;;
+esac
 
-# --- Rule: git log --oneline ---
-if echo "$cmd" | grep -qE '^\s*git\s+log\s+--oneline'; then
-    echo "BLOCKED: Use 'scripts/diff.sh --json' instead of raw 'git log --oneline'. See token-efficiency.md." >&2
+block() {
+    echo "BLOCKED: $1" >&2
+    printf '%s\n' "${2:-}" >&2
     exit 2
-fi
+}
 
-# --- Rule: git diff --name-only for .cs files ---
-if echo "$cmd" | grep -qE '^\s*git\s+diff\s+--name-only.*\.cs'; then
-    echo "BLOCKED: Use 'scripts/status.sh --files --cs-only' instead of 'git diff --name-only *.cs'." >&2
-    exit 2
-fi
+check_tokens() {
+    local -a tokens=("$@")
+    local index=0
+    local base
+    local verb
+    local argument
+    local -a args
+
+    while [ $index -lt ${#tokens[@]} ]; do
+        case "${tokens[$index]}" in
+            sudo | command | env | time | nohup | exec) index=$((index + 1)) ;;
+            timeout) index=$((index + 2)) ;;
+            *=*) index=$((index + 1)) ;;
+            *) break ;;
+        esac
+    done
+    [ $index -ge ${#tokens[@]} ] && return 0
+
+    base=${tokens[$index]##*/}
+    [ "$base" = "git" ] || return 0
+
+    index=$((index + 1))
+    while [ $index -lt ${#tokens[@]} ]; do
+        case "${tokens[$index]}" in
+            -C | -c | --git-dir | --work-tree) index=$((index + 2)) ;;
+            -*) index=$((index + 1)) ;;
+            *) break ;;
+        esac
+    done
+    [ $index -ge ${#tokens[@]} ] && return 0
+
+    verb=${tokens[$index]}
+    args=("${tokens[@]:index+1}")
+
+    case "$verb" in
+        status)
+            block "Use 'scripts/status.sh --json' instead of raw 'git status'. See token-efficiency.md."
+            ;;
+        log)
+            for argument in "${args[@]}"; do
+                if [ "$argument" = "--oneline" ]; then
+                    block "Use 'scripts/diff.sh --json' instead of raw 'git log --oneline'. See token-efficiency.md."
+                fi
+            done
+            ;;
+        diff)
+            local name_only=false
+            local cs_file=false
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    --name-only) name_only=true ;;
+                    *.cs) cs_file=true ;;
+                esac
+            done
+            if [ "$name_only" = true ] && [ "$cs_file" = true ]; then
+                block "Use 'scripts/status.sh --files --cs-only' instead of 'git diff --name-only *.cs'."
+            fi
+            ;;
+        commit)
+            block "Raw 'git commit' skips the commit guards." \
+                "Use: bash scripts/internal/commit.sh \"<message>\" or the smart-commit agent."
+            ;;
+    esac
+}
+
+while IFS= read -r segment; do
+    case "$segment" in
+        *[![:space:]]*) ;;
+        *) continue ;;
+    esac
+    read -ra tokens <<< "$segment"
+    if [ ${#tokens[@]} -gt 0 ]; then
+        check_tokens "${tokens[@]}"
+    fi
+done < <(hook_segments "$cmd")
 
 exit 0

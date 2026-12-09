@@ -158,7 +158,7 @@ public sealed class AsyncEnumerableConsumedTwiceAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var unwrapped = Unwrap(source);
+        var unwrapped = UnwrapCollectionSource(source);
 
         if (!TryGetTrackedSymbol(model, unwrapped, cancellationToken, out var tracked)
             || !IsAsyncEnumerable(tracked, asyncEnumerableType))
@@ -196,7 +196,7 @@ public sealed class AsyncEnumerableConsumedTwiceAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    private static ExpressionSyntax UnwrapCollectionSource(ExpressionSyntax expression)
     {
         var current = expression;
 

@@ -31,7 +31,7 @@ for the flags. A guard hook blocks a raw command that has a script.
 | `lode summary` / `lode section`                                     | `scripts/lode-summary.sh`                    |
 | `apply updates` / `update packages` / `bump deps`                   | `scripts/update.sh [--apply]`                |
 | `poll until` / `wait for build` / `loop until`                      | `scripts/loop.sh`                            |
-| `scan violations` / `check anti-patterns` / `violation scan`        | `scripts/violation-scan.sh`                  |
+
 | `analyzer context` / `analyzer status`                              | `scripts/analyzer-context.sh`                |
 | `verify and ship` / `ship this branch`                              | `/yeet`                                      |
 | `lode guard` / `check lode size`                                    | `scripts/lode-guard.sh <file>`               |

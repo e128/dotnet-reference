@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2026-12-09T12:45:57Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -41,11 +41,20 @@ not exist. A renamed script cannot silently disable a guardrail.
 
 ## Blocking Guardrails
 
-| Hook                 | opencode permission action | Tool name passed | Rules it carries                                                      |
-| -------------------- | -------------------------- | ---------------- | --------------------------------------------------------------------- |
-| `block-raw-git`      | `shell`                    | `Bash`           | Raw git commands with a script                                        |
-| `block-raw-commands` | `shell`                    | `Bash`           | Raw dotnet, `python3`, recursive `grep`, `find -exec`, in-place `sed` |
-| `pre-tool-use-guard` | `edit`                     | `Edit`           | Writing `settings.json`                                               |
+| Hook                 | Permission | Tool   | Rule family                          |
+| -------------------- | ---------- | ------ | ------------------------------------ |
+| `block-raw-git`      | `shell`    | `Bash` | Raw git commands                     |
+| `block-raw-commands` | `shell`    | `Bash` | Raw build, test, and search commands |
+
+`block-raw-git` blocks a raw `commit`, `status`, and `log --oneline`.
+`block-raw-commands` blocks raw `dotnet`, `python`, `perl -i`, shell `-c`,
+recursive `grep`, `find -delete`, `sed -i`, and command substitution.
+It also blocks any segment that names `.claude/settings.json`, so a shell
+redirect cannot skip the approval tier.
+Both source `hook-segments.sh`. It splits a chained command into segments, so
+each part is checked. Both fail closed when `jq` or the payload is missing.
+Blocking the tool call on a guard fault is deliberate: a silent pass would
+disable the gate.
 
 ## Nonblocking Guardrails
 
@@ -66,7 +75,13 @@ request.
 | `validate-agent-frontmatter` | It never blocks, only warns. Spawning it on every shell call costs more than the warning returns |
 | `user-prompt-submit`         | The script reads raw prompt text and JSON from the same stdin, so its context hint never fires |
 | `stop-failure`               | opencode v2 has no stop failure event                                              |
-| `stop-violations`            | It never blocks, only warns at the end of a turn. The plugin does not wire it      |
+
+`stop-violations` and the `violation-scan.sh` script it called are deleted. Each
+pattern the scan matched has an E128 analyzer owner.
+
+`pre-tool-use-guard` is deleted. A hard block carries no approval path. The
+`ask` rule on `Edit(.claude/settings.json)` gates the file on both harnesses,
+and `block-raw-commands` blocks a shell edit.
 
 ## Permission Hook Contract
 
@@ -99,7 +114,9 @@ same three tiers in their own syntax:
 
 Claude Code evaluates deny, then ask, then allow. opencode evaluates the array
 in order and the last match wins. A `git push --force` command matches the deny
-rule on both harnesses. The deny rule wins on both.
+rule on both harnesses. The deny rule wins on both. The opencode deny list
+mirrors every Claude deny entry: 17 shell patterns and 3 read paths.
+`scripts/permission-parity.sh` compares both tiers and fails on a gap.
 
 The base posture differs by design. Claude Code asks before it runs an unlisted
 Bash command. opencode allows every action by default. Closing that gap on
@@ -133,10 +150,8 @@ wins. A one-off `opencode run --model provider/model` overrides both.
   input. An injected uppercase letter can pass a lowercase pattern.
 - Read a guardrail script in full before documenting it. A partial read hid
   the `python3` rule until the plugin blocked a command during verification.
-- In opencode, `pre-tool-use-guard` blocks every `Edit` and `Write` to
-  `.claude/settings.json` and carries no approval path. Change that file by
-  hand.
-- Claude Code does not wire `pre-tool-use-guard`. Its `ask` rule for
-  `Edit(.claude/settings.json)` in `.claude/settings.json` gates the file. A
-  Bash command such as `jq` bypasses that rule, so review any shell edit of
-  the file.
+- A hard block on `.claude/settings.json` carries no approval path. The file is
+  gated by the `ask` rule on `Edit(.claude/settings.json)` in both harnesses.
+- A shell redirect bypasses an edit rule. `block-raw-commands` blocks any
+  segment that names `.claude/settings.json`, so a shell edit cannot skip the
+  ask tier.

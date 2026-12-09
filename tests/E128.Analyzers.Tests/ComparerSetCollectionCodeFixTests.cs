@@ -7,7 +7,7 @@ namespace E128.Analyzers.Tests;
 
 public sealed class ComparerSetCollectionCodeFixTests
 {
-    private static readonly CodeFixTestOptions PreviewOptions = new() { LanguageVersion = LanguageVersion.Preview };
+    private static readonly CodeFixTestOptions PreviewOptions = CodeFixTestRunner.StrictWarnings with { LanguageVersion = LanguageVersion.Preview };
 
     private static Task VerifyFixAsync(string source, string fixedCode)
     {

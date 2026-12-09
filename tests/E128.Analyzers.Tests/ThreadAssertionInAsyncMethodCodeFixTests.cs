@@ -6,13 +6,16 @@ namespace E128.Analyzers.Tests;
 
 public sealed class ThreadAssertionInAsyncMethodCodeFixTests
 {
-    private static CodeFixTestOptions Options { get; } = new()
+    private static CodeFixTestOptions Options { get; } = CodeFixTestRunner.StrictWarnings with
     {
         FixAllIterations = 1,
         Sources = [VsThreading101To110Stubs.Source]
     };
 
-    private static CodeFixTestOptions NoFixOptions { get; } = new() { Sources = [VsThreading101To110Stubs.Source] };
+    private static CodeFixTestOptions NoFixOptions { get; } = CodeFixTestRunner.StrictWarnings with
+    {
+        Sources = [VsThreading101To110Stubs.Source]
+    };
 
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
@@ -251,7 +254,7 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixTests
 
                                 class Test
                                 {
-                                    JoinableTaskContext context;
+                                    JoinableTaskContext context = new();
 
                                     async Task FooAsync()
                                     {
@@ -329,6 +332,6 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixTests
                 }
             }
             """,
-            new CodeFixTestOptions { Sources = [VsThreading101To110Stubs.Source], AllowUnsafe = true });
+            NoFixOptions with { AllowUnsafe = true });
     }
 }

@@ -15,7 +15,7 @@ public sealed class UnawaitedSwitchToMainThreadAnalyzerTests
 
         namespace Microsoft.VisualStudio.Threading
         {
-            public class JoinableTaskFactory
+            internal class JoinableTaskFactory
             {
                 public void Run(System.Func<System.Threading.Tasks.Task> asyncMethod) { }
 
@@ -29,12 +29,12 @@ public sealed class UnawaitedSwitchToMainThreadAnalyzerTests
 
                 public MainThreadAwaitable SwitchToMainThreadAsync(System.Threading.CancellationToken cancellationToken) => default;
 
-                public readonly struct MainThreadAwaitable
+                internal readonly struct MainThreadAwaitable
                 {
                     public MainThreadAwaiter GetAwaiter() => default;
                 }
 
-                public readonly struct MainThreadAwaiter : System.Runtime.CompilerServices.INotifyCompletion
+                internal readonly struct MainThreadAwaiter : System.Runtime.CompilerServices.INotifyCompletion
                 {
                     public bool IsCompleted => true;
 
@@ -44,21 +44,27 @@ public sealed class UnawaitedSwitchToMainThreadAnalyzerTests
                 }
             }
 
+            /// <summary>A task that joins the main thread.</summary>
             public class JoinableTask
             {
+                /// <summary>Gets the wrapped task.</summary>
                 public System.Threading.Tasks.Task Task => null;
 
+                /// <summary>Blocks until the task completes.</summary>
                 public void Join() { }
 
+                /// <summary>Gets the awaiter.</summary>
                 public System.Runtime.CompilerServices.TaskAwaiter GetAwaiter() => default;
             }
 
+            /// <summary>A task that joins the main thread and returns a value.</summary>
             public class JoinableTask<T> : JoinableTask
             {
+                /// <summary>Gets the typed awaiter.</summary>
                 public new System.Runtime.CompilerServices.TaskAwaiter<T> GetAwaiter() => default;
             }
 
-            public static class AwaitExtensions
+            internal static class AwaitExtensions
             {
                 public static System.Runtime.CompilerServices.YieldAwaitable NoThrowAwaitable(
                     this JoinableTaskFactory.MainThreadAwaitable awaitable) => System.Threading.Tasks.Task.Yield();

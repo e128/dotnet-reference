@@ -11,6 +11,11 @@ public sealed class EnumIfElseChainE128CodeFixTests
         return CodeFixTestRunner.RunAsync<EnumIfElseChainAnalyzer, EnumIfElseChainCodeFixProvider>(source, fixedCode);
     }
 
+    private static Task VerifyNoFixAsync(string source)
+    {
+        return CodeFixTestRunner.NoFixAsync<EnumIfElseChainAnalyzer, EnumIfElseChainCodeFixProvider>(source);
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task ThreeBranchChain_ConvertsToSwitch()
@@ -113,5 +118,36 @@ public sealed class EnumIfElseChainE128CodeFixTests
                                  """;
 
         return VerifyFixAsync(source, fixedCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NotEqualsChain_OffersNoFix()
+    {
+        // The analyzer reports a != chain, but a negated chain cannot become a switch case list.
+        return VerifyNoFixAsync(
+            """
+            enum Color { Red, Green, Blue }
+
+            class C
+            {
+                int M(Color c)
+                {
+                    {|E128048:if (c != Color.Red)
+                    {
+                        return 1;
+                    }
+                    else if (c != Color.Green)
+                    {
+                        return 2;
+                    }
+                    else if (c != Color.Blue)
+                    {
+                        return 3;
+                    }|}
+                    return 0;
+                }
+            }
+            """);
     }
 }
