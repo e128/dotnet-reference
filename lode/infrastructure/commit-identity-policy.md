@@ -1,0 +1,56 @@
+# Commit Identity Policy
+*Updated: 2026-12-09T18:21:55Z*
+
+Every commit uses an approved author and committer identity. The gate rejects a
+personal name or email before the change reaches a remote.
+
+## Approved Identities
+
+| Name | Email | Use |
+| ---- | ----- | --- |
+| `E128 maintainers` | `30500177+e128@users.noreply.github.com` | Human commits |
+| `renovate[bot]` | `29139614+renovate[bot]@users.noreply.github.com` | Renovate commits |
+| `GitHub` | `noreply@github.com` | GitHub merge committer |
+
+A new identity needs an entry in `scripts/internal/commit-identity-check.sh`.
+A name and an email are checked separately, so an approved email does not excuse
+a personal name.
+
+## Gate
+
+`scripts/internal/commit-identity-check.sh` scans every reachable commit. It
+reports each unapproved name or email and exits 1. `scripts/check.sh` runs it
+as the `commit-identity` step.
+
+```bash
+scripts/internal/commit-identity-check.sh
+scripts/internal/commit-identity-check.sh --self-test
+scripts/internal/commit-identity-check.sh --repo PATH
+```
+
+## Apply
+
+Set the repository identity before a commit:
+
+```bash
+git config user.name "E128 maintainers"
+git config user.email "30500177+e128@users.noreply.github.com"
+```
+
+A commit that already carries a personal identity needs an amend, or a history
+rewrite when it is published. The check reads commit metadata, not the working
+tree, so a clean file edit does not clear a bad commit.
+
+## Why
+
+A public repository exposes commit metadata forever. Git hosts also retain old
+objects after a force push. The check makes the neutral identity the default and
+stops a personal or company address from returning. The 2026-12-09 history
+rewrite removed those values from every ref. Record the reason here, never the
+removed values.
+
+## Related
+
+- [secret-scanning.md](secret-scanning.md): file-content secret scan
+- [shipping.md](shipping.md): commit script and message policy
+- [tooling-home.md](tooling-home.md): why this is a shell script
