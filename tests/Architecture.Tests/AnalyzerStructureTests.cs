@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -148,6 +149,41 @@ public sealed class AnalyzerStructureTests
                 {
                     offenders.Add(Path.GetRelativePath(RepositoryLayout.Root, file) + ": " + line.Trim());
                 }
+            }
+        }
+
+        Assert.True(offenders.Count is 0, string.Join(Environment.NewLine, offenders));
+    }
+
+    /// <summary>
+    ///     A generic type-query name hides a local copy of a shared helper. Name
+    ///     the contract instead, or call the shared helper.
+    /// </summary>
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task NoGenericTypeQueryHelper()
+    {
+        string[] banned =
+        [
+            "private static bool IsDisposable(",
+            "private static bool IsTaskLike(",
+            "private static bool Implements(",
+        ];
+
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var source = new StringBuilder();
+        foreach (var file in RepositoryLayout.SourceFiles())
+        {
+            _ = source.Append(await File.ReadAllTextAsync(file, cancellationToken));
+        }
+
+        var text = source.ToString();
+        var offenders = new List<string>(banned.Length);
+        foreach (var needle in banned)
+        {
+            if (text.Contains(needle, StringComparison.Ordinal))
+            {
+                offenders.Add(needle);
             }
         }
 

@@ -334,7 +334,7 @@ dotnet_diagnostic.s1451.severity = none          # Copyright header: needs a hea
 # --- Maintainer decision ---
 dotnet_diagnostic.cs1591.severity = none         # Missing XML comment for public member: maintainer turned it off
 dotnet_diagnostic.rcs0044.severity = none        # Use carriage return and linefeed as newline: maintainer turned it off
-dotnet_diagnostic.rs0017.severity = none         # Symbol removed from public API but not in Shipped file: maintainer turned it off
+dotnet_diagnostic.rs0017.severity = none         # Symbol removed from public API but not in Shipped file: the shipped baseline holds symbols that moved to the fixer assembly
 dotnet_diagnostic.ma0007.severity = none         # Add a comma after the last value: maintainer turned it off
 dotnet_diagnostic.rs1007.severity = none         # Provide localizable arguments to diagnostic descriptor: maintainer turned it off
 dotnet_diagnostic.s3990.severity = none          # Assemblies should be marked with CLSCompliant: maintainer turned it off
@@ -343,7 +343,7 @@ dotnet_diagnostic.rcs0027.severity = none        # Place new line after or befor
 dotnet_diagnostic.rcs1223.severity = none        # Mark publicly visible type with DebuggerDisplay attribute: maintainer turned it off
 dotnet_diagnostic.rcs1111.severity = none        # Add braces to switch section with multiple statements: opposite of RCS1031, maintainer turned it off
 dotnet_diagnostic.rcs1031.severity = none        # Remove unnecessary braces: maintainer turned it off
-dotnet_diagnostic.rs0016.severity = none         # Add public types and members to the declared API: maintainer turned it off
+dotnet_diagnostic.rs0016.severity = none         # Add public types and members to the declared API: the unshipped baseline needs a one-time generation pass
 dotnet_diagnostic.rcs0055.severity = none        # Fix formatting of a binary expression chain: maintainer turned it off
 dotnet_diagnostic.ma0181.severity = none         # Do not use cast: maintainer turned it off
 dotnet_diagnostic.s3242.severity = none          # Use a more general parameter type: maintainer turned it off

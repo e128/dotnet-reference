@@ -1,5 +1,5 @@
 # Analyzer Testing
-*Updated: 2026-12-09T02:50:39Z*
+*Updated: 2026-12-09T14:29:12Z*
 
 How a test drives an analyzer and a code fix. The harness types live in
 `Microsoft.CodeAnalysis.CSharp.Testing`. The repo wrapper lives in
@@ -161,6 +161,15 @@ confirm the test count in the run output.
   that only the fixed text reports. The comparison is by rule ID, so a rule the
   snippet already tripped stays quiet. A fix that clears its own rule and trips
   another one fails here.
+- `StrictWarnings` also checks convergence. When the fixed text differs from the
+  source, the fixer's own rule must not report there. A fix that leaves its rule
+  firing fails. A test that expects a residual diagnostic sets `FixedExpected`
+  and skips this check.
+- `scripts/internal/fixer-strict-warnings.sh` fails a fixer test that omits
+  `StrictWarnings` and has no allowlist entry. The allowlist in
+  `scripts/internal/fixer-strict-warnings-allowlist.txt` holds the files that
+  predate the gate. Each line is a ratchet target: convert the file, then delete
+  the line. A new fixer test uses `StrictWarnings`.
 - `scripts/internal/fixer-decline-coverage.sh` fails when a fixer has no test
   file that calls `NoFixAsync`. A test file counts when its text names the
   provider and calls `NoFixAsync`, so a provider covered by an analyzer-named

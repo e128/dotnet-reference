@@ -59,7 +59,7 @@ public sealed class AwaitTaskInUsingExpressionAnalyzer : DiagnosticAnalyzer
         }
 
         var argument = task.TypeArguments[0];
-        if (!IsDisposable(argument))
+        if (!IsDisposableType(argument))
         {
             return false;
         }
@@ -124,10 +124,10 @@ public sealed class AwaitTaskInUsingExpressionAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, expression.GetLocation()));
     }
 
-    private static bool IsDisposable(ITypeSymbol type)
+    private static bool IsDisposableType(ITypeSymbol type)
     {
         return type.SpecialType is SpecialType.System_IDisposable
                || type.AllInterfaces.Any(static iface => iface.SpecialType is SpecialType.System_IDisposable)
-               || (type is ITypeParameterSymbol parameter && parameter.ConstraintTypes.Any(IsDisposable));
+               || (type is ITypeParameterSymbol parameter && parameter.ConstraintTypes.Any(IsDisposableType));
     }
 }

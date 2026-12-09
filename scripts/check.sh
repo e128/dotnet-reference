@@ -76,7 +76,34 @@ fi
 
 # Step 1a2: Instruction tier prose gate
 STEPS+=("prose")
-if "$SCRIPTS/prose-gate.sh" > /dev/null 2>&1; then
+if "$SCRIPTS/prose-gate.sh" --max-lines 530 > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1a3: Every severity none carries a written reason.
+STEPS+=("severity-reason")
+if "$SCRIPTS/internal/severity-reason-check.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1a4: SDK, TFM, and container alignment.
+STEPS+=("runtime-matrix")
+if "$SCRIPTS/runtime-matrix.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1a5: YAML syntax.
+STEPS+=("lint-yaml")
+if "$SCRIPTS/lint-yaml.sh" > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")
@@ -131,6 +158,15 @@ else
     EXIT=1
 fi
 
+# Step 1b2c: Every new fixer test uses StrictWarnings or an allowlist entry.
+STEPS+=("fixer-strict")
+if "$SCRIPTS/internal/fixer-strict-warnings.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
 # Step 1b3: Coverage gate fixtures
 STEPS+=("coverage-fixtures")
 if "$SCRIPTS/coverage-areas.sh" --self-test > /dev/null 2>&1; then
@@ -172,7 +208,8 @@ if [[ "$NO_FORMAT" == false ]]; then
     fi
 fi
 
-# Step 3: Build
+# Step 3: Build. Debug and Release compile different paths, so the local gate
+# checks both. CI validates Release separately.
 STEPS+=("build")
 if "$SCRIPTS/build.sh" > /dev/null 2>&1; then
     RESULTS+=("ok")
@@ -181,7 +218,16 @@ else
     [[ $EXIT -eq 0 ]] && EXIT=1
 fi
 
-# Step 3a: Analyzer rule-count snapshot. Runs after the build, because the
+# Step 3a: Release build. A Release-only diagnostic must fail before the push.
+STEPS+=("build-release")
+if "$SCRIPTS/build.sh" --configuration Release > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    [[ $EXIT -eq 0 ]] && EXIT=1
+fi
+
+# Step 3b: Analyzer rule-count snapshot. Runs after the build, because the
 # E128.Analyzers row reads the local analyzer assembly.
 STEPS+=("rule-count")
 if "$SCRIPTS/rule-count.sh" --check > /dev/null 2>&1; then

@@ -103,7 +103,7 @@ check_tokens() {
 
     while [ $index -lt ${#tokens[@]} ]; do
         case "${tokens[$index]}" in
-            sudo | time | nohup | exec) index=$((index + 1)) ;;
+            sudo | time | nohup | exec | builtin | eval | busybox) index=$((index + 1)) ;;
             command)
                 index=$((index + 1))
                 case "${tokens[$index]:-}" in
@@ -132,6 +132,16 @@ check_tokens() {
                 done
                 [ $index -lt ${#tokens[@]} ] && index=$((index + 1))
                 ;;
+            nice | ionice | stdbuf)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -n | -p | -i | -o | -e) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                ;;
             *=*) index=$((index + 1)) ;;
             *) break ;;
         esac
@@ -139,6 +149,7 @@ check_tokens() {
     [ $index -ge ${#tokens[@]} ] && return 0
 
     base=${tokens[$index]##*/}
+    base=${base#\\}
     args=("${tokens[@]:index+1}")
 
     case "$base" in

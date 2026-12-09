@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-09T03:00:15Z*
+*Updated: 2026-12-09T15:11:58Z*
 
 Unplanned work awaiting a plan.
 
@@ -20,7 +20,23 @@ shape lives in
 
 ## Waiting
 
-- None.
+- Agent hardening follow-ups
+  - **Added:** 2026-12-09T15:11:58Z
+  - **Scope:** the items deferred from the 2026-12-09 agent hardening audit. The first pass landed the Release build, the hook wrapper guards, descriptor invariants, the severity reason gate, the strict-warning ratchet, fixer convergence, concurrent corpus analysis, the helper ban, and the runtime and security wiring.
+  - **Items:**
+    - Public API baseline regeneration. Generate the unshipped rows, move the fixer rows, then enable `RS0016` and `RS0017`. Decision: [public-api-baseline.md](../lode/decisions/public-api-baseline.md).
+    - Analyzer folder dependency rules. Add an ArchUnit rule that a category folder does not depend on a sibling category folder, with a named exception list.
+    - Direct-reference boundary rule. Forbid a production project from using a transitive project with no direct `ProjectReference`. See [ProjectBoundaryTests](../tests/Architecture.Tests/ProjectBoundaryTests.cs).
+    - Source smoke run. Compile the repository `src/` tree once and assert that no analyzer throws. The corpus run covers four files only.
+    - Lock files and image digests. Commit `packages.lock.json`, run locked restore in CI, and pin the Docker base images by digest.
+    - Mutation sample. Retry after Stryker fixes the mutate filter. The installed 5.2.0 ignores every filter form. See [mutation.yml](../.github/workflows/mutation.yml).
+    - Property tests for path containment and fixer syntax. Extract the pure predicates, then generate adversarial path pairs and syntax shapes with CsCheck.
+    - Judgment eval harness. Build `tools/agent-evals/` with six seeded cases and drive it through `claude -p` or `opencode run`, because the Agent tool fails in this environment. This closes P6-3.
+    - Split monoliths. Reduce `GeneratedRegexHelpers.cs`, `RecursiveDeleteRootAnalyzer.cs`, `UnvalidatedJwtIdentityAnalyzer.cs`, `PathContainmentPrefixAnalyzer.cs`, and `FipsSymbolHelpers.cs` below 700 lines.
+    - Negative corpus and precision fixtures. Add one negative shape for each narrowed rule, so a false positive fails the corpus.
+    - OpenTelemetry traces and metrics. The web app now returns problem details. It has no trace or metric export.
+    - CI parallel split. Measure whether separate Release and coverage jobs beat the sequential build.
+  - **Source:** the 2026-12-09 hardening audit and the implementation pass. Blocked items P6-2 and P6-3 also live in [agent-hardening-tasks.md](agent-hardening/agent-hardening-tasks.md).
 
 ## Closed
 
