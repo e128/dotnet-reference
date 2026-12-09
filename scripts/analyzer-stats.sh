@@ -74,7 +74,11 @@ fi
 
 if [[ "$JSON" == true ]]; then
     ids_json=$(printf '%s\n' "${diagnostic_ids[@]}" | jq -R . | jq -s .)
+    if [[ ${#largest[@]} -gt 0 ]]; then
     largest_json=$(printf '%s\n' "${largest[@]}" | awk '{print "{\"lines\":" $1 ",\"file\":\"" $2 "\"}"}' | jq -s .)
+else
+    largest_json='[]'
+fi
     jq -n \
         --argjson ids "$ids_json" \
         --argjson id_count "$id_count" \

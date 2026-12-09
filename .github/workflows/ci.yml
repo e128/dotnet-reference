@@ -157,8 +157,11 @@ jobs:
           tar -xJf shellcheck.tar.xz
           sudo install "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
 
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+      - name: Install ripgrep and fd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ripgrep fd-find
+          command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
 
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh
