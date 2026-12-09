@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-09T12:45:57Z*
+*Updated: 2026-12-09T13:52:36Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -49,10 +49,10 @@ not exist. A renamed script cannot silently disable a guardrail.
 `block-raw-git` blocks a raw `commit`, `status`, and `log --oneline`.
 `block-raw-commands` blocks raw `dotnet`, `python`, `perl -i`, shell `-c`,
 recursive `grep`, `find -delete`, `sed -i`, and command substitution.
-It also blocks any segment that names `.claude/settings.json`, so a shell
+It also blocks any token that names `.claude/settings.json`, so a shell
 redirect cannot skip the approval tier.
 Both source `hook-segments.sh`. It splits a chained command into segments, so
-each part is checked. Both fail closed when `jq` or the payload is missing.
+each part is checked. Parentheses also separate the parts. Both fail closed when `jq` or the payload is missing.
 Blocking the tool call on a guard fault is deliberate: a silent pass would
 disable the gate.
 

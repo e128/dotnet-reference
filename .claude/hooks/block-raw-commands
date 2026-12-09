@@ -75,10 +75,63 @@ check_tokens() {
         esac
     done
 
+    local settings_name=false
+    local settings_write=false
+
+    for token in "${tokens[@]}"; do
+        case "$token" in
+            *.claude/settings.json | *.claude/settings.local.json)
+                block "Do not change .claude/settings.json from a shell command." \
+                    "Use the Edit tool, which asks for approval, or edit the file by hand."
+                ;;
+            settings.json | settings.local.json)
+                settings_name=true
+                ;;
+        esac
+
+        case "$token" in
+            *'>'* | tee | cp | mv | install | dd | rm)
+                settings_write=true
+                ;;
+        esac
+    done
+
+    if [ "$settings_name" = true ] && [ "$settings_write" = true ]; then
+        block "Do not change .claude/settings.json from a shell command." \
+            "Use the Edit tool, which asks for approval, or edit the file by hand."
+    fi
+
     while [ $index -lt ${#tokens[@]} ]; do
         case "${tokens[$index]}" in
-            sudo | command | env | time | nohup | exec) index=$((index + 1)) ;;
-            timeout) index=$((index + 2)) ;;
+            sudo | time | nohup | exec) index=$((index + 1)) ;;
+            command)
+                index=$((index + 1))
+                case "${tokens[$index]:-}" in
+                    -p | -v | -V | --) index=$((index + 1)) ;;
+                esac
+                ;;
+            env)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -u | -C | -S) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *=*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                ;;
+            timeout)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -s | -k) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                [ $index -lt ${#tokens[@]} ] && index=$((index + 1))
+                ;;
             *=*) index=$((index + 1)) ;;
             *) break ;;
         esac
@@ -95,14 +148,14 @@ check_tokens() {
         perl)
             for argument in "${args[@]}"; do
                 case "$argument" in
-                    -i*) block "In-place perl is prohibited." "Use: sd 'find' 'replace' FILE" ;;
+                    -i* | -[!-]*i*) block "In-place perl is prohibited." "Use: sd 'find' 'replace' FILE" ;;
                 esac
             done
             ;;
         bash | sh | zsh | dash)
             for argument in "${args[@]}"; do
                 case "$argument" in
-                    -c | -?*c*) block "A shell -c string hides the real command." "Run the command directly, or use a repository script." ;;
+                    -c | -[!-]*c*) block "A shell -c string hides the real command." "Run the command directly, or use a repository script." ;;
                 esac
             done
             ;;
@@ -163,7 +216,7 @@ check_tokens() {
         sed)
             for argument in "${args[@]}"; do
                 case "$argument" in
-                    -i | -i* | --in-place*)
+                    -i* | -[!-]*i* | --in-place*)
                         block "In-place sed is prohibited." "Use: sd 'find' 'replace' FILE"
                         ;;
                 esac

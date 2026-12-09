@@ -24,7 +24,7 @@ hook_segments() {
                 quote=$char
                 current+=$char
                 ;;
-            ';' | '|' | '&')
+            ';' | '|' | '&' | '(' | ')')
                 printf '%s\n' "$current"
                 current=''
                 ;;

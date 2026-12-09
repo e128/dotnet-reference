@@ -121,6 +121,13 @@ case_check block-raw-commands 0 "find . -name '*.cs'" "find-allowed"
 case_check block-raw-commands 0 "sed -n '1,5p' file.md" "read-sed-allowed"
 case_check block-raw-commands 0 "scripts/build.sh" "script-allowed"
 case_check block-raw-commands 0 "bash scripts/build.sh" "bash-script-allowed"
+case_check block-raw-commands 0 "bash scripts/format.sh --check" "bash-script-long-flag-allowed"
+case_check block-raw-commands 2 "sed -ri 's/a/b/' file.md" "sed-combined-flags"
+case_check block-raw-commands 2 "perl -pi -e 's/a/b/' file.md" "perl-combined-flags"
+case_check block-raw-commands 2 "env -i dotnet test" "env-dotnet-test"
+case_check block-raw-commands 2 "timeout --signal=KILL 5 dotnet test" "timeout-dotnet-test"
+case_check block-raw-commands 2 "command -- dotnet test" "command-prefix-dotnet-test"
+case_check block-raw-commands 2 "(dotnet test)" "subshell-dotnet-test"
 
 # Raw git guard
 case_check block-raw-git 2 "git commit -m x" "git-commit"
@@ -137,6 +144,8 @@ case_check block-raw-git 0 "git add -A" "git-add-allowed"
 case_check block-raw-commands 2 "cat .claude/settings.json" "settings-shell-read"
 case_check block-raw-commands 2 "jq . .claude/settings.json > /tmp/x" "settings-shell-write"
 case_check block-raw-commands 0 "rg settings.json docs" "settings-name-allowed"
+case_check block-raw-commands 2 "cd .claude && jq . settings.json > out" "settings-relative-write"
+case_check block-raw-commands 0 "cd .claude && jq . settings.json" "settings-relative-read"
 
 # Session start context
 sb=$(git_sandbox)
