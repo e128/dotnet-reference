@@ -51,3 +51,4 @@ for the flags. A guard hook blocks a raw command that has a script.
 | `mr sparkle` / `sparkle review` / `union review` / `code review`    | `/mr-sparkle`                                |
 | `review this pr` / `review branch` / `review my changes`            | `/mr-sparkle`                                |
 | `apply review findings` / `fix all findings`                        | `/review-apply`                              |
+| `ai sdlc readier` / `prepare repo for agents` / `harden repo`       | `/ai-sdlc-readier`                           |
