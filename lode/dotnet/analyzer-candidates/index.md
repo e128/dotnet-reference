@@ -37,6 +37,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 | Code fixer inserts `await` in a lock, query, catch filter, or unsafe body | `2026-12-08 fixer repair` | 4/5 | new | Six fixers shipped the same defect: AsyncSibling (two providers), SyncLocalFunctionCall, UnawaitedSwitchToMainThread, ThreadAssertionInAsyncMethod, TaskFromResultSyncIo, SyncOverAsync. Each emitted CS1996 or a language error in consumer code. `FixSyntax.CanAwaitAt` and `FixSyntax.IsAwaitBlockedAt` hold the guard. A Roslyn rule cannot read fixer output. The cheap enforcement is a script check that every provider creating an `AwaitExpression` reaches one of the two helpers. Frequency 2, coverage gap 1, expressibility 0, value 1. See [code-fix-failure-modes](../analyzers/code-fix-failure-modes.md). |
+| Method returns a tuple carrying a nullable error string instead of `Result<TValue, TError>` | `plan` | 4/5 | new | `NeoOperations.ExtractTextAsync` and `NeoOperations.BuildThesis` returned `(string? Value, string? Error)` until the `architecture-truth-and-dedup` plan migrated them. The tuple has no error type, so each caller invents a null check and the signature cannot say which failures it reports. The rule flags a declared tuple return type whose second element is a nullable `string` named `Error`, or documented as the error. Four Harvest sites still carry the shape, so the rule ships with a cleanup sweep. Frequency 1, coverage gap 1, expressibility 1, value 1. |
 
 No open row remains from the 2026-12-07 consumer sweep. The E128107
 `MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer
@@ -161,3 +162,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: A triage stream carries a local manual-capture source beside its fetched providers
 > **Why**: The caller's own follow-ups must sort with fetched work, so an external-only stream drops them
 > **Source**: `correction 2026-12-05T18:51:45Z`, occurrence 1 of 3
+
+### Captured: Register a console logging provider in every CLI. Add no file sink. (1/3): score pending
+> **Key**: `register-a-console-logging-provider-in-every-cli-add-no-file-`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Register a console logging provider in every CLI. Add no file sink.
+> **Why**: A missing provider discards every structured failure, and a file sink fills the owner's disk.
+> **Source**: `correction 2026-12-09T13:05:13Z`, occurrence 1 of 3
