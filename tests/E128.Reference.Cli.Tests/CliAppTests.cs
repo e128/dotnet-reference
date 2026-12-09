@@ -8,6 +8,37 @@ public sealed class CliAppTests
 {
     [Fact]
     [Trait("Category", "CI")]
+    public async Task Main_WithName_ReturnsSuccess()
+    {
+        var exitCode = await Program.Main(["--name", "World"]);
+
+        Assert.Equal(0, exitCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Main_WithBlankName_ReturnsExpectedFailureExitCode()
+    {
+        var exitCode = await Program.Main(["--name", " "]);
+
+        Assert.Equal(1, exitCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void MapResult_WithNull_ReturnsUnknownResultExitCode()
+    {
+        var configuration = CliApp.CreateRootCommand().Parse([]).InvocationConfiguration;
+
+        var (writer, text, exitCode) = CliApp.MapResult(null, configuration);
+
+        Assert.Same(configuration.Error, writer);
+        Assert.Equal("Unknown greeting result.", text);
+        Assert.Equal(2, exitCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public async Task Invoke_WithNoArgs_WritesHelloWorld()
     {
         await using var output = new StringWriter();

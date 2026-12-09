@@ -1,32 +1,33 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-06T21:05:20Z*
+*Updated: 2026-12-09T18:47:38Z*
 
 Eight third-party packages are adopted across three batches. Each entry records
 the version, the license, and the decision. `.globalconfig` holds the active
 severity of every adopted rule.
-Every package is pinned and carried with `PrivateAssets="all"`. Every overlap
-names one owner. The new rule is `none` when an installed rule owns the shape.
+Every adopted third-party package is pinned and carried with
+`PrivateAssets="all"`. Every overlap names one owner. The new rule is `none`
+when an installed rule owns the shape.
 
-## E128.Analyzers 3.14.1
+## E128.Analyzers (self)
 
-- The repository consumes its own package. The version comes from nuget.org and
-  is pinned in `Directory.Packages.props`. The source build produces the same
-  version.
-- `Directory.Build.props` references the package with `PrivateAssets="all"` and
-  excludes six projects: `E128.Analyzers`, `E128.Analyzers.CodeFixers`,
-  `E128.Analyzers.Union`, `E128.Analyzers.Tests`, `Architecture.Tests`, and
-  `E128.Benchmarks`.
-- The project `src/E128.Analyzers` packs as the package `E128.Analyzers`. A
-  project that references that project and the package of the same identity
-  forms an NU1108 restore cycle. The six projects sit in the source-build
-  closure, and the local build already applies every E128 rule to them.
-- The package adds no new rules at this version. It loads beside the
-  source-built analyzers, so one finding can appear twice. Count each finding
-  once when the build output repeats it.
+- The repository applies its own rules through the local projects
+  `src/E128.Analyzers` and `src/E128.Analyzers.Union`. `Directory.Build.targets`
+  adds both as analyzer project references.
+- The repository does not reference the published `E128.Analyzers` package. A
+  package reference loads a second copy of the same analyzer DLLs. The compiler
+  load context then resolves one copy against the other copy's assembly
+  version, and the main build failed with `AD0001`.
+- `Directory.Build.targets` imports the local
+  `src/E128.Analyzers/build/E128.Analyzers.targets`. That import supplies the
+  compiler host guard and the `Directory.Packages.props` additional file for
+  E128326.
+- `scripts/analyzer-package-test.sh` packs the analyzer and builds fixture
+  consumers from a local feed. That path tests the package that consumers
+  restore.
 - The root `.editorconfig` sets the eight E128 categories to `error` and sets
   `e128_max_complexity = linear` under `[*.cs]`.
-- The package carries `PrivateAssets="all"`, so it never propagates into a
-  packed consumer.
+- The package carries `PrivateAssets="all"` for a consumer, so it never
+  propagates into a packed consumer.
 
 ## Microsoft.CodeAnalysis.BannedApiAnalyzers 5.6.0
 

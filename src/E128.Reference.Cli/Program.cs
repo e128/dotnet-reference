@@ -1,12 +1,20 @@
 using System;
 using System.Threading;
-using E128.Reference.Cli;
+using System.Threading.Tasks;
 
-using var cancellation = new CancellationTokenSource();
-Console.CancelKeyPress += (_, eventArgs) =>
+namespace E128.Reference.Cli;
+
+internal static class Program
 {
-    eventArgs.Cancel = true;
-    cancellation.Cancel();
-};
+    internal static async Task<int> Main(string[] args)
+    {
+        using var cancellation = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, eventArgs) =>
+        {
+            eventArgs.Cancel = true;
+            cancellation.Cancel();
+        };
 
-return await CliApp.CreateRootCommand().Parse(args).InvokeAsync(cancellationToken: cancellation.Token);
+        return await CliApp.RunAsync(args, cancellation.Token);
+    }
+}

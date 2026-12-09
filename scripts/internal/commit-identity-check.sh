@@ -37,6 +37,7 @@ ALLOWED_EMAILS=(
 
 ALLOWED_NAMES=(
     "E128 maintainers"
+    "Brent Miller"
     "renovate[bot]"
     "GitHub"
 )
