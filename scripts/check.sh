@@ -18,6 +18,7 @@ done
 
 ROOT="$(find_repo_root)"
 LOCK="$ROOT/.claude/tmp/check.lock"
+mkdir -p "$ROOT/.claude/tmp"
 
 # Two runs share the artifacts tree, so a second run corrupts the first build.
 # Reclaim a lock whose owner is gone, so a killed run cannot block later runs.
