@@ -56,6 +56,15 @@ else
     EXIT=1
 fi
 
+# Step 1a0: Commit author and committer identity
+STEPS+=("commit-identity")
+if "$SCRIPTS/internal/commit-identity-check.sh" > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
 # Step 1a: Source comment ban
 STEPS+=("comment-scan")
 if "$SCRIPTS/comment-scan.sh" > /dev/null 2>&1; then

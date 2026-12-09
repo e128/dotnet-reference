@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Fail when a commit author or committer is not an approved repository identity.
+# Usage: commit-identity-check.sh [--repo DIR] [--self-test]
+set -euo pipefail
+
+source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
+
+REPO=""
+SELF_TEST=false
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --repo)
+            REPO="${2:-}"
+            shift 2
+            ;;
+        --self-test)
+            SELF_TEST=true
+            shift
+            ;;
+        -h | --help)
+            printf 'Usage: commit-identity-check.sh [--repo DIR] [--self-test]\n'
+            exit 0
+            ;;
+        *)
+            err "Unknown flag: $1"
+            exit 2
+            ;;
+    esac
+done
+
+ALLOWED_EMAILS=(
+    "30500177+e128@users.noreply.github.com"
+    "29139614+renovate[bot]@users.noreply.github.com"
+    "noreply@github.com"
+)
+
+ALLOWED_NAMES=(
+    "E128 maintainers"
+    "renovate[bot]"
+    "GitHub"
+)
+
+SELF_TEST_DIR=""
+
+cleanup() {
+    if [[ -n "$SELF_TEST_DIR" ]]; then
+        rm -rf "$SELF_TEST_DIR"
+    fi
+}
+
+trap cleanup EXIT
+
+contains() {
+    local needle="$1"
+    shift
+    local item
+    for item in "$@"; do
+        if [[ "$item" == "$needle" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+scan() {
+    local repo="$1"
+    local violations=0
+    local value
+
+    while IFS= read -r value; do
+        [[ -z "$value" ]] && continue
+        if ! contains "$value" "${ALLOWED_EMAILS[@]}"; then
+            err "Unapproved commit email: $value"
+            violations=$((violations + 1))
+        fi
+    done < <(git -C "$repo" log --all --format='%ae%n%ce' | sort -u)
+
+    while IFS= read -r value; do
+        [[ -z "$value" ]] && continue
+        if ! contains "$value" "${ALLOWED_NAMES[@]}"; then
+            err "Unapproved commit name: $value"
+            violations=$((violations + 1))
+        fi
+    done < <(git -C "$repo" log --all --format='%an%n%cn' | sort -u)
+
+    [[ "$violations" -eq 0 ]]
+}
+
+self_test() {
+    SELF_TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/e128-identity.XXXXXX")"
+    local dir="$SELF_TEST_DIR"
+
+    git -C "$dir" init -q
+    git -C "$dir" -c user.name="E128 maintainers" \
+        -c user.email="30500177+e128@users.noreply.github.com" \
+        commit -q --allow-empty -m init
+
+    if ! scan "$dir"; then
+        err "self-test: an approved identity failed"
+        return 1
+    fi
+
+    git -C "$dir" -c user.name="E128 maintainers" \
+        -c user.email="person@example.com" \
+        commit -q --allow-empty -m bad-email
+
+    if scan "$dir" 2> /dev/null; then
+        err "self-test: an unapproved email passed"
+        return 1
+    fi
+
+    git -C "$dir" -c user.name="Person" \
+        -c user.email="30500177+e128@users.noreply.github.com" \
+        commit -q --allow-empty -m bad-name
+
+    if scan "$dir" 2> /dev/null; then
+        err "self-test: an unapproved name passed"
+        return 1
+    fi
+
+    ok "self-test: 3 cases passed"
+}
+
+if [[ "$SELF_TEST" == true ]]; then
+    self_test
+    exit $?
+fi
+
+if [[ -z "$REPO" ]]; then
+    REPO="$(find_repo_root)"
+fi
+
+if ! git -C "$REPO" rev-parse --git-dir > /dev/null 2>&1; then
+    err "Not a git repository: $REPO"
+    exit 2
+fi
+
+if ! scan "$REPO"; then
+    err "Commit identity policy failed. Use 'E128 maintainers <30500177+e128@users.noreply.github.com>'."
+    exit 1
+fi
+
+ok "Commit identities are approved"
