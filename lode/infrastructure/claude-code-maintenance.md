@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-06T00:45:09Z*
+*Updated: 2026-12-09T12:43:40Z*
 
 ## Instruction Loads
 
@@ -27,7 +27,6 @@ Each requirement has one owner. Entry points link to the owner instead of copyin
 - `AGENTS.md`: session startup, task pointers, test execution order, supported targets, design questions, and git workflow.
 - `CLAUDE.md`: `AskUserQuestion`, project configuration placement, Claude hook locations, and TDD regression tracking commands.
 - `keyword-shortcuts.md`: user phrase to script triggers.
-- `keyword-shortcuts.md`: phrase triggers.
 - `auto-approvals.md`: action approval and harness permission precedence.
 - `quality-gates.md`: format, build, tests, shell checks, suppression approval, and nullable diagnostics.
 - `read-before-edit.md`: file-read requirements and invalidation triggers.
@@ -47,6 +46,10 @@ The `AGENTS.md` task pointers select these references.
 Its Automatic Defect Repair section preapproves verified repairs, analyzer additions, and detection widenings.
 Public-contract changes, suppressions, permission changes, destructive operations, and external actions keep their existing approval rules.
 The review-to-rule method lives in [Code Generation Quality](code-generation-quality.md).
+Its Codebase Gardening section owns the recurring weed sweep.
+The sweep lists the weeds, waits for approval, and fixes them in one pull request.
+Each fix becomes a rule.
+The deep pass over the eight hardening areas belongs to the `hardening-auditor` agent in `.claude/agents/hardening-auditor.md`.
 
 - `lode/practices.md`: design principles, module ownership, interface depth, and chat style.
 - `lode/dotnet/csharp-conventions.md`: C# idioms, time and HTTP contracts, async rules, and reuse searches.
@@ -92,6 +95,11 @@ Definitions inherit the session model rather than pinning a model or version.
 
 Instruction text supplies context. Hooks and script guards enforce operations.
 `.claude/hooks/block-raw-git` and `block-raw-commands` enforce the routing contract.
+Both source `.claude/hooks/hook-segments.sh` and fail closed on a malformed
+payload. `scripts/hook-test.sh` drives both, including every known bypass.
+It also drives every other hook file and fails when a hook file has no case.
+A hook that reads the working tree or writes a file runs in a throwaway
+sandbox under `.claude/tmp/hook-test/`.
 The opencode guardrail plugin invokes the same hook scripts.
 A wrapper path does not authorize a push, history rewrite, or protected deletion.
 
@@ -104,12 +112,10 @@ See [opencode Guardrails](opencode-guardrails.md) for tool interception and perm
 
 Claude Code uses native permission rules to request approval for edits to `.claude/settings.json`.
 `Edit(path)` rules cover Edit and Write tools. Shell commands need separate permission checks.
-The `pre-tool-use-guard` script remains an opencode blocker, not a Claude Code hook.
+`block-raw-commands` blocks any shell segment that names `.claude/settings.json`, so a
+shell redirect cannot skip the ask tier. The old `pre-tool-use-guard` script is deleted.
 
-The Stop hook runs `.claude/hooks/stop-violations` and reports scan hits through `systemMessage` with exit status 0.
-It does not block completion or run tests.
-`scripts/violation-scan.sh` matches text, including diagnostic strings and properties named `Result`.
-Treat its hits as review candidates, not proven violations.
+The Stop hook runs only `.claude/hooks/stop-failure`. A text scan that reports a review candidate is gone, because each pattern it matched has an E128 analyzer owner.
 
 `autoMode` customization belongs in user or managed settings, not project or project-local settings.
 See the [Settings Reference](https://code.claude.com/docs/en/settings-reference#automode) for accepted scopes.

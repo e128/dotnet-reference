@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Security;
+using Microsoft.CodeAnalysis.Testing;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -8,7 +9,10 @@ public sealed class HttpBodyBoundCodeFixTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<HttpBodyReadWithoutSizeBoundAnalyzer, HttpBodyBoundCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<HttpBodyReadWithoutSizeBoundAnalyzer, HttpBodyBoundCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)
@@ -78,7 +82,11 @@ public sealed class HttpBodyBoundCodeFixTests
                 }
             }
             """,
-            options: new CodeFixTestOptions { AnalyzerConfig = ("/.editorconfig", "is_global = true\ne128_http_body_max_bytes = 4096") });
+            options: new CodeFixTestOptions
+            {
+                CompilerDiagnostics = CompilerDiagnostics.Warnings,
+                AnalyzerConfig = ("/.editorconfig", "is_global = true\ne128_http_body_max_bytes = 4096"),
+            });
     }
 
     [Fact]

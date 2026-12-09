@@ -20,6 +20,9 @@ trap 'rm -rf "${SANDBOX:?}"' EXIT
 
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_TERMINAL_PROMPT=0
+# The sandbox holds no tools/ tree, so the semver comparison runs from the
+# repository under test.
+export SEMVER_TOOL="$SCRIPTS_DIR/../tools/semver-compare/Program.cs"
 
 TESTS=0 PASSED=0 FAILED=0
 RC=0
@@ -107,6 +110,30 @@ printf '\n' >> "$UNION_REJECT/src/E128.Analyzers.Union/UnionExample.cs"
 commit_all "$UNION_REJECT" "union source only"
 run_case "$UNION_REJECT" "$(git -C "$UNION_REJECT" rev-parse HEAD~1)"
 expect "rejects_a_union_source_change_with_no_version_bump" 1 '"version_bump":"missing"'
+
+REMOVED_REUSE="$SANDBOX/removed-reuse"
+seed_repo "$REMOVED_REUSE"
+cat > "$REMOVED_REUSE/src/E128.Analyzers/AnalyzerReleases.Shipped.md" <<'EOF'
+## Release 1.0.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-----
+E128901 | Design | Warning | Live rule
+
+### Removed Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|-----
+E128902 | Design | Warning | Retired rule
+EOF
+printf 'internal const string DiagnosticId = "E128902";\n' \
+    >> "$REMOVED_REUSE/src/E128.Analyzers/Example.cs"
+write_csproj "$REMOVED_REUSE" "1.0.1"
+commit_all "$REMOVED_REUSE" "reuse a removed id"
+run_case "$REMOVED_REUSE" "$(git -C "$REMOVED_REUSE" rev-parse HEAD~1)"
+expect "rejects_reuse_of_a_removed_rule_id" 1 '"reused":["E128902"]'
 
 BUMP="$SCRIPTS_DIR/internal/version-bump.sh"
 

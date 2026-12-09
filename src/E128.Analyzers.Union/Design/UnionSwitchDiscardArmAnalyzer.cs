@@ -22,7 +22,7 @@ namespace E128.Analyzers.Design;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UnionSwitchDiscardArmAnalyzer : DiagnosticAnalyzer
 {
-    internal const string DiagnosticId = "E128220";
+    internal const string DiagnosticId = UnionRuleIds.UnionSwitchDiscardArm;
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,

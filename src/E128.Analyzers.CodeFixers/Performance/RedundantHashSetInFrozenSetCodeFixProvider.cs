@@ -13,7 +13,7 @@ namespace E128.Analyzers.Performance;
 public sealed class RedundantHashSetInFrozenSetCodeFixProvider : E128CodeFixProviderBase
 {
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        [RedundantHashSetInFrozenSetE128Analyzer.DiagnosticId];
+        [RedundantHashSetInFrozenSetAnalyzer.DiagnosticId];
 
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {

@@ -14,7 +14,7 @@ namespace E128.Analyzers.Reliability;
 public sealed class HardcodedTmpPathCodeFixProvider : E128CodeFixProviderBase
 {
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        [HardcodedTmpPathE128Analyzer.DiagnosticId];
+        [HardcodedTmpPathAnalyzer.DiagnosticId];
 
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
@@ -27,7 +27,7 @@ public sealed class HardcodedTmpPathCodeFixProvider : E128CodeFixProviderBase
             }
 
             _ = diagnostic.Properties.TryGetValue(
-                HardcodedTmpPathE128Analyzer.PropRelativeSuffix, out var suffix);
+                HardcodedTmpPathAnalyzer.PropRelativeSuffix, out var suffix);
 
             CodeFixRegistration.Register(context, diagnostic, "Replace with Path.GetTempPath()", "ReplaceWithGetTempPath", ct => ReplaceWithGetTempPathAsync(context.Document, root, node, suffix, ct));
         }

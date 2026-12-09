@@ -11,6 +11,11 @@ public sealed class MutableStaticReadonlyArrayCodeFixTests
         return CodeFixTestRunner.RunAsync<MutableStaticReadonlyArrayAnalyzer, MutableStaticReadonlyArrayCodeFixProvider>(source, fixedCode);
     }
 
+    private static Task VerifyNoFixAsync(string source)
+    {
+        return CodeFixTestRunner.NoFixAsync<MutableStaticReadonlyArrayAnalyzer, MutableStaticReadonlyArrayCodeFixProvider>(source);
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task FixArray_TransformsToImmutableArray()
@@ -183,6 +188,20 @@ public sealed class MutableStaticReadonlyArrayCodeFixTests
                 private static readonly ImmutableArray<byte> Bytes = [1, ReadOne()];
 
                 private static byte ReadOne() => 1;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task FixArray_WhenTheDeclarationUsesAnAliasedArrayType_OffersNoFix()
+    {
+        return VerifyNoFixAsync(
+            """
+            using Ints = System.Int32[];
+            class C
+            {
+                private static readonly {|E128061:Ints Ports = [80, 443]|};
             }
             """);
     }

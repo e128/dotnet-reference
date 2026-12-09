@@ -15,14 +15,14 @@ internal static class VsThreading101To110Stubs
             using System.Threading;
             using System.Threading.Tasks;
 
-            public class JoinableTaskContext
+            internal class JoinableTaskContext
             {
                 public void VerifyIsOnMainThread() { }
 
                 public bool IsOnMainThread => true;
             }
 
-            public class JoinableTaskFactory
+            internal class JoinableTaskFactory
             {
                 public void Run(Func<Task> asyncMethod) { }
 
@@ -36,21 +36,25 @@ internal static class VsThreading101To110Stubs
                 }
             }
 
+            /// <summary>A task that joins the main thread.</summary>
             public class JoinableTask
             {
+                /// <summary>Blocks until the task completes.</summary>
                 public void Join() { }
             }
 
+            /// <summary>A task that joins the main thread and returns a value.</summary>
             public class JoinableTask<T>
             {
+                /// <summary>Blocks until the task completes.</summary>
                 public T Join() { return default(T); }
             }
 
-            public delegate Task AsyncEventHandler(object sender, EventArgs args);
+            internal delegate Task AsyncEventHandler(object sender, EventArgs args);
 
-            public delegate Task AsyncEventHandler<TEventArgs>(object sender, TEventArgs args);
+            internal delegate Task AsyncEventHandler<TEventArgs>(object sender, TEventArgs args);
 
-            public static class TplExtensions
+            internal static class TplExtensions
             {
                 public static Task CompletedTask => Task.CompletedTask;
 
@@ -68,7 +72,7 @@ internal static class VsThreading101To110Stubs
 
         namespace Microsoft.VisualStudio.Shell
         {
-            public static class ThreadHelper
+            internal static class ThreadHelper
             {
                 public static Microsoft.VisualStudio.Threading.JoinableTaskFactory JoinableTaskFactory
                 {

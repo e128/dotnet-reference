@@ -150,7 +150,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        var constant = Unwrap(argument.Value).ConstantValue;
+        var constant = UnwrapConversion(argument.Value).ConstantValue;
         return constant.HasValue && constant.Value is bool useAsync && !useAsync;
     }
 
@@ -165,7 +165,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        var constant = Unwrap(argument.Value).ConstantValue;
+        var constant = UnwrapConversion(argument.Value).ConstantValue;
         return constant.HasValue
             && constant.Value is int options
             && (options & asynchronousMask) is 0;
@@ -194,7 +194,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
                 && SymbolEqualityComparer.Default.Equals(parameter.Type, fileOptionsType));
     }
 
-    private static IOperation Unwrap(IOperation operation)
+    private static IOperation UnwrapConversion(IOperation operation)
     {
         while (true)
         {

@@ -128,8 +128,8 @@ Recommendations that do NOT get plans, apply inline:
 
 Find scriptable ways to cut token use by creating or editing `scripts/*.sh`. Use a 2-day window (`--days 2`).
 
-1. Gather: `scripts/session-health.sh stats --days 2 --json`, `scripts/session-mine.sh all --days 2 --json`, `scripts/session-health.sh tool-counts --days 2 --json`, `scripts/session-health.sh bash-commands --days 2 --json`, `scripts/violation-scan.sh --json`. Read `.claude/rules/token-efficiency.md`: a violation of a documented rule scores higher than a novel pattern.
-2. Group findings as rule violations (from `violation-scan.sh`), error-causing commands, redundant tool sequences (repeated Read calls, Bash sequences that fit one script), and script flag misuse (check `scripts/help.sh`).
+1. Gather: `scripts/session-health.sh stats --days 2 --json`, `scripts/session-mine.sh all --days 2 --json`, `scripts/session-health.sh tool-counts --days 2 --json`, `scripts/session-health.sh bash-commands --days 2 --json`. Read `.claude/rules/token-efficiency.md`: a violation of a documented rule scores higher than a novel pattern.
+2. Group findings as rule violations, error-causing commands, redundant tool sequences (repeated Read calls, Bash sequences that fit one script), and script flag misuse (check `scripts/help.sh`).
 3. Score each finding from 0 to 9:
 
 | Dimension       | 0       | 1            | 2               | 3              |

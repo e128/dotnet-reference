@@ -109,7 +109,7 @@ public sealed class InsecureCookieBuilderAnalyzer : DiagnosticAnalyzer
     private static bool IsHttpOnlyOff(AssignmentExpressionSyntax assignment, IPropertySymbol property)
     {
         return string.Equals(property.Name, HttpOnlyPropertyName, StringComparison.Ordinal)
-               && Unwrap(assignment.Right).IsKind(SyntaxKind.FalseLiteralExpression);
+               && ExpressionUnwrapper.Parentheses(assignment.Right).IsKind(SyntaxKind.FalseLiteralExpression);
     }
 
     private static bool IsSecurePolicyNone(
@@ -120,21 +120,9 @@ public sealed class InsecureCookieBuilderAnalyzer : DiagnosticAnalyzer
     {
         return string.Equals(property.Name, SecurePolicyPropertyName, StringComparison.Ordinal)
                && securePolicy is not null
-               && context.SemanticModel.GetSymbolInfo(Unwrap(assignment.Right), context.CancellationToken).Symbol
+               && context.SemanticModel.GetSymbolInfo(ExpressionUnwrapper.Parentheses(assignment.Right), context.CancellationToken).Symbol
                is IFieldSymbol field
                && string.Equals(field.Name, NoneFieldName, StringComparison.Ordinal)
                && SymbolEqualityComparer.Default.Equals(field.ContainingType, securePolicy);
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 }

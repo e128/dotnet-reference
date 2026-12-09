@@ -184,7 +184,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool IsCreationSite(IOperation? instance)
     {
-        return FipsSymbolHelpers.Unwrap(instance) switch
+        return FipsSymbolHelpers.UnwrapConversion(instance) switch
         {
             IObjectCreationOperation creation => IsRandomType(creation.Type),
             IPropertyReferenceOperation { Property: { IsStatic: true, Name: "Shared" } property } => IsRandomType(property.ContainingType),
@@ -269,7 +269,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
 
         return parent is IInvocationOperation receiver &&
                string.Equals(receiver.TargetMethod.Name, NextBytesName, StringComparison.Ordinal) &&
-               FipsSymbolHelpers.Unwrap(receiver.Instance) == site
+               FipsSymbolHelpers.UnwrapConversion(receiver.Instance) == site
             ? receiver
             : null;
     }
@@ -278,7 +278,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     {
         while (true)
         {
-            switch (FipsSymbolHelpers.Unwrap(buffer))
+            switch (FipsSymbolHelpers.UnwrapConversion(buffer))
             {
                 case IInvocationOperation { Instance: { } instance }:
                     buffer = instance;

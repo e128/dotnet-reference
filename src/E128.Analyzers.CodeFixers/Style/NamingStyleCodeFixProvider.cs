@@ -20,8 +20,16 @@ namespace E128.Analyzers.Style;
 [Shared]
 public sealed class NamingStyleCodeFixProvider : E128CodeFixProviderBase
 {
-    private const string SuggestedNameKey = "SuggestedName"; // pre-computed by Roslyn's naming analyzer
-    private const string SymbolNameKey = "SymbolName"; // only present in FakeNamingViolationAnalyzer (tests)
+    /// <summary>
+    ///     Pre-computed by the Roslyn naming analyzer.
+    /// </summary>
+    private const string SuggestedNameKey = "SuggestedName";
+
+    /// <summary>
+    ///     Present only in the test analyzer fixture.
+    /// </summary>
+    private const string SymbolNameKey = "SymbolName";
+
     private const string PrefixKey = "Prefix";
     private const string SuffixKey = "Suffix";
     private const string WordSeparatorKey = "WordSeparator";

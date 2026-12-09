@@ -634,7 +634,7 @@ public sealed class FipsRsaKeySizeAnalyzer : DiagnosticAnalyzer
     private static bool TryGetCurveName(IOperation value, out string curve, int depth = 0)
     {
         curve = string.Empty;
-        var operation = FipsSymbolHelpers.Unwrap(value);
+        var operation = FipsSymbolHelpers.UnwrapConversion(value);
 
         if (operation is null)
         {
@@ -697,7 +697,7 @@ public sealed class FipsRsaKeySizeAnalyzer : DiagnosticAnalyzer
             !string.Equals(oidMethod.Name, "CreateFromOid", StringComparison.Ordinal) ||
             !FipsSymbolHelpers.IsCryptographyType(oidMethod.ContainingType, "ECCurve") ||
             oidInvocation.Arguments.Length is not 1 ||
-            FipsSymbolHelpers.Unwrap(oidInvocation.Arguments[0].Value) is not IObjectCreationOperation oid ||
+            FipsSymbolHelpers.UnwrapConversion(oidInvocation.Arguments[0].Value) is not IObjectCreationOperation oid ||
             !FipsSymbolHelpers.IsCryptographyType(oid.Type, "Oid") ||
             FipsSymbolHelpers.ArgumentAt(oid.Arguments, 0)?.Value is not { } oidValue ||
             !FipsSymbolHelpers.TryGetConstant<string>(oidValue, out var oidText))

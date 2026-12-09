@@ -114,4 +114,25 @@ public sealed class FileSystemPathCodeFixTests
         return VerifyFixAsync(source, fixedCode,
             "FileSystemPathCodeFixProvider_FileInfo");
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UseSiteParameter_OffersNoFix()
+    {
+        // A concrete use-site suggestion would change the parameter type and every caller,
+        // so the fixer declines the parameter and offers nothing.
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            """
+            using System.IO;
+
+            class C
+            {
+                void M(string {|E128001:path|})
+                {
+                    _ = new FileInfo(path);
+                }
+            }
+            """,
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
 }

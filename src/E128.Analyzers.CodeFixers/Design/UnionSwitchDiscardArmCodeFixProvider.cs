@@ -23,7 +23,7 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
 
     /// <inheritdoc />
     public override ImmutableArray<string> FixableDiagnosticIds =>
-        ["E128220"];
+        [UnionRuleIds.UnionSwitchDiscardArm];
 
     /// <inheritdoc />
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)

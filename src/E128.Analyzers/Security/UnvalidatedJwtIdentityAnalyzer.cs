@@ -194,7 +194,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         public override void VisitSimpleAssignment(ISimpleAssignmentOperation operation)
         {
             RecordWrite(operation.Target, operation.Syntax.SpanStart);
-            if (Unwrap(operation.Target) is ILocalReferenceOperation local)
+            if (UnwrapValueConversion(operation.Target) is ILocalReferenceOperation local)
             {
                 DefineLocal(local.Local, operation.Value, operation.Syntax);
             }
@@ -214,7 +214,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         public override void VisitCoalesceAssignment(ICoalesceAssignmentOperation operation)
         {
             RecordWrite(operation.Target, operation.Syntax.SpanStart);
-            if (Unwrap(operation.Target) is ILocalReferenceOperation local)
+            if (UnwrapValueConversion(operation.Target) is ILocalReferenceOperation local)
             {
                 DefineLocal(local.Local, operation.Value, operation.Syntax);
             }
@@ -313,7 +313,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         {
             foreach (var argument in invocation.Arguments.Where(static argument => argument.Parameter?.RefKind is RefKind.Out))
             {
-                var value = Unwrap(argument.Value);
+                var value = UnwrapValueConversion(argument.Value);
                 if (value is IDeclarationExpressionOperation declaration)
                 {
                     value = declaration.Expression;
@@ -379,7 +379,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
                 return [];
             }
 
-            value = Unwrap(value);
+            value = UnwrapValueConversion(value);
             return value switch
             {
                 IConditionalOperation { WhenFalse: { } whenFalse } conditional
@@ -396,7 +396,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            value = Unwrap(value);
+            value = UnwrapValueConversion(value);
             if (value is ILocalReferenceOperation local)
             {
                 CollectLocal(local.Local, kind, anchor, search);
@@ -583,7 +583,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         {
             return kind is ValueKind.Token
                    || (kind is ValueKind.Identity && isIdentity
-                       && !definitions.Exists(definition => Unwrap(definition.Value) is IObjectCreationOperation creation
+                       && !definitions.Exists(definition => UnwrapValueConversion(definition.Value) is IObjectCreationOperation creation
                                                             && IsAuthenticatedIdentity(creation)));
         }
 
@@ -890,16 +890,16 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
 
         private static IOperation UnwrapAwaited(IOperation value)
         {
-            var call = Unwrap(value);
+            var call = UnwrapValueConversion(value);
             if (call is IAwaitOperation awaited)
             {
-                call = Unwrap(awaited.Operation);
+                call = UnwrapValueConversion(awaited.Operation);
             }
 
             if (call is IInvocationOperation { Instance: { } task } configure
                 && string.Equals(configure.TargetMethod.Name, "ConfigureAwait", StringComparison.Ordinal))
             {
-                call = Unwrap(task);
+                call = UnwrapValueConversion(task);
             }
 
             return call;
@@ -949,7 +949,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
 
         private bool AuthenticatedIdentity(IOperation value, HashSet<ILocalSymbol> visited)
         {
-            value = Unwrap(value);
+            value = UnwrapValueConversion(value);
             if (value is ILocalReferenceOperation local && visited.Add(local.Local))
             {
                 return _definitions.TryGetValue(local.Local, out var definitions)

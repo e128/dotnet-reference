@@ -43,7 +43,7 @@ public sealed class MutableStaticReadonlyArrayCodeFixProvider : E128CodeFixProvi
 
         var declaration = node.AncestorsAndSelf().OfType<VariableDeclarationSyntax>().FirstOrDefault();
 
-        if (declaration is null)
+        if (declaration is null || declaration.Type is not ArrayTypeSyntax)
         {
             return;
         }

@@ -60,6 +60,53 @@ ADV_HITS=0
 HARD_OUT=""
 ADV_OUT=""
 
+# A phrase that repeats across tier files has two owners. One owner and a
+# pointer cost fewer tokens and cannot drift.
+duplicate_phrases() {
+    awk -v n=8 -v root="$ROOT/" '
+        function flush(   i, phrase) {
+            phrase = ""
+            for (i = 1; i <= n; i++) { phrase = phrase (i > 1 ? " " : "") win[i] }
+            if (phrase ~ /(^| )(md|sh|cs|json|yml|yaml|txt|nuget)( |$)/) { return }
+            if (index(" " files[phrase] " ", " " file " ") == 0) { files[phrase] = files[phrase] " " file }
+        }
+        FNR == 1 {
+            file = FILENAME
+            sub(root, "", file)
+            delete win; count = 0
+        }
+        {
+            line = tolower($0)
+            gsub(/[`*_|\[\]()<>:;,.!?"]/, " ", line)
+            total = split(line, word, /[^a-z0-9]+/)
+            for (k = 1; k <= total; k++) {
+                if (word[k] == "") continue
+                if (count < n) { win[++count] = word[k] } else {
+                    for (i = 2; i <= n; i++) { win[i - 1] = win[i] }
+                    win[n] = word[k]
+                }
+                if (count == n) { flush() }
+            }
+        }
+        END {
+            for (p in files) { if (split(files[p], f, " ") > 1) cand[p] = files[p] }
+            for (p in cand) {
+                split(p, w, " ")
+                head = ""
+                for (i = 1; i < n; i++) { head = head (i > 1 ? " " : "") w[i] }
+                heads[head SUBSEP cand[p]] = 1
+            }
+            for (p in cand) {
+                split(p, w, " ")
+                tail = ""
+                for (i = 2; i <= n; i++) { tail = tail (i > 2 ? " " : "") w[i] }
+                if (heads[tail SUBSEP cand[p]] != "") { continue }
+                print split(cand[p], g, " ") "\t" p "\t" cand[p]
+            }
+        }
+    ' "${TIER[@]}" | sort -rn
+}
+
 check() {
     local out
     out="$(bash "$LINT" "$1" 2>&1)" || true
@@ -83,16 +130,24 @@ for f in ${ADVISORY[@]+"${ADVISORY[@]}"}; do
     fi
 done
 
+DUP_OUT="$(duplicate_phrases)"
+DUP_COUNT=0
+[[ -n "$DUP_OUT" ]] && DUP_COUNT=$(printf '%s\n' "$DUP_OUT" | wc -l | tr -d ' ')
+
 if [[ "$JSON" == true ]]; then
     esc() { printf '%s' "$1" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s ", $0}'; }
-    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"tier":"%s","advisory":"%s"}\n' \
+    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"duplicate_hits":%d,"tier":"%s","advisory":"%s","duplicates":"%s"}\n' \
         "$([ "$HARD_HITS" -eq 0 ] && echo ok || echo fail)" \
-        "$HARD_HITS" "$ADV_HITS" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")"
+        "$HARD_HITS" "$ADV_HITS" "$DUP_COUNT" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")" "$(esc "$DUP_OUT")"
 else
     [[ -n "$HARD_OUT" ]] && printf '%s' "${HARD_OUT//$ROOT\//}"
     if [[ -n "$ADV_OUT" ]]; then
         echo "--- advisory: changed lazy-tier files ---"
         printf '%s' "${ADV_OUT//$ROOT\//}"
+    fi
+    if [[ -n "$DUP_OUT" ]]; then
+        echo "--- duplicate phrases across tier files ---"
+        printf '%s\n' "$DUP_OUT" | awk -F'\t' '{ printf "%s files: \"%s\": %s\n", $1, $2, $3 }'
     fi
     if [[ "$HARD_HITS" -eq 0 ]]; then
         ok "Instruction tier clean ($ADV_HITS advisory hits)"

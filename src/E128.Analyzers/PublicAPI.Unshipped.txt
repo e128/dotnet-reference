@@ -309,3 +309,31 @@ E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider
 E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider.EventArgsEmptyCodeFixProvider() -> void
 E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer
 E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer.HttpClientBaseAddressTrailingSlashAnalyzer() -> void
+*REMOVED*E128.Analyzers.Design.InCancellationTokenE128Analyzer
+*REMOVED*E128.Analyzers.Design.InCancellationTokenE128Analyzer.InCancellationTokenE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Design.InRefStructE128Analyzer
+*REMOVED*E128.Analyzers.Design.InRefStructE128Analyzer.InRefStructE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Performance.RedundantHashSetInFrozenSetE128Analyzer
+*REMOVED*E128.Analyzers.Performance.RedundantHashSetInFrozenSetE128Analyzer.RedundantHashSetInFrozenSetE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Reliability.HardcodedTmpPathE128Analyzer
+*REMOVED*E128.Analyzers.Reliability.HardcodedTmpPathE128Analyzer.HardcodedTmpPathE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Reliability.InMutableStructE128Analyzer
+*REMOVED*E128.Analyzers.Reliability.InMutableStructE128Analyzer.InMutableStructE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Style.GuidNewGuidTempPathE128Analyzer
+*REMOVED*E128.Analyzers.Style.GuidNewGuidTempPathE128Analyzer.GuidNewGuidTempPathE128Analyzer() -> void
+*REMOVED*E128.Analyzers.Style.NonXmlDocCommentE128Analyzer
+*REMOVED*E128.Analyzers.Style.NonXmlDocCommentE128Analyzer.NonXmlDocCommentE128Analyzer() -> void
+E128.Analyzers.Design.InCancellationTokenAnalyzer
+E128.Analyzers.Design.InCancellationTokenAnalyzer.InCancellationTokenAnalyzer() -> void
+E128.Analyzers.Design.InRefStructAnalyzer
+E128.Analyzers.Design.InRefStructAnalyzer.InRefStructAnalyzer() -> void
+E128.Analyzers.Performance.RedundantHashSetInFrozenSetAnalyzer
+E128.Analyzers.Performance.RedundantHashSetInFrozenSetAnalyzer.RedundantHashSetInFrozenSetAnalyzer() -> void
+E128.Analyzers.Reliability.HardcodedTmpPathAnalyzer
+E128.Analyzers.Reliability.HardcodedTmpPathAnalyzer.HardcodedTmpPathAnalyzer() -> void
+E128.Analyzers.Reliability.InMutableStructAnalyzer
+E128.Analyzers.Reliability.InMutableStructAnalyzer.InMutableStructAnalyzer() -> void
+E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer
+E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer.GuidNewGuidTempPathAnalyzer() -> void
+E128.Analyzers.Style.NonXmlDocCommentAnalyzer
+E128.Analyzers.Style.NonXmlDocCommentAnalyzer.NonXmlDocCommentAnalyzer() -> void

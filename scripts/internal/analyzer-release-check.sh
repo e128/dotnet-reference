@@ -70,7 +70,7 @@ command -v rg > /dev/null 2>&1 || fail_gate "rg is not installed: install ripgre
 # 0. Version bump. A source change that ships without a higher Version publishes nothing,
 # because the publish workflow skips a version that already exists. The gate compares
 # the Version values by semver precedence against the base. It makes no network request.
-SEMVER_RE='^([0-9]+)\.([0-9]+)\.([0-9]+)(-([0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+SEMVER_TOOL="${SEMVER_TOOL:-$ROOT/tools/semver-compare/Program.cs}"
 SEMVER_ORDER=0
 
 # Print the first <Version> value on stdin with the surrounding space trimmed.
@@ -85,67 +85,12 @@ read_version() {
 
 # Set SEMVER_ORDER to 1, 0, or -1 as $1 sorts above, equal to, or below $2 by semver
 # precedence. Build metadata is ignored. Return 1 when either value is not semver.
+# The comparison lives in tools/semver-compare, which keeps a self-test and a
+# CsCheck property test beside the rule.
 semver_compare() {
-    local a="$1" b="$2" i x y limit identifier
-    local LC_ALL=C
-    local -a core_a core_b ids_a=() ids_b=()
-    local pre_a pre_b
-    [[ "$a" =~ $SEMVER_RE ]] || return 1
-    core_a=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
-    pre_a="${BASH_REMATCH[5]:-}"
-    [[ "$b" =~ $SEMVER_RE ]] || return 1
-    core_b=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "${BASH_REMATCH[3]}")
-    pre_b="${BASH_REMATCH[5]:-}"
-    [[ -z "$pre_a" ]] || IFS=. read -ra ids_a <<< "$pre_a"
-    [[ -z "$pre_b" ]] || IFS=. read -ra ids_b <<< "$pre_b"
-    for identifier in "${core_a[@]}" "${core_b[@]}" "${ids_a[@]}" "${ids_b[@]}"; do
-        [[ "$identifier" =~ ^0[0-9]+$ ]] && return 1
-    done
-
-    for i in 0 1 2; do
-        x="${core_a[i]}"; y="${core_b[i]}"
-        if ((${#x} > ${#y})) || { ((${#x} == ${#y})) && [[ "$x" > "$y" ]]; }; then
-            SEMVER_ORDER=1; return 0
-        fi
-        if ((${#x} < ${#y})) || { ((${#x} == ${#y})) && [[ "$x" < "$y" ]]; }; then
-            SEMVER_ORDER=-1; return 0
-        fi
-    done
-
-    if [[ -z "$pre_a" && -z "$pre_b" ]]; then SEMVER_ORDER=0; return 0; fi
-    if [[ -z "$pre_a" ]]; then SEMVER_ORDER=1; return 0; fi
-    if [[ -z "$pre_b" ]]; then SEMVER_ORDER=-1; return 0; fi
-
-    limit=${#ids_a[@]}
-    ((${#ids_b[@]} < limit)) && limit=${#ids_b[@]}
-    for ((i = 0; i < limit; i++)); do
-        x="${ids_a[i]}"
-        y="${ids_b[i]}"
-        [[ "$x" == "$y" ]] && continue
-        if [[ "$x" =~ ^[0-9]+$ && "$y" =~ ^[0-9]+$ ]]; then
-            if ((${#x} > ${#y})) || { ((${#x} == ${#y})) && [[ "$x" > "$y" ]]; }; then
-                SEMVER_ORDER=1
-            else
-                SEMVER_ORDER=-1
-            fi
-        elif [[ "$x" =~ ^[0-9]+$ ]]; then
-            SEMVER_ORDER=-1
-        elif [[ "$y" =~ ^[0-9]+$ ]]; then
-            SEMVER_ORDER=1
-        elif [[ "$x" > "$y" ]]; then
-            SEMVER_ORDER=1
-        else
-            SEMVER_ORDER=-1
-        fi
-        return 0
-    done
-    if ((${#ids_a[@]} > ${#ids_b[@]})); then
-        SEMVER_ORDER=1
-    elif ((${#ids_a[@]} < ${#ids_b[@]})); then
-        SEMVER_ORDER=-1
-    else
-        SEMVER_ORDER=0
-    fi
+    local order
+    order="$(dotnet run "$SEMVER_TOOL" -- compare "$1" "$2" 2> /dev/null)" || return 1
+    SEMVER_ORDER="$order"
     return 0
 }
 
@@ -205,12 +150,30 @@ if [[ -f "$UNSHIPPED" ]]; then
     done < <(awk '/^### / { in_new = ($0 ~ /^### New Rules[[:space:]]*$/); next } in_new && /^E128[0-9][0-9][0-9][[:space:]]*\|/ { id = $0; sub(/[[:space:]]*\|.*/, "", id); print id }' "$UNSHIPPED" | sort -u)
 fi
 
-# 3. Extract IDs from Shipped.md
+# 3. Extract IDs from Shipped.md. A row under Removed Rules is not shipped, so a
+#    later rule must not reuse that ID. New and Changed rows both name a live rule.
 shipped_ids=()
+removed_ids=()
 if [[ -f "$SHIPPED" ]]; then
     while IFS= read -r id; do
         shipped_ids+=("$id")
-    done < <(awk '/^E128[0-9][0-9][0-9][[:space:]]*\|/ { id = $0; sub(/[[:space:]]*\|.*/, "", id); print id }' "$SHIPPED" | sort -u)
+    done < <(awk '
+        /^### / { section = $0; next }
+        section ~ /^### (New|Changed) Rules/ && /^E128[0-9][0-9][0-9][[:space:]]*\|/ {
+            id = $0
+            sub(/[[:space:]]*\|.*/, "", id)
+            print id
+        }' "$SHIPPED" | sort -u)
+
+    while IFS= read -r id; do
+        removed_ids+=("$id")
+    done < <(awk '
+        /^### / { section = $0; next }
+        section ~ /^### Removed Rules/ && /^E128[0-9][0-9][0-9][[:space:]]*\|/ {
+            id = $0
+            sub(/[[:space:]]*\|.*/, "", id)
+            print id
+        }' "$SHIPPED" | sort -u)
 fi
 
 # 4. Combine Unshipped + Shipped for comparison
@@ -231,6 +194,19 @@ missing=()
 for id in "${source_ids[@]+"${source_ids[@]}"}"; do
     if [[ ! -v "all_released[$id]" ]]; then
         missing+=("$id")
+    fi
+done
+
+# 5a. Find reused: in source and also under a Removed Rules section. A removed
+#     ID stays retired, so a later rule must take a new number.
+reused=()
+declare -A removed_set=()
+for id in "${removed_ids[@]+"${removed_ids[@]}"}"; do
+    removed_set["$id"]=1
+done
+for id in "${source_ids[@]+"${source_ids[@]}"}"; do
+    if [[ -v "removed_set[$id]" ]]; then
+        reused+=("$id")
     fi
 done
 
@@ -264,10 +240,13 @@ fi
 if [[ ${#orphans[@]} -gt 0 ]]; then
     mapfile -t orphans < <(printf '%s\n' "${orphans[@]}" | sort)
 fi
+if [[ ${#reused[@]} -gt 0 ]]; then
+    mapfile -t reused < <(printf '%s\n' "${reused[@]}" | sort)
+fi
 
 # 8. Report
 has_issues=false
-[[ ${#missing[@]} -gt 0 || ${#duplicates[@]} -gt 0 || ${#orphans[@]} -gt 0 || "$version_bump" == "missing" || "$version_bump" == "decreased" || "$version_bump" == "invalid" ]] && has_issues=true
+[[ ${#missing[@]} -gt 0 || ${#duplicates[@]} -gt 0 || ${#orphans[@]} -gt 0 || ${#reused[@]} -gt 0 || "$version_bump" == "missing" || "$version_bump" == "decreased" || "$version_bump" == "invalid" ]] && has_issues=true
 
 if $JSON_MODE; then
     to_json_array() {
@@ -288,7 +267,9 @@ if $JSON_MODE; then
         "$(json_escape "$base_version")" "$(json_escape "$current_version")"
     printf '"missing":%s,' "$(to_json_array "${missing[@]+"${missing[@]}"}")"
     printf '"duplicates":%s,' "$(to_json_array "${duplicates[@]+"${duplicates[@]}"}")"
-    printf '"orphans":%s}\n' "$(to_json_array "${orphans[@]+"${orphans[@]}"}")"
+    printf '"orphans":%s,' "$(to_json_array "${orphans[@]+"${orphans[@]}"}")"
+    printf '"removed":%s,' "$(to_json_array "${removed_ids[@]+"${removed_ids[@]}"}")"
+    printf '"reused":%s}\n' "$(to_json_array "${reused[@]+"${reused[@]}"}")"
 else
     info "Source IDs: ${#source_ids[@]}, Unshipped: ${#unshipped_ids[@]}, Shipped: ${#shipped_ids[@]}"
 
@@ -309,6 +290,13 @@ else
     if [[ ${#orphans[@]} -gt 0 ]]; then
         warn "Orphans (in Unshipped but no source defines them):"
         for id in "${orphans[@]}"; do
+            printf "  %s\n" "$id"
+        done
+    fi
+
+    if [[ ${#reused[@]} -gt 0 ]]; then
+        err "Reused removed IDs (a removed rule must never return):"
+        for id in "${reused[@]}"; do
             printf "  %s\n" "$id"
         done
     fi

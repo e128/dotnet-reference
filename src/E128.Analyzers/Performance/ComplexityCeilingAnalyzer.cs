@@ -242,14 +242,14 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
 
     private static bool HasConstantSize(IOperation collection)
     {
-        var source = Unwrap(collection);
+        var source = UnwrapImplicitConversion(collection);
 
         return source is IArrayCreationOperation array
             ? array.Initializer is not null
               || (array.DimensionSizes.Length is 1 && array.DimensionSizes[0].ConstantValue.HasValue)
             : source is ICollectionExpressionOperation expression
               && !expression.Elements.IsEmpty
-              && expression.Elements.All(static element => Unwrap(element).ConstantValue.HasValue);
+              && expression.Elements.All(static element => UnwrapImplicitConversion(element).ConstantValue.HasValue);
     }
 
     private static (string Tier, int Rank) GetLoopTier(int degree)
@@ -333,7 +333,7 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
 
         for (var index = 0; index < invocation.Arguments.Length && index < method.Parameters.Length; index++)
         {
-            var contraction = ClassifyArgument(Unwrap(invocation.Arguments[index].Value), method.Parameters[index]);
+            var contraction = ClassifyArgument(UnwrapImplicitConversion(invocation.Arguments[index].Value), method.Parameters[index]);
 
             if (contraction is Contraction.Subtractive)
             {
@@ -521,7 +521,7 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static IOperation Unwrap(IOperation operation)
+    private static IOperation UnwrapImplicitConversion(IOperation operation)
     {
         while (operation is IConversionOperation { IsImplicit: true } conversion)
         {

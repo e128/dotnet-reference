@@ -21,7 +21,7 @@ internal static partial class FipsSymbolHelpers
     internal static bool TryGetConstantByteLength(IOperation? operation, out int length, int depth = 0)
     {
         length = 0;
-        operation = Unwrap(operation);
+        operation = UnwrapConversion(operation);
 
         if (operation is IInvocationOperation invocation && TryGetKnownByteLength(invocation, out length, depth))
         {
@@ -40,11 +40,11 @@ internal static partial class FipsSymbolHelpers
                 return TryGetCollectionLength(collection, out length);
 
             case IImplicitIndexerReferenceOperation { Argument: { } rangeArgument } indexer
-                when Unwrap(rangeArgument) is IRangeOperation range:
+                when UnwrapConversion(rangeArgument) is IRangeOperation range:
                 return TryGetRangeLength(indexer.Instance, range.LeftOperand, range.RightOperand, depth, out length);
 
             case IArrayElementReferenceOperation { Indices.Length: 1 } element
-                when Unwrap(element.Indices[0]) is IRangeOperation arrayRange:
+                when UnwrapConversion(element.Indices[0]) is IRangeOperation arrayRange:
                 return TryGetRangeLength(element.ArrayReference, arrayRange.LeftOperand, arrayRange.RightOperand, depth, out length);
 
             case IFieldReferenceOperation or ILocalReferenceOperation:
@@ -132,7 +132,7 @@ IInvocationOperation invocation, out int length, int depth)
             return null;
         }
 
-        return Unwrap(ResolveInitializer(invocation.Instance) ?? invocation.Instance) is IPropertyReferenceOperation { Property.IsStatic: true } property &&
+        return UnwrapConversion(ResolveInitializer(invocation.Instance) ?? invocation.Instance) is IPropertyReferenceOperation { Property.IsStatic: true } property &&
             IsType(property.Property.ContainingType, "Encoding", "System.Text")
                 ? property
                 : null;
@@ -190,7 +190,7 @@ IInvocationOperation invocation, out int length, int depth)
 
         if (ArgumentNamed(invocation.Arguments, "range") is { } rangeArgument)
         {
-            return Unwrap(rangeArgument.Value) is IRangeOperation range &&
+            return UnwrapConversion(rangeArgument.Value) is IRangeOperation range &&
                 TryGetRangeLength(source, range.LeftOperand, range.RightOperand, depth, out length);
         }
 
@@ -293,7 +293,7 @@ IInvocationOperation invocation, out int length, int depth)
     private static bool TryGetIndexValue(IOperation index, IOperation? source, int depth, out int value)
     {
         value = 0;
-        var operation = Unwrap(index);
+        var operation = UnwrapConversion(index);
         if (operation is IUnaryOperation { OperatorKind: UnaryOperatorKind.Hat } hat)
         {
             if (!TryGetResolvedConstant<int>(hat.Operand, out var fromEnd, depth + 1) ||

@@ -8,7 +8,10 @@ public sealed class HttpClientCertificateBypassCodeFixTests
 {
     private static Task VerifyFixAsync(string source, string fixedCode)
     {
-        return CodeFixTestRunner.RunAsync<HttpClientCertificateBypassAnalyzer, CertificateValidationBypassCodeFixProvider>(source, fixedCode);
+        return CodeFixTestRunner.RunAsync<HttpClientCertificateBypassAnalyzer, CertificateValidationBypassCodeFixProvider>(
+            source,
+            fixedCode,
+            options: CodeFixTestRunner.StrictWarnings);
     }
 
     private static Task VerifyNoFixAsync(string code)

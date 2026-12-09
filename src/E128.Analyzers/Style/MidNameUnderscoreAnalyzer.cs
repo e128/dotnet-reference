@@ -108,7 +108,7 @@ public sealed class MidNameUnderscoreAnalyzer : DiagnosticAnalyzer
 
         return symbol.DeclaredAccessibility is Accessibility.Private
             or Accessibility.Internal
-            or Accessibility.NotApplicable; // default for class members is private
+            or Accessibility.NotApplicable;
     }
 
     /// <summary>

@@ -1,5 +1,5 @@
 # Instruction File Maintenance
-*Updated: 2026-12-04T16:35:22Z*
+*Updated: 2026-12-08T21:46:23Z*
 
 `AGENTS.md` and `CLAUDE.md` are a memory of failures. A line earns a place only
 when a model failed once and the line stops the repeat. This file owns the
@@ -48,6 +48,11 @@ Apply these rules when the tier grows:
   already lists it. One `ls scripts` costs less than a maintained copy.
 - Put a rule in a check, not in prose, when a check can decide it.
   `scripts/prose-gate.sh` and `scripts/hook-test.sh` show the pattern.
+- Give each rule one owner. `scripts/prose-gate.sh` reports every run of eight
+  words that repeats across two tier files, so a copied rule surfaces at once.
+  Replace a copy with the path of the owner and one line that names the rule.
+  The scan skips a window that holds a file name, because a repeated pointer
+  costs nothing.
 
 ## Passes
 

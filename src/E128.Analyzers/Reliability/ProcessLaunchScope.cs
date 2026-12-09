@@ -54,7 +54,7 @@ internal static class ProcessLaunchScope
         return BlockScope.GetScope(invocation);
     }
 
-    internal static ExpressionSyntax Unwrap(ExpressionSyntax expression)
+    internal static ExpressionSyntax UnwrapNullForgiving(ExpressionSyntax expression)
     {
         var current = expression;
 

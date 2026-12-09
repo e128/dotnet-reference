@@ -1,0 +1,2 @@
+# Per-file non-doc comment line counts allowed by comment-scan.sh.
+# Lower a count by deleting comments. Never raise one without a reason.

@@ -1,8 +1,8 @@
 # Decision Records
 
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T04:16:06Z*
 
-Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. A fact that cannot be read from the code belongs here, not in a comment.
+Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. The ban covers a comment at the start of a line and a trailing comment after code. A `//` inside a string or character literal stays allowed, because it is data. A fact that cannot be read from the code belongs here, not in a comment.
 
 Each page groups the decisions of one area. A `##` heading names the type that carried the original comment. A bullet names one constraint and the reason it holds.
 

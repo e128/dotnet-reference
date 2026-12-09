@@ -31,7 +31,6 @@ The core `mr-sparkle` skill owns the report and the plan. This overlay produces 
 | `scripts/diagnostics.sh --group`      | New warning in a changed file                    | High     |
 | `scripts/suppression-scan.sh`         | New `#pragma warning disable`                    | High     |
 | `scripts/suppression-scan.sh`         | New `[SuppressMessage]`                          | High     |
-| `scripts/violation-scan.sh`           | Repository anti-pattern hit                      | High     |
 | Roslyn `detect_circular_dependencies` | Cross-project cycle                              | High     |
 | Roslyn `detect_circular_dependencies` | Namespace cycle                                  | Medium   |
 | Roslyn `detect_antipatterns`          | Antipattern finding                              | Medium   |

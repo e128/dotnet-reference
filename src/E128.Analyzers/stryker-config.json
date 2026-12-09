@@ -1,0 +1,16 @@
+{
+  "stryker-config": {
+    "project": "E128.Analyzers.csproj",
+    "test-projects": ["../../tests/E128.Analyzers.Tests/E128.Analyzers.Tests.csproj"],
+    "mutate": ["**/Sha256CreateObsoleteAnalyzer.cs"],
+    "thresholds": {
+      "high": 90,
+      "low": 80,
+      "break": 0
+    },
+    "reporters": ["json", "cleartext"],
+    "test-runner": "mtp",
+    "concurrency": 2,
+    "coverage-analysis": "perTest"
+  }
+}

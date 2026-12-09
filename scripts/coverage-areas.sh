@@ -2,6 +2,7 @@
 # Report Cobertura coverage by feature area, and gate on a line floor.
 # Usage: coverage-areas.sh [--file PATH|GLOB] [--json] [--markdown]
 #        [--namespace PREFIX] [--source-file NAME] [--min-line PCT]
+#        [--min-branch PCT] [--min-assembly PCT]
 #        [--self-test] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -27,6 +28,7 @@ MARKDOWN=false
 NAMESPACE=""
 SOURCE_FILE=""
 MIN_LINE="0"
+MIN_BRANCH="0"
 MIN_ASSEMBLY="0"
 SELF_TEST=false
 EXPECTED_JSON=""
@@ -47,6 +49,7 @@ Options:
   --namespace PREFIX   Fail on any line or branch gap under one namespace
   --source-file NAME   Fail when one source file sits below --min-line
   --min-line PCT       Fail when total line coverage sits below PCT (0 disables)
+  --min-branch PCT     Fail when total branch coverage sits below PCT (0 disables)
   --min-assembly PCT   Fail when any measured assembly sits below PCT (0 disables)
   --self-test          Run the built-in gate fixtures
   --help               Show this help
@@ -85,6 +88,7 @@ while [[ $# -gt 0 ]]; do
         --namespace)   NAMESPACE="$2"; shift ;;
         --source-file) SOURCE_FILE="$2"; shift ;;
         --min-line)    MIN_LINE="$2"; shift ;;
+        --min-branch)  MIN_BRANCH="$2"; shift ;;
         --min-assembly) MIN_ASSEMBLY="$2"; shift ;;
         --self-test)   SELF_TEST=true ;;
         --help)        usage; exit 0 ;;
@@ -95,6 +99,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 parse_float "$MIN_LINE"
+parse_float "$MIN_BRANCH"
 parse_float "$MIN_ASSEMBLY"
 require_tool jq
 EXPECTED_JSON="$(printf '%s\n' "${EXPECTED_MODULES[@]}" | jq -R -s 'split("\n") | map(select(length > 0))')"
@@ -147,7 +152,7 @@ parse_report() {
             if (!match(line, name "=\"[^\"]*\"")) return ""
             s = substr(line, RSTART, RLENGTH)
             sub("^" name "=\"", "", s)
-            sub(/\"$/, "", s)
+            sub(/"$/, "", s)
             return s
         }
 
@@ -242,7 +247,7 @@ list_packages() {
                 if (!match(line, name "=\"[^\"]*\"")) return ""
                 s = substr(line, RSTART, RLENGTH)
                 sub("^" name "=\"", "", s)
-                sub(/\"$/, "", s)
+                sub(/"$/, "", s)
                 return s
             }
             /^package / {
@@ -263,6 +268,7 @@ report_areas() {
         --argjson expected "$EXPECTED_JSON" \
         --argjson present "$present_json" \
         --argjson min_line "$MIN_LINE" \
+        --argjson min_branch "$MIN_BRANCH" \
         --argjson min_assembly "$MIN_ASSEMBLY" \
         --argjson gate_enabled "$([[ "$MARKDOWN" == true ]] && echo false || echo true)" \
         --argjson report_count "${#REPORTS[@]}" '
@@ -291,8 +297,12 @@ report_areas() {
         | ([$recs[] | select(.area == "Unmapped")]) as $unmapped
         | ($lines_total == 0) as $no_lines
         | pct($lines_hit; $lines_total) as $line_pct
+        | ([ $recs[] | select(.branch_total > 0) | .branch_hit ] | add // 0) as $branches_hit
+        | ([ $recs[] | select(.branch_total > 0) | .branch_total ] | add // 0) as $branches_total
+        | pct($branches_hit; $branches_total) as $branch_pct
         | ($expected - $present) as $missing
         | ($gate_enabled and ($line_pct < $min_line)) as $below_floor
+        | ($gate_enabled and ($min_branch > 0) and ($branch_pct < $min_branch)) as $below_branch_floor
         | ($gate_enabled and ($min_assembly > 0)) as $assembly_gate
         | ([ $assemblies[] | select($assembly_gate and .line_pct < $min_assembly) ]) as $assemblies_below
         | {
@@ -300,6 +310,9 @@ report_areas() {
             lines_hit: $lines_hit,
             lines_total: $lines_total,
             line_pct: $line_pct,
+            branches_hit: $branches_hit,
+            branches_total: $branches_total,
+            branch_pct: $branch_pct,
             report_count: $report_count,
             present_modules: $present,
             assemblies: $assemblies,
@@ -311,10 +324,12 @@ report_areas() {
             },
             gate: {
               min_line: $min_line,
+              min_branch: $min_branch,
               min_assembly: $min_assembly,
               missing_modules: $missing,
               assemblies_below: $assemblies_below,
               passed: (($no_lines | not) and ($below_floor | not)
+                       and ($below_branch_floor | not)
                        and ($missing | length == 0) and ($assemblies_below | length == 0))
             }
           }
@@ -367,6 +382,10 @@ report_areas() {
             "$(jq -r '.lines_hit' <<<"$summary")" \
             "$(jq -r '.lines_total' <<<"$summary")" \
             "$(jq -r '.report_count' <<<"$summary")"
+        printf 'Branch coverage %s%%: %s of %s conditions\n' \
+            "$(jq -r '.branch_pct' <<<"$summary")" \
+            "$(jq -r '.branches_hit' <<<"$summary")" \
+            "$(jq -r '.branches_total' <<<"$summary")"
 
         local missing
         missing="$(jq -r '.gate.missing_modules | join(", ")' <<<"$summary")"
@@ -384,6 +403,14 @@ report_areas() {
                 "$(jq -r '.gate.min_line' <<<"$summary")" \
                 "$(jq -r '.lines_hit' <<<"$summary")" \
                 "$(jq -r '.lines_total' <<<"$summary")"
+        fi
+        if [[ "$(jq -r '.gate.min_branch' <<<"$summary")" != "0" ]] \
+            && jq -e '.branch_pct < .gate.min_branch' <<<"$summary" >/dev/null; then
+            printf 'Branch coverage %s%% is below the %s%% floor: %s conditions covered of %s.\n' \
+                "$(jq -r '.branch_pct' <<<"$summary")" \
+                "$(jq -r '.gate.min_branch' <<<"$summary")" \
+                "$(jq -r '.branches_hit' <<<"$summary")" \
+                "$(jq -r '.branches_total' <<<"$summary")"
         fi
         if [[ "$(jq -r '.gate.min_assembly' <<<"$summary")" != "0" ]] \
             && jq -e '.gate.assemblies_below | length > 0' <<<"$summary" >/dev/null; then
@@ -547,7 +574,7 @@ write_fixture() {
             printf '%s\n' '          </methods>'
             printf '%s\n' '          <lines>'
             printf '%s\n' '            <line number="1" hits="1" />'
-            printf '%s\n' '            <line number="2" hits="0" />'
+            printf '%s\n' '            <line number="2" hits="0" condition-coverage="50% (1/2)" />'
             printf '%s\n' '          </lines>'
             printf '%s\n' '        </class>'
         done
@@ -606,6 +633,8 @@ run_self_test() {
     run_case "above-floor" 0 -1 --file "$a" --min-line 10 --json
     run_case "empty-report" 1 -1 --file "$empty" --json
     run_case "two-file-union" 0 2 --file "$glob" --min-line 10 --json
+    run_case "branch-below-floor" 1 -1 --file "$a" --min-branch 80 --json
+    run_case "branch-above-floor" 0 -1 --file "$a" --min-branch 40 --json
     run_case "assembly-below-floor" 1 -1 --file "$a" --min-assembly 60 --json
     run_case "assembly-above-floor" 0 -1 --file "$a" --min-assembly 40 --json
     run_case "source-file-below-floor" 1 -1 --file "$a" --source-file "Fixture.cs" --min-line 80 --json

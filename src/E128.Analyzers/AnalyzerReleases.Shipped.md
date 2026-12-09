@@ -1,3 +1,17 @@
+## Release 3.22.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128003 | E128-Design | Warning | E128-Reliability | Warning | The rule lives in the Design folder, so the category now matches the source.
+E128004 | E128-Design | Warning | E128-Reliability | Warning | The rule lives in the Design folder, so the category now matches the source.
+E128071 | E128-Security | Error | E128-Security | Warning | The FIPS hash policy ships at error.
+E128075 | E128-Security | Error | E128-Security | Warning | The FIPS random policy ships at error.
+E128187 | E128-Performance | Info | E128-Performance | Warning | The cap is advisory, so the rule ships at info.
+E128197 | E128-Reliability | Info | E128-Reliability | Warning | The month duration shape is advisory, so the rule ships at info.
+E128324 | E128-Reliability | Info | E128-Reliability | Warning | The type-initializer write shape is advisory, so the rule ships at info.
+
 ## Release 3.21.0
 
 ### New Rules

@@ -11,7 +11,7 @@ public sealed class SyncCallInAsyncContextCodeFixTests
         return CodeFixTestRunner.RunAsync<SyncCallInAsyncContextAnalyzer, SyncCallInAsyncContextCodeFixProvider>(
             source,
             fixedCode,
-            options: new CodeFixTestOptions { FixAllIterations = 1 });
+            options: CodeFixTestRunner.StrictWarnings with { FixAllIterations = 1 });
     }
 
     [Fact]

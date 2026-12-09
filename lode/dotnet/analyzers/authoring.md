@@ -1,5 +1,5 @@
 # Analyzer Authoring
-*Updated: 2026-12-04T18:20:00Z*
+*Updated: 2026-12-09T12:43:35Z*
 
 Rules for a new or changed rule in `src/E128.Analyzers`. Read
 [new-analyzer-checklist.md](new-analyzer-checklist.md) before you write the
@@ -23,6 +23,24 @@ test harness lives in [testing.md](testing.md).
   under `src/E128.Analyzers.CodeFixers/<Category>/`. Write its tests under
   `tests/E128.Analyzers.Tests/`.
 - Add `[Trait("Category", "CI")]` to every new test method.
+- Name the type after the rule, not after the assembly. The assembly name carries `E128`, so a type such as `GeneratedRegexAnalyzer` needs no infix. A type name with the infix is a public API change to remove.
+
+## Category And Folder
+
+The descriptor category is a function of the namespace, and the namespace
+mirrors the source folder. `AnalyzerStructureTests.EveryAnalyzerCategoryMatchesItsFolder`
+reads every descriptor in the base and union assemblies and compares its
+category with a frozen map. The map is also the category allowlist, so a new
+folder or a new category fails the gate. The release metadata gate cannot catch
+this shape, because a copy-pasted descriptor and its release row can drift
+together.
+
+The map holds two exceptions:
+
+- `FileSystem` maps to `E128-Design`. Both path rules report there.
+- One descriptor in `GeneratedRegexAnalyzer` reports in `E128-Security`, because
+  a missing match timeout is a denial-of-service risk. Its other five
+  descriptors report in `E128-Reliability`.
 
 ## Package README
 

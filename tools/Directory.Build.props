@@ -9,7 +9,8 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <ArtifactsPath>$(MSBuildThisFileDirectory)../artifacts/tools</ArtifactsPath>
+    <ToolName>$([System.IO.Path]::GetFileName('$(MSBuildProjectDirectory)'))</ToolName>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)../artifacts/tools/$(ToolName)</ArtifactsPath>
   </PropertyGroup>
 
 </Project>

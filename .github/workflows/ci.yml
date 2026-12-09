@@ -1,8 +1,10 @@
 name: CI
 
-# CI runs on a push to main and on a manual run. A feature branch gets no
-# hosted run; verify it locally with scripts/check.sh before the merge.
+# CI runs on a pull request, on a push to main, and on a manual run. A pull
+# request run skips the package guidance fixture, which needs the packed
+# package and the full matrix.
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
@@ -38,11 +40,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
 
       - name: "Gate: analyzer version bump"
-        if: github.event_name == 'push'
         env:
-          BASE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
         run: |
-          if [[ "$BASE_SHA" =~ ^0+$ ]]; then
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             echo "No parent commit to compare; skipping the version-bump gate."
             exit 0
           fi
@@ -54,6 +55,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Test analyzer package guidance
+        if: github.event_name != 'pull_request'
         run: scripts/analyzer-package-test.sh
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -72,6 +74,13 @@ jobs:
           dotnet build E128.Reference.slnx
           --configuration Release
           -clp:ErrorsOnly
+
+      # The snapshot reads the local analyzer assembly, so it runs after a build.
+      - name: "Gate: analyzer rule-count snapshot"
+        run: bash scripts/rule-count.sh --check
+
+      - name: "Gate: rule category and severity"
+        run: bash scripts/internal/analyzer-metadata-check.sh
 
       # Coverage collects in Debug with the in-process coverage extension.
       - name: Build (Debug, coverage)
@@ -110,7 +119,7 @@ jobs:
           fi
 
       - name: "Gate: Coverage"
-        run: bash scripts/coverage-areas.sh --min-line 80 --min-assembly 80
+        run: bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
 
       - name: "Upload: Coverage"
         if: always()
@@ -148,6 +157,12 @@ jobs:
           tar -xJf shellcheck.tar.xz
           sudo install "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
 
+      - name: Install ripgrep and fd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ripgrep fd-find
+          command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh
 
@@ -157,8 +172,23 @@ jobs:
       - name: Test guard hooks
         run: bash scripts/hook-test.sh
 
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+      - name: Check permission tier parity
+        run: bash scripts/permission-parity.sh
+
+      - name: Check fixer decline coverage
+        run: bash scripts/internal/fixer-decline-coverage.sh
+
+      - name: Gate source comments
+        run: bash scripts/comment-scan.sh
+
+      - name: Gate analyzer README
+        run: bash scripts/readme-table-diff.sh --analyzer
+
+      - name: Test coverage gate fixtures
+        run: bash scripts/coverage-areas.sh --self-test
+
+      - name: Test analyzer metadata check
+        run: bash scripts/internal/analyzer-metadata-check.sh --self-test
 
       - name: Test shipping script
         run: bash scripts/verify-and-ship-test.sh

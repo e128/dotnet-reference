@@ -16,9 +16,12 @@ mkdir -p .claude/tmp
 # Don't overwrite a fresh handoff written by session-end
 if [ -f "$HANDOFF" ]; then
     now=$(date +%s)
-    mtime=$(stat -f %m "$HANDOFF" 2>/dev/null \
-         || stat -c %Y "$HANDOFF" 2>/dev/null \
+    mtime=$(stat -c %Y "$HANDOFF" 2>/dev/null \
+         || stat -f %m "$HANDOFF" 2>/dev/null \
          || echo 0)
+    case "$mtime" in
+        '' | *[!0-9]*) mtime=0 ;;
+    esac
     age=$(( now - mtime ))
     [ "$age" -lt 300 ] && exit 0
 fi

@@ -419,6 +419,18 @@ case_json_output() {
         jq -e '.status == "ok" and .branch == "feature/j" and .version_bumped == true' "$FIX/out.txt" > /dev/null
 }
 
+case_skip_tests_runs_format_check() {
+    make_fixture
+    g checkout -q -b feature/s
+    echo change >> "$WORK/README.txt"
+    run_ship --skip-tests -m "docs: s"
+    expect "exit code is zero" test "$RC" -eq 0
+    expect "check step is replaced by a format check" has_text "$LOG" "format --check"
+    expect "the full check never runs" lacks_text "$LOG" "check --all"
+    expect "gates run in order" test "$(steps)" = "format bump format precommit"
+    expect "the branch is pushed" test "$(origin_sha feature/s)" = "$(sha HEAD)"
+}
+
 case_rejects_nothing_to_ship() {
     make_fixture
     g checkout -q -b feature/x
@@ -494,6 +506,7 @@ run_case "keeps the commit and explains a rejected push" case_push_failure_keeps
 run_case "ships one commit over an existing upstream" case_ships_one_commit_over_existing_upstream
 run_case "ships one commit without an upstream" case_ships_one_commit_without_upstream
 run_case "skips the bump on request" case_no_version_bump_skips_bump
+run_case "skips the full check on request" case_skip_tests_runs_format_check
 run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0

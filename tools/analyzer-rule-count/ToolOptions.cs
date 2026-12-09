@@ -19,14 +19,17 @@ internal sealed class ToolOptions
 
     internal bool Check { get; private init; }
 
+    internal bool Release { get; private init; }
+
     internal bool ShowHelp { get; private init; }
 
     internal static string HelpText =>
-        "Usage: rule-count.sh [--json] [--write] [--check] [--root PATH]" + Environment.NewLine +
+        "Usage: rule-count.sh [--json] [--write] [--check] [--release] [--root PATH]" + Environment.NewLine +
         "  Count analyzer rules enabled at error, per package in Directory.Packages.props." + Environment.NewLine +
-        "  --json   Machine-readable output." + Environment.NewLine +
-        "  --write  Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
-        "  --check  Exit 1 when the snapshot is stale.";
+        "  --json     Machine-readable output." + Environment.NewLine +
+        "  --write    Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
+        "  --check    Exit 1 when the snapshot is stale." + Environment.NewLine +
+        "  --release  Print id, category, and severity for every locally built rule.";
 
     internal static ToolOptions Parse(string[] args)
     {
@@ -44,6 +47,11 @@ internal sealed class ToolOptions
             throw new ArgumentException("--write and --check are exclusive", nameof(args));
         }
 
+        if (state.Release && (state.Write || state.Check))
+        {
+            throw new ArgumentException("--release is exclusive with --write and --check", nameof(args));
+        }
+
         return new ToolOptions
         {
             Root = Path.GetFullPath(state.Root),
@@ -51,6 +59,7 @@ internal sealed class ToolOptions
             Json = state.Json,
             Write = state.Write,
             Check = state.Check,
+            Release = state.Release,
             ShowHelp = state.ShowHelp,
         };
     }
@@ -74,6 +83,9 @@ internal sealed class ToolOptions
                 return next;
             case "--check":
                 state.Check = true;
+                return next;
+            case "--release":
+                state.Release = true;
                 return next;
             case "--help":
             case "-h":

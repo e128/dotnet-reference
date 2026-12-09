@@ -85,7 +85,7 @@ internal static class DevelopmentGuard
 
     private static bool IsDevelopmentCondition(ExpressionSyntax expression)
     {
-        switch (Unwrap(expression))
+        switch (ExpressionUnwrapper.Parentheses(expression))
         {
             case InvocationExpressionSyntax invocation:
                 return IsDevelopmentCall(invocation) || IsDevelopmentEnvironmentCall(invocation);
@@ -119,7 +119,7 @@ internal static class DevelopmentGuard
 
     private static bool IsNotDevelopmentCondition(ExpressionSyntax expression)
     {
-        return Unwrap(expression) is PrefixUnaryExpressionSyntax prefix
+        return ExpressionUnwrapper.Parentheses(expression) is PrefixUnaryExpressionSyntax prefix
                && prefix.IsKind(SyntaxKind.LogicalNotExpression)
                && IsDevelopmentCondition(prefix.Operand);
     }
@@ -138,17 +138,5 @@ internal static class DevelopmentGuard
                && invocation.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax literal
                && literal.IsKind(SyntaxKind.StringLiteralExpression)
                && string.Equals(literal.Token.ValueText, DevelopmentName, StringComparison.Ordinal);
-    }
-
-    private static ExpressionSyntax Unwrap(ExpressionSyntax expression)
-    {
-        var current = expression;
-
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 }

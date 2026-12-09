@@ -98,7 +98,7 @@ public sealed class UnionSwitchDiscardArmCodeFixTests
             code,
             fixedCode,
             expected: expected,
-            options: new CodeFixTestOptions
+            options: CodeFixTestRunner.StrictWarnings with
             {
                 FixedExpected = fixedExpected,
                 Sources = [UnionTestRuntime.StubSource],
@@ -286,8 +286,6 @@ public sealed class UnionSwitchDiscardArmCodeFixTests
                                       case GreetingError: return 2;
                                       case {|E128220:var _|}: return 3;
                                   }
-
-                                  return 0;
                               }
                           }
                           """,
@@ -303,8 +301,6 @@ public sealed class UnionSwitchDiscardArmCodeFixTests
                                       case GreetingError: return 2;
                                       case var _: return 3;
                                   }
-
-                                  return 0;
                               }
                           }
                           """,
@@ -894,7 +890,7 @@ public sealed class UnionSwitchDiscardArmCodeFixTests
                                     {
                                         return shape switch
                                         {
-                                            Circle => 1,
+                                            Circle or Square => 1,
                                             {|E128220:_|} when Allow() => 0
                                         };
                                     }

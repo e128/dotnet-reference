@@ -1,79 +1,253 @@
 #!/usr/bin/env bash
-# PreToolUse hook — blocks raw dotnet commands that have wrapper script equivalents.
-# Enforces token-efficiency.md rules at execution time.
-# Unanchored patterns: catches both bare and chained forms (cd ... && dotnet ...).
-#
-# Exit code 2 = block the tool call and return the reason to Claude.
+# PreToolUse hook - blocks raw commands that have a repository script.
+# Exit code 2 blocks the tool call and returns the reason to Claude.
+# The command is split into shell segments, so a chained command is checked
+# part by part. Matching an argument, not the whole string, avoids a false
+# positive when a search pattern contains a blocked command name.
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+if [ ! -f "$script_dir/hook-segments.sh" ]; then
+    echo "BLOCKED: guard helper hook-segments.sh is missing." >&2
+    exit 2
+fi
+# shellcheck source=hook-segments.sh
+source "$script_dir/hook-segments.sh"
 
 input=$(cat)
-
-# Only check Bash tool calls
-if ! echo "$input" | jq -e '.tool_name == "Bash"' > /dev/null 2>&1; then
-    exit 0
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
 fi
+[ "$tool" = "Bash" ] || exit 0
 
-cmd=$(echo "$input" | jq -r '.tool_input.command // ""')
-
-# Allow empty commands
+if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command // ""' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
 [ -z "$cmd" ] && exit 0
 
-# Block raw dotnet test (unanchored — catches chained forms too)
-if echo "$cmd" | grep -qE '\b(dotnet|dotnet\.exe)[[:space:]]+test\b'; then
-    echo "BLOCKED: raw 'dotnet test' is prohibited." >&2
-    class_hint=$(echo "$cmd" | grep -oE '\-\-filter-class[[:space:]]+[A-Za-z][A-Za-z0-9.]+' | sed 's/--filter-class[[:space:]]*//' | head -1)
-    if [ -n "$class_hint" ]; then
-        echo "Use: bash scripts/test.sh $class_hint" >&2
-    else
-        echo "Use: bash scripts/test.sh <ClassName>    (targeted)" >&2
-        echo "  or: bash scripts/test.sh --all          (full suite)" >&2
+case "$cmd" in
+    *'`'*)
+        echo "BLOCKED: command substitution hides the real command." >&2
+        echo "Run the inner command directly, or use a repository script." >&2
+        exit 2
+        ;;
+    *'$('*)
+        # An arithmetic expansion starts with $(( and runs no command.
+        if printf '%s' "$cmd" | grep -qE '\$\([^(]|\$\($'; then
+            echo "BLOCKED: command substitution hides the real command." >&2
+            echo "Run the inner command directly, or use a repository script." >&2
+            exit 2
+        fi
+        ;;
+esac
+
+block() {
+    echo "BLOCKED: $1" >&2
+    shift
+    printf '%s\n' "$@" >&2
+    exit 2
+}
+
+check_tokens() {
+    local -a tokens=("$@")
+    local index=0
+    local base
+    local argument
+    local token
+    local verb
+    local -a args
+    local -a rest
+    local skip
+
+    for token in "${tokens[@]}"; do
+        case "$token" in
+            *.claude/settings.json | *.claude/settings.local.json)
+                block "Do not change .claude/settings.json from a shell command." \
+                    "Use the Edit tool, which asks for approval, or edit the file by hand."
+                ;;
+        esac
+    done
+
+    local settings_name=false
+    local settings_write=false
+
+    for token in "${tokens[@]}"; do
+        case "$token" in
+            *.claude/settings.json | *.claude/settings.local.json)
+                block "Do not change .claude/settings.json from a shell command." \
+                    "Use the Edit tool, which asks for approval, or edit the file by hand."
+                ;;
+            settings.json | settings.local.json)
+                settings_name=true
+                ;;
+        esac
+
+        case "$token" in
+            *'>'* | tee | cp | mv | install | dd | rm)
+                settings_write=true
+                ;;
+        esac
+    done
+
+    if [ "$settings_name" = true ] && [ "$settings_write" = true ]; then
+        block "Do not change .claude/settings.json from a shell command." \
+            "Use the Edit tool, which asks for approval, or edit the file by hand."
     fi
-    exit 2
-fi
 
-# Block raw dotnet build
-if echo "$cmd" | grep -qE '\b(dotnet|dotnet\.exe)[[:space:]]+build\b'; then
-    echo "BLOCKED: raw 'dotnet build' is prohibited." >&2
-    echo "Use: bash scripts/build.sh [--project <name>] [--warnings] [--json]" >&2
-    exit 2
-fi
+    while [ $index -lt ${#tokens[@]} ]; do
+        case "${tokens[$index]}" in
+            sudo | time | nohup | exec) index=$((index + 1)) ;;
+            command)
+                index=$((index + 1))
+                case "${tokens[$index]:-}" in
+                    -p | -v | -V | --) index=$((index + 1)) ;;
+                esac
+                ;;
+            env)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -u | -C | -S) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *=*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                ;;
+            timeout)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -s | -k) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                [ $index -lt ${#tokens[@]} ] && index=$((index + 1))
+                ;;
+            *=*) index=$((index + 1)) ;;
+            *) break ;;
+        esac
+    done
+    [ $index -ge ${#tokens[@]} ] && return 0
 
-# Block raw dotnet format
-if echo "$cmd" | grep -qE '\b(dotnet|dotnet\.exe)[[:space:]]+format\b'; then
-    echo "BLOCKED: raw 'dotnet format' is prohibited." >&2
-    echo "Use: bash scripts/format.sh --changed (apply) or --check --changed (verify)" >&2
-    exit 2
-fi
+    base=${tokens[$index]##*/}
+    args=("${tokens[@]:index+1}")
 
-# Block raw dotnet run --project
-if echo "$cmd" | grep -qE '\b(dotnet|dotnet\.exe)[[:space:]]+run[[:space:]]+--project'; then
-    echo "BLOCKED: raw 'dotnet run --project' is prohibited." >&2
-    echo "For tests: bash scripts/test.sh <ClassName>" >&2
-    exit 2
-fi
+    case "$base" in
+        python | python2 | python3)
+            block "Do not use python directly. Use jq for JSON, WebFetch for URLs."
+            ;;
+        perl)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    -i* | -[!-]*i*) block "In-place perl is prohibited." "Use: sd 'find' 'replace' FILE" ;;
+                esac
+            done
+            ;;
+        bash | sh | zsh | dash)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    -c | -[!-]*c*) block "A shell -c string hides the real command." "Run the command directly, or use a repository script." ;;
+                esac
+            done
+            ;;
+        dotnet)
+            verb=${args[0]:-}
+            case "$verb" in
+                test)
+                    block "raw 'dotnet test' is prohibited." \
+                        "Use: bash scripts/test.sh <ClassName>    (targeted)" \
+                        "  or: bash scripts/test.sh --all          (full suite)"
+                    ;;
+                build)
+                    block "raw 'dotnet build' is prohibited." \
+                        "Use: bash scripts/build.sh [--project <name>] [--warnings] [--json]"
+                    ;;
+                format)
+                    block "raw 'dotnet format' is prohibited." \
+                        "Use: bash scripts/format.sh --changed (apply) or --check --changed (verify)"
+                    ;;
+                msbuild)
+                    block "raw 'dotnet msbuild' is prohibited." "Use: bash scripts/build.sh"
+                    ;;
+                run)
+                    for argument in "${args[@]}"; do
+                        case "$argument" in
+                            --project*) block "raw 'dotnet run --project' is prohibited." "For tests: bash scripts/test.sh <ClassName>" ;;
+                        esac
+                    done
+                    ;;
+            esac
+            ;;
+        shellcheck)
+            block "Raw shellcheck is prohibited in a gate." "Use: bash scripts/lint-shell.sh"
+            ;;
+        grep)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    --recursive | --dereference-recursive)
+                        block "Recursive grep is prohibited." "Use: rg [--json] PATTERN PATH"
+                        ;;
+                    -[!-]*)
+                        case "$argument" in
+                            *r* | *R*) block "Recursive grep is prohibited." "Use: rg [--json] PATTERN PATH" ;;
+                        esac
+                        ;;
+                esac
+            done
+            ;;
+        find)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    -exec | -execdir | -ok | -okdir | -delete)
+                        block "'find $argument' is prohibited." "Use: fd PATTERN | xargs ..."
+                        ;;
+                esac
+            done
+            ;;
+        sed)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    -i* | -[!-]*i* | --in-place*)
+                        block "In-place sed is prohibited." "Use: sd 'find' 'replace' FILE"
+                        ;;
+                esac
+            done
+            ;;
+        xargs)
+            rest=()
+            skip=true
+            for argument in "${args[@]}"; do
+                if [ "$skip" = true ] && [ "${argument:0:1}" = "-" ]; then
+                    continue
+                fi
+                skip=false
+                rest+=("$argument")
+            done
+            if [ ${#rest[@]} -gt 0 ]; then
+                check_tokens "${rest[@]}"
+            fi
+            ;;
+    esac
+}
 
-# Block bare python3
-if echo "$cmd" | grep -qE '\bpython3\b'; then
-    echo "BLOCKED: Do not use python3 directly. Use jq for JSON, WebFetch for URLs." >&2
-    exit 2
-fi
-
-# The three search tools have no BSD/GNU split and respect .gitignore.
-if echo "$cmd" | grep -qE '\bgrep[[:space:]]+-[a-zA-Z]*[rR][a-zA-Z]*\b'; then
-    echo "BLOCKED: recursive grep is prohibited." >&2
-    echo "Use: rg [--json] PATTERN PATH" >&2
-    exit 2
-fi
-
-if echo "$cmd" | grep -qE '\bfind[[:space:]].*-exec\b'; then
-    echo "BLOCKED: 'find -exec' is prohibited." >&2
-    echo "Use: fd PATTERN | xargs ..." >&2
-    exit 2
-fi
-
-if echo "$cmd" | grep -qE '\bsed[[:space:]]+(-[a-zA-Z]*i|--in-place)\b'; then
-    echo "BLOCKED: in-place sed is prohibited." >&2
-    echo "Use: sd 'find' 'replace' FILE" >&2
-    exit 2
-fi
+while IFS= read -r segment; do
+    case "$segment" in
+        *[![:space:]]*) ;;
+        *) continue ;;
+    esac
+    read -ra tokens <<< "$segment"
+    if [ ${#tokens[@]} -gt 0 ]; then
+        check_tokens "${tokens[@]}"
+    fi
+done < <(hook_segments "$cmd")
 
 exit 0

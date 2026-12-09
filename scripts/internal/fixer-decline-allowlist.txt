@@ -1,0 +1,84 @@
+# Code fixers that ship without a decline test.
+# scripts/internal/fixer-decline-coverage.sh fails on any provider absent from this file.
+# Each line is a ratchet target. Add a NoFixAsync case, then delete the line.
+# A guard can be unreachable. Confirm the analyzer can report where the guard fails first.
+# Format: provider name, two spaces, a reason.
+
+AsyncDisposableWithoutDisposable  # defensive guard. The analyzer reports only where the guard passes.
+DateTimeDirectUse  # defensive guard. The analyzer reports only where the guard passes.
+DictionaryAsReadOnly  # defensive guard. The analyzer reports only where the guard passes.
+DynamicallyAccessedMembersGuard  # defensive guard. The analyzer reports only where the guard passes.
+InModifier  # defensive guard. The analyzer reports only where the guard passes.
+ListAsReadOnly  # defensive guard. The analyzer reports only where the guard passes.
+MemberlessAbstractBase  # defensive guard. The analyzer reports only where the guard passes.
+MutableCollectionExposure  # defensive guard. The analyzer reports only where the guard passes.
+PrimaryConstructorBackingField  # defensive guard. The analyzer reports only where the guard passes.
+ReadonlyStructInitProperty  # defensive guard. The analyzer reports only where the guard passes.
+SealedByDefault  # defensive guard. The analyzer reports only where the guard passes.
+UnusedInterfaceParam  # defensive guard. The analyzer reports only where the guard passes.
+CollectionPath  # defensive guard. The analyzer reports only where the guard passes.
+SwitchEnumExhaustiveness  # defensive guard. The analyzer reports only where the guard passes.
+AggressiveOptimization  # defensive guard. The analyzer reports only where the guard passes.
+AlternateLookup  # defensive guard. The analyzer reports only where the guard passes.
+ComplexityCeilingMembershipScan  # defensive guard. The analyzer reports only where the guard passes.
+CultureStringComparer  # defensive guard. The analyzer reports only where the guard passes.
+DllImportToLibraryImport  # defensive guard. The analyzer reports only where the guard passes.
+ElementLoopToBulkSpan  # defensive guard. The analyzer reports only where the guard passes.
+EncodeInLoop  # defensive guard. The analyzer reports only where the guard passes.
+EventArgsEmpty  # defensive guard. The analyzer reports only where the guard passes.
+HttpClientResponseHeadersRead  # defensive guard. The analyzer reports only where the guard passes.
+ImmutableArrayCreateToArray  # defensive guard. The analyzer reports only where the guard passes.
+ListGetRange  # defensive guard. The analyzer reports only where the guard passes.
+LoggerArgumentGuard  # defensive guard. The analyzer reports only where the guard passes.
+ManualBitCount  # defensive guard. The analyzer reports only where the guard passes.
+ManualSpanSum  # defensive guard. The analyzer reports only where the guard passes.
+MiddlewareNextDelegate  # defensive guard. The analyzer reports only where the guard passes.
+OrderByFirst  # no decline branch. The fixer offers an action for every reported diagnostic.
+PresizeCollection  # defensive guard. The analyzer reports only where the guard passes.
+ReadonlyFieldLoopHoist  # defensive guard. The analyzer reports only where the guard passes.
+RuntimeRegexToGenerated  # defensive guard. The analyzer reports only where the guard passes.
+SequenceEqualLoop  # defensive guard. The analyzer reports only where the guard passes.
+Sha256CreateObsolete  # no decline branch. The fixer offers an action for every reported diagnostic.
+StaticReadonlyFrozenCollection  # defensive guard. The analyzer reports only where the guard passes.
+ToListInForeach  # no decline branch. The fixer offers an action for every reported diagnostic.
+Utf8GetBytesLiteral  # defensive guard. The analyzer reports only where the guard passes.
+Utf8StringParse  # defensive guard. The analyzer reports only where the guard passes.
+ArrayReferenceComparison  # defensive guard. The analyzer reports only where the guard passes.
+CatchFilterOce  # defensive guard. The analyzer reports only where the guard passes.
+CollectionMutationInEnumeration  # defensive guard. The analyzer reports only where the guard passes.
+DateTimeParseRoundtrip  # no decline branch. The fixer offers an action for every reported diagnostic.
+HardcodedTmpPath  # defensive guard. The analyzer reports only where the guard passes.
+HttpClientMissingOceCatch  # defensive guard. The analyzer reports only where the guard passes.
+LazyFieldThreadSafety  # defensive guard. The analyzer reports only where the guard passes.
+OceWhenTokenFilter  # defensive guard. The analyzer reports only where the guard passes.
+OptionsBindInit  # defensive guard. The analyzer reports only where the guard passes.
+PoolRentCapacityGuard  # defensive guard. The analyzer reports only where the guard passes.
+QuerySelectorAllMaterialization  # no decline branch. The fixer offers an action for every reported diagnostic.
+StackAllocSafety  # defensive guard. The analyzer reports only where the guard passes.
+TaskCompletionSourceOptions  # defensive guard. The analyzer reports only where the guard passes.
+TaskWhenAllCancellationPropagation  # defensive guard. The analyzer reports only where the guard passes.
+TextContentGuard  # defensive guard. The analyzer reports only where the guard passes.
+AntiforgeryValidation  # defensive guard. The analyzer reports only where the guard passes.
+InsecureCookieBuilder  # defensive guard. The analyzer reports only where the guard passes.
+LogPathLeak  # defensive guard. The analyzer reports only where the guard passes.
+MissingEndpointAuthorization  # defensive guard. The analyzer reports only where the guard passes.
+PathContainmentPrefix  # defensive guard. The analyzer reports only where the guard passes.
+EmptyStringLiteral  # no decline branch. The fixer offers an action for every reported diagnostic.
+EncodingDefault  # no decline branch. The fixer offers an action for every reported diagnostic.
+GuidNewGuidTempPath  # defensive guard. The analyzer reports only where the guard passes.
+NamingStyle  # defensive guard. The analyzer reports only where the guard passes.
+NonXmlDocComment  # no decline branch. The fixer offers an action for every reported diagnostic.
+NullForgivingOperator  # no decline branch. The fixer offers an action for every reported diagnostic.
+PragmaBalance  # defensive guard. The analyzer reports only where the guard passes.
+PragmaBundling  # defensive guard. The analyzer reports only where the guard passes.
+PragmaFileScopedNamespace  # defensive guard. The analyzer reports only where the guard passes.
+SuppressionAudit  # no decline branch. The fixer offers an action for every reported diagnostic.
+LowValueTest  # defensive guard. The analyzer reports only where the guard passes.
+MissingTraitCategory  # defensive guard. The analyzer reports only where the guard passes.
+StaleReferenceAssemblies  # no decline branch. The fixer offers an action for every reported diagnostic.
+TempDirCleanup  # defensive guard. The analyzer reports only where the guard passes.
+TestCodeComment  # no decline branch. The fixer offers an action for every reported diagnostic.
+FixedBufferField  # defensive guard. The analyzer reports only where the guard passes.
+MemoryMarshalNonBlittable  # defensive guard. The analyzer reports only where the guard passes.
+UnsafeAddArrayDataReference  # defensive guard. The analyzer reports only where the guard passes.
+UnsafeReadWriteAlignment  # defensive guard. The analyzer reports only where the guard passes.
