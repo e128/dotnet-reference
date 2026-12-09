@@ -64,6 +64,27 @@ contains() {
     return 1
 }
 
+check_configured_identity() {
+    local repo="$1"
+    local name email
+    local failed=0
+
+    name=$(git -C "$repo" config user.name || true)
+    email=$(git -C "$repo" config user.email || true)
+
+    if [[ -n "$email" ]] && ! contains "$email" "${ALLOWED_EMAILS[@]}"; then
+        err "Configured commit email is not approved: $email"
+        failed=1
+    fi
+
+    if [[ -n "$name" ]] && ! contains "$name" "${ALLOWED_NAMES[@]}"; then
+        err "Configured commit name is not approved: $name"
+        failed=1
+    fi
+
+    return "$failed"
+}
+
 scan() {
     local repo="$1"
     local violations=0
@@ -93,9 +114,14 @@ self_test() {
     local dir="$SELF_TEST_DIR"
 
     git -C "$dir" init -q
-    git -C "$dir" -c user.name="E128 maintainers" \
-        -c user.email="30500177+e128@users.noreply.github.com" \
-        commit -q --allow-empty -m init
+    git -C "$dir" config user.name "E128 maintainers"
+    git -C "$dir" config user.email "30500177+e128@users.noreply.github.com"
+    git -C "$dir" commit -q --allow-empty -m init
+
+    if ! check_configured_identity "$dir"; then
+        err "self-test: an approved configured identity failed"
+        return 1
+    fi
 
     if ! scan "$dir"; then
         err "self-test: an approved identity failed"
@@ -120,7 +146,14 @@ self_test() {
         return 1
     fi
 
-    ok "self-test: 3 cases passed"
+    git -C "$dir" config user.email "person@example.com"
+
+    if check_configured_identity "$dir" 2> /dev/null; then
+        err "self-test: an unapproved configured email passed"
+        return 1
+    fi
+
+    ok "self-test: 5 cases passed"
 }
 
 if [[ "$SELF_TEST" == true ]]; then
@@ -135,6 +168,11 @@ fi
 if ! git -C "$REPO" rev-parse --git-dir > /dev/null 2>&1; then
     err "Not a git repository: $REPO"
     exit 2
+fi
+
+if ! check_configured_identity "$REPO"; then
+    err "Configured git identity is not approved. Set user.name and user.email for this repository."
+    exit 1
 fi
 
 if ! scan "$REPO"; then
