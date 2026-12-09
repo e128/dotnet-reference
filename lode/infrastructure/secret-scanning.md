@@ -1,5 +1,5 @@
 # Secret Scanning
-*Updated: 2026-12-02T12:51:30Z*
+*Updated: 2026-12-09T14:35:00Z*
 
 The repository scans for secrets with gitleaks in two places: locally before each commit, and in CI over the full git history. Both use the default gitleaks ruleset plus the allowlist in `.gitleaks.toml`.
 
@@ -30,6 +30,10 @@ flowchart LR
 `.gitleaks.toml` extends the default ruleset (`useDefault = true`). It holds one allowlist entry for the analyzer option key constants, such as `ThresholdOptionKey` and `CeilingOptionKey`. The entry matches any `<Name>OptionKey = "..."` line. These strings name an editorconfig key and are not credentials.
 
 Add an allowlist entry only for a proven false positive. Match the narrowest line pattern you can.
+
+## Disclosure
+
+`SECURITY.md` routes a suspected vulnerability to GitHub private vulnerability reporting. Do not open a public issue. The repository enables private vulnerability reporting, secret scanning with push protection, Dependabot alerts and security updates, and CodeQL default setup.
 
 ## Invariants
 

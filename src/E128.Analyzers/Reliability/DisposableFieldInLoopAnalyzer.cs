@@ -83,7 +83,7 @@ public sealed class DisposableFieldInLoopAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!IsDisposable(field.Type, disposableTypes, asyncDisposableTypes))
+        if (!IsDisposableType(field.Type, disposableTypes, asyncDisposableTypes))
         {
             return;
         }
@@ -102,7 +102,7 @@ public sealed class DisposableFieldInLoopAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, assignment.Left.GetLocation(), field.Name));
     }
 
-    private static bool IsDisposable(
+    private static bool IsDisposableType(
         ITypeSymbol type,
         ImmutableArray<INamedTypeSymbol> disposableTypes,
         ImmutableArray<INamedTypeSymbol> asyncDisposableTypes)
@@ -140,7 +140,7 @@ public sealed class DisposableFieldInLoopAnalyzer : DiagnosticAnalyzer
     {
         foreach (var constraint in typeParameter.ConstraintTypes)
         {
-            if (IsDisposable(constraint, disposableTypes, asyncDisposableTypes))
+            if (IsDisposableType(constraint, disposableTypes, asyncDisposableTypes))
             {
                 return true;
             }

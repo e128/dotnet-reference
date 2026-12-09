@@ -1,5 +1,5 @@
 # Instruction File Maintenance
-*Updated: 2026-12-08T21:46:23Z*
+*Updated: 2026-12-09T14:29:12Z*
 
 `AGENTS.md` and `CLAUDE.md` are a memory of failures. A line earns a place only
 when a model failed once and the line stops the repeat. This file owns the
@@ -53,6 +53,9 @@ Apply these rules when the tier grows:
   Replace a copy with the path of the owner and one line that names the rule.
   The scan skips a window that holds a file name, because a repeated pointer
   costs nothing.
+- The tier has a line budget. `scripts/check.sh` runs
+  `prose-gate.sh --max-lines 530`, so a new line needs a deletion or a
+  deliberate budget change.
 
 ## Passes
 

@@ -80,7 +80,7 @@ public sealed class EventSubscriptionLeakAnalyzer : DiagnosticAnalyzer
 
     private static void OnSymbolStart(SymbolStartAnalysisContext context)
     {
-        if (context.Symbol is not INamedTypeSymbol subscriber || !IsDisposable(subscriber))
+        if (context.Symbol is not INamedTypeSymbol subscriber || !ImplementsDisposableByName(subscriber))
         {
             return;
         }
@@ -258,7 +258,7 @@ public sealed class EventSubscriptionLeakAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static bool IsDisposable(INamedTypeSymbol type)
+    private static bool ImplementsDisposableByName(INamedTypeSymbol type)
     {
         return type.AllInterfaces.Any(
             static candidate => string.Equals(candidate.ToDisplayString(), DisposableTypeName, StringComparison.Ordinal)

@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T14:47:00Z*
 
 ## Generated Docs
 
@@ -39,6 +39,7 @@
 - [code-fixers-security.md](decisions/code-fixers-security.md): Security code fix providers and declined security fixes
 - [code-fixers-other.md](decisions/code-fixers-other.md): Testing, unsafe, and file-system fixes
 - [code-fixers-helpers.md](decisions/code-fixers-helpers.md): Shared fixer syntax helpers
+- [public-api-baseline.md](decisions/public-api-baseline.md): Why RS0016 and RS0017 stay off until the public API baseline is regenerated
 - [reference.md](decisions/reference.md): Reference CLI, core, and web app decisions
 
 ## dotnet/

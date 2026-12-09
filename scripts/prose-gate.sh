@@ -9,17 +9,19 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
 LINT="$ROOT/.claude/skills/tech-writing/scripts/tech-writing-lint.sh"
-CHANGED=false; JSON=false
+CHANGED=false; JSON=false; MAX_LINES=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --changed) CHANGED=true ;;
         --json)    JSON=true ;;
+        --max-lines) MAX_LINES="$2"; shift ;;
         --help)
-            echo "Usage: prose-gate.sh [--changed] [--json] [--help]"
+            echo "Usage: prose-gate.sh [--changed] [--json] [--max-lines N] [--help]"
             echo "  Gate the always-loaded instruction tier for prose style."
-            echo "  --changed  Also report findings in changed lazy-tier files (advisory)"
-            echo "  --json     Print one JSON object"
+            echo "  --changed    Also report findings in changed lazy-tier files (advisory)"
+            echo "  --max-lines  Fail when the tier exceeds N lines"
+            echo "  --json       Print one JSON object"
             exit 0
             ;;
         -*) err "Unknown flag: $1"; exit 1 ;;
@@ -134,11 +136,17 @@ DUP_OUT="$(duplicate_phrases)"
 DUP_COUNT=0
 [[ -n "$DUP_OUT" ]] && DUP_COUNT=$(printf '%s\n' "$DUP_OUT" | wc -l | tr -d ' ')
 
+TIER_LINES=$(wc -l "${TIER[@]}" | tail -1 | awk '{print $1}')
+OVER=false
+if [[ -n "$MAX_LINES" && "$TIER_LINES" -gt "$MAX_LINES" ]]; then
+    OVER=true
+fi
+
 if [[ "$JSON" == true ]]; then
     esc() { printf '%s' "$1" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s ", $0}'; }
-    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"duplicate_hits":%d,"tier":"%s","advisory":"%s","duplicates":"%s"}\n' \
-        "$([ "$HARD_HITS" -eq 0 ] && echo ok || echo fail)" \
-        "$HARD_HITS" "$ADV_HITS" "$DUP_COUNT" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")" "$(esc "$DUP_OUT")"
+    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"duplicate_hits":%d,"tier_lines":%d,"max_lines":"%s","tier":"%s","advisory":"%s","duplicates":"%s"}\n' \
+        "$([[ "$HARD_HITS" -eq 0 && "$OVER" == false ]] && echo ok || echo fail)" \
+        "$HARD_HITS" "$ADV_HITS" "$DUP_COUNT" "$TIER_LINES" "$MAX_LINES" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")" "$(esc "$DUP_OUT")"
 else
     [[ -n "$HARD_OUT" ]] && printf '%s' "${HARD_OUT//$ROOT\//}"
     if [[ -n "$ADV_OUT" ]]; then
@@ -154,6 +162,9 @@ else
     else
         err "Instruction tier has $HARD_HITS prose hits"
     fi
+    if [[ "$OVER" == true ]]; then
+        err "Instruction tier is $TIER_LINES lines, above the $MAX_LINES line budget"
+    fi
 fi
 
-[[ "$HARD_HITS" -eq 0 ]] && exit 0 || exit 1
+[[ "$HARD_HITS" -eq 0 && "$OVER" == false ]] && exit 0 || exit 1

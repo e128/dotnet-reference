@@ -58,7 +58,18 @@ public sealed class CorpusDiagnosticsTests
         Assert.NotEmpty(first);
     }
 
-    private static async Task<List<string>> RunAsync(CancellationToken cancellationToken)
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Corpus_IsStableUnderConcurrentAnalysis()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var sequential = await RunAsync(cancellationToken);
+        var concurrent = await RunAsync(cancellationToken, concurrent: true);
+
+        Assert.Equal(sequential, concurrent);
+    }
+
+    private static async Task<List<string>> RunAsync(CancellationToken cancellationToken, bool concurrent = false)
     {
         var trees = await ParseCorpusAsync(cancellationToken);
 
@@ -75,7 +86,7 @@ public sealed class CorpusDiagnosticsTests
         var options = new CompilationWithAnalyzersOptions(
             new AnalyzerOptions([]),
             (exception, _, _) => exceptions.Add(exception),
-            concurrentAnalysis: false,
+            concurrentAnalysis: concurrent,
             logAnalyzerExecutionTime: false,
             reportSuppressedDiagnostics: false);
 

@@ -70,7 +70,14 @@ internal static class CodeFixTestRunner
             return;
         }
 
-        await AssertNoNewDiagnosticsAsync(source, fixedCode, references, options, allowed, cancellationToken);
+        await AssertNoNewDiagnosticsAsync(
+            source,
+            fixedCode,
+            references,
+            options,
+            allowed,
+            new TFixer().FixableDiagnosticIds,
+            cancellationToken);
     }
 
     /// <summary>
@@ -86,6 +93,7 @@ internal static class CodeFixTestRunner
         ReferenceAssemblies? references,
         CodeFixTestOptions options,
         IEnumerable<string> allowed,
+        IEnumerable<string> fixedIds,
         CancellationToken cancellationToken)
     {
         var before = await AnalyzerIdsAsync(source, references, options, cancellationToken);
@@ -101,6 +109,22 @@ internal static class CodeFixTestRunner
             unexpected is [],
             "The fixed code reports rules the source does not:" + Environment.NewLine
             + string.Join(Environment.NewLine, unexpected));
+
+        if (string.Equals(source, fixedCode, StringComparison.Ordinal) || options.FixedExpected is not null)
+        {
+            return;
+        }
+
+        var fixedSet = new HashSet<string>(fixedIds, StringComparer.Ordinal);
+        var stillReported = after
+            .Where(fixedSet.Contains)
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+
+        Xunit.Assert.True(
+            stillReported is [],
+            "The fixed code still reports the rule the fixer repairs:" + Environment.NewLine
+            + string.Join(Environment.NewLine, stillReported));
     }
 
     private static async Task<HashSet<string>> AnalyzerIdsAsync(

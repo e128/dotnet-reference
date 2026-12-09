@@ -1,5 +1,5 @@
 # Architecture Testing
-*Updated: 2026-12-09T04:25:26Z*
+*Updated: 2026-12-09T14:29:12Z*
 
 ## Overview
 
@@ -113,6 +113,7 @@ Three tests read repository files without MSBuild evaluation. Each one fails wit
 - `PackageReferenceTests` holds the frozen list of project to package edges. A new `PackageReference`, or a removed one, needs an entry in the list. A second test requires every central pin to use an exact version, so no range or floating pin enters the graph. Central package management already rejects an unpinned reference, so the edge list is the part that needs a gate.
 - `FileLengthTests` ratchets the length of each file under `src/`. A file above the ceiling needs an entry that records its current length, and the entry is a hard upper bound. Split the file, or raise the entry in the same change that explains the growth.
 - `DocumentationTests` keeps the hand-written pages under `docs/` true: a relative link resolves, a cited `scripts/` path exists, and a cited rule ID appears in `AnalyzerReleases.Shipped.md` or `AnalyzerReleases.Unshipped.md`.
+- `AnalyzerStructureTests` bans a private `Unwrap` helper and the generic names `IsDisposable`, `IsTaskLike`, and `Implements`. A local copy of a shared type query fails the gate. Name the contract, or call the shared helper.
 
 ## Adding New Rules
 

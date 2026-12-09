@@ -141,6 +141,8 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/commit.sh`                 | Commit helper: blocks email addresses and Claude Code attribution in the message           |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
+| `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |
+| `internal/severity-reason-check.sh`  | Fail when `severity = none` has no written reason (`--json`, `--self-test`)                   |
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |
 | `internal/mechanical-diff.sh`        | Classify each changed file in the working diff as MECHANICAL (namespace rename) or SUBSTANTIVE |
 | `internal/opencode-agents.sh`        | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the opencode v2 mirror (agents/ + agent-assets/) |

@@ -84,7 +84,7 @@ public sealed class TaskReturnedFromUsingAnalyzer : DiagnosticAnalyzer
             || ExpressionUnwrapper.Parentheses(returnStatement.Expression) is not InvocationExpressionSyntax invocation
             || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
             is not IMethodSymbol method
-            || !IsTaskLike(method.ReturnType, task, taskOfT, valueTask, valueTaskOfT)
+            || !IsTaskReturnType(method.ReturnType, task, taskOfT, valueTask, valueTaskOfT)
             || Receiver(invocation) is not { } receiver
             || context.SemanticModel.GetSymbolInfo(receiver, context.CancellationToken).Symbol is not { } receiverSymbol)
         {
@@ -99,7 +99,7 @@ public sealed class TaskReturnedFromUsingAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
     }
 
-    private static bool IsTaskLike(
+    private static bool IsTaskReturnType(
         ITypeSymbol type,
         INamedTypeSymbol? task,
         INamedTypeSymbol? taskOfT,

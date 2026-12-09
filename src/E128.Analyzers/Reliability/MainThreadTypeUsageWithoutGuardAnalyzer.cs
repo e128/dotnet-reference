@@ -397,7 +397,7 @@ public sealed class MainThreadTypeUsageWithoutGuardAnalyzer : DiagnosticAnalyzer
 
             foreach (var contract in owner.AllInterfaces)
             {
-                if (IsAffineType(contract) && Implements(owner, contract, member))
+                if (IsAffineType(contract) && ImplementsInterfaceMember(owner, contract, member))
                 {
                     return contract;
                 }
@@ -406,7 +406,7 @@ public sealed class MainThreadTypeUsageWithoutGuardAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        private static bool Implements(INamedTypeSymbol owner, INamedTypeSymbol contract, ISymbol member)
+        private static bool ImplementsInterfaceMember(INamedTypeSymbol owner, INamedTypeSymbol contract, ISymbol member)
         {
             foreach (var contractMember in contract.GetMembers())
             {

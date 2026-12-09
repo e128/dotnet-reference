@@ -62,8 +62,18 @@ check_tokens() {
 
     while [ $index -lt ${#tokens[@]} ]; do
         case "${tokens[$index]}" in
-            sudo | command | env | time | nohup | exec) index=$((index + 1)) ;;
+            sudo | command | env | time | nohup | exec | builtin | eval | busybox) index=$((index + 1)) ;;
             timeout) index=$((index + 2)) ;;
+            nice | ionice | stdbuf)
+                index=$((index + 1))
+                while [ $index -lt ${#tokens[@]} ]; do
+                    case "${tokens[$index]}" in
+                        -n | -p | -i | -o | -e) index=$((index + 2)) ;;
+                        -*) index=$((index + 1)) ;;
+                        *) break ;;
+                    esac
+                done
+                ;;
             *=*) index=$((index + 1)) ;;
             *) break ;;
         esac
@@ -71,6 +81,7 @@ check_tokens() {
     [ $index -ge ${#tokens[@]} ] && return 0
 
     base=${tokens[$index]##*/}
+    base=${base#\\}
     [ "$base" = "git" ] || return 0
 
     index=$((index + 1))

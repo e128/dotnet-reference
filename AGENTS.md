@@ -59,7 +59,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 - Target .NET 11 and later. Analyzer assemblies also support `netstandard2.0`. The base analyzer build loads in a .NET 10.0 host, and the union build needs the .NET 11.0 host.
 - Do not add .NET Framework targets, APIs, references, conditional branches, compatibility tests, or polyfills.
 - Seal every non-abstract class. E128005 and ArchUnitNET enforce this constraint.
-- Publish every shipped console or web app as native AOT, single file, size-optimized. A tool that only runs from this repository keeps `PublishAot=false`, so an edit does not pay an ILC compile.
+- Keep every shipped console or web app AOT-compatible through `IsAotCompatible`, and keep the AOT analyzers enabled. Set `PublishAot` only when a project ships a native binary, then publish single file and size-optimized. A tool that only runs from this repository keeps `PublishAot=false`, so an edit does not pay an ILC compile.
 - Never write or vendor a Rust or Go binary. Authored automation is C#, Bash, or Nushell. An installed binary such as `rg` or `fd` stays, and you call it as the rules direct. Details: `lode/infrastructure/tooling-home.md`.
 - Prefer immutability, then memory, then CPU, then parallelism.
 - Follow `.claude/rules/security.md` for configurable security values and pooled buffers.

@@ -7,6 +7,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # A weekly run reaches the package guidance fixture, which a pull request
+  # skips. A packaging regression surfaces before the next release.
+  schedule:
+    - cron: '0 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -84,7 +88,7 @@ jobs:
 
       # Coverage collects in Debug with the in-process coverage extension.
       - name: Build (Debug, coverage)
-        run: dotnet build E128.Reference.slnx --configuration Debug -clp:ErrorsOnly
+        run: dotnet build E128.Reference.slnx --configuration Debug -clp:ErrorsOnly --no-restore
 
       - name: Test
         run: |
@@ -167,7 +171,19 @@ jobs:
         run: bash scripts/lint-shell.sh
 
       - name: Gate instruction-tier prose
-        run: bash scripts/prose-gate.sh
+        run: bash scripts/prose-gate.sh --max-lines 530
+
+      - name: Gate severity reasons
+        run: bash scripts/internal/severity-reason-check.sh
+
+      - name: Test severity reason gate
+        run: bash scripts/internal/severity-reason-check.sh --self-test
+
+      - name: Check runtime pinning matrix
+        run: bash scripts/runtime-matrix.sh
+
+      - name: Lint YAML
+        run: bash scripts/lint-yaml.sh
 
       - name: Test guard hooks
         run: bash scripts/hook-test.sh
@@ -177,6 +193,9 @@ jobs:
 
       - name: Check fixer decline coverage
         run: bash scripts/internal/fixer-decline-coverage.sh
+
+      - name: Check fixer test warning strictness
+        run: bash scripts/internal/fixer-strict-warnings.sh
 
       - name: Gate source comments
         run: bash scripts/comment-scan.sh
