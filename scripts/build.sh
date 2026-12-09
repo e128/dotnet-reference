@@ -25,6 +25,19 @@ if [[ "$FIX" == true ]]; then
     "$(dirname "${BASH_SOURCE[0]}")/format.sh" --changed
 fi
 
+# Package version drift fails the build. A package family must name one version
+# inside one major.minor band. Run scripts/package-align.sh fix to repair drift.
+ROOT="$(find_repo_root)"
+if ! gate_output=$("$(dirname "${BASH_SOURCE[0]}")/package-align.sh" check "$ROOT" 2>&1); then
+    if [[ "$VERBOSE" != true ]]; then
+        json_object status=fail gate=package-align
+    else
+        err "Package version drift. Run scripts/package-align.sh fix."
+    fi
+    printf '%s\n' "$gate_output"
+    exit 1
+fi
+
 TARGET=""
 if [[ -n "$PROJECT" ]]; then
     TARGET="$(resolve_project "$PROJECT")"

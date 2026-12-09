@@ -1,5 +1,5 @@
 # Analyzer Package Ports
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The

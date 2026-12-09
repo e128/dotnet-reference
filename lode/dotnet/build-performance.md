@@ -1,5 +1,5 @@
 # Build Performance
-*Updated: 2026-11-26T12:36:14Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Analyzer execution dominates a local build. As of 2026-11-07, a warm full rebuild
 of `E128.Reference.slnx` took about 14 seconds with analyzers and about 3 seconds
@@ -32,7 +32,7 @@ The third-party analyzers dominate a consumer project. SonarAnalyzer.CSharp and 
 take most of the analyzer time. The E128 rules take a small share, and no single E128 rule is an outlier.
 Read the per-rule rows before you blame an E128 change.
 
-A `Rebuild` of a leaf project rebuilds its whole dependency chain. In consumer, a rebuild of the
+A `Rebuild` of a leaf project rebuilds its whole dependency chain. In the consumer repository, a rebuild of the
 GuidGenerator executable also rebuilds Example.Core, Example.Rendering, and Example.Rendering.XenoAtom.
 Measure an incremental build for the inner edit loop.
 

@@ -1,5 +1,5 @@
 # New Analyzer Checklist
-*Updated: 2026-12-04T18:20:00Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Pre-flight checks and common pitfalls when writing new E128.Analyzers rules.
 Registration steps, analysis API choice, code fixes, the package README, and

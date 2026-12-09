@@ -1,5 +1,12 @@
 <Project>
 
+  <!-- E128326 reads Directory.Packages.props as an additional file. The CPM
+       property names the file, so a consumer with central package management
+       needs no extra item. A consumer without it adds the file by hand. -->
+  <ItemGroup Condition="'$(ManagePackageVersionsCentrally)' == 'true' And '$(DirectoryPackagesPropsPath)' != '' And Exists('$(DirectoryPackagesPropsPath)')">
+    <AdditionalFiles Include="$(DirectoryPackagesPropsPath)" Visible="false" />
+  </ItemGroup>
+
   <!-- Roslyn rejects an analyzer assembly built on a newer compiler band with
        CS9057, and the build fails before any rule runs. Report that condition
        once, with the host version and the fix, instead of one CS9057 per project. -->

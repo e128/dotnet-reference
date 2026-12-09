@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md). The 2026-12-06 batch decisions live in [skipped-decisions-batch-2.md](skipped-decisions-batch-2.md).
 
@@ -32,7 +32,7 @@ The settled side of the open register. A skipped row keeps `/analyzer` from repo
 
 **Source**: `analyzer-scout 2026-11-10` (session repeat)
 
-**Closed 2026-11-29.** The `explicit-state-machines` audit in consumer found E128218 missed a separate-site lifecycle pair and a nullable-plus-bool union. The rule owns both shapes, plus a two-member bool pair. The detector families and their limits live in [implicit-state-machine-rule.md](../implicit-state-machine-rule.md). The paired co-write shape stays skipped because that rule owns it, and the widened rule covers all three.
+**Closed 2026-11-29.** The `explicit-state-machines` audit in the consumer repository found E128218 missed a separate-site lifecycle pair and a nullable-plus-bool union. The rule owns both shapes, plus a two-member bool pair. The detector families and their limits live in [implicit-state-machine-rule.md](../implicit-state-machine-rule.md). The paired co-write shape stays skipped because that rule owns it, and the widened rule covers all three.
 
 ## Disposable Local From a Factory Call
 

@@ -1,5 +1,5 @@
-# consumer Harvest: 2026-12-05
-*Updated: 2026-12-05T15:21:31Z*
+# Consumer Harvest: 2026-12-05
+*Updated: 2026-12-09T18:01:36Z*
 
 This harvest reads the consumer repository from 2026-11-27 to 2026-12-05. It
 covers the watch dedupe work, the extraction options refactor, the plain output
@@ -113,7 +113,7 @@ call, which accepts no `FileInfo`. A bodyless member, an abstract member, and an
 interface member stay silent, because no body can prove the use. A record
 positional parameter still reports by name.
 
-**Evidence.** 23 suppressions in consumer: 13 `#pragma` and 10
+**Evidence.** 23 suppressions in the consumer repository: 13 `#pragma` and 10
 `[SuppressMessage]`. Files include `PlaywrightPageFetcher.Browser.cs`,
 `RelateService.cs`, `FileRepository.cs`, and `WeaveWriter.cs`. The justifications
 name the same string-only boundary. Score: frequency 2, gap 0, expressibility 1,

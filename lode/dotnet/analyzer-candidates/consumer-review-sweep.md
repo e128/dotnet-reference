@@ -1,5 +1,5 @@
-# consumer Review Sweep
-*Updated: 2026-11-27T15:25:11Z*
+# Consumer Review Sweep
+*Updated: 2026-12-09T18:01:36Z*
 
 This sweep reads the consumer repository changes from 2026-11-24 to 2026-11-27.
 It covers the Harvest document-extraction plan and its review-fix plan. The read
@@ -49,7 +49,7 @@ The analyzer therefore returns no options type for the canonical
 `AddOptions<T>().Bind(...)` call. The same check misses `BindConfiguration`.
 
 The tests defined a fake `OptionsBuilder<T>` with an instance `Bind` method, so
-they passed. consumer binds `ExtractionOptions` through the real extension call
+they passed. The consumer repository binds `ExtractionOptions` through the real extension call
 and keeps `E128033` at `error`. The type still held `init` properties, and the
 build passed.
 
@@ -80,7 +80,7 @@ The 2026-11-27 batch resolves the receiver type instead. It accepts `Bind` and
 
 ## Evidence
 
-- consumer commits `615c38c1f` to `6d4ae76fc`, 2026-11-26 and 2026-11-27.
+- The consumer repository commits `615c38c1f` to `6d4ae76fc`, 2026-11-26 and 2026-11-27.
 - The `PdfExtractionClient` and `ExtractionService` log changes.
 - The `ExtractionOptions.OcrConcurrency` change.
 - The `ServiceCollectionExtensions.cs` registration at 2026-11-27.

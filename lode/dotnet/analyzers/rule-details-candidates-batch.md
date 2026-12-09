@@ -1,5 +1,5 @@
 # Rule Details: Candidates Batch
-*Updated: 2026-12-01T19:12:55Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 The 2026-11-27 batch ships eight rules from the analyzer candidate register and
 closes one detection gap in E128033. The package README carries the rule text.

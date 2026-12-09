@@ -43,6 +43,7 @@ for the flags. A guard hook blocks a raw command that has a script.
 | `catalog stats` / `skill count` / `agent count`                     | `scripts/catalog-stats.sh`                   |
 | `check releases` / `analyzer releases` / `release check`            | `scripts/internal/analyzer-release-check.sh` |
 | `dep check` / `vulnerable packages` / `outdated packages`           | `scripts/dep-check.sh --json`                |
+| `align package versions` / `package version drift`                  | `scripts/package-align.sh check`             |
 | `file outline` / `outline this file` / `show structure`             | `scripts/file-outline.sh <path>`             |
 | `type deps` / `who calls this type`                                 | `scripts/deps.sh <Type>`                     |
 | `bump lode timestamps` / `stale lode`                               | `scripts/lode-ts.sh --changed`               |

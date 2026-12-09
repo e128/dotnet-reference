@@ -1,6 +1,6 @@
 # Analyzer Candidates: Batch 2 Skips
 
-*Updated: 2026-12-07T00:16:51Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 The 2026-12-06 batch resolved five shapes without a new analyzer. Each decision
 names the owner and the evidence. The main declined list lives in
@@ -35,14 +35,14 @@ rule.
 
 ## TextRemovalRule Threshold Is Not a Required Parameter
 
-**Pattern**: a consumer `TextRemovalRule` constructed without an explicit
+**Pattern**: a consumer repository `TextRemovalRule` constructed without an explicit
 `MaxTextLength`.
 
-**Why skipped as an analyzer**: the type is local to consumer, so a package rule
+**Why skipped as an analyzer**: the type is local to the consumer repository, so a package rule
 would match a name that no other consumer uses. The source fix makes the
 parameter required and states the threshold at every call site.
 
-**Evidence**: 17 files changed in consumer on 2026-12-06. The Harvest build and
+**Evidence**: 17 files changed in the consumer repository on 2026-12-06. The Harvest build and
 90 sanitizer tests pass.
 
 **Source**: `text-audit-ablation sweep`, 2026-12-04.

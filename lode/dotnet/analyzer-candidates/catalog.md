@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -89,6 +89,11 @@ The 2026-12-07 threading port ships E128299 to E128307 and E128309 to E128325,
 package stays installed, because each E128 rule is narrower than its source. See
 [analyzer-package-ports.md](../../decisions/analyzer-package-ports.md) and
 [rule-details-threading-ports.md](../analyzers/rule-details-threading-ports.md).
+
+The 2026-12-09 package alignment rule ships E128326, with a code fix and Fix
+All. The rule reads `Directory.Packages.props` as an additional file and compares
+pins in one major line and one `Condition` chain. See
+[rule-details-package-alignment.md](../analyzers/rule-details-package-alignment.md).
 
 ## Catalog
 
@@ -200,6 +205,7 @@ package stays installed, because each E128 rule is narrower than its source. See
 | E128296 | static-iv-or-nonce                     | implemented | 3/5   | 2026-12-06 |
 | E128297 | command-action-discards-exit-code      | implemented | 3/5   | 2026-12-06 |
 | E128298 | redundant-query-selector-all-to-list   | implemented | 3/5   | 2026-12-06 |
+| E128326 | core-package-version-alignment        | implemented | n/a   | 2026-12-09 |
 
 ## ID Maps And Owned Shapes
 

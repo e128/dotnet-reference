@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -11,6 +11,10 @@ The 26 threading ports are E128299 to E128307 and E128309 to E128325.
 E128308 stays unused. The source package stays installed, because the E128
 rules are narrower. See
 [rule-details-threading-ports.md](rule-details-threading-ports.md).
+
+E128326 reads `Directory.Packages.props` as an additional file and aligns a
+train package to the highest pin of its major line and `Condition` chain. See
+[rule-details-package-alignment.md](rule-details-package-alignment.md).
 
 ## Reading Order
 
@@ -32,6 +36,7 @@ rules are narrower. See
 | Which shared helper answers this?                | [shared-helpers.md](shared-helpers.md)            |
 | Which E128 rules overlap a third-party rule?    | [redundant-rules.md](redundant-rules.md)          |
 | What is the FIPS policy set?                     | [fips-rules.md](fips-rules.md)                    |
+| How does the package pin rule work?              | [rule-details-package-alignment.md](rule-details-package-alignment.md) |
 
 ## Shared Invariants
 

@@ -247,6 +247,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128323 | `ThreadStatic` on an instance member                                                  | No       |
 | E128324 | `ThreadStatic` member written in a type initializer                                   | No       |
 | E128325 | Async method whose only await ends the body (default: Info)                           | Yes      |
+| E128326 | Core package version below its group in `Directory.Packages.props`                    | Yes      |
 
 ### Performance
 

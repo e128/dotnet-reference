@@ -37,6 +37,10 @@ E128.Analyzers.Testing.LowValueTestCodeFixProvider
 E128.Analyzers.Testing.LowValueTestCodeFixProvider.LowValueTestCodeFixProvider() -> void
 E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer
 E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer.PooledBufferZeroingAnalyzer() -> void
+E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer
+E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer.CorePackageVersionAlignmentAnalyzer() -> void
+E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider
+E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.CorePackageVersionAlignmentCodeFixProvider() -> void
 E128.Analyzers.Reliability.StackAllocSafetyAnalyzer
 E128.Analyzers.Reliability.StackAllocSafetyAnalyzer.StackAllocSafetyAnalyzer() -> void
 E128.Analyzers.Unsafe.UnsafeAsToBitCastAnalyzer

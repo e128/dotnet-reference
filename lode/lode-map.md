@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-09T14:47:00Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 ## Generated Docs
 
@@ -124,6 +124,7 @@
 - [rule-details-candidates-batch.md](dotnet/analyzers/rule-details-candidates-batch.md): Detection shape for the 2026-11-27 batch E128256 to E128263 and the E128033 fix
 - [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes and parity records for the ported rules E128275 to E128277
 - [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
+- [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
 
 ## dotnet-reference/
 
@@ -151,3 +152,4 @@
 - [tdd-regression-tracking.md](infrastructure/tdd-regression-tracking.md): Test provenance registry, TRX failure attribution, and the regression ledger
 - [tdd-regression-commands.md](infrastructure/tdd-regression-commands.md): tdd-track.sh commands (register, analyze, close, report) and the LLM workflow
 - [tooling-home.md](infrastructure/tooling-home.md): A C# file-based app first, a shell script for a shim or a text pipeline, native AOT on publish, never Rust or Go
+- [package-version-alignment.md](infrastructure/package-version-alignment.md): Directory.Packages.props version drift, family and band rules, the fix contract, and the audit evidence

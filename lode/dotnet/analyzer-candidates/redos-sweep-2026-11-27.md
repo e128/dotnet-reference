@@ -1,5 +1,5 @@
 # ReDoS Sweep
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 This sweep reads the ReDoS prevention checklist supplied on 2026-11-27, plus
 the three security shapes that the earlier checklist left open. It maps every
@@ -156,7 +156,7 @@ lives in [rule-details-security.md](../analyzers/rule-details-security.md).
   secret with no salt and no work factor. The FIPS family covers key length and
   algorithm choice, never key derivation.
 
-No row held a site in consumer on 2026-11-27. The batch shipped each as a
+No row held a site in the consumer repository on 2026-11-27. The batch shipped each as a
 guard rail: E128266 for the certificate chain, E128267 for the decompression
 bound, and E128268 for the symmetric key source.
 

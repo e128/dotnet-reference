@@ -1,7 +1,10 @@
 # Terminology
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
+- **Package Train**: The .NET packages that one servicing build publishes at the same patch version. Membership lives in `CorePackageTrain`. See [Package Version Alignment](infrastructure/package-version-alignment.md).
+- **Major Line**: The major part of a package version, for example `10`. E128326 compares pins in one major line and one `Condition` chain.
+- **Version Drift**: Two train packages in one major line and one `Condition` chain that name different versions.
 - **ReferenceTrimmer**: Analyzer and MSBuild task that reports a removable `Reference`, `ProjectReference`, or `PackageReference`. The build runs it through a `GlobalPackageReference` in `Directory.Packages.props`.
 - **MTP**: Microsoft Testing Platform. The modern test execution platform used by xUnit v3, replacing the legacy vstest runner.
 - **Cobertura**: An XML code coverage report format. The MTP coverage extension emits one Cobertura file per test module. See `lode/dotnet/code-coverage.md`.

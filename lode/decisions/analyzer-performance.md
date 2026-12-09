@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.

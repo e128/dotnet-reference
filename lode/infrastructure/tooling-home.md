@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-09T03:00:15Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -49,14 +49,18 @@ return Runner.Run(args);
 - A tool writes JSON with `Utf8JsonWriter`. Reflective serialization fights the trim and AOT analyzers.
 - `tools/Directory.Build.props` sets one artifacts path per app, keyed by the app directory name. Every file-based app shares the virtual project name, so a shared path makes `dotnet run` reuse the wrong binary.
 
-The repository holds four file-based apps. `tools/analyzer-rule-count` is
+The repository holds five file-based apps. `tools/analyzer-rule-count` is
 exposed as `scripts/rule-count.sh`. `tools/tdd-track` holds the TDD failure
 classifier, which `scripts/tdd-track.sh` calls for `classify` and `analyze`.
 `tools/comment-scan` holds the non-doc comment line rule, which
 `scripts/comment-scan.sh` calls for `count` and `list`. `tools/semver-compare`
 holds semver precedence, which `scripts/internal/analyzer-release-check.sh`
-calls for a version comparison. The comment and semver apps carry `self-test`
-and `prop-test` modes, and the property mode uses CsCheck.
+calls for a version comparison. `tools/package-align` holds version drift
+detection and repair for `Directory.Packages.props`, which
+`scripts/package-align.sh` calls for `check` and `fix`. See
+[Package Version Alignment](package-version-alignment.md). The comment and
+semver apps carry `self-test` and `prop-test` modes, and the property mode uses
+CsCheck.
 `tools/Directory.Build.props` imports the root props, so each app keeps the full
 analyzer policy. `tools/Directory.Packages.props` imports the root pins and adds
 the Roslyn references that the analyzer app loads at run time. Each app sets

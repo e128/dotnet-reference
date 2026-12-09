@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-08T15:26:26Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -46,14 +46,14 @@ adds the missing arms. Both are recorded in [catalog.md](catalog.md).
 
 Three findings from the consumer solution-wide sweep, recorded here so the next session does not re-derive them.
 
-**E128220 fixer output fails its own gate.** Closed on 2026-12-07. The fixer replaces a discard arm with `null =>` and stops there, so a switch that was exhaustive only because of the discard reports CS8509. It adds an arm for each missing case type before the null arm, and its title names the SS019 conflict. consumer resolves SS019 with a per-file severity override in `.editorconfig`, the same way the six product-code union switches already do.
+**E128220 fixer output fails its own gate.** Closed on 2026-12-07. The fixer replaces a discard arm with `null =>` and stops there, so a switch that was exhaustive only because of the discard reports CS8509. It adds an arm for each missing case type before the null arm, and its title names the SS019 conflict. The consumer repository resolves SS019 with a per-file severity override in `.editorconfig`, the same way the six product-code union switches already do.
 
 **E128107 and E128108 severities disagree across repositories.** The rule
 defaults are Info for E128107 and Warning for E128108, and
 `AnalyzerReleases.Shipped.md` agrees with both. This repository keeps both at
 suggestion in `.globalconfig`, so `format.sh` never applies the delete fix
 without review. The analyzer README states that choice for this repository and
-is correct. consumer pins both to error, and `dotnet format` reports findings
+is correct. The consumer repository pins both to error, and `dotnet format` reports findings
 there that `build` does not. The divergence lives in each consumer's
 `.globalconfig`, so it is a configuration fact, not a documentation defect.
 

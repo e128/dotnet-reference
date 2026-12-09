@@ -1,5 +1,5 @@
 # Code Fix Patterns
-*Updated: 2026-12-04T18:20:00Z*
+*Updated: 2026-12-09T18:01:36Z*
 
 Implementation patterns and gotchas for Roslyn code fix providers in E128.Analyzers.
 The emitted text rules live in [code-fix-output.md](code-fix-output.md). The
