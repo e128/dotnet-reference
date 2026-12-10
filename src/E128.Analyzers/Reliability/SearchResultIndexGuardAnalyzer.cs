@@ -214,7 +214,35 @@ public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
         }
 
         var other = binary.Left == identifier ? binary.Right : binary.Left;
-        return IsComparison(binary) && IsMissConstant(other);
+        return IsComparison(binary)
+            && (IsMissConstant(other) || ExcludesMissValue(binary, identifier, other, context));
+    }
+
+    private static bool ExcludesMissValue(
+        BinaryExpressionSyntax binary,
+        IdentifierNameSyntax identifier,
+        ExpressionSyntax other,
+        SyntaxNodeAnalysisContext context)
+    {
+        var op = binary.Kind();
+        var identifierOnLeft = binary.Left == identifier;
+        var comparesUpward = identifierOnLeft
+            ? op is SyntaxKind.GreaterThanExpression or SyntaxKind.GreaterThanOrEqualExpression
+            : op is SyntaxKind.LessThanExpression or SyntaxKind.LessThanOrEqualExpression;
+        if (!comparesUpward)
+        {
+            return false;
+        }
+
+        var constant = context.SemanticModel.GetConstantValue(other, context.CancellationToken);
+        if (constant.HasValue)
+        {
+            return constant.Value is int value && value >= 0;
+        }
+
+        return other is MemberAccessExpressionSyntax access
+            && (string.Equals(access.Name.Identifier.ValueText, "Length", StringComparison.Ordinal)
+                || string.Equals(access.Name.Identifier.ValueText, "Count", StringComparison.Ordinal));
     }
 
     private static bool IsComparison(BinaryExpressionSyntax binary)

@@ -1,5 +1,5 @@
 # Rule Details: Meridian and ZeroAlloc Ports
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-10T15:12:30Z*
 
 Detection shapes for E128327 to E128345 and the E128192 widening. Each detector
 is narrower than its source where the source has a policy or a whole program
@@ -10,7 +10,9 @@ decision. The sweep file records the score and the owner check for each rule:
 
 - E128327 follows a local declared from `IndexOf`, `LastIndexOf`, `FindIndex`,
   or `BinarySearch` on a string, array, or list. A comparison with `-1` or `0`
-  earlier in the block clears it.
+  earlier in the block clears it. An upward comparison also clears it when the
+  other side is a non-negative constant, a `Length` member, or a `Count`
+  member. A downward comparison such as `index < 5` does not clear it.
 - E128328 reads `Message` or `ToString` on an exception in a condition, switch
   governing expression, or catch filter. A log argument stays silent.
 - E128329 reads a positional LINQ selector from a dictionary or set with no
