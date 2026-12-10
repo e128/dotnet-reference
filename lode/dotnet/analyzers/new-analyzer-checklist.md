@@ -1,5 +1,5 @@
 # New Analyzer Checklist
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-10T15:18:00Z*
 
 Pre-flight checks and common pitfalls when writing new E128.Analyzers rules.
 Registration steps, analysis API choice, code fixes, the package README, and
@@ -208,6 +208,21 @@ semantic read.
 - The FIPS cryptography rules opt in with `Analyze | ReportDiagnostics`. Code
   that a source generator emits still runs in production, so generated crypto
   code must meet the same policy. See [fips-rules.md](fips-rules.md).
+
+## Verify Against the Repository Code
+
+The local analyzer applies to every project in this repository. A new rule
+therefore reports on the repository itself. An incremental build reuses the
+analysis from the previous analyzer assembly, so a passing local build proves
+nothing about a new rule. Only a clean build of a consumer shows the reports.
+
+- A false positive on correct repository code fails the clean build that CI runs.
+- `tools/analyzer-rule-count` compiles on every CI run. A guard in that tool must
+  satisfy every new rule that reads guards.
+- Widen the detector when the reported code is correct. Fix the reported code
+  when the detector is right.
+- Rebuild a file-based tool by hand after a detector change, because its cache
+  does not track the analyzer assembly.
 
 ## Related
 
