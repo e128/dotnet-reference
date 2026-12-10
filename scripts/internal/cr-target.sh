@@ -9,7 +9,8 @@ Usage: cr-target.sh [--json] [ARG...]
 
 Resolve one mr-sparkle target argument into a single record:
   {kind, target, base, files[], file_count, empty, agents[], skills[],
-   dotnet, ui, shallow, perf, test_quality, no_plan, critical_only, diff_command}
+   dotnet, ui, shallow, perf, test_quality, no_plan, critical_only, fix,
+   diff_command}
 
 Argument forms, first match wins:
   <number> | <PR URL>   A pull request, resolved through gh
@@ -29,6 +30,7 @@ Reviewer routing:
 
 Flags recorded in the output and never treated as a target:
   --perf  --test-quality  --no-plan  critical only
+  --fix   Sparklify mode: apply the findings after the review
 
   --json        Structured JSON output
   --self-test   Build a scratch repo and assert the argument forms
@@ -129,6 +131,10 @@ self_test_filters() {
     out="$(cd "$scratch" && "$SELF" --json a.txt critical 2>/dev/null)"
     [[ "$(jq -r '.critical_only' <<<"$out")" == "false" ]] || { err "self-test: a lone critical must not set the flag"; fails=$((fails + 1)); }
 
+    # --fix sets sparklify mode and is never a target.
+    out="$(cd "$scratch" && "$SELF" --json a.txt --fix 2>/dev/null)"
+    [[ "$(jq -r '.fix' <<<"$out")" == "true" && "$(jq -r '.file_count' <<<"$out")" == "1" ]] || { err "self-test: --fix wrong"; fails=$((fails + 1)); }
+
     # A file name with a newline is skipped in component mode.
     mkdir "$scratch/dir" && printf 'x\n' >"$scratch/dir/ok.txt" && printf 'x\n' >"$scratch/dir/bad"$'\n'"name.txt"
     out="$(cd "$scratch" && "$SELF" --json dir 2>/dev/null)"
@@ -181,12 +187,14 @@ PERF=false
 TEST_QUALITY=false
 NO_PLAN=false
 CRITICAL_ONLY=false
+FIX=false
 TARGET_WORDS=()
 for word in "${WORDS[@]+"${WORDS[@]}"}"; do
     case "$word" in
         --perf) PERF=true ;;
         --test-quality) TEST_QUALITY=true ;;
         --no-plan) NO_PLAN=true ;;
+        --fix) FIX=true ;;
         -*) err "Unknown flag: $word"; exit 1 ;;
         *) TARGET_WORDS+=("$word") ;;
     esac
@@ -515,18 +523,20 @@ if $JSON; then
         --argjson test_quality "$TEST_QUALITY" \
         --argjson no_plan "$NO_PLAN" \
         --argjson critical_only "$CRITICAL_ONLY" \
+        --argjson fix "$FIX" \
         --arg diff_command "$DIFF_COMMAND" \
         '{kind: $kind, target: $target, base: $base, files: $files, untracked: $untracked,
           file_count: $file_count, empty: $empty, agents: $agents, skills: $skills,
           dotnet: $dotnet, ui: $ui, shallow: $shallow, perf: $perf,
           test_quality: $test_quality, no_plan: $no_plan,
-          critical_only: $critical_only, diff_command: $diff_command}'
+          critical_only: $critical_only, fix: $fix, diff_command: $diff_command}'
     exit 0
 fi
 
 printf "${BOLD}Target:${RESET} %s\n" "$TARGET"
 printf "${BOLD}Kind:${RESET} %s\n" "$KIND"
 [[ -n "$BASE" ]] && printf "${BOLD}Base:${RESET} %s\n" "$BASE"
+$FIX && printf "${BOLD}Mode:${RESET} fix (sparklify)\n"
 printf "${BOLD}Files:${RESET} %d\n" "$FILE_COUNT"
 printf "${BOLD}Agents:${RESET} %s\n" "${AGENTS[*]}"
 printf "${BOLD}Skills:${RESET} %s\n" "${SKILLS[*]}"

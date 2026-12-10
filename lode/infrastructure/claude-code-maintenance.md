@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-09T12:43:40Z*
+*Updated: 2026-12-10T20:31:28Z*
 
 ## Instruction Loads
 
@@ -127,6 +127,9 @@ See Plan in [Terminology](../terminology.md) for the file convention.
 
 `mr-sparkle` reports reference defects but does not edit reference files during a review.
 Its report carries proposed corrections for a separate approved change.
+`/sparklify` runs the `mr-sparkle` review and then applies the confirmed findings in one pass.
+It reuses the `/review-apply` contract and leaves `lode/` and reference files untouched.
+`--fix` selects the mode, and `scripts/internal/cr-target.sh` records the flag.
 
 Preflight phrases select `/yeet --dry-run`. Shipping retains its staleness guard and action-approval requirements.
 Dead-code deletion requests approval before it deletes files outside `lode/`.
