@@ -1,5 +1,5 @@
 # Analyzer ID Maps And Owned Shapes
-*Updated: 2026-11-27T15:20:00Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 The ID ranges and the rejected-shape table that the catalog outgrew. The rule
 table lives in [catalog.md](catalog.md), and the open shapes live in
@@ -122,8 +122,33 @@ come from the 2026-11-27 vulnerability checklist sweep.
 | Object disposed twice                                       | CA2202 retired, and Dispose is idempotent by contract |
 | Assertion density, dead code, comment density               | Metric or judgment checks. IDE0051, IDE0052, and CS0162 cover the code shapes |
 
+## AI-Assisted Technical Debt Candidates
+
+Source: [Syncfusion technical debt article](https://www.syncfusion.com/blogs/post/vibe-coding-technical-debt).
+
+`decoded-jwt-authenticated-identity` shipped as E128202.
+Token readers and string token constructors decode tokens without validation.
+The rule tracks decoded claims into `ClaimsIdentity` with a nonempty or non-constant authentication type.
+It reports a flow into `HttpContext.User` or an `AuthenticationTicket`, including nested lambda and local function bodies.
+A preceding synchronous validation or a checked async validation on the same unchanged token clears the report.
+No automatic fix applies because validation needs application policy.
+See [rule-details.md](../analyzers/rule-details.md) for the detection shape and the gaps.
+
+No other shipped E128 rule references these APIs.
+The installed Sonar S5659 source checks JWT.Net, not the Microsoft IdentityModel handlers.
+A static scan of the installed analyzer assemblies found no owner for this shape.
+
+Evidence: [Microsoft token reader](https://learn.microsoft.com/dotnet/api/system.identitymodel.tokens.jwt.jwtsecuritytokenhandler.readjwttoken),
+[authenticated identity contract](https://learn.microsoft.com/dotnet/api/system.security.claims.claimsidentity.isauthenticated),
+and [Sonar S5659 source](https://github.com/SonarSource/sonar-dotnet/blob/10.35.0.4138/analyzers/src/SonarAnalyzer.Core/Rules/JwtSignedBase.cs).
+
+Duplicate conditional branches and cognitive complexity have Sonar owners: S1871, S3923, and S3776.
+Test expectation changes, repeated file edits, and semantic duplication require review rather than a local diagnostic.
+Existing E128 testing rules catch concrete assertion and skip defects.
+A lone `Assert.NotNull` assertion does not prove a weak test.
+
 ## Related
 
-- [catalog.md](catalog.md): the shipped rule table and the AI-assisted notes
+- [catalog.md](catalog.md): the shipped rule table
 - [index.md](index.md): the open register
 - [skipped-decisions.md](skipped-decisions.md): every declined shape

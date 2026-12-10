@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -94,6 +94,13 @@ The 2026-12-09 package alignment rule ships E128326, with a code fix and Fix
 All. The rule reads `Directory.Packages.props` as an additional file and compares
 pins in one major line and one `Condition` chain. See
 [rule-details-package-alignment.md](../analyzers/rule-details-package-alignment.md).
+
+The 2026-12-10 Meridian and ZeroAlloc port ships E128327 to E128345 in package
+release 3.25.0. It also widens E128192 to report a raw `GetBuffer` array that
+escapes before a written range. The source rules hold the `none` severity in
+`.globalconfig` with an E128 owner. The sweep file carries the owner checks and
+the port notes:
+[meridian-zeroalloc-port-review-2026-12-10.md](meridian-zeroalloc-port-review-2026-12-10.md).
 
 ## Catalog
 
@@ -206,6 +213,25 @@ pins in one major line and one `Condition` chain. See
 | E128297 | command-action-discards-exit-code      | implemented | 3/5   | 2026-12-06 |
 | E128298 | redundant-query-selector-all-to-list   | implemented | 3/5   | 2026-12-06 |
 | E128326 | core-package-version-alignment        | implemented | n/a   | 2026-12-09 |
+| E128327 | search-result-index-guard              | implemented | 5/5   | 2026-12-10 |
+| E128328 | exception-message-control-flow         | implemented | 5/5   | 2026-12-10 |
+| E128329 | unordered-positional-selection         | implemented | 5/5   | 2026-12-10 |
+| E128330 | cancellation-through-broad-catch       | implemented | 5/5   | 2026-12-10 |
+| E128331 | concurrent-dictionary-keys-values      | implemented | 4/5   | 2026-12-10 |
+| E128332 | delegate-invocation-in-lock            | implemented | 4/5   | 2026-12-10 |
+| E128333 | enum-parse-result-not-validated        | implemented | 4/5   | 2026-12-10 |
+| E128334 | bitconverter-byte-order                | implemented | 4/5   | 2026-12-10 |
+| E128335 | runtime-hash-code-boundary             | implemented | 4/5   | 2026-12-10 |
+| E128336 | health-check-without-registration      | implemented | 4/5   | 2026-12-10 |
+| E128337 | timer-outside-time-provider            | implemented | 4/5   | 2026-12-10 |
+| E128338 | raw-configuration-read                 | implemented | 4/5   | 2026-12-10 |
+| E128339 | enum-reflection-in-loop                | implemented | 4/5   | 2026-12-10 |
+| E128340 | params-array-read-only                 | implemented | 4/5   | 2026-12-10 |
+| E128341 | small-fixed-buffer-stackalloc          | implemented | 4/5   | 2026-12-10 |
+| E128342 | redundant-materialization              | implemented | 4/5   | 2026-12-10 |
+| E128343 | controller-static-mutable-state        | implemented | 4/5   | 2026-12-10 |
+| E128344 | signed-abs-before-modulo               | implemented | 3/5   | 2026-12-10 |
+| E128345 | large-temporary-array-pooling          | implemented | 3/5   | 2026-12-10 |
 
 ## ID Maps And Owned Shapes
 
@@ -213,27 +239,5 @@ The guidance-document ID ranges, the FIPS set, the proof-test sweep, and the
 rejected-shape table outgrew this file. They live in
 [catalog-id-maps.md](catalog-id-maps.md).
 
-## AI-Assisted Technical Debt Candidates
-
-Source: [Syncfusion technical debt article](https://www.syncfusion.com/blogs/post/vibe-coding-technical-debt).
-
-`decoded-jwt-authenticated-identity` shipped as E128202.
-Token readers and string token constructors decode tokens without validation.
-The rule tracks decoded claims into `ClaimsIdentity` with a nonempty or non-constant authentication type.
-It reports a flow into `HttpContext.User` or an `AuthenticationTicket`, including nested lambda and local function bodies.
-A preceding synchronous validation or a checked async validation on the same unchanged token clears the report.
-No automatic fix applies because validation needs application policy.
-See [rule-details.md](../analyzers/rule-details.md) for the detection shape and the gaps.
-
-No other shipped E128 rule references these APIs.
-The installed Sonar S5659 source checks JWT.Net, not the Microsoft IdentityModel handlers.
-A static scan of the installed analyzer assemblies found no owner for this shape.
-
-Evidence: [Microsoft token reader](https://learn.microsoft.com/dotnet/api/system.identitymodel.tokens.jwt.jwtsecuritytokenhandler.readjwttoken),
-[authenticated identity contract](https://learn.microsoft.com/dotnet/api/system.security.claims.claimsidentity.isauthenticated),
-and [Sonar S5659 source](https://github.com/SonarSource/sonar-dotnet/blob/10.35.0.4138/analyzers/src/SonarAnalyzer.Core/Rules/JwtSignedBase.cs).
-
-Duplicate conditional branches and cognitive complexity have Sonar owners: S1871, S3923, and S3776.
-Test expectation changes, repeated file edits, and semantic duplication require review rather than a local diagnostic.
-Existing E128 testing rules catch concrete assertion and skip defects.
-A lone `Assert.NotNull` assertion does not prove a weak test.
+The AI-assisted technical debt notes moved to
+[catalog-id-maps.md](catalog-id-maps.md).

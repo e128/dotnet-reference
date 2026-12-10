@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
@@ -6,7 +7,6 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Xunit;
@@ -111,7 +111,7 @@ public sealed class AnalyzerStructureTests
             var folder = analyzer.Namespace?.Split('.') switch
             {
                 { Length: > 0 } segments => segments[^1],
-                _ => string.Empty,
+                _ => string.Empty
             };
             var allowed = new HashSet<string>(AllowedCategories(analyzer.Name, folder), StringComparer.Ordinal);
 
@@ -167,7 +167,7 @@ public sealed class AnalyzerStructureTests
         [
             "private static bool IsDisposable(",
             "private static bool IsTaskLike(",
-            "private static bool Implements(",
+            "private static bool Implements("
         ];
 
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -198,9 +198,9 @@ public sealed class AnalyzerStructureTests
             var initialize = analyzer.GetMethod(
                 "Initialize",
                 BindingFlags.Public | BindingFlags.Instance,
-                binder: null,
-                types: [typeof(AnalysisContext)],
-                modifiers: null);
+                null,
+                [typeof(AnalysisContext)],
+                null);
 
             if (initialize is null)
             {
@@ -238,7 +238,7 @@ public sealed class AnalyzerStructureTests
     {
         return assembly.GetTypes()
             .Where(type => type is { IsAbstract: false, IsInterface: false }
-                && baseType.IsAssignableFrom(type));
+                           && baseType.IsAssignableFrom(type));
     }
 
     private static ImmutableHashSet<string> DescriptorIds()
@@ -278,7 +278,7 @@ public sealed class AnalyzerStructureTests
             "Style" => ["E128-Style"],
             "Testing" => ["E128-Testing"],
             "Unsafe" => ["E128-Unsafe"],
-            _ => [$"unknown folder '{folder}'"],
+            _ => [$"unknown folder '{folder}'"]
         };
     }
 
@@ -302,7 +302,7 @@ public sealed class AnalyzerStructureTests
                 continue;
             }
 
-            var token = BitConverter.ToInt32(bytes, index + 1);
+            var token = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(index + 1));
             try
             {
                 if (module.ResolveMethod(token) is MethodInfo called)

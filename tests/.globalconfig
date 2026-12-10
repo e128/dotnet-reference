@@ -44,6 +44,14 @@ dotnet_diagnostic.E128097.severity = none
 # so no cap protects anything and a cap would only obscure the assertion.
 dotnet_diagnostic.E128227.severity = none
 
+# E128335: Runtime hash outside equality. A test reads a hash to assert the equality
+# contract of a helper type. The value never crosses a process boundary.
+dotnet_diagnostic.E128335.severity = none
+
+# E128340: Params array only read. Test helpers pass fixture strings through a params
+# array. The allocation is irrelevant to the assertion.
+dotnet_diagnostic.E128340.severity = none
+
 # ZeroAlloc allocation rules that measure test fixtures. Test code joins diagnostic
 # strings and names enum values; the allocation cost is irrelevant to the assertion.
 dotnet_diagnostic.ZA0110.severity = none

@@ -2,7 +2,6 @@
 
 Rule ID | Category | Severity | Notes
 --------|----------|----------|-----
-E128326 | Reliability | Warning | Core package version behind its group in Directory.Packages.props
 
 ### Changed Rules
 

@@ -518,9 +518,14 @@ performancesharp.PSH1007.in_parameter_excluded_types = SyntaxNodeAnalysisContext
 # --- ZeroAlloc (ZA) ---
 # The batch keeps the memory, LINQ, boxing, value type, data layout, and AOT
 # rules. The sealing rule and every rule with an installed owner are none.
+dotnet_diagnostic.ZA0108.severity = none         # E128342 owns the redundant materialization
 dotnet_diagnostic.ZA0109.severity = none         # PSH1001 owns the zero-length array
+dotnet_diagnostic.ZA0110.severity = none         # E128340 owns the read-only params array
+dotnet_diagnostic.ZA0111.severity = none         # E128331 owns the Keys and Values snapshot
 dotnet_diagnostic.ZA0201.severity = none         # PSH1206 owns concatenation in a loop
 dotnet_diagnostic.ZA0205.severity = none         # PSH1223 owns the CompositeFormat cache
+dotnet_diagnostic.ZA0301.severity = none         # E128341 owns the small fixed buffer
+dotnet_diagnostic.ZA0302.severity = none         # E128345 owns the large temporary array
 dotnet_diagnostic.ZA0303.severity = none         # E128270 owns the unreturned rental
 dotnet_diagnostic.ZA0501.severity = none         # RCS1198 owns value-type boxing
 dotnet_diagnostic.ZA0502.severity = none         # Registration callbacks must capture per-item state, and the loops run once per diagnostic
@@ -530,6 +535,7 @@ dotnet_diagnostic.ZA0604.severity = none         # RCS1080 owns Count/Length ove
 dotnet_diagnostic.ZA0605.severity = none         # PSH1106 owns direct collection indexing
 dotnet_diagnostic.ZA0607.severity = none         # PSH1125 owns repeated lazy enumeration
 dotnet_diagnostic.ZA0801.severity = none         # Applies only below net7.0; the repository targets net11.0
+dotnet_diagnostic.ZA0803.severity = none         # E128339 owns the enum reflection call in a loop
 dotnet_diagnostic.ZA0901.severity = none         # E128005 seals every class with no subclass
 dotnet_diagnostic.ZA1101.severity = none         # RCS1174 owns the redundant async/await removal
 dotnet_diagnostic.ZA1401.severity = none         # PSH1000 owns the static lambda
@@ -591,6 +597,20 @@ dotnet_diagnostic.MER0044.severity = none         # Readability. The trial keeps
 dotnet_diagnostic.MER0049.severity = none         # E128238 owns array comparison by reference
 dotnet_diagnostic.MER0062.severity = none         # Readability. The trial keeps reliability and performance rules.
 dotnet_diagnostic.MER0063.severity = none         # The repository has its own naming rules
+dotnet_diagnostic.MER0007.severity = none         # E128338 owns the raw configuration read
+dotnet_diagnostic.MER0010.severity = none         # E128337 owns the timer outside TimeProvider
+dotnet_diagnostic.MER0011.severity = none         # E128343 owns the controller static state
+dotnet_diagnostic.MER0012.severity = none         # E128336 owns the unregistered health check
+dotnet_diagnostic.MER0043.severity = none         # E128329 owns the unordered positional selection
+dotnet_diagnostic.MER0045.severity = none         # E128330 owns cancellation through a broad catch
+dotnet_diagnostic.MER0047.severity = none         # E128332 owns the delegate call inside a lock
+dotnet_diagnostic.MER0048.severity = none         # E128328 owns exception message control flow
+dotnet_diagnostic.MER0050.severity = none         # E128335 owns the runtime hash boundary
+dotnet_diagnostic.MER0053.severity = none         # E128344 owns the signed absolute value before modulo
+dotnet_diagnostic.MER0055.severity = none         # E128334 owns the BitConverter byte order
+dotnet_diagnostic.MER0056.severity = none         # E128333 owns the unvalidated enum parse
+dotnet_diagnostic.MER0059.severity = none         # E128327 owns the search result index guard
+dotnet_diagnostic.MER0060.severity = none         # E128192 owns the raw GetBuffer escape
 
 # --- CancelCop (CC) ---
 # The batch keeps cancellation propagation, CTS lifetime, async stream,
