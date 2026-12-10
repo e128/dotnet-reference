@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -42,6 +42,12 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 No open row remains from the 2026-12-07 consumer sweep. The E128107
 `MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer
 adds the missing arms. Both are recorded in [catalog.md](catalog.md).
+
+The 2026-12-10 Meridian and ZeroAlloc read shipped all twenty port candidates.
+Nineteen are new E128 rules from E128327 to E128345. The twentieth extends
+E128192 with the raw `GetBuffer` escape. The sweep file carries the
+score, the owner check, and the port notes:
+[meridian-zeroalloc-port-review-2026-12-10.md](meridian-zeroalloc-port-review-2026-12-10.md).
 
 ## Session Friction, 2026-12-07
 
@@ -131,6 +137,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [consumer-harvest-2026-12-05.md](consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, five shipped shapes and four declines
 - [dotnetarium-sweep-2026-12-06.md](dotnetarium-sweep-2026-12-06.md): 2026-12-06 Dotnetarium 2.x read, four open rows and the owned-shape map
 - [vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, with two open rows and the owned-shape map
+- [meridian-zeroalloc-port-review-2026-12-10.md](meridian-zeroalloc-port-review-2026-12-10.md): 2026-12-10 read of Meridian 0.8.0 and ZeroAlloc 1.13.2, with twenty port candidates and the owned-shape map
 - [external-sweep.md](external-sweep.md): closed 2026-11-05 external rule-set sweep
 - [performance-sweep.md](performance-sweep.md): closed twenty-practice performance sweep
 - [capture-ledger.md](capture-ledger.md): corrections captured before a score

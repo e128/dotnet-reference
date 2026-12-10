@@ -96,6 +96,12 @@ public sealed class GetBufferNotVisibleAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (EscapesBeforeWrittenRange(invocation, context))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
+            return;
+        }
+
         var body = EnclosingBody.Find(invocation);
 
         if (body is null)
@@ -111,6 +117,20 @@ public sealed class GetBufferNotVisibleAnalyzer : DiagnosticAnalyzer
         }
 
         ReportIfNotVisible(context, creation, memoryStreamType, invocation);
+    }
+
+    private static bool EscapesBeforeWrittenRange(
+        InvocationExpressionSyntax invocation,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (invocation.Parent is ReturnStatementSyntax or ArgumentSyntax)
+        {
+            return true;
+        }
+
+        return invocation.Parent is AssignmentExpressionSyntax assignment
+            && context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol
+                is IFieldSymbol or IPropertySymbol;
     }
 
     private static BaseObjectCreationExpressionSyntax? FindCreation(

@@ -1,3 +1,36 @@
+## Release 3.25.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128345 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0302.
+E128344 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0053.
+E128343 | E128-Design | Warning | Ported from Meridian.Analyzer MER0011.
+E128342 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0108.
+E128341 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0301.
+E128340 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0110.
+E128339 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0803.
+E128338 | E128-Design | Warning | Ported from Meridian.Analyzer MER0007.
+E128337 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0010.
+E128336 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0012.
+E128335 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0050.
+E128334 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0055.
+E128333 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0056.
+E128332 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0047.
+E128331 | E128-Performance | Warning | Ported from ZeroAlloc.Analyzers ZA0111.
+E128330 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0045.
+E128329 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0043.
+E128328 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0048.
+E128327 | E128-Reliability | Warning | Ported from Meridian.Analyzer MER0059.
+E128326 | Reliability | Warning | Core package version behind its group in Directory.Packages.props
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128192 | E128-Reliability | Warning | E128-Reliability | Warning | Reports a raw GetBuffer array that escapes before a written range.
+
 ## Release 3.22.0
 
 ### Changed Rules

@@ -1,5 +1,5 @@
 # Porting Third-Party Rules
-*Updated: 2026-12-09T04:25:31Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 A port recreates a third-party analyzer rule as an E128 rule. The port uses the
 published rule documentation as the specification. It does not copy source
@@ -169,6 +169,28 @@ reason and the evidence. The E128 rule must not report a wider shape.
 | VSTHRD116   | Microsoft.VisualStudio.Threading.Analyzers | E128323 | In 3.21.0         |
 | VSTHRD117   | Microsoft.VisualStudio.Threading.Analyzers | E128324 | In 3.21.0         |
 | VSTHRD202   | Microsoft.VisualStudio.Threading.Analyzers | E128325 | In 3.21.0         |
+| MER0059     | Meridian.Analyzer                          | E128327 | In 3.25.0         |
+| MER0048     | Meridian.Analyzer                          | E128328 | In 3.25.0         |
+| MER0043     | Meridian.Analyzer                          | E128329 | In 3.25.0         |
+| MER0045     | Meridian.Analyzer                          | E128330 | In 3.25.0         |
+| ZA0111      | ZeroAlloc.Analyzers                        | E128331 | In 3.25.0         |
+| MER0047     | Meridian.Analyzer                          | E128332 | In 3.25.0         |
+| MER0056     | Meridian.Analyzer                          | E128333 | In 3.25.0         |
+| MER0055     | Meridian.Analyzer                          | E128334 | In 3.25.0         |
+| MER0050     | Meridian.Analyzer                          | E128335 | In 3.25.0         |
+| MER0012     | Meridian.Analyzer                          | E128336 | In 3.25.0         |
+| MER0010     | Meridian.Analyzer                          | E128337 | In 3.25.0         |
+| MER0007     | Meridian.Analyzer                          | E128338 | In 3.25.0         |
+| ZA0803      | ZeroAlloc.Analyzers                        | E128339 | In 3.25.0         |
+| ZA0110      | ZeroAlloc.Analyzers                        | E128340 | In 3.25.0         |
+| ZA0301      | ZeroAlloc.Analyzers                        | E128341 | In 3.25.0         |
+| ZA0108      | ZeroAlloc.Analyzers                        | E128342 | In 3.25.0         |
+| MER0011     | Meridian.Analyzer                          | E128343 | In 3.25.0         |
+| MER0053     | Meridian.Analyzer                          | E128344 | In 3.25.0         |
+| ZA0302      | ZeroAlloc.Analyzers                        | E128345 | In 3.25.0         |
+
+MER0060 extends E128192 instead of adding a rule. The extension reports a raw
+`GetBuffer` array that escapes before a written range is applied.
 
 The parity matrices and divergences live in
 [Rule Details: Package Ports](rule-details-package-ports.md). The source

@@ -1,5 +1,5 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-09T18:47:38Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 Eight third-party packages are adopted across three batches. Each entry records
 the version, the license, and the decision. `.globalconfig` holds the active
@@ -65,10 +65,12 @@ when an installed rule owns the shape.
 ## Meridian.Analyzer 0.8.0
 
 - License: MIT. Repository: https://github.com/the-erratic-ensemble/Meridian.Analyzer
-- The trial keeps 26 reliability and performance rules. The release ships 63.
+- The trial keeps the reliability and performance rules. The release ships 63.
 - The controller, Serilog, Redis, EF, architecture, and readability rules are
   `none`.
-- The trial keeps the package because 26 rules exceed the eight-rule floor.
+- Fourteen ported shapes are `none` with an E128 owner from E128327 to E128344.
+  The current at-error count lives in
+  [rule-counts.md](../dotnet/analyzers/rule-counts.md).
 
 ## PerformanceSharp.Analyzers 5.3.1
 
@@ -84,9 +86,10 @@ when an installed rule owns the shape.
 ## ZeroAlloc.Analyzers 1.13.2
 
 - License: MIT. Repository: https://analyzers.zeroalloc.net/
-- The release ships 63 rules. The batch keeps the memory, LINQ, boxing, value
+- The release ships 64 rules. The batch keeps the memory, LINQ, boxing, value
   type, data layout, and AOT rules.
-- Seventeen rules are `none`. The sealing rule defers to E128005. ZA0801 applies
+- Six ported shapes are `none` with an E128 owner: ZA0108, ZA0110, ZA0111,
+  ZA0301, ZA0302, ZA0803. The sealing rule defers to E128005. ZA0801 applies
   only below `net7.0`, so it is inert on `net11.0`. The rest duplicate E128, PSH,
   or Roslynator.
 - Three allocation rules are `none` in `tests/.globalconfig`, because they

@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-09T18:47:38Z*
+*Updated: 2026-12-10T14:48:17Z*
 
 ## Generated Docs
 
@@ -85,6 +85,7 @@
 - [consumer-harvest-2026-12-05.md](dotnet/analyzer-candidates/consumer-harvest-2026-12-05.md): 2026-12-05 consumer read, whose five shapes ship as E128273, E128274, and three widenings
 - [vulnerability-sweep-2026-11-27.md](dotnet/analyzer-candidates/vulnerability-sweep-2026-11-27.md): 2026-11-27 security checklist read, whose shapes ship as E128263, E128292, and E128293
 - [dotnetarium-sweep-2026-12-06.md](dotnet/analyzer-candidates/dotnetarium-sweep-2026-12-06.md): 2026-12-06 Dotnetarium 2.x read, whose four shapes ship as E128294 to E128296 and one E128165 widening
+- [meridian-zeroalloc-port-review-2026-12-10.md](dotnet/analyzer-candidates/meridian-zeroalloc-port-review-2026-12-10.md): 2026-12-10 Meridian 0.8.0 and ZeroAlloc 1.13.2 read, with twenty open port candidates and the owned-shape map
 - [redos-sweep-2026-11-27.md](dotnet/analyzer-candidates/redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268 and whose two widenings ship in E128013 and E128014
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 
@@ -122,7 +123,9 @@
 - [rule-details-conversion.md](dotnet/analyzers/rule-details-conversion.md): Detection shape for the .NET 11 conversion rules E128223 to E128226
 - [rule-details-roadmap.md](dotnet/analyzers/rule-details-roadmap.md): Detection shape for the roadmap rules E128232 to E128237
 - [rule-details-candidates-batch.md](dotnet/analyzers/rule-details-candidates-batch.md): Detection shape for the 2026-11-27 batch E128256 to E128263 and the E128033 fix
-- [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes and parity records for the ported rules E128275 to E128277
+- [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes for the ported rules E128275 to E128345
+- [rule-details-package-ports-parity.md](dotnet/analyzers/rule-details-package-ports-parity.md): Parity records for each port family
+- [rule-details-meridian-zeroalloc.md](dotnet/analyzers/rule-details-meridian-zeroalloc.md): Detection shapes for the Meridian and ZeroAlloc ports E128327 to E128345
 - [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
 - [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
 

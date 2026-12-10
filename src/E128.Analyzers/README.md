@@ -127,6 +127,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128259 | Type name is the plural of a sibling type (default: Info)                              | No       |
 | E128262 | IHttpContextAccessor injected into a plain service (default: Info)                   | No       |
 | E128309 | Avoid `async void` event handlers and local functions (E128007 owns other methods)                   | No       |
+| E128338 | Configuration read outside the composition root                                                        | No       |
+| E128343 | Mutable static state in a controller or authentication handler                                         | No       |
 
 ### Reliability
 
@@ -248,6 +250,17 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128324 | `ThreadStatic` member written in a type initializer                                   | No       |
 | E128325 | Async method whose only await ends the body (default: Info)                           | Yes      |
 | E128326 | Core package version below its group in `Directory.Packages.props`                    | Yes      |
+| E128327 | Search result used as an index without a miss guard                                   | No       |
+| E128328 | Exception message text drives control flow                                            | No       |
+| E128329 | Positional selection from an unordered collection                                     | No       |
+| E128330 | Broad catch converts cancellation into a failure                                       | No       |
+| E128332 | Delegate invoked inside a lock                                                        | No       |
+| E128333 | Parsed enum value is not validated                                                    | No       |
+| E128334 | Multi-byte `BitConverter` call has no explicit byte order                             | No       |
+| E128335 | Runtime hash code used outside equality                                               | No       |
+| E128336 | Health check implementation has no registration                                       | No       |
+| E128337 | Timer created outside a `TimeProvider`                                                | No       |
+| E128344 | Signed `Math.Abs` result used in modulo                                               | No       |
 
 ### Performance
 
@@ -320,6 +333,12 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128255 | Use `TensorPrimitives.Add`/`Multiply` instead of an element-wise loop                                            | Yes      |
 | E128276 | Use `EventArgs.Empty` instead of a new `EventArgs`                                                              | Yes      |
 | E128298 | Redundant `QuerySelectorAll` materialization before an enumerate-and-remove loop                                | No       |
+| E128331 | Enumerate the concurrent dictionary instead of its `Keys` or `Values`                                            | Yes      |
+| E128339 | Enum reflection call inside a loop                                                                                | No       |
+| E128340 | Params array parameter is only read                                                                               | Yes      |
+| E128341 | Small fixed size buffer allocated on the heap                                                                     | No       |
+| E128342 | Redundant `ToList` or `ToArray` call                                                                              | Yes      |
+| E128345 | Large temporary array allocated per call                                                                          | No       |
 
 ### Security
 
