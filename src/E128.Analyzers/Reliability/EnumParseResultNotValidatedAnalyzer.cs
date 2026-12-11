@@ -61,7 +61,8 @@ public sealed class EnumParseResultNotValidatedAnalyzer : DiagnosticAnalyzer
             || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumType)
             || method.TypeArguments.Length is not 1
             || method.TypeArguments[0] is not INamedTypeSymbol { TypeKind: TypeKind.Enum } parsedType
-            || HasFlags(parsedType))
+            || HasFlags(parsedType)
+            || !IsParseName(method.Name))
         {
             return;
         }
@@ -89,7 +90,10 @@ public sealed class EnumParseResultNotValidatedAnalyzer : DiagnosticAnalyzer
             {
                 return context.SemanticModel.GetDeclaredSymbol(designation, context.CancellationToken);
             }
+        }
 
+        foreach (var argument in invocation.ArgumentList.Arguments)
+        {
             if (argument.Expression is IdentifierNameSyntax identifier)
             {
                 return context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol;
@@ -137,6 +141,12 @@ public sealed class EnumParseResultNotValidatedAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    private static bool IsParseName(string name)
+    {
+        return string.Equals(name, "Parse", StringComparison.Ordinal)
+               || string.Equals(name, "TryParse", StringComparison.Ordinal);
     }
 
     private static bool HasFlags(INamedTypeSymbol type)

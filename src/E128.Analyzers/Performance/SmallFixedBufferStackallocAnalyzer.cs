@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -55,7 +56,8 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
         if (!IsSmallByteBuffer(creation)
             || creation.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
             || declarator.Parent?.Parent is not LocalDeclarationStatementSyntax declaration
-            || Escapes(declaration))
+            || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken) is not ILocalSymbol local
+            || Escapes(declaration, local, context))
         {
             return;
         }
@@ -84,7 +86,10 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
         return length is > 0 and <= MaximumStackBytes;
     }
 
-    private static bool Escapes(LocalDeclarationStatementSyntax declaration)
+    private static bool Escapes(
+        LocalDeclarationStatementSyntax declaration,
+        ILocalSymbol local,
+        SyntaxNodeAnalysisContext context)
     {
         if (declaration.Parent is not BlockSyntax block)
         {
@@ -97,8 +102,70 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
             {
                 return true;
             }
+
+            if (node is IdentifierNameSyntax identifier && IsReadOfLocal(identifier, local, context) && EscapesUse(identifier, context))
+            {
+                return true;
+            }
         }
 
         return false;
+    }
+
+    private static bool IsReadOfLocal(
+        IdentifierNameSyntax identifier,
+        ILocalSymbol local,
+        SyntaxNodeAnalysisContext context)
+    {
+        return SymbolEqualityComparer.Default.Equals(
+            context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol,
+            local);
+    }
+
+    private static bool EscapesUse(IdentifierNameSyntax identifier, SyntaxNodeAnalysisContext context)
+    {
+        if (IsArrayOnlyAdapterReceiver(identifier))
+        {
+            return true;
+        }
+
+        var argument = identifier.Ancestors().OfType<ArgumentSyntax>().FirstOrDefault();
+        if (argument?.Parent is not BaseArgumentListSyntax argumentList
+            || argumentList.Parent is not InvocationExpressionSyntax invocation)
+        {
+            return false;
+        }
+
+        var index = argumentList.Arguments.IndexOf(argument);
+        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || index < 0
+            || index >= method.Parameters.Length)
+        {
+            return true;
+        }
+
+        return !IsSpanLike(method.Parameters[index].Type);
+    }
+
+    private static bool IsArrayOnlyAdapterReceiver(IdentifierNameSyntax identifier)
+    {
+        if (identifier.Parent is not MemberAccessExpressionSyntax access
+            || access.Expression != identifier)
+        {
+            return false;
+        }
+
+        var name = access.Name.Identifier.ValueText;
+        return string.Equals(name, "AsSpan", StringComparison.Ordinal)
+               || string.Equals(name, "AsMemory", StringComparison.Ordinal);
+    }
+
+    private static bool IsSpanLike(ITypeSymbol type)
+    {
+        return type is INamedTypeSymbol named
+               && (string.Equals(named.Name, "Span", StringComparison.Ordinal)
+                   || string.Equals(named.Name, "ReadOnlySpan", StringComparison.Ordinal)
+                   || string.Equals(named.Name, "Memory", StringComparison.Ordinal)
+                   || string.Equals(named.Name, "ReadOnlyMemory", StringComparison.Ordinal));
     }
 }

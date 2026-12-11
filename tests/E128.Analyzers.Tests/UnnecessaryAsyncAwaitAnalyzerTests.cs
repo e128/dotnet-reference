@@ -91,6 +91,30 @@ public sealed class UnnecessaryAsyncAwaitAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAStatementFollowsTheAwait()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnnecessaryAsyncAwaitAnalyzer>("""
+                           using System.IO;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               public async Task RunAsync()
+                               {
+                                   await File.WriteAllTextAsync("page.md", "content");
+
+                                   Assert();
+                               }
+
+                               private void Assert()
+                               {
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheMethodHasAnotherAwait()
     {
         return AnalyzerTestRunner.VerifyAsync<UnnecessaryAsyncAwaitAnalyzer>("""

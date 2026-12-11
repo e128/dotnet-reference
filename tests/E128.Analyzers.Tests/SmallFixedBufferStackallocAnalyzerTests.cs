@@ -69,4 +69,46 @@ public sealed class SmallFixedBufferStackallocAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheBufferIsPassedToAnArrayParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SmallFixedBufferStackallocAnalyzer>("""
+                           class C
+                           {
+                               void M()
+                               {
+                                   byte[] wav = new byte[28];
+                                   Consume(wav);
+                               }
+
+                               private void Consume(byte[] content)
+                               {
+                                   _ = content;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheBufferFeedsAnArrayParameterThroughARange()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SmallFixedBufferStackallocAnalyzer>("""
+                           class C
+                           {
+                               void M()
+                               {
+                                   byte[] wav = new byte[28];
+                                   Consume(wav[..4]);
+                               }
+
+                               private void Consume(byte[] content)
+                               {
+                                   _ = content;
+                               }
+                           }
+                           """);
+    }
 }

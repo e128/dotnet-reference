@@ -17,9 +17,10 @@ namespace E128.Analyzers.Performance;
 ///     <para>
 ///         The method must have exactly one await. An <c lang="csharp">await foreach</c> and an
 ///         <c lang="csharp">await using</c> count as awaits. The await must sit in a statement
-///         that is a direct child of the method body, and that statement must be the first
+///         that is a direct child of the method body, and that statement must be the only
 ///         operation of the body. A statement before it can throw before the task is returned,
-///         so returning the task would change where that exception surfaces. A
+///         so returning the task would change where that exception surfaces. A statement
+///         after it would run before the awaited task completes. A
 ///         <c lang="csharp">try</c>, <c lang="csharp">catch</c>, <c lang="csharp">finally</c>,
 ///         <c lang="csharp">lock</c>, loop, or <c lang="csharp">using</c> statement therefore
 ///         never encloses the awaited statement. Any other <c lang="csharp">return</c> keeps the
@@ -122,7 +123,7 @@ public sealed class UnnecessaryAsyncAwaitAnalyzer : DiagnosticAnalyzer
 
         var statement = PassthroughStatement(awaitOperation, method, types);
         var otherReturns = census.Returns - (statement is IReturnOperation ? 1 : 0);
-        if (statement is null || otherReturns is not 0 || !IsFirstOperation(statement, bodies))
+        if (statement is null || otherReturns is not 0 || !IsSoleBlockOperation(statement, bodies))
         {
             return;
         }
@@ -173,11 +174,11 @@ public sealed class UnnecessaryAsyncAwaitAnalyzer : DiagnosticAnalyzer
         bodies.Add(block);
     }
 
-    private static bool IsFirstOperation(IOperation statement, List<IOperation> bodies)
+    private static bool IsSoleBlockOperation(IOperation statement, List<IOperation> bodies)
     {
         return statement.Parent is IBlockOperation block
                && bodies.Exists(body => ReferenceEquals(body, block))
-               && !block.Operations.IsEmpty
+               && block.Operations.Length is 1
                && ReferenceEquals(block.Operations[0], statement);
     }
 

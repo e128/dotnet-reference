@@ -1,5 +1,5 @@
 # Analyzer Decisions: Design
-*Updated: 2026-12-02T12:31:46Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -74,6 +74,10 @@ Read this page before you change or delete the matching check.
 ## DirectRecursionAnalyzer
 - Does not count a call through another instance as direct recursion even when the receiver type matches. An implicit or explicit this receiver does count.
 - Does not count a call inside a lambda as direct recursion: the lambda runs when it runs, not inside the declaring method frame. As a result, a deferred callback such as queue.Post(() => Start()) is excluded.
+
+## RawConfigurationReadAnalyzer
+- A read whose receiver is an IConfiguration parameter of the enclosing method stays silent. The caller made the handoff explicit, and the registration pattern `AddXxx(this IServiceCollection, IConfiguration)` is the standard options-binding shape. A lambda that declares no IConfiguration parameter keeps walking to the enclosing method, so a PostConfigure lambda inside a registration extension stays silent.
+- A method that carries a test attribute stays silent. The attribute class name drops the Attribute suffix and then must equal Fact or Theory or end with Test, TestCase, or TestMethod. A binding test is the composition root of its own assertion. Verified against a pugworks test that binds a TranscriptionOptions section to assert the binder works.
 
 ## TestMethodReflectionAnalyzer
 - Resolves symbols only for member accesses that survive the syntax walk. Most accesses sit outside test methods and the walk allocates nothing. An aliased receiver such as BF.Public resolves without text matching.

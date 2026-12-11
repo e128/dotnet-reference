@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -38,6 +38,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 | Code fixer inserts `await` in a lock, query, catch filter, or unsafe body | `2026-12-08 fixer repair` | 4/5 | new | Six fixers shipped the same defect: AsyncSibling (two providers), SyncLocalFunctionCall, UnawaitedSwitchToMainThread, ThreadAssertionInAsyncMethod, TaskFromResultSyncIo, SyncOverAsync. Each emitted CS1996 or a language error in consumer code. `FixSyntax.CanAwaitAt` and `FixSyntax.IsAwaitBlockedAt` hold the guard. A Roslyn rule cannot read fixer output. The cheap enforcement is a script check that every provider creating an `AwaitExpression` reaches one of the two helpers. Frequency 2, coverage gap 1, expressibility 0, value 1. See [code-fix-failure-modes](../analyzers/code-fix-failure-modes.md). |
 | Method returns a tuple carrying a nullable error string instead of `Result<TValue, TError>` | `plan` | 4/5 | new | `NeoOperations.ExtractTextAsync` and `NeoOperations.BuildThesis` returned `(string? Value, string? Error)` until the `architecture-truth-and-dedup` plan migrated them. The tuple has no error type, so each caller invents a null check and the signature cannot say which failures it reports. The rule flags a declared tuple return type whose second element is a nullable `string` named `Error`, or documented as the error. Four Harvest sites still carry the shape, so the rule ships with a cleanup sweep. Frequency 1, coverage gap 1, expressibility 1, value 1. |
+| E128340 fixer rewrites a `params T[]` body that consumes the array as `IEnumerable<T>` into uncompilable code | `session friction` | 3/5 | new | Pugworks `ClashRankerTests.Cluster` fed the params array to `.Select` twice. The fixer only checks that the body reads, so the span rewrite does not compile and needs a manual foreach rebuild. The guard belongs in the E128340 fixer: decline, or emit no fix, when the parameter flows to an `IEnumerable<T>`-consuming call. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 
 No open row remains from the 2026-12-07 consumer sweep. The E128107
 `MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer
