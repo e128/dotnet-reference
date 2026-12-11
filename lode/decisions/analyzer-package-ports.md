@@ -1,5 +1,5 @@
 # Analyzer Package Ports
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-10T23:04:24Z*
 
 Rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
@@ -195,7 +195,9 @@ implementation reads the published rule documentation, not the source code.
 
 - Decision: add 26 E128 rules as independent implementations of rules from the
   threading package, and keep the package installed.
-- Source: Microsoft.VisualStudio.Threading.Analyzers 18.12.1, MIT.
+- Source: Microsoft.VisualStudio.Threading.Analyzers 18.13.4, MIT. The 18.13.4
+  analyzer assemblies are code-identical to 18.12.1, so the ports needed no
+  change for that upgrade.
 - URL: https://microsoft.github.io/vs-threading/analyzers/
 - Repository: https://github.com/microsoft/vs-threading
 - The rules map to VSTHRD001 to VSTHRD004, VSTHRD010 to VSTHRD012, VSTHRD100

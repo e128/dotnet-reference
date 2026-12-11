@@ -111,6 +111,37 @@ public sealed class SequenceEqualLoopAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheComparisonIfHasAnElseBranch()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SequenceEqualLoopAnalyzer>("""
+                           class C
+                           {
+                               bool M(int[] left, int[] right)
+                               {
+                                   if (left.Length != right.Length)
+                                   {
+                                       return false;
+                                   }
+
+                                   for (int i = 0; i < left.Length; i++)
+                                   {
+                                       if (left[i] != right[i])
+                                       {
+                                           return false;
+                                       }
+                                       else
+                                       {
+                                           System.Console.WriteLine(i);
+                                       }
+                                   }
+                                   return true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheLoopDoesMoreThanCompare()
     {
         return AnalyzerTestRunner.VerifyAsync<SequenceEqualLoopAnalyzer>("""

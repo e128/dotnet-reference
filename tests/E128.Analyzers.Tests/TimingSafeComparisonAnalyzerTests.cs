@@ -341,6 +341,71 @@ public sealed class TimingSafeComparisonAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task StringComparerEquals_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           using System;
+                           class C
+                           {
+                               bool M(string computedMac, string expectedTag)
+                               {
+                                   return {|E128157:StringComparer.Ordinal.Equals(computedMac, expectedTag)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CompareOrdinalAgainstZero_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           class C
+                           {
+                               bool M(string computedMac, string other)
+                               {
+                                   return {|E128157:string.CompareOrdinal(computedMac, other) == 0|}
+                                          || {|E128157:0 == string.CompareOrdinal(other, computedMac)|}
+                                          || {|E128157:string.CompareOrdinal(computedMac, other) != 0|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CharSpanSequenceEqual_FiresForSecretNames()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           using System;
+                           class C
+                           {
+                               bool M(ReadOnlySpan<char> computedMac, ReadOnlySpan<char> other)
+                               {
+                                   return {|E128157:computedMac.SequenceEqual(other)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CharSpanTagNames_DoNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           using System;
+                           class C
+                           {
+                               bool M(ReadOnlySpan<char> tag, ReadOnlySpan<char> endTag, ReadOnlySpan<char> other)
+                               {
+                                   return tag.SequenceEqual(other) || endTag.SequenceEqual(other);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task StringHashNames_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""

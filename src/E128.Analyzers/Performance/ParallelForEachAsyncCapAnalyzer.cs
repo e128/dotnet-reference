@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -100,6 +101,11 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         }
 
         if (creation.Initializer is not null && SetsMaxDegreeOfParallelism(creation.Initializer))
+        {
+            return;
+        }
+
+        if (HasPriorCapAssignment(optionsArgument, invocation, context))
         {
             return;
         }
@@ -267,6 +273,56 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    /// <summary>
+    ///     Returns true when an assignment before the call caps the options value. An options local
+    ///     can be declared without a cap and capped in a later statement, so the initializer alone
+    ///     does not prove the call runs uncapped.
+    /// </summary>
+    private static bool HasPriorCapAssignment(
+        ExpressionSyntax optionsArgument,
+        InvocationExpressionSyntax invocation,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (context.SemanticModel.GetSymbolInfo(optionsArgument, context.CancellationToken).Symbol
+                is not { } symbol
+            || symbol is not (ILocalSymbol or IFieldSymbol or IPropertySymbol))
+        {
+            return false;
+        }
+
+        var scope = invocation.FirstAncestorOrSelf<MemberDeclarationSyntax>(static candidate =>
+                        candidate is not GlobalStatementSyntax)
+                    ?? invocation.SyntaxTree.GetRoot(context.CancellationToken);
+
+        foreach (var assignment in scope.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            if (assignment.SpanStart < invocation.SpanStart
+                && AssignsSymbolOrMember(assignment.Left, symbol, context))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool AssignsSymbolOrMember(
+        ExpressionSyntax target,
+        ISymbol symbol,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (context.SemanticModel.GetSymbolInfo(target, context.CancellationToken).Symbol is { } assigned
+            && SymbolEqualityComparer.Default.Equals(assigned, symbol))
+        {
+            return true;
+        }
+
+        return target is MemberAccessExpressionSyntax access
+               && SymbolEqualityComparer.Default.Equals(
+                   context.SemanticModel.GetSymbolInfo(access.Expression, context.CancellationToken).Symbol,
+                   symbol);
     }
 
     private static void Report(SyntaxNodeAnalysisContext context, InvocationExpressionSyntax invocation)

@@ -1,5 +1,5 @@
 # Package Version Alignment
-*Updated: 2026-12-09T17:40:00Z*
+*Updated: 2026-12-10T21:30:10Z*
 
 Two front ends share one rule. E128326 is the Roslyn analyzer and code fix.
 `tools/package-align` is the multi-repo audit and repair CLI. Both call
@@ -22,10 +22,11 @@ Two front ends share one rule. E128326 is the Roslyn analyzer and code fix.
 `CorePackageTrain` holds an explicit list of prefixes that one servicing build
 publishes together, plus an exclusion list of packages under those prefixes that
 version alone. A pin is eligible only when it belongs to the train and parses as
-a plain three-part version of .NET 5 or later.
+a plain three-part version of .NET 9 or later. .NET 8 and earlier patch their
+train members independently.
 
-A group is the major version plus the chain of `Condition` attributes. A
-`net9.0` pin does not compare with a `net10.0` pin. A prerelease, a range, a
+A group is the major and minor version plus the chain of `Condition` attributes.
+A `net9.0` pin does not compare with a `net10.0` pin. A prerelease, a range, a
 floating version, and a property reference stay out.
 
 The target is the highest version in the group. Nothing lowers a pin. Each
@@ -55,9 +56,9 @@ ships the rule.
 A scan of `~/repos` on 2026-12-09 read 185 props files and found 45 findings in
 42 files. Representative cases:
 
-- `~/repos/sample-service/Directory.Packages.props`: `Microsoft.AspNetCore.Authentication.JwtBearer` at `10.0.5`, while other pins in the major line reach `10.0.13`.
+- `~/repos/sample-service/Directory.Packages.props`: `Microsoft.AspNetCore.Authentication.JwtBearer` at `10.0.5`, while other pins in the major and minor line reach `10.0.13`.
 - `~/repos/sample-app/Directory.Packages.props`: `System.Diagnostics.PerformanceCounter` and `System.IO.Hashing` at `10.0.2`, while the line reaches `10.0.7`.
-- `~/repos/sample-web/src/Directory.Packages.props`: `Microsoft.AspNetCore.Mvc.Testing` at `10.0.1`, while the major line reaches `10.0.7`.
+- `~/repos/sample-web/src/Directory.Packages.props`: `Microsoft.AspNetCore.Mvc.Testing` at `10.0.1`, while the major and minor line reaches `10.0.7`.
 - `~/repos/sample-cli/Directory.Packages.props`: most pins at `10.0.9` or `10.0.10`, while `System.Formats.Cbor` reaches `10.0.15`.
 
 ## Limits

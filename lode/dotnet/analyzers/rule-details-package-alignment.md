@@ -1,9 +1,9 @@
 # Rule Details: Package Version Alignment
-*Updated: 2026-12-09T17:25:33Z*
+*Updated: 2026-12-10T21:30:10Z*
 
 E128326 reports a `PackageVersion` in `Directory.Packages.props` that sits below
-the highest patch of its .NET major line. The code fix raises the pin to that
-version. See
+the highest patch of its .NET major and minor line. The code fix raises the pin
+to that version. See
 [package-version-alignment.md](../../infrastructure/package-version-alignment.md).
 
 ## Input
@@ -19,19 +19,23 @@ without central package management adds the file by hand.
 `CorePackageTrain` owns two explicit lists. `Families` holds the prefixes that
 one servicing build publishes together. `Independent` holds packages under those
 prefixes that version on their own cadence, for example
-`Microsoft.Extensions.AI` and `Microsoft.Extensions.Http.Resilience`. `Contains`
-requires a family match and no independent match. A prefix matches only at a
-dot boundary, so `Microsoft.ExtensionsExtra` stays out.
+`Microsoft.Extensions.AI` and `Microsoft.Extensions.Http.Resilience`. The list
+also covers packages that publish `major.minor.0` on their own feature cadence,
+such as `Microsoft.Extensions.AmbientMetadata.Application` and
+`Microsoft.Extensions.StaticAnalysis`. `Contains` requires a family match and no
+independent match. A prefix matches only at a dot boundary, so
+`Microsoft.ExtensionsExtra` stays out.
 
 ## Grouping
 
-A group key is the major version plus the chain of `Condition` attributes on the
-element and its ancestors. A `net9.0` pin does not compare with a `net10.0` pin.
-A pin with no condition compares only with other unconditional pins.
+A group key is the major and minor version plus the chain of `Condition`
+attributes on the element and its ancestors. A `net9.0` pin does not compare
+with a `net10.0` pin, and a `10.0` pin does not compare with a `10.1` pin. A pin
+with no condition compares only with other unconditional pins.
 
 ## Eligibility
 
-`TryParseVersion` accepts a plain three-part version of .NET 5 or later. A
+`TryParseVersion` accepts a plain three-part version of .NET 9 or later. A
 prerelease, a range, a floating version, a property reference, a two-part
 version, a four-part version, and a 4.x or 2.x line stay out. Malformed XML
 stays silent. Each accepted pin is recorded with the exact span of its version

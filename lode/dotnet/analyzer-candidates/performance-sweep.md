@@ -1,5 +1,5 @@
 # Performance Candidate Sweep
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-10T21:30:10Z*
 
 Source: twenty software performance practices supplied on 2026-11-07. The probe
 compiled one snippet per candidate shape against the installed analyzer set:
@@ -46,7 +46,7 @@ Scope notes:
   stays silent.
 - E128211 reads a `Task.Delay` overload with no `CancellationToken` parameter. A
   loop condition that reads a `CancellationToken` stays silent.
-- E128212 reads the direct `foreach` source or element-access receiver only.
+- E128212 reads the direct `foreach` source or element-access receiver only. It stays silent in an expression tree or an `IQueryable` query clause.
 - E128213 skips a `for` loop with a compile-time constant bound.
 - E128214 skips a derived handler type and a field or property initializer.
 - E128215 reads the statement that follows the declaration, shared with E128205.

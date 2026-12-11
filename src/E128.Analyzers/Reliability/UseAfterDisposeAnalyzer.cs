@@ -100,21 +100,29 @@ public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (identifier.Parent is AssignmentExpressionSyntax assignment
-                && assignment.Left == identifier)
+            if (IsWriteReference(identifier))
             {
                 return null;
             }
 
             if (!IsDisposeReceiver(identifier)
                 && IsMemberAccessReceiver(identifier)
-                && !IsMethodGroupArgument(identifier, model, cancellationToken))
+                && !IsMethodGroupArgument(identifier, model, cancellationToken)
+                && !IsSafeMemoryStreamCall(identifier, model, cancellationToken)
+                && !IsCollectionRemoveArgument(identifier, model, cancellationToken))
             {
                 return identifier;
             }
         }
 
         return null;
+    }
+
+    private static bool IsWriteReference(IdentifierNameSyntax identifier)
+    {
+        return (identifier.Parent is AssignmentExpressionSyntax assignment
+                && assignment.Left == identifier)
+               || identifier.Parent is ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None };
     }
 
     private static bool IsReadOfLocal(
@@ -156,6 +164,112 @@ public sealed class UseAfterDisposeAnalyzer : DiagnosticAnalyzer
         return identifier.Parent is MemberAccessExpressionSyntax access
                && string.Equals(access.Name.Identifier.ValueText, "Dispose", StringComparison.Ordinal)
                && access.Parent is InvocationExpressionSyntax;
+    }
+
+    /// <summary>
+    ///     MemoryStream.ToArray and MemoryStream.GetBuffer are documented to work after the stream is
+    ///     closed, so a call to either does not count as a use after dispose.
+    /// </summary>
+    private static bool IsSafeMemoryStreamCall(
+        IdentifierNameSyntax identifier,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (identifier.Parent is not MemberAccessExpressionSyntax access
+            || access.Name.Identifier.ValueText is not ("ToArray" or "GetBuffer")
+            || model.GetSymbolInfo(access, cancellationToken).Symbol is not IMethodSymbol method)
+        {
+            return false;
+        }
+
+        var memoryStream = model.Compilation.GetTypeByMetadataName("System.IO.MemoryStream");
+        for (var type = method.ContainingType; type is not null; type = type.BaseType)
+        {
+            if (SymbolEqualityComparer.Default.Equals(type, memoryStream))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    ///     Removing the disposed value from a collection only reads its identity, by reference
+    ///     equality or <c lang="csharp">Equals</c>, so the collection never uses the released
+    ///     resource.
+    /// </summary>
+    private static bool IsCollectionRemoveArgument(
+        IdentifierNameSyntax identifier,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (identifier.Ancestors().OfType<ArgumentSyntax>().FirstOrDefault() is not { } argument
+            || argument.Parent?.Parent is not InvocationExpressionSyntax invocation
+            || !IsDirectArgumentValue(argument.Expression, identifier)
+            || model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method)
+        {
+            return false;
+        }
+
+        var original = method.ReducedFrom ?? method;
+        return IsSingleParameterRemove(original)
+               && (ImplementsOpenInterface(original.ContainingType, "System.Collections.Generic.ICollection`1")
+                   || ImplementsOpenInterface(original.ContainingType, "System.Collections.Generic.IDictionary`2"));
+    }
+
+    private static bool IsSingleParameterRemove(IMethodSymbol method)
+    {
+        return string.Equals(method.Name, "Remove", StringComparison.Ordinal)
+               && method.Parameters.Length is 1
+               && method.Parameters[0].RefKind is RefKind.None;
+    }
+
+    private static bool IsDirectArgumentValue(ExpressionSyntax expression, IdentifierNameSyntax identifier)
+    {
+        var current = expression;
+        while (true)
+        {
+            if (ReferenceEquals(current, identifier))
+            {
+                return true;
+            }
+
+            current = current switch
+            {
+                ParenthesizedExpressionSyntax parenthesized => parenthesized.Expression,
+                CastExpressionSyntax cast => cast.Expression,
+                _ => null
+            };
+
+            if (current is null)
+            {
+                return false;
+            }
+        }
+    }
+
+    private static bool ImplementsOpenInterface(INamedTypeSymbol? type, string metadataName)
+    {
+        if (type is null)
+        {
+            return false;
+        }
+
+        foreach (var implemented in type.AllInterfaces)
+        {
+            var definition = implemented.OriginalDefinition;
+            var fullName = definition.ContainingNamespace?.ToDisplayString()
+                           + "."
+                           + definition.MetadataName;
+
+            if (string.Equals(fullName, metadataName, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsMethodGroupArgument(

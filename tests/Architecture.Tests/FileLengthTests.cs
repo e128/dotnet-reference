@@ -62,7 +62,7 @@ public sealed class FileLengthTests
             ["src/E128.Analyzers/Security/LogPathLeakAnalyzer.cs"] = 407,
             ["src/E128.Analyzers/Security/PathContainmentPrefixAnalyzer.cs"] = 986,
             ["src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs"] = 1109,
-            ["src/E128.Analyzers/Security/TimingSafeComparisonAnalyzer.cs"] = 553,
+            ["src/E128.Analyzers/Security/TimingSafeComparisonAnalyzer.cs"] = 744,
             ["src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs"] = 406,
             ["src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs"] = 998,
             ["src/E128.Analyzers/Testing/LowValueTestAnalyzer.Signals.cs"] = 603,

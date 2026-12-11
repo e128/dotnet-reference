@@ -1,5 +1,5 @@
 # Analyzer Testing
-*Updated: 2026-12-09T14:29:12Z*
+*Updated: 2026-12-10T23:04:24Z*
 
 How a test drives an analyzer and a code fix. The harness types live in
 `Microsoft.CodeAnalysis.CSharp.Testing`. The repo wrapper lives in
@@ -204,7 +204,7 @@ confirm the test count in the run output.
 - `SupportedDiagnosticsCoverageTests` sweeps every analyzer type by reflection
   and asserts that each static `DiagnosticDescriptor` field reaches
   `SupportedDiagnostics`, and that no analyzer ships with an empty set. The
-  reflection sits in helper methods because E128090 bans it in test methods.
+  reflection sits in helper methods because E128090 reports test reflection that asks for a non-public member.
 - The analyzer harness enables a descriptor that is disabled by default. To
   test the default, assert `IsEnabledByDefault` on the descriptor.
 - xUnit v3 runs on the Microsoft Testing Platform. Only `scripts/test.sh`

@@ -52,6 +52,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `analyzer-metadata-check.sh`  | Compare rule category and severity with the release rows (`--json`, `--self-test`) |
 | `analyzer-package-inspect.sh` | Inspect a NuGet analyzer package: metadata, assets, and rule IDs          |
 | `analyzer-package-test.sh`    | Test pack-time guidance with MSBuild fixtures and local package consumers |
+| `dogfood-analyzers.sh`        | Stage the last published analyzer package so the analyzer projects analyze themselves |
 | `package-align.sh`            | Check or fix .NET package train version drift in Directory.Packages.props (`--dry-run`, `--json`) |
 
 ## Git & Status

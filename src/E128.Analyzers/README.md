@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.22.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.26.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -261,6 +261,17 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128336 | Health check implementation has no registration                                       | No       |
 | E128337 | Timer created outside a `TimeProvider`                                                | No       |
 | E128344 | Signed `Math.Abs` result used in modulo                                               | No       |
+| E128350 | Unobserved task result                                                                | No       |
+| E128351 | Type with a disposable field should implement IDisposable                             | No       |
+| E128352 | Property returns a created disposable                                                 | No       |
+| E128353 | Return type does not indicate disposal                                                | No       |
+| E128354 | Member mixes injected and created ownership                                           | No       |
+| E128355 | Member returns a created and a cached disposable                                      | No       |
+| E128356 | Dispose a disposable asynchronously                                                   | No       |
+| E128357 | Do not use a finalizer                                                                | No       |
+| E128358 | Prefer a using statement                                                              | No       |
+| E128359 | Dispose the previous value before reassignment                                        | No       |
+| E128360 | Do not lock on a publicly accessible instance                                         | No       |
 
 ### Performance
 
@@ -338,6 +349,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128340 | Params array parameter is only read                                                                               | Yes      |
 | E128341 | Small fixed size buffer allocated on the heap                                                                     | No       |
 | E128342 | Redundant `ToList` or `ToArray` call                                                                              | Yes      |
+| E128361 | Use Span membership instead of IndexOf membership comparison                                                     | No       |
+| E128362 | Unnecessary async and await                                                                                      | No       |
 | E128345 | Large temporary array allocated per call                                                                          | No       |
 
 ### Security
@@ -397,6 +410,10 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128294 | gRPC detailed errors are enabled                                               | No       |
 | E128295 | gRPC call credentials are sent over a plaintext channel                        | No       |
 | E128296 | Cipher uses a literal or reused IV or nonce                                    | No       |
+| E128346 | Forwarded headers trust boundary removed                                       | No       |
+| E128347 | Database connection without enforced TLS                                       | No       |
+| E128348 | Sensitive diagnostics enabled outside development                              | No       |
+| E128349 | Fixed salt in password-based key derivation                                    | No       |
 
 ### Style
 
@@ -411,6 +428,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128055 | Unbalanced `#pragma warning disable` without matching restore                           | Yes      |
 | E128063 | Mid-name underscore in private static member (IDE1006 rename artifact) (default: Error, silent in test code) | Yes      |
 | E128065 | `#pragma warning disable` with multiple IDs — use one pragma per ID                     | Yes      |
+| E128363 | Method too long                                                                         | No       |
 | E128094 | `#pragma warning disable` before file-scoped namespace (default: Error)                 | Yes      |
 | E128300 | Async suffix does not match the return type (code fix renames private methods only)     | Yes      |
 
@@ -425,6 +443,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128104 | Assertion with literal operands                                       | No       |
 | E128105 | Test method calls an out-of-repo resolver without a skip guard        | No       |
 | E128107 | Test matches one low-value test condition (off by default)            | Yes      |
+| E128364 | Sealed class passed to NSubstitute                                    | No       |
 | E128108 | Test matches two or more low-value test conditions (off by default)   | Yes      |
 | E128236 | A test waits a fixed delay instead of a signal                        | No       |
 | E128237 | A test is disabled outside the xUnit Skip form                        | No       |
@@ -538,7 +557,7 @@ var data = await httpClient.GetAsync("/api");
 
 ### E128009 &mdash; OrderBy + First
 
-Flags `OrderBy(...).First()` and `OrderByDescending(...).First()` patterns. `MinBy`/`MaxBy` run in O(n) instead of O(n log n).
+Flags `OrderBy(...).First()`, `OrderBy(...).FirstOrDefault()`, and the `OrderByDescending` forms. `MinBy`/`MaxBy` run in O(n) instead of O(n log n). The rule binds both calls to `System.Linq.Enumerable`, so a project extension named `First` or `OrderBy` stays silent. The fix declines a reference-type or nullable element for `First()`, because `First()` throws on an empty sequence while `MinBy` and `MaxBy` return `null`. It declines a reference-type or nullable key for every shape, because `MinBy` and `MaxBy` skip a null key while `OrderBy` sorts it first.
 
 ```csharp
 // Before (warns)
@@ -663,6 +682,8 @@ var path = "/tmp/my-file.txt";
 var path = Path.Combine(Path.GetTempPath(), "my-file.txt");
 ```
 
+The fix rewrites the bare temp root, or a remainder that is exactly one file name. It declines a remainder with more than one segment, because collapsing it would change the directory. It also declines a literal in a context that requires a compile-time constant, such as a `const` declaration, an attribute argument, a default parameter value, or a switch label.
+
 ### E128024 &mdash; Non-XML-doc comment above method
 
 Flags `//` comments immediately preceding method or local function declarations. Use `/// <summary>` XML doc comments for documentation, or remove the comment entirely.
@@ -749,6 +770,10 @@ if (method == "GET" || method == "POST" || method == "PUT") { }
 private static readonly FrozenSet<string> AllowedMethods = ...;
 if (AllowedMethods.Contains(method)) { }
 ```
+
+A lambda that converts to `Expression<T>` and an `IQueryable` query clause stay silent. Replacing the chain would change the expression tree or the provider translation.
+
+### E128030
 
 ### E128030 &mdash; FileSystemInfo reference equality
 
@@ -1264,7 +1289,7 @@ var startInfo = new ProcessStartInfo
 
 ### E128083 &mdash; ImmutableArray.Create with ToArray copies the array
 
-Flags `ImmutableArray.Create(x.ToArray())` and `ImmutableArray.CreateRange(x.ToArray())`. Both patterns copy the array unnecessarily. `ImmutableCollectionsMarshal.AsImmutableArray` wraps an existing array in zero copies. The rule fires only when `ToArray` comes from an allowlisted BCL type (`Enumerable`, `List<T>`, `HashSet<T>`, `Queue<T>`, `Stack<T>`).  A user-defined `ToArray` may return a shared array.
+Flags `ImmutableArray.Create(x.ToArray())` and `ImmutableArray.CreateRange(x.ToArray())`. Both patterns copy the array unnecessarily. `ImmutableCollectionsMarshal.AsImmutableArray` wraps an existing array in zero copies. The rule fires only when `ToArray` comes from an allowlisted BCL type (`Enumerable`, `List<T>`, `HashSet<T>`, `Queue<T>`, `Stack<T>`).  A user-defined `ToArray` may return a shared array. The code fix registers only when `ImmutableCollectionsMarshal` resolves in the compilation.
 
 ```csharp
 // Before (warns)
@@ -1361,7 +1386,7 @@ if (!int.TryParse(input, out var value)) { /* handle invalid input */ }
 
 ### E128090 &mdash; Reflection in test methods (Info)
 
-Flags `GetMethod`, `GetProperty`, and `GetField` reflection calls inside test methods, plus a use of the `BindingFlags` type. A type that derives from `System.Type`, such as `TypeBuilder`, counts as a reflection call. Reflection couples tests to private implementation detail; prefer testing through the public API. Default severity: **Info**. No code fix.
+Flags `GetMethod`, `GetProperty`, and `GetField` reflection calls inside test methods when a `BindingFlags` argument includes `NonPublic`, plus any use of the `BindingFlags` type. A type that derives from `System.Type`, such as `TypeBuilder`, counts as a reflection call. A public-only reflection call stays silent, because it reaches no private implementation detail. The rule reports a reflection call once, so the `BindingFlags` value inside its arguments adds no second diagnostic. Default severity: **Info**. No code fix.
 
 ```csharp
 // Before (info)
@@ -1588,6 +1613,7 @@ The rule applies only when these conditions hold:
 - An earlier `if` returns `false` when the two `Length` values differ.
 - The loop bound is the `Length` of one of the two arrays.
 - The element type is an integral type, `bool`, `char`, or an enum. A floating-point type is excluded because `NaN` compares differently.
+- The comparison `if` has no `else` branch. An `else` branch carries side effects that the rewrite would delete.
 
 The code fix rewrites the loop to `return left.AsSpan().SequenceEqual(right);`.
 
@@ -1660,7 +1686,7 @@ No code fix. The right replacement depends on whether the caller needs a deep or
 
 ### E128131: Parse UTF-8 bytes without a decoded string
 
-Flags `Encoding.UTF8.GetString(...)` passed to a `Parse` or `TryParse` call. The decode allocates a string that the parse then reads through a span. The span overload reads the bytes directly.
+Flags `Encoding.UTF8.GetString(...)` passed to a `Parse` or `TryParse` call. The decode allocates a string that the parse then reads through a span. The span overload reads the bytes directly. The parse type must come from a framework assembly and must not be a static interface member, because the implementation that runs then belongs to the caller's type.
 
 The fix replaces the decoded argument with the byte argument. When the method needs an `IFormatProvider`, the fix appends `CultureInfo.CurrentCulture`.
 
@@ -1928,7 +1954,7 @@ var handler = new HttpClientHandler();
 
 ### E128157: Fixed-time comparison of a secret-derived value
 
-Flags `SequenceEqual` over a byte array or a span (the extension form and the static `Enumerable` and `MemoryExtensions` forms), and a string `==`, `!=`, or `Equals`, when one side holds a secret. The equality operator on a span or a byte array compares address and length, not content, in constant time, so the rule does not report that shape. A value counts as a secret in three cases: the name ends with `Mac`, `Hmac`, `Tag`, or `Signature` in any case, the name holds one of those words as a segment, or an HMAC produced the value. An HMAC type call (including `ComputeHash` on an HMAC instance), the `Hash` property of an HMAC, an `IncrementalHash.CreateHMAC` result, and a hex or base64 encoding of such a value all count. Two string names that each hold `token`, `digest`, `expected`, `computed`, or `hash` also count, unless both hold only `hash`. A string comparison with a constant is not reported. A content hash comparison is not reported, because it is not a forgery check. The code fix handles `SequenceEqual` only and declines when an operand may be null.
+Flags `SequenceEqual` over a byte or char sequence (the extension form and the static `Enumerable` and `MemoryExtensions` forms), a string `==`, `!=`, or `Equals`, an instance `Equals` on a framework `StringComparer`, and `string.CompareOrdinal(a, b)` compared with zero, when one side holds a secret. The equality operator on a span or an array compares address and length, not content, in constant time, so the rule does not report that shape. A value counts as a secret in three cases: the name ends with `Mac`, `Hmac`, `Tag`, or `Signature` in any case, the name holds one of those words as a segment, or an HMAC produced the value. An HMAC type call (including `ComputeHash` on an HMAC instance), the `Hash` property of an HMAC, an `IncrementalHash.CreateHMAC` result, and a hex or base64 encoding of such a value all count. A char sequence usually views a string, so the bare word `Tag` does not mark it secret; a compound such as `computedTag` still does. Two string names that each hold `token`, `digest`, `expected`, `computed`, or `hash` also count, unless both hold only `hash`. A string comparison with a constant is not reported. A content hash comparison is not reported, because it is not a forgery check. The code fix handles `SequenceEqual` only and declines when an operand may be null, or when a local operand is assigned after its initializer or passed by reference.
 
 ```csharp
 // Before (warns)
@@ -2281,7 +2307,7 @@ finally
 
 ### E128187: `Parallel.ForEachAsync` without a degree cap
 
-Flags a `Parallel.ForEachAsync` call that passes no `ParallelOptions` argument, or an inline `new ParallelOptions` initializer that sets no `MaxDegreeOfParallelism` member. The call then runs at most `Environment.ProcessorCount` operations at once, which is the default cap. An I/O-bound body can need a different cap, so the rule reports at Info severity. A `MaxDegreeOfParallelism` assignment of any expression silences the rule, including `-1` and a computed value. Options held in a variable, a parameter, a field, or a factory call are not reported. A user type named `Parallel` is not reported. No code fix.
+Flags a `Parallel.ForEachAsync` call that passes no `ParallelOptions` argument, or an options value that resolves to an initializer without a `MaxDegreeOfParallelism` member. The call then runs at most `Environment.ProcessorCount` operations at once, which is the default cap. An I/O-bound body can need a different cap, so the rule reports at Info severity. A `MaxDegreeOfParallelism` assignment of any expression silences the rule, including `-1` and a computed value. A cap assigned before the call also silences the rule, so a local declared without a cap and capped later is not reported. A parameter or an unresolvable factory call is not reported. A user type named `Parallel` is not reported. No code fix.
 
 ```csharp
 // Before (warns)
@@ -2906,7 +2932,7 @@ var path = Path.Join("base", "/etc/passwd");
 
 ### E128162: Local used after an explicit Dispose
 
-Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs. A method group passed as an argument is not reported either, because the call happens later. A method group that is not an argument, such as `Action flush = stream.Flush;`, is reported. The calls `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)` stay silent.
+Flags a member call on a local after the same block calls `Dispose()` on it. The `Dispose()` statement must sit directly in the block. A `Dispose()` in a braceless `if`, `else`, loop, or `switch` section is not reported, and neither is a read in a branch that excludes the `Dispose()`. A `nameof(a)`, `a is null`, and `a == null` are not reads. The object throws `ObjectDisposedException` on the next member call that reads its state. A second `Dispose` call is not reported. An assignment to the local, or a `ref` or `out` argument, ends the disposed state, so the reads that follow are not reported. A dispose at the end of a `using` scope is not reported. A read inside a nested lambda or local function is not reported, because the block order does not give the time that body runs. A method group passed as an argument is not reported either, because the call happens later. A method group that is not an argument, such as `Action flush = stream.Flush;`, is reported. The calls `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)` and `Record.Exception(session.Dispose)` stay silent. `MemoryStream.ToArray()` and `MemoryStream.GetBuffer()` also stay silent, because both are documented to work after the stream is closed.
 
 ```csharp
 // Before (warns)
@@ -3194,9 +3220,11 @@ The code fix hoists the construction into a local declared before the loop and r
 Flags `Task.Delay` inside a loop body when the resolved overload has no
 `CancellationToken` parameter. The wait does not observe cancellation.
 
-A `Task.Delay(delay, cancellationToken)` call stays silent. So does a loop whose
-condition reads a `CancellationToken`, such as
-`while (!token.IsCancellationRequested)`. `Thread.Sleep` is not this rule.
+A `Task.Delay(delay, cancellationToken)` call stays silent. So does a loop that
+consults a token through `IsCancellationRequested` or
+`ThrowIfCancellationRequested`, or passes the token to a call, in the condition
+or the body. A token that the loop only names does not silence the rule.
+`Thread.Sleep` is not this rule.
 
 No code fix. The token source is a caller decision.
 
@@ -3210,7 +3238,7 @@ and iteration work on the string directly.
 foreach (char c in value.ToCharArray())
 ```
 
-An array assigned to a local or passed to a method stays silent.
+An array assigned to a local or passed to a method stays silent. A lambda that converts to `Expression<T>` and an `IQueryable` query clause also stay silent, because dropping the copy would change the expression tree or the provider translation.
 
 Code fix drops the call when it is a `foreach` source or an element access receiver.
 

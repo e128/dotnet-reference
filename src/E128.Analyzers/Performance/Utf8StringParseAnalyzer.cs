@@ -97,6 +97,8 @@ public sealed class Utf8StringParseAnalyzer : DiagnosticAnalyzer
         System.Threading.CancellationToken cancellationToken)
     {
         return model.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol { IsGenericMethod: false } method
+            && method.ContainingType.TypeKind is not TypeKind.Interface
+            && FrameworkAssemblyIdentity.IsFrameworkAssembly(method.ContainingAssembly)
             && method.Parameters.Length is not 0
             && method.Parameters[0].Type.SpecialType is SpecialType.System_String
             && (string.Equals(method.Name, "Parse", StringComparison.Ordinal)

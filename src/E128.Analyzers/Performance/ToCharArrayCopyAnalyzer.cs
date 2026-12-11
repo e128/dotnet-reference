@@ -63,7 +63,8 @@ public sealed class ToCharArrayCopyAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!IsIndexedOrIterated(invocation))
+        if (!IsIndexedOrIterated(invocation)
+            || ExpressionTreeContext.IsInExpressionTree(invocation, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

@@ -73,12 +73,12 @@ public sealed class PollingLoopNoTokenAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (LoopContext.FindEnclosingLoopBody(invocation) is null)
+        if (LoopContext.FindEnclosingLoop(invocation) is not { } loop)
         {
             return;
         }
 
-        if (ObservesCancellationInLoopCondition(invocation, cancellationToken, context))
+        if (ObservesCancellation(loop, cancellationToken, context))
         {
             return;
         }
@@ -86,40 +86,46 @@ public sealed class PollingLoopNoTokenAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
     }
 
-    private static bool ObservesCancellationInLoopCondition(
-        InvocationExpressionSyntax invocation,
+    /// <summary>
+    ///     A token gives the loop a stop path only when the loop consults it through
+    ///     <c lang="csharp">IsCancellationRequested</c> or
+    ///     <c lang="csharp">ThrowIfCancellationRequested</c>, or hands it to a call. A token that is
+    ///     only named, such as in a local assignment, does not.
+    /// </summary>
+    private static bool ObservesCancellation(
+        SyntaxNode loop,
         INamedTypeSymbol cancellationToken,
         SyntaxNodeAnalysisContext context)
     {
-        var loop = LoopContext.FindEnclosingLoop(invocation);
-        var condition = loop switch
+        foreach (var identifier in loop.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
-            ForStatementSyntax forStatement => forStatement.Condition,
-            WhileStatementSyntax whileStatement => whileStatement.Condition,
-            DoStatementSyntax doStatement => doStatement.Condition,
-            _ => null
-        };
+            if (!SymbolEqualityComparer.Default.Equals(
+                    context.SemanticModel.GetTypeInfo(identifier, context.CancellationToken).Type,
+                    cancellationToken))
+            {
+                continue;
+            }
 
-        if (condition is null)
-        {
-            return false;
-        }
+            SyntaxNode token = identifier.Parent is MemberAccessExpressionSyntax { } owner
+                               && owner.Name == identifier
+                ? owner
+                : identifier;
 
-        foreach (var memberAccess in condition.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>())
-        {
-            if (string.Equals(
-                    memberAccess.Name.Identifier.ValueText,
-                    "IsCancellationRequested",
-                    StringComparison.Ordinal))
+            if (token.Parent is MemberAccessExpressionSyntax consulted
+                && consulted.Expression == token
+                && (string.Equals(
+                        consulted.Name.Identifier.ValueText,
+                        "IsCancellationRequested",
+                        StringComparison.Ordinal)
+                    || string.Equals(
+                        consulted.Name.Identifier.ValueText,
+                        "ThrowIfCancellationRequested",
+                        StringComparison.Ordinal)))
             {
                 return true;
             }
-        }
 
-        foreach (var identifier in condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
-        {
-            var type = context.SemanticModel.GetTypeInfo(identifier, context.CancellationToken).Type;
-            if (SymbolEqualityComparer.Default.Equals(type, cancellationToken))
+            if (token.Parent is ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax })
             {
                 return true;
             }

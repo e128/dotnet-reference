@@ -36,12 +36,12 @@ public sealed class TestMethodReflectionAnalyzerBranchCoverageTests
     public Task Reports_ForEachRecognizedTestAttribute(string attribute)
     {
         return VerifyAsync(
-            "class C { [" + attribute + "] void M() { var x = {|E128090:typeof(C).GetMethod(\"M\")|}; } }");
+            "class C { [" + attribute + "] void M() { var x = {|E128090:typeof(C).GetMethod(\"M\", BindingFlags.NonPublic)|}; } }");
     }
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_ForAReflectionMethodGroup()
+    public Task Silent_ForAReflectionMethodGroup()
     {
         return VerifyAsync("""
             class C
@@ -49,7 +49,7 @@ public sealed class TestMethodReflectionAnalyzerBranchCoverageTests
                 [Fact]
                 void M(Type type)
                 {
-                    Func<string, MethodInfo> find = {|E128090:type.GetMethod|};
+                    Func<string, MethodInfo> find = type.GetMethod;
                 }
             }
             """);

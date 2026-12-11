@@ -193,7 +193,7 @@ internal sealed class SeverityPolicy
         }
 
         var id = key[PerIdPrefix.Length..^SeveritySuffix.Length];
-        if (id.Length is 0 || id.AsSpan().IndexOf('.') >= 0)
+        if (id.Length is 0 || id.AsSpan().Contains('.'))
         {
             return;
         }

@@ -32,14 +32,24 @@ public sealed class OrderByFirstAnalyzer : DiagnosticAnalyzer
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(AnalyzeInvocation, SyntaxKind.InvocationExpression);
+        context.RegisterCompilationStartAction(static startContext =>
+        {
+            if (startContext.Compilation.GetTypeByMetadataName("System.Linq.Enumerable") is not { } enumerable)
+            {
+                return;
+            }
+
+            startContext.RegisterSyntaxNodeAction(
+                nodeContext => AnalyzeInvocation(nodeContext, enumerable),
+                SyntaxKind.InvocationExpression);
+        });
     }
 
-    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
+    private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol enumerable)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
-        if (!IsFirstOrFirstOrDefault(invocation, out var outerAccess))
+        if (!IsFirstOrFirstOrDefault(invocation, out var outerAccess, out var outerName))
         {
             return;
         }
@@ -50,13 +60,15 @@ public sealed class OrderByFirstAnalyzer : DiagnosticAnalyzer
         }
 
         var outerSymbol = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol;
-        if (outerSymbol is null || !IsLinqEnumerableMethod(outerSymbol))
+        if (outerSymbol is not IMethodSymbol outerMethod
+            || !IsEnumerableMethod(outerMethod, outerName, enumerable))
         {
             return;
         }
 
         var innerSymbol = context.SemanticModel.GetSymbolInfo(innerInvocation, context.CancellationToken).Symbol;
-        if (innerSymbol is null || !IsLinqEnumerableMethod(innerSymbol))
+        if (innerSymbol is not IMethodSymbol innerMethod
+            || !IsOrderByMethod(innerMethod, enumerable))
         {
             return;
         }
@@ -66,18 +78,20 @@ public sealed class OrderByFirstAnalyzer : DiagnosticAnalyzer
 
     private static bool IsFirstOrFirstOrDefault(
         InvocationExpressionSyntax invocation,
-        [NotNullWhen(true)] out MemberAccessExpressionSyntax? outerAccess)
+        [NotNullWhen(true)] out MemberAccessExpressionSyntax? outerAccess,
+        [NotNullWhen(true)] out string? name)
     {
         outerAccess = null;
+        name = null;
 
         if (invocation.Expression is not MemberAccessExpressionSyntax access)
         {
             return false;
         }
 
-        var name = access.Name.Identifier.ValueText;
-        if (!string.Equals(name, "First", StringComparison.Ordinal)
-            && !string.Equals(name, "FirstOrDefault", StringComparison.Ordinal))
+        var memberName = access.Name.Identifier.ValueText;
+        if (!string.Equals(memberName, "First", StringComparison.Ordinal)
+            && !string.Equals(memberName, "FirstOrDefault", StringComparison.Ordinal))
         {
             return false;
         }
@@ -88,6 +102,7 @@ public sealed class OrderByFirstAnalyzer : DiagnosticAnalyzer
         }
 
         outerAccess = access;
+        name = memberName;
         return true;
     }
 
@@ -123,26 +138,25 @@ public sealed class OrderByFirstAnalyzer : DiagnosticAnalyzer
         return true;
     }
 
-    private static bool IsLinqEnumerableMethod(ISymbol symbol)
+    private static bool IsOrderByMethod(IMethodSymbol method, INamedTypeSymbol enumerable)
     {
-        if (symbol is not IMethodSymbol method)
-        {
-            return false;
-        }
+        var original = method.ReducedFrom ?? method;
 
-        var containingType = method.ContainingType;
-        if (containingType is null
-            || !string.Equals(containingType.Name, "Enumerable", StringComparison.Ordinal))
-        {
-            return false;
-        }
+        return (string.Equals(original.Name, "OrderBy", StringComparison.Ordinal)
+                || string.Equals(original.Name, "OrderByDescending", StringComparison.Ordinal))
+            && IsFromEnumerable(original, enumerable);
+    }
 
-        var ns = containingType.ContainingNamespace;
-        return ns is not null
-               && string.Equals(ns.Name, "Linq", StringComparison.Ordinal)
-               && ns.ContainingNamespace is not null
-               && string.Equals(ns.ContainingNamespace.Name, "System", StringComparison.Ordinal)
-               && ns.ContainingNamespace.ContainingNamespace is not null
-               && ns.ContainingNamespace.ContainingNamespace.IsGlobalNamespace;
+    private static bool IsEnumerableMethod(IMethodSymbol method, string name, INamedTypeSymbol enumerable)
+    {
+        var original = method.ReducedFrom ?? method;
+
+        return string.Equals(original.Name, name, StringComparison.Ordinal)
+            && IsFromEnumerable(original, enumerable);
+    }
+
+    private static bool IsFromEnumerable(IMethodSymbol method, INamedTypeSymbol enumerable)
+    {
+        return SymbolEqualityComparer.Default.Equals(method.ContainingType, enumerable);
     }
 }

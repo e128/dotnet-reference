@@ -524,7 +524,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/MultiStringEqualsOrChainAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2342,7 +2342,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/SequenceEqualLoopAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3332,7 +3332,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/TimingSafeComparisonCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3344,7 +3344,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ToCharArrayCopyAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3806,7 +3806,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4346,7 +4346,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/Utf8StringParseAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4872,6 +4872,162 @@
       "verified_baseline": false,
       "registered_at": "2026-12-07T22:06:03Z",
       "registered_commit": "0409ddb478484f561cbe4120eb89d0be21d5cb92"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/BitConverterByteOrderAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/CancellationThroughBroadCatchAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryKeysValuesEnumerationAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryKeysValuesEnumerationCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ControllerStaticMutableStateAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/CorePackageVersionAlignmentAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/DelegateInvocationInLockAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/EnumParseResultNotValidatedAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/EnumReflectionInLoopAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ExceptionMessageInControlFlowAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/GetBufferEscapeAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/HardcodedTmpPathCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/HealthCheckWithoutRegistrationAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/LargeTemporaryArrayPoolingAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ParamsArrayReadOnlyAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/ParamsArrayReadOnlyCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/RawConfigurationReadAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/RedundantMaterializationAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/RedundantMaterializationCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/RuntimeHashCodeBoundaryAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/SearchResultIndexGuardAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/SignedAbsBeforeModuloAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/SmallFixedBufferStackallocAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/TimerOutsideTimeProviderAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/UnorderedCollectionPositionalSelectionAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-10T21:26:17Z",
+      "registered_commit": "347f103de1315b920114b130be831765dd36296a"
     }
   },
   "tests": {

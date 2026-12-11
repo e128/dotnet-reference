@@ -1,3 +1,29 @@
+## Release 3.26.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128346 | Security | Warning | Forwarded headers trust boundary removed
+E128347 | Security | Warning | Database connection without enforced TLS
+E128348 | Security | Warning | Sensitive diagnostics enabled outside development
+E128349 | Security | Warning | Fixed salt in password-based key derivation
+E128350 | Reliability | Warning | Unobserved task result
+E128351 | Reliability | Warning | Type with a disposable field should implement IDisposable
+E128352 | Reliability | Warning | Property returns a created disposable
+E128353 | Reliability | Warning | Return type does not indicate disposal
+E128354 | Reliability | Warning | Member mixes injected and created ownership
+E128355 | Reliability | Warning | Member returns a created and cached disposable
+E128356 | Reliability | Warning | Dispose a disposable asynchronously
+E128357 | Reliability | Warning | Do not use a finalizer
+E128358 | Reliability | Warning | Prefer a using statement
+E128359 | Reliability | Warning | Dispose the previous value before reassignment
+E128360 | Reliability | Warning | Do not lock on a publicly accessible instance
+E128361 | Performance | Warning | Use span membership instead of IndexOf
+E128362 | Performance | Info | Unnecessary async and await
+E128363 | Style | Warning | Method too long
+E128364 | Testing | Info | Sealed class passed to NSubstitute
+
 ## Release 3.25.0
 
 ### New Rules
