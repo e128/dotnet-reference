@@ -72,6 +72,7 @@ command -v rg > /dev/null 2>&1 || fail_gate "rg is not installed: install ripgre
 # the Version values by semver precedence against the base. It makes no network request.
 SEMVER_TOOL="${SEMVER_TOOL:-$ROOT/tools/semver-compare/Program.cs}"
 SEMVER_ORDER=0
+SEMVER_ERROR=""
 
 # Print the first <Version> value on stdin with the surrounding space trimmed.
 read_version() {
@@ -84,13 +85,18 @@ read_version() {
 }
 
 # Set SEMVER_ORDER to 1, 0, or -1 as $1 sorts above, equal to, or below $2 by semver
-# precedence. Build metadata is ignored. Return 1 when either value is not semver.
-# The comparison lives in tools/semver-compare, which keeps a self-test and a
-# CsCheck property test beside the rule.
+# precedence. Build metadata is ignored. Return 1 when the comparison cannot run or
+# either value is not semver, and keep the tool output in SEMVER_ERROR. The
+# comparison lives in tools/semver-compare, which keeps a self-test and a
+# CsCheck property test beside the rule. Swallowing the tool's stderr once turned
+# a missing SDK into a misreported "not semver" verdict.
 semver_compare() {
-    local order
-    order="$(dotnet run "$SEMVER_TOOL" -- compare "$1" "$2" 2> /dev/null)" || return 1
-    SEMVER_ORDER="$order"
+    local out
+    if ! out="$(dotnet run "$SEMVER_TOOL" -- compare "$1" "$2" 2>&1)"; then
+        SEMVER_ERROR="$out"
+        return 1
+    fi
+    SEMVER_ORDER="${out##*$'\n'}"
     return 0
 }
 
@@ -116,7 +122,11 @@ if $BASE_GIVEN; then
         fi
         base_version="$(git -C "$ROOT" show "$BASE:$VERSION_FILE" 2> /dev/null | read_version || true)"
         if ! semver_compare "$current_version" "$base_version"; then
-            version_bump="invalid"
+            if [[ "$SEMVER_ERROR" == *"not semver:"* ]]; then
+                version_bump="invalid"
+            else
+                fail_gate "The semver compare tool failed to run: ${SEMVER_ERROR:-no output}. Check the dotnet SDK, then retry."
+            fi
         elif [[ "$SEMVER_ORDER" -gt 0 ]]; then
             version_bump="ok"
         elif [[ "$SEMVER_ORDER" -eq 0 ]]; then

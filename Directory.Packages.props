@@ -17,7 +17,7 @@
     <PackageVersion Include="CryptoHives.Foundation.Threading.Analyzers" Version="0.7.79" />
     <PackageVersion Include="HttpClient.Resilience.Analyzers" Version="0.1.216" />
     <PackageVersion Include="Meridian.Analyzer" Version="0.8.0" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.350" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.353" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.6.1" />

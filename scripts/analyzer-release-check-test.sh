@@ -269,6 +269,25 @@ write_csproj "$BUILD_METADATA" "1.0.0+new"
 run_case_uncommitted "$BUILD_METADATA"
 expect "build_metadata_does_not_increase_precedence" 1 '"version_bump":"missing"'
 
+# A semver tool that cannot run must fail closed as an environment error. The
+# gate once swallowed the tool's stderr and reported a missing SDK as "not semver".
+run_case_with_tool() {
+    local repo="$1" base="$2" tool="$3"
+    if OUT="$(cd "$repo" && SEMVER_TOOL="$tool" bash "$CHECK" --base "$base" --json)"; then
+        RC=0
+    else
+        RC=$?
+    fi
+}
+
+MISSING_TOOL="$SANDBOX/missing-tool"
+seed_repo "$MISSING_TOOL"
+printf '\n' >> "$MISSING_TOOL/src/E128.Analyzers/Example.cs"
+write_csproj "$MISSING_TOOL" "1.0.1"
+commit_all "$MISSING_TOOL" "source and bump"
+run_case_with_tool "$MISSING_TOOL" "$(git -C "$MISSING_TOOL" rev-parse HEAD~1)" "$SANDBOX/no-such-tool/Program.cs"
+expect "reports_a_semver_tool_failure_as_an_environment_error" 1 'semver compare tool failed'
+
 # An unresolvable base ref must fail closed, not skip the gate.
 BAD_BASE="$SANDBOX/bad-base"
 seed_repo "$BAD_BASE"

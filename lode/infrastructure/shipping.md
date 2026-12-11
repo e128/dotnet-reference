@@ -38,7 +38,7 @@ The diagram shows seven steps after validation. The rule-count sync sits between
 
 1. Format the changed files.
 2. Bump the version. The bump comes before the check, so the check verifies the final file contents. After the bump, run `scripts/rule-count.sh --check`, and run `--write` when the generated snapshot is stale. The snapshot table carries the package version, so a bump makes it stale. The check step adds no diff when the snapshot is current.
-3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs. `--skip-tests` runs `scripts/format.sh --check` in this place, for a change set that holds no `.cs` file.
+3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs. It also runs the CI script suites (`verify-and-ship-test.sh`, `analyzer-release-check-test.sh`, `tdd-track-test.sh`), the generated agent mirror check, and the coverage floors of the CI test run. `--skip-tests` runs `scripts/format.sh --check` in this place. Pass `--skip-tests` only when the caller already verified the full check, and never infer it from the file types in the change set. A non-C# change (an SDK pin, a workflow, a hook) can break a CI script suite or the build.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
 6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
@@ -47,6 +47,8 @@ The diagram shows seven steps after validation. The rule-count sync sits between
 ## Version Inference
 
 `scripts/internal/version-bump.sh` picks the bump level from the commit subjects that exist before the squash, the release-note rows, and the changed files since the merge base. The ship script passes the final message with `--message`. The bump script treats it as one more commit, so a `feat:` or breaking marker in the final message raises the bump level. Use `--no-version-bump` to skip the bump. Pass `--base REF` after a merge, where the merge base with main is HEAD itself. The CI gate names the exact command in its failure message.
+
+The CI job installs the SDK from `global.json` before the version gate. The gate runs the semver tool with `dotnet run`, so a runner image with an older SDK patch fails the tool. The gate then reports the tool error, not a bad version. A patch bump of the SDK pin can break this gate on the next push.
 
 The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. A branch with no changed file in the analyzer source scope skips the bump. Package metadata counts as a source change.
 
@@ -91,7 +93,7 @@ The soft reset keeps the index and the working tree.
 
 `scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level.
 
-The suite takes about a minute. `scripts/ci.sh` and the CI `lint` job always run it. `scripts/check.sh --all` runs it when a script that it covers differs from the merge base with main.
+The suite takes about a minute. `scripts/ci.sh` and the CI `lint` job always run it. `scripts/check.sh --all` always runs it, so a change that breaks the suite fails locally before the push.
 
 ```bash
 scripts/verify-and-ship-test.sh

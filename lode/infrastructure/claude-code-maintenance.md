@@ -101,7 +101,12 @@ It also drives every other hook file and fails when a hook file has no case.
 A hook that reads the working tree or writes a file runs in a throwaway
 sandbox under `.claude/tmp/hook-test/`.
 The opencode guardrail plugin invokes the same hook scripts.
+`hook-test.sh` also checks that every hook the guardrail plugin names exists.
 A wrapper path does not authorize a push, history rewrite, or protected deletion.
+
+`.claude/hooks/post-format-reread-reminder` fires only when the command runs a
+format, check, CI, or ship script. A script filename passed as a search argument
+does not fire it, so a repository search stays quiet.
 
 Claude Code evaluates deny, ask, then allow.
 opencode evaluates permissions in order and uses the last match. Its policies can tighten that result.
@@ -112,8 +117,10 @@ See [opencode Guardrails](opencode-guardrails.md) for tool interception and perm
 
 Claude Code uses native permission rules to request approval for edits to `.claude/settings.json`.
 `Edit(path)` rules cover Edit and Write tools. Shell commands need separate permission checks.
-`block-raw-commands` blocks any shell segment that names `.claude/settings.json`, so a
-shell redirect cannot skip the ask tier. The old `pre-tool-use-guard` script is deleted.
+`block-raw-commands` blocks a shell segment that writes `.claude/settings.json`.
+A redirect, `tee`, `cp`, `mv`, `rm`, `install`, `dd`, `sd`, or `truncate` marks a write.
+A read such as `rg` or `cat` passes, so a search for a hook setting does not stop the session.
+The old `pre-tool-use-guard` script is deleted.
 
 The Stop hook runs only `.claude/hooks/stop-failure`. A text scan that reports a review candidate is gone, because each pattern it matched has an E128 analyzer owner.
 

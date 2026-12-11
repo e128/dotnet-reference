@@ -101,6 +101,15 @@ else
     EXIT=1
 fi
 
+# Step 1a3a: The severity-reason gate's own fixtures.
+STEPS+=("severity-reason-test")
+if "$SCRIPTS/internal/severity-reason-check.sh" --self-test > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
 # Step 1a4: SDK, TFM, and container alignment.
 STEPS+=("runtime-matrix")
 if "$SCRIPTS/runtime-matrix.sh" > /dev/null 2>&1; then
@@ -121,23 +130,21 @@ fi
 
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 
-# Step 1b: Shipping tests. The suite takes about a minute, so --all runs it only
-# when a script it covers differs from the merge base with main.
+# Step 1b: Shipping tests, analyzer release fixtures, and TDD tracking fixtures.
+# CI runs these on every push, so --all runs them too. A change outside the
+# scripts they cover (global.json, a workflow, an SDK bump) still breaks them,
+# and a conditional run let that failure reach CI green-locally.
 if [[ "$ALL" == true ]]; then
-    SHIP_FILES=(
-        scripts/verify-and-ship.sh scripts/verify-and-ship-test.sh scripts/lib.sh
-        scripts/internal/version-bump.sh scripts/internal/commit.sh
-        scripts/internal/stage.sh scripts/internal/precommit.sh
-    )
-    if [[ -n "$(git -C "$ROOT" diff --name-only "$base" -- "${SHIP_FILES[@]}")" ]]; then
-        STEPS+=("shell-tests")
-        if "$SCRIPTS/verify-and-ship-test.sh" > /dev/null 2>&1; then
+    for suite in verify-and-ship-test.sh analyzer-release-check-test.sh tdd-track-test.sh; do
+        STEPS+=("$suite")
+        if suite_out="$(bash "$SCRIPTS/$suite" 2>&1)"; then
             RESULTS+=("ok")
         else
             RESULTS+=("fail")
             EXIT=1
+            printf '%s\n' "$suite_out" >&2
         fi
-    fi
+    done
 fi
 
 # Step 1b2: Guard hook behavior
@@ -179,6 +186,23 @@ fi
 # Step 1b3: Coverage gate fixtures
 STEPS+=("coverage-fixtures")
 if "$SCRIPTS/coverage-areas.sh" --self-test > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+# Step 1b4: Analyzer metadata gate fixtures and the generated agent mirror.
+STEPS+=("analyzer-metadata-test")
+if "$SCRIPTS/internal/analyzer-metadata-check.sh" --self-test > /dev/null 2>&1; then
+    RESULTS+=("ok")
+else
+    RESULTS+=("fail")
+    EXIT=1
+fi
+
+STEPS+=("opencode-mirror")
+if "$SCRIPTS/internal/opencode-agents.sh" check > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")
@@ -255,11 +279,16 @@ else
     [[ $EXIT -eq 0 ]] && EXIT=1
 fi
 
-# Step 4: Test
+# Step 4: Test. --all runs the CI test run with coverage and its floors, so the
+# ship gate exercises exactly the suite and coverage gate that CI gates on.
 STEPS+=("test")
 TEST_ARGS=()
-[[ "$ALL" == true ]] && TEST_ARGS+=(--all)
-if "$SCRIPTS/test.sh" "${TEST_ARGS[@]}" > /dev/null 2>&1; then
+TEST_SCRIPT="$SCRIPTS/test.sh"
+if [[ "$ALL" == true ]]; then
+    TEST_ARGS+=(--gate-only)
+    TEST_SCRIPT="$SCRIPTS/coverage.sh"
+fi
+if "$TEST_SCRIPT" "${TEST_ARGS[@]}" > /dev/null 2>&1; then
     RESULTS+=("ok")
 else
     RESULTS+=("fail")

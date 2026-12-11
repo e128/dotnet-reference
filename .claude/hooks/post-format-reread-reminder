@@ -16,8 +16,12 @@ fi
 
 cmd=$(echo "$input" | jq -r '.tool_input.command // ""')
 
-# Check if command ran a format or check script
-if echo "$cmd" | grep -qE 'format\.sh|check\.sh|ci\.sh'; then
+# Fire only when the command runs a formatter or gate: the script is the
+# command word, optionally behind a wrapper or a bash invocation. A filename
+# passed as an argument (rg scripts/check.sh) reformats nothing. The base name
+# must match exactly, so analyzer-release-check.sh is not read as check.sh.
+invocation='(^|[;&|(])[[:space:]]*((bash|sh|source|exec|time|sudo|env|command)[[:space:]]+)?([^[:space:];&|]*/)?(format|check|ci|verify-and-ship)\.sh([[:space:]]|$)'
+if echo "$cmd" | grep -qE "$invocation"; then
     echo '{"systemMessage":"Files may have been reformatted in-place. Re-read any file you intend to Edit before editing it."}'
 fi
 
