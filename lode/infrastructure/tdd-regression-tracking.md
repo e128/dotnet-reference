@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-12-08T23:10:00Z*
+*Updated: 2026-12-11T03:55:27Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
