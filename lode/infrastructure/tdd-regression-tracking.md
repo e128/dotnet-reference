@@ -154,7 +154,8 @@ Five surfaces read the same files.
 - `.claude/statusline.sh` shows the open event count from `.tdd/state.json`.
 - The CI `Report: TDD regressions` step writes the current-run summary and the
   historical markdown to the GitHub job summary. It adds a warning annotation
-  for each confirmed regression. The step runs after a failed test job.
+  for each confirmed regression. The step runs only when the job has a failing
+  step, so a green run prints nothing.
 
 CI analyzes with `--dry-run`, so a runner never rewrites the tracked files. The
 registry must be populated and committed from a local run. Do this once:
