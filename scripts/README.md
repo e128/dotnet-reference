@@ -42,7 +42,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests. One run at a time.               | `--all`, `--no-format`, `--json`                                      |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, check, squash, scan, commit, push)             | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push) | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
 
 ## Package Verification
@@ -155,7 +155,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/plan-gate.sh`              | Phase gate prerequisite verification                                                       |
 | `internal/plan-path.sh`              | Resolve a plan's canonical path by partial name                                            |
 | `internal/port-rule.sh`              | Scaffold an E128 analyzer, code fixer, tests, port record, and release row                 |
-| `internal/precommit.sh`              | Shell lint and PII and secret scan on staged files                                        |
+| `internal/precommit.sh`              | Shell lint, PII and secret scan, and the analyzer release gate on staged files            |
 | `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
 | `internal/rule-fixtures.sh`          | Extract C# code fences from a rule document into fixture files                              |

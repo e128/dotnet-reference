@@ -76,6 +76,23 @@ if [[ ${#STAGED_SH[@]} -gt 0 ]]; then
     fi
 fi
 
+# Analyzer release gate: a staged change in the analyzer source scope must carry
+# a version bump above the base. CI runs the same gate on push, so the rejection
+# lands here first, on every commit path. The semver-tool guard keeps throwaway
+# test repositories, which hold neither file, hermetic.
+if [[ -d "$ROOT/src/E128.Analyzers" && -f "$ROOT/tools/semver-compare/Program.cs" ]]; then
+    SCOPE_HITS=$(printf '%s\n' "$STAGED" | rg -c '^src/E128\.Analyzers(\.Union|\.CodeFixers)?/' || true)
+    if [[ "${SCOPE_HITS:-0}" -gt 0 ]]; then
+        if ! RELEASE=$(cd "$ROOT" && "$SCRIPTS/internal/analyzer-release-check.sh" --base HEAD 2>&1); then
+            FINDINGS=$((FINDINGS + 1))
+            DETAILS+=(
+                "analyzer release check failed (run scripts/internal/version-bump.sh E128.Analyzers --base HEAD, then re-stage):"
+                "$RELEASE"
+            )
+        fi
+    fi
+fi
+
 if [[ $FINDINGS -gt 0 ]]; then
     if [[ "$JSON" == true ]]; then
         json_object status=fail findings="$FINDINGS"

@@ -135,6 +135,14 @@ else
     report_step "Skipping version bump"
 fi
 
+# The generated snapshot table carries the package version, so a bump or a rule
+# change makes it stale. Check first, regenerate only on drift, so a clean ship
+# adds no diff. The check step stays inside the bump section and keeps the
+# seven-step numbering stable.
+if ! "$ROOT/scripts/rule-count.sh" --check > /dev/null 2>&1; then
+    run_gate "Regenerating rule-count snapshot" "$ROOT/scripts/rule-count.sh" --write
+fi
+
 if [[ "$SKIP_TESTS" == true ]]; then
     run_gate "Checking format" "$ROOT/scripts/format.sh" --check
 else
