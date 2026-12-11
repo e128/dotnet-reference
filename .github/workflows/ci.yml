@@ -172,6 +172,13 @@ jobs:
           sudo apt-get install -y --no-install-recommends ripgrep fd-find
           command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
 
+      # The shipping-test fixture shells out to dotnet run for the semver
+      # compare. Pin the SDK here so the analyzer-release gate matches the
+      # global.json band instead of the image's preinstalled patch level.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '11.0.x'
+
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh
 
