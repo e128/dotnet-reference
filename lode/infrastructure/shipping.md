@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-08T21:42:43Z*
+*Updated: 2026-12-11T03:21:56Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
