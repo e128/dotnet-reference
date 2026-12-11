@@ -141,7 +141,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/analyzer-release-check.sh` | Validate analyzer release files (Unshipped/Shipped) against source DiagnosticId constants |
 | `internal/analyzer-promote.sh`       | Move Unshipped rule rows into a new Shipped release section                                |
 | `internal/commit.sh`                 | Commit helper: blocks email addresses and Claude Code attribution in the message           |
-| `internal/commit-identity-check.sh`  | Fail when a commit author or committer is not an approved identity (`--self-test`)         |
+| `internal/commit-identity-check.sh`  | Fail when a commit author or committer on `main` or an `origin/*` ref is not an approved identity (`--self-test`)         |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
 | `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |

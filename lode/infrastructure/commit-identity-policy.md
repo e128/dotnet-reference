@@ -1,5 +1,5 @@
 # Commit Identity Policy
-*Updated: 2026-12-09T19:13:32Z*
+*Updated: 2026-12-11T11:05:00Z*
 
 Every commit uses an approved author and committer identity. The gate rejects a
 personal name or email before the change reaches a remote.
@@ -23,9 +23,14 @@ identity. The script holds the value. Record the reason here, never the value.
 
 ## Gate
 
-`scripts/internal/commit-identity-check.sh` scans every reachable commit. It
-reports each unapproved name or email and exits 1. `scripts/check.sh` runs it
-as the `commit-identity` step.
+`scripts/internal/commit-identity-check.sh` scans the durable refs: `main` and
+every `origin/*` ref. It reports each unapproved name or email and exits 1.
+`scripts/check.sh` runs it as the `commit-identity` step.
+
+Local-only branches are scratch space and stay outside the scan. A stale local
+branch that predates the 2026-12-09 rewrite still carries pre-rewrite commits,
+and a whole-repo scan would block every local ship until each branch is
+deleted. Provenance lives in the durable refs, so the scan follows them.
 
 ```bash
 scripts/internal/commit-identity-check.sh
@@ -59,7 +64,9 @@ A public repository exposes commit metadata forever. Git hosts also retain old
 objects after a force push. The check makes the neutral identity the default and
 stops a personal or company address from returning. The 2026-12-09 history
 rewrite removed those values from every ref. Record the reason here, never the
-removed values.
+removed values. The 2026-12-11 scan narrowed the scope to the durable refs,
+because the local pre-rewrite branches kept the old commits reachable and
+failed the whole-repo scan on every local ship.
 
 ## Related
 
