@@ -176,4 +176,46 @@ public sealed class SearchResultIndexGuardAnalyzerTests
                                                                               }
                                                                               """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAConstantPatternGuardsTheResult()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SearchResultIndexGuardAnalyzer>("""
+                                                                              class C
+                                                                              {
+                                                                                  string M(string text, string marker)
+                                                                                  {
+                                                                                      var index = text.IndexOf(marker);
+                                                                                      if (index is -1)
+                                                                                      {
+                                                                                          return string.Empty;
+                                                                                      }
+
+                                                                                      return text[index..];
+                                                                                  }
+                                                                              }
+                                                                              """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenARelationalPatternGuardsTheResult()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SearchResultIndexGuardAnalyzer>("""
+                                                                              class C
+                                                                              {
+                                                                                  string M(string text, string marker)
+                                                                                  {
+                                                                                      var index = text.IndexOf(marker);
+                                                                                      if (index is > 0)
+                                                                                      {
+                                                                                          return text[index..];
+                                                                                      }
+
+                                                                                      return string.Empty;
+                                                                                  }
+                                                                              }
+                                                                              """);
+    }
 }

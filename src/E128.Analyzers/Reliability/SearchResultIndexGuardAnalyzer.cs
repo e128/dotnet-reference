@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -14,7 +15,9 @@ namespace E128.Analyzers.Reliability;
 /// <remarks>
 ///     The rule follows a local declared from an integral search call. It reports an element
 ///     access, a range, or a slice argument that reads the local before a comparison guards
-///     the miss value. A guard anywhere earlier in the same block clears the report.
+///     the miss value. A comparison or an <c lang="csharp">is</c> pattern anywhere earlier in
+///     the same block clears the report. A constant pattern with the miss value or 0, and a
+///     relational pattern with a non-negative constant, count as guards.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
@@ -208,6 +211,12 @@ public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
+        if (identifier.Parent is IsPatternExpressionSyntax isPattern
+            && isPattern.Expression == identifier)
+        {
+            return ExcludesMissPattern(isPattern.Pattern, context);
+        }
+
         if (identifier.Parent is not BinaryExpressionSyntax binary)
         {
             return false;
@@ -216,6 +225,29 @@ public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
         var other = binary.Left == identifier ? binary.Right : binary.Left;
         return IsComparison(binary)
             && (IsMissConstant(other) || ExcludesMissValue(binary, identifier, other, context));
+    }
+
+    private static bool ExcludesMissPattern(PatternSyntax pattern, SyntaxNodeAnalysisContext context)
+    {
+        if (pattern is ConstantPatternSyntax constant)
+        {
+            return IsMissConstant(constant.Expression);
+        }
+
+        if (pattern is not RelationalPatternSyntax relational
+            || relational.OperatorToken.ValueText is not (">" or ">="))
+        {
+            return false;
+        }
+
+        var boundLiteral = relational.DescendantNodes().OfType<LiteralExpressionSyntax>().FirstOrDefault();
+        if (boundLiteral is null)
+        {
+            return false;
+        }
+
+        var bound = context.SemanticModel.GetConstantValue(boundLiteral, context.CancellationToken);
+        return bound.HasValue && bound.Value is int value && value >= 0;
     }
 
     private static bool ExcludesMissValue(

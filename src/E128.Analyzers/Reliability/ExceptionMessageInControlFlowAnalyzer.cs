@@ -14,7 +14,10 @@ namespace E128.Analyzers.Reliability;
 /// <remarks>
 ///     The rule reads a message or a string form of an exception in a condition, a switch
 ///     governing expression, or a catch filter. The message text is localized and can change
-///     without a contract change, so a branch on it is fragile.
+///     without a contract change, so a branch on it is fragile. The receiver type must expose
+///     a structured member below <see cref="Exception"/>; a type whose chain declares no
+///     instance property or field carries the message as its only error data and stays
+///     silent.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ExceptionMessageInControlFlowAnalyzer : DiagnosticAnalyzer
@@ -66,6 +69,7 @@ public sealed class ExceptionMessageInControlFlowAnalyzer : DiagnosticAnalyzer
         var access = (MemberAccessExpressionSyntax)context.Node;
         if (!string.Equals(access.Name.Identifier.ValueText, "Message", StringComparison.Ordinal)
             || !DerivesFromException(access.Expression, context, exceptionType)
+            || !HasStructuredErrorSurface(access.Expression, context, exceptionType)
             || !IsInControlFlow(access))
         {
             return;
@@ -81,12 +85,43 @@ public sealed class ExceptionMessageInControlFlowAnalyzer : DiagnosticAnalyzer
             || invocation.Expression is not MemberAccessExpressionSyntax access
             || !string.Equals(access.Name.Identifier.ValueText, "ToString", StringComparison.Ordinal)
             || !DerivesFromException(access.Expression, context, exceptionType)
+            || !HasStructuredErrorSurface(access.Expression, context, exceptionType)
             || !IsInControlFlow(invocation))
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
+    }
+
+    /// <summary>
+    ///     A type whose chain declares no instance property or field below
+    ///     <see cref="Exception"/> carries the message text as its only error data. A branch on
+    ///     the message is then the only available discriminator, so the rule stays silent. A
+    ///     type with a structured member, such as
+    ///     <c language="csharp">HttpRequestException.StatusCode</c>, keeps the report.
+    /// </summary>
+    private static bool HasStructuredErrorSurface(
+        ExpressionSyntax expression,
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol exceptionType)
+    {
+        var current = context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type as INamedTypeSymbol;
+        while (current is not null && !SymbolEqualityComparer.Default.Equals(current, exceptionType))
+        {
+            foreach (var member in current.GetMembers())
+            {
+                if (member is IPropertySymbol { IsStatic: false, DeclaredAccessibility: not Accessibility.Private }
+                    or IFieldSymbol { IsStatic: false, DeclaredAccessibility: not Accessibility.Private })
+                {
+                    return true;
+                }
+            }
+
+            current = current.BaseType;
+        }
+
+        return false;
     }
 
     private static bool DerivesFromException(

@@ -12,10 +12,11 @@ public sealed class ExceptionMessageInControlFlowAnalyzerTests
     {
         return AnalyzerTestRunner.VerifyAsync<ExceptionMessageInControlFlowAnalyzer>("""
                            using System;
+                           using System.Net.Http;
 
                            class C
                            {
-                               bool M(Exception ex)
+                               bool M(HttpRequestException ex)
                                {
                                    if ({|E128328:ex.Message|}.Contains("timeout"))
                                    {
@@ -34,10 +35,11 @@ public sealed class ExceptionMessageInControlFlowAnalyzerTests
     {
         return AnalyzerTestRunner.VerifyAsync<ExceptionMessageInControlFlowAnalyzer>("""
                            using System;
+                           using System.Net.Http;
 
                            class C
                            {
-                               int M(Exception ex)
+                               int M(HttpRequestException ex)
                                {
                                    switch ({|E128328:ex.Message|})
                                    {
@@ -57,6 +59,7 @@ public sealed class ExceptionMessageInControlFlowAnalyzerTests
     {
         return AnalyzerTestRunner.VerifyAsync<ExceptionMessageInControlFlowAnalyzer>("""
                            using System;
+                           using System.Net.Http;
 
                            class C
                            {
@@ -65,7 +68,59 @@ public sealed class ExceptionMessageInControlFlowAnalyzerTests
                                    try
                                    {
                                    }
-                                   catch (Exception ex) when ({|E128328:ex.Message|} == "timeout")
+                                   catch (HttpRequestException ex) when ({|E128328:ex.Message|} == "timeout")
+                                   {
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheExceptionTypeExposesNoDataMembers()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ExceptionMessageInControlFlowAnalyzer>("""
+                           using System;
+
+                           sealed class StaleCacheException : Exception
+                           {
+                               public StaleCacheException(string message)
+                                   : base(message)
+                               {
+                               }
+                           }
+
+                           class C
+                           {
+                               bool M(StaleCacheException ex)
+                               {
+                                   if (ex.Message.Contains("timeout"))
+                                   {
+                                       return true;
+                                   }
+
+                                   return false;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheBaseExceptionMessageDrivesControlFlow()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ExceptionMessageInControlFlowAnalyzer>("""
+                           using System;
+
+                           class C
+                           {
+                               void M()
+                               {
+                                   try
+                                   {
+                                   }
+                                   catch (Exception ex) when (ex.Message == "timeout")
                                    {
                                    }
                                }

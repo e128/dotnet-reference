@@ -1,5 +1,5 @@
 # Analyzer Decisions: Reliability
-*Updated: 2026-12-07T16:18:38Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -242,6 +242,14 @@ Read this page before you change or delete the matching check.
 - A new assignment ends the disposed state. The scan stops instead of reporting later reads. This holds because those reads see a fresh object.
 - A second Dispose is harmless and is not reported. Only a member access reads the disposed state. As a result, nameof, a null test, and a comparison are not uses.
 - A nested function body runs at a time the block order does not describe. A local function can run before a Dispose call that precedes its body in source text. A method group argument runs when the callee invokes the delegate, as in `Assert.ThrowsAsync<ObjectDisposedException>(factory.GetConnectionAsync)`, and a property read in the same position still reports.
+
+## EnumParseResultNotValidatedAnalyzer
+- The detector matches only a method named Parse or TryParse, so other generic Enum methods stay silent. An earlier build matched any generic Enum method and flagged Enum.IsDefined reads.
+- The parsed value is the out declaration when the call writes one. An identifier argument such as the input string is not the parsed value, so the declaration scan runs before the identifier scan.
+
+## ExceptionMessageInControlFlowAnalyzer
+- The receiver type must expose a structured member. The analyzer walks the type chain from the static receiver type down to, but excluding, System.Exception. It reports only when the chain declares an instance property or field with non-private accessibility.
+- A type such as PlaywrightException or InvalidOperationException declares no data members. The message text is then the only discriminator, and a branch on it is unachievable otherwise. Verified against three consumer sites in pugworks: a PlaywrightException download branch, an Ollama connection branch, and a Chromium certificate-fault branch. HttpRequestException keeps its report because StatusCode exists.
 
 ## WhenAnyResultUnobservedAnalyzer
 - The name check rejects almost every invocation before the symbol lookup runs. The symbol decides the match. As a result, a user method named WhenAny stays silent.

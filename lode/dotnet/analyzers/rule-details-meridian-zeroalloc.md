@@ -1,5 +1,5 @@
 # Rule Details: Meridian and ZeroAlloc Ports
-*Updated: 2026-12-10T15:12:30Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 Detection shapes for E128327 to E128345 and the E128192 widening. Each detector
 is narrower than its source where the source has a policy or a whole program
@@ -14,7 +14,11 @@ decision. The sweep file records the score and the owner check for each rule:
   other side is a non-negative constant, a `Length` member, or a `Count`
   member. A downward comparison such as `index < 5` does not clear it.
 - E128328 reads `Message` or `ToString` on an exception in a condition, switch
-  governing expression, or catch filter. A log argument stays silent.
+  governing expression, or catch filter. A log argument stays silent. The
+  receiver type must expose an instance property or field below `Exception`;
+  a chain with no data member, such as `PlaywrightException` or
+  `InvalidOperationException`, stays silent because the message is the only
+  discriminator.
 - E128329 reads a positional LINQ selector from a dictionary or set with no
   ordering step in the chain. A sorted collection stays silent.
 - E128330 reports a catch-all clause around an awaited token call. A filter, a
@@ -23,7 +27,9 @@ decision. The sweep file records the score and the owner check for each rule:
   snapshot, `Any`, `Count`, and `LongCount` stay silent.
 - E128332 reports a delegate or event call inside a `lock` body.
 - E128333 reports a generic `Enum.Parse` or `TryParse` result with no
-  `Enum.IsDefined` read. A flags enum stays silent.
+  `Enum.IsDefined` read. A flags enum stays silent. The detector matches only
+  a method named `Parse` or `TryParse`, so `Enum.IsDefined`,
+  `Enum.GetValues`, and the other generic `Enum` methods stay silent.
 - E128334 reports a multi-byte `BitConverter` call with no `IsLittleEndian`
   branch. A single-byte conversion stays silent.
 - E128335 reports an instance `GetHashCode` outside a `GetHashCode` or
@@ -32,12 +38,21 @@ decision. The sweep file records the score and the owner check for each rule:
   `AddTypeActivatedCheck` registration, then reports the unmatched type.
 - E128337 reports `new Timer`. Clock reads stay with E128003.
 - E128338 reports an `IConfiguration` read outside `Program`, `Startup`, a
-  `*Configuration` type, or an `*OptionsSetup` type.
+  `*Configuration` type, or an `*OptionsSetup` type. A read whose receiver is
+  a parameter of the enclosing method stays silent, because the caller made
+  the handoff explicit. That covers the registration pattern
+  `AddXxx(this IServiceCollection, IConfiguration)`. A method that carries a
+  test attribute, such as `Fact` or `TestMethod`, also stays silent, because
+  the test is the composition root of its own binding assertion.
 - E128339 reports `Enum.GetName`, `GetNames`, or `GetValues` in a loop.
 - E128340 reports a private `params T[]` parameter that the body only reads.
   The fix writes `params ReadOnlySpan<T>` and adds `using System`.
 - E128341 reports a constant byte array of 256 bytes or fewer that does not
-  escape. E128345 reports a constant byte array of 4 KB or more.
+  escape. A read that hands the buffer to a method whose bound parameter is a
+  byte array also escapes, because the rewrite onto a span local would not
+  compile. A parameter of type Span, ReadOnlySpan, Memory, or ReadOnlyMemory
+  stays silent, as does a receiver of CopyTo or a slice. An AsSpan or AsMemory
+  receiver escapes. E128345 reports a constant byte array of 4 KB or more.
 - E128342 removes `ToList` on a `List<T>` and `ToArray` on a `T[]`.
 - E128343 reports a static mutable field on a `ControllerBase` descendant or a
   `*Handler` type.

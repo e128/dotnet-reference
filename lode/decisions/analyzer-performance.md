@@ -145,4 +145,7 @@ Read this page before you change or delete the matching check.
 - Treats a u8 literal as ReadOnlySpan<byte> only. This holds because a Span<byte> target takes the byte[] shape through the implicit array conversion.
 - Keeps the byte[] shape when the call has a named sibling argument. This holds because the written position is then unreliable.
 
+## SmallFixedBufferStackallocAnalyzer
+- A read that passes the buffer to a method escapes when the bound parameter type is not Span, ReadOnlySpan, Memory, or ReadOnlyMemory. A byte-array parameter keeps the heap array alive outside the rewrite, so a stackalloc local would not compile. Verified against a pugworks test that passed a 28 byte buffer into a helper with a byte[] parameter. An AsSpan or AsMemory receiver also escapes because a span local has no such member. An unresolvable invocation argument counts as an escape.
+
 Related: [Decision Records](summary.md) explains how to use this page.

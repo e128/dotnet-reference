@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -62,6 +62,16 @@ ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 3.14.0 of `AnalyzerReleases.Shipped.md`. See
 [analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
+
+
+The 2026-12-10 consumer session resolved three false-positive rows in place
+without a new rule. E128333 matched every generic `Enum` method, so it now
+requires the name `Parse` or `TryParse`. E128362 required the awaited statement
+to be first but never last, so a test that awaited and then asserted reported a
+rewrite that would invert the order; the awaited statement must now be the only
+block operation. E128328 gained the receiver-surface widening, and E128338
+gained the parameter-handoff exclusion for the
+`AddXxx(this IServiceCollection, IConfiguration)` registration pattern.
 
 The 2026-12-06 candidate batch ships E128292 to E128298. It also narrows
 E128076 to live AngleSharp collections, widens E128165 to post-quantum

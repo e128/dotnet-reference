@@ -1,5 +1,5 @@
 # Rule Details: Port Batch
-*Updated: 2026-12-11T00:42:37Z*
+*Updated: 2026-12-11T05:21:07Z*
 
 Detection shapes for E128346 to E128364, ported from a sibling analysis
 package. Each rule is narrower than its source where the source depends on a
@@ -63,9 +63,9 @@ score and the owner check for each shape:
   string overload, a `CA2249` owned form, an expression tree, and a missing
   `Contains` overload clear the finding.
 - E128362 reports an async method that awaits one task as its only statement
-  and returns it. A second await, an earlier statement, or another return
-  clears the finding. The rule offers no code fix because the rewrite moves
-  where an exception surfaces.
+  and returns it. A second await, an earlier statement, a statement after the
+  await, or another return clears the finding. The rule offers no code fix
+  because the rewrite moves where an exception surfaces.
 
 ## Style and Testing
 

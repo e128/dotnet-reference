@@ -15,7 +15,8 @@ namespace E128.Analyzers.Performance;
 /// <remarks>
 ///     A params array allocates on every call that passes individual arguments. A
 ///     params ReadOnlySpan parameter takes the arguments from the stack. The rule reads a
-///     private method only, so the rewrite cannot break a public contract.
+///     private method only, so the rewrite cannot break a public contract. An async method
+///     cannot declare a span parameter, so the rule skips one.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ParamsArrayReadOnlyAnalyzer : DiagnosticAnalyzer
@@ -51,6 +52,7 @@ public sealed class ParamsArrayReadOnlyAnalyzer : DiagnosticAnalyzer
     {
         var method = (MethodDeclarationSyntax)context.Node;
         if (!method.Modifiers.Any(SyntaxKind.PrivateKeyword)
+            || method.Modifiers.Any(SyntaxKind.AsyncKeyword)
             || context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken) is not IMethodSymbol symbol
             || symbol.MethodKind is not MethodKind.Ordinary
             || method.Body is null)
@@ -60,14 +62,24 @@ public sealed class ParamsArrayReadOnlyAnalyzer : DiagnosticAnalyzer
 
         foreach (var parameter in method.ParameterList.Parameters)
         {
-            if (parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
-                && parameter.Type is ArrayTypeSyntax
-                && parameter.Identifier.ValueText is { Length: > 0 } name
-                && IsReadOnlyUse(name, method.Body))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(Rule, parameter.GetLocation()));
-            }
+            ReportIfReadOnly(context, parameter, method.Body);
         }
+    }
+
+    private static void ReportIfReadOnly(
+        SyntaxNodeAnalysisContext context,
+        ParameterSyntax parameter,
+        BlockSyntax body)
+    {
+        if (!parameter.Modifiers.Any(SyntaxKind.ParamsKeyword)
+            || parameter.Type is not ArrayTypeSyntax
+            || parameter.Identifier.ValueText is not { Length: > 0 } name
+            || !IsReadOnlyUse(name, body))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(Rule, parameter.GetLocation()));
     }
 
     private static bool IsReadOnlyUse(string name, BlockSyntax body)

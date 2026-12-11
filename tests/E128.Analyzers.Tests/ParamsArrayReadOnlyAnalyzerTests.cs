@@ -68,4 +68,22 @@ public sealed class ParamsArrayReadOnlyAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheMethodIsAsync()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ParamsArrayReadOnlyAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               private async Task M(params int[] values)
+                               {
+                                   await Task.Yield();
+                                   _ = values.Length;
+                               }
+                           }
+                           """);
+    }
 }
