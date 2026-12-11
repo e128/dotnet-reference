@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-10T20:31:28Z*
+*Updated: 2026-12-11T14:15:22Z*
 
 ## Instruction Loads
 
@@ -141,6 +141,10 @@ It reuses the `/review-apply` contract and leaves `lode/` and reference files un
 Preflight phrases select `/yeet --dry-run`. Shipping retains its staleness guard and action-approval requirements.
 Dead-code deletion requests approval before it deletes files outside `lode/`.
 The C# verification gate still runs after namespace and naming changes.
+
+`fix-false-positives` builds locally packed `E128.Analyzers` against client
+repositories. It tests confirmed false positives in E128 and restores temporary
+client changes.
 
 ## Shared Prompt and Launchers
 
