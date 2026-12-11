@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Set the <Version> in a project's .csproj to the next semantic version.
-# Usage: version-bump.sh <ProjectName> [auto|patch|minor|major] [--message MSG] [--dry-run]
+# Usage: version-bump.sh <ProjectName> [auto|patch|minor|major] [--message MSG] [--dry-run] [--base REF]
 # Example: version-bump.sh E128.Analyzers
 # Example: version-bump.sh E128.Analyzers major --dry-run
 # Example: version-bump.sh E128.Analyzers --message "feat: add a rule"
+# Example: version-bump.sh E128.Analyzers --base "$SHA" (after a merge, where the
+#          merge base with main is HEAD itself)
 #
 # The target is computed from the version on the merge base with main, never from
 # the working copy. Running the script twice therefore gives the same result,
@@ -25,15 +27,17 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 set -euo pipefail
 
-usage() { err "Usage: version-bump.sh <ProjectName> [auto|patch|minor|major] [--message MSG] [--dry-run]"; }
+usage() { err "Usage: version-bump.sh <ProjectName> [auto|patch|minor|major] [--message MSG] [--dry-run] [--base REF]"; }
 
 PROJECT=""
 LEVEL="auto"
 DRY_RUN=false
 MESSAGE=""
+BASE_REF=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --dry-run) DRY_RUN=true ;;
+        --base) shift; BASE_REF="${1:?--base requires a ref}" ;;
         --message | -m) shift; MESSAGE="${1:?--message requires a value}" ;;
         auto | patch | minor | major) LEVEL="$1" ;;
         -*) usage; exit 1 ;;
@@ -53,15 +57,23 @@ done
 [[ -z "$CSPROJ" ]] && { err "No .csproj found for $PROJECT"; exit 1; }
 PROJECT_DIR=$(dirname "$CSPROJ")
 
-# Merge base with the main branch. Without one, fall back to HEAD.
-BASE=""
-for ref in origin/main main; do
-    if git rev-parse --verify -q "$ref^{commit}" > /dev/null; then
-        BASE=$(git merge-base "$ref" HEAD)
-        break
-    fi
-done
-[[ -z "$BASE" ]] && BASE=$(git rev-parse HEAD)
+# An explicit --base wins, so a post-merge run can name the commit that carried
+# the source change. On the default branch the merge base with main is HEAD
+# itself, and only --base can see the change.
+if [[ -n "$BASE_REF" ]]; then
+    BASE=$(git rev-parse --verify -q "$BASE_REF^{commit}") \
+        || { err "Cannot resolve the base ref '$BASE_REF'"; exit 1; }
+else
+    # Merge base with the main branch. Without one, fall back to HEAD.
+    BASE=""
+    for ref in origin/main main; do
+        if git rev-parse --verify -q "$ref^{commit}" > /dev/null; then
+            BASE=$(git merge-base "$ref" HEAD)
+            break
+        fi
+    done
+    [[ -z "$BASE" ]] && BASE=$(git rev-parse HEAD)
+fi
 
 # The source scope. Keep this line identical to the one in analyzer-release-check.sh,
 # because the release check demands a bump for exactly these trees.

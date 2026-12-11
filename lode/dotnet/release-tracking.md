@@ -91,6 +91,11 @@ because the CI gate fails a push with a version equal to the base. Never leave
 the version on a number that nuget.org already carries, because the publish job
 skips an existing version.
 
+Pass `--base REF` to name the commit that carried the source change. On the
+default branch the merge base with `main` is `HEAD` itself, so the flag is the
+only way to run the remediation after a merge. The CI gate names the exact
+command with the base SHA in its failure message.
+
 **Pre-first-release:** keep all rules in `Unshipped.md`; `Shipped.md` starts with `; No shipped releases yet.`
 
 `scripts/internal/analyzer-metadata-check.sh` runs after the build. It compares

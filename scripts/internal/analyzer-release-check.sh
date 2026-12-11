@@ -303,7 +303,7 @@ else
 
     case "$version_bump" in
         missing)
-            err "Analyzer sources changed but <Version> still equals the base ($base_version). Run scripts/internal/version-bump.sh E128.Analyzers"
+            err "Analyzer sources changed but <Version> still equals the base ($base_version). Run scripts/internal/version-bump.sh E128.Analyzers --base \"$BASE\""
             ;;
         decreased)
             err "Analyzer sources changed but <Version> $current_version sorts below the base $base_version. Raise it above the base."
