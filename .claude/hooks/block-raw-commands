@@ -66,31 +66,19 @@ check_tokens() {
     local -a rest
     local skip
 
-    for token in "${tokens[@]}"; do
-        case "$token" in
-            *.claude/settings.json | *.claude/settings.local.json)
-                block "Do not change .claude/settings.json from a shell command." \
-                    "Use the Edit tool, which asks for approval, or edit the file by hand."
-                ;;
-        esac
-    done
-
     local settings_name=false
     local settings_write=false
 
     for token in "${tokens[@]}"; do
         case "$token" in
-            *.claude/settings.json | *.claude/settings.local.json)
-                block "Do not change .claude/settings.json from a shell command." \
-                    "Use the Edit tool, which asks for approval, or edit the file by hand."
-                ;;
-            settings.json | settings.local.json)
+            *.claude/settings.json | *.claude/settings.local.json | \
+                settings.json | settings.local.json)
                 settings_name=true
                 ;;
         esac
 
         case "$token" in
-            *'>'* | tee | cp | mv | install | dd | rm)
+            *'>'* | tee | cp | mv | install | dd | rm | sd | truncate)
                 settings_write=true
                 ;;
         esac

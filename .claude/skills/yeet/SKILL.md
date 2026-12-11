@@ -17,8 +17,7 @@ squash, scan, commit, push. This skill keeps the judgment steps.
 
 **1. Context.** Run `git fetch origin --quiet`, `scripts/status.sh --classify --json`,
 and `scripts/branch.sh --json`. A `behind` above zero means `origin/main` moved
-after the branch was cut: report it and stop. Never rebase or force-push. Zero
-`cs_changed` means no `.cs` file changed, so pass `--skip-tests`.
+after the branch was cut: report it and stop. Never rebase or force-push.
 
 **2. Chores.** Run only what the change set needs.
 
@@ -34,9 +33,10 @@ after the branch was cut: report it and stop. Never rebase or force-push. Zero
 conventional summary. Cap the subject at 72 characters. No email address. Never
 name Claude Code or Anthropic.
 
-**4. Ship.** Run `scripts/verify-and-ship.sh --message "<subject and body>"
-[--skip-tests]`. A failure stops the run. Report its output. Never retry a step
-by hand.
+**4. Ship.** Run `scripts/verify-and-ship.sh --message "<subject and body>"`.
+Every invocation runs the full local check, including non-C# changes and the
+CI script gates; never pass `--skip-tests` on your own judgment. A failure stops
+the run. Report its output. Never retry a step by hand.
 
 **5. Pull request.** Run `gh pr create --title "<subject>" --body "<body>"` when
 the branch is not `main` and no pull request exists. Omit a section that does

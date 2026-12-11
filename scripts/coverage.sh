@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run tests with in-process MTP coverage and generate an HTML report.
-# Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--json] [--help]
+# Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--json] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
@@ -13,6 +13,7 @@ AREAS="$ROOT/scripts/coverage-areas.sh"
 FILTER="Category=CI"
 CONFIGURATION="Debug"
 NO_OPEN=false
+GATE_ONLY=false
 JSON=false
 
 while [[ $# -gt 0 ]]; do
@@ -20,13 +21,15 @@ while [[ $# -gt 0 ]]; do
         --filter)  FILTER="$2"; shift ;;
         --configuration) CONFIGURATION="$2"; shift ;;
         --no-open) NO_OPEN=true ;;
+        --gate-only) GATE_ONLY=true ;;
         --json)    JSON=true ;;
         --help)
-            echo "Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--json] [--help]"
+            echo "Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--json] [--help]"
             echo "  Run the test suite with Cobertura coverage and build an HTML report."
             echo "  --filter TRAIT         Trait filter passed to --filter-trait (default: Category=CI)"
             echo "  --configuration CONFIG Build and test configuration (default: Debug)"
             echo "  --no-open              Generate the report without opening a browser"
+            echo "  --gate-only            Enforce the CI floors and skip the HTML report"
             echo "  --json                 Print one JSON object instead of progress lines"
             exit 0
             ;;
@@ -46,8 +49,10 @@ fail_coverage() {
     exit 1
 }
 
-command -v reportgenerator >/dev/null 2>&1 || fail_coverage \
-    "reportgenerator not found. Install with: dotnet tool install --global dotnet-reportgenerator-globaltool"
+if [[ "$GATE_ONLY" == false ]]; then
+    command -v reportgenerator >/dev/null 2>&1 || fail_coverage \
+        "reportgenerator not found. Install with: dotnet tool install --global dotnet-reportgenerator-globaltool"
+fi
 
 [[ -f "$CONFIG" ]] || fail_coverage "Coverage settings not found: $CONFIG"
 
@@ -86,6 +91,20 @@ LINE_PCT="$(jq -r '.line_pct' <<<"$TOTALS")"
 
 if [[ "$LINES_HIT" -eq 0 || "$LINES_TOTAL" -eq 0 ]]; then
     fail_coverage "Coverage report holds no covered lines ($LINES_HIT/$LINES_TOTAL)"
+fi
+
+if [[ "$GATE_ONLY" == true ]]; then
+    if ! "$AREAS" --min-line 80 --min-branch 85 --min-assembly 80 > /dev/null 2>&1; then
+        fail_coverage "Coverage sits below the CI floors (line 80, branch 85, assembly 80)"
+    fi
+    if [[ "$JSON" == true ]]; then
+        jq -nc --argjson reports "${#REPORTS[@]}" \
+            --argjson covered "$LINES_HIT" --argjson valid "$LINES_TOTAL" --argjson pct "$LINE_PCT" \
+            '{passed: true, reports: $reports, lines_covered: $covered, lines_valid: $valid, line_pct: $pct}'
+    else
+        ok "Coverage gate passed: $LINES_HIT/$LINES_TOTAL lines ($LINE_PCT%)"
+    fi
+    exit 0
 fi
 
 if [[ "$JSON" == false ]]; then

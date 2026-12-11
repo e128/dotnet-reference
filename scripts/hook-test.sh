@@ -149,9 +149,11 @@ case_check block-raw-git 2 "\\git status" "git-backslash-wrapper"
 case_check block-raw-commands 2 "eval dotnet test MyClass" "dotnet-test-eval-wrapper"
 case_check block-raw-commands 2 "nice -n 5 dotnet build" "dotnet-build-nice-wrapper"
 
-# Settings path through a shell command
-case_check block-raw-commands 2 "cat .claude/settings.json" "settings-shell-read"
+# Settings path through a shell command. A read is allowed; only a write is blocked.
+case_check block-raw-commands 0 "cat .claude/settings.json" "settings-shell-read"
+case_check block-raw-commands 0 "rg -n hooks .claude/settings.json" "settings-shell-search"
 case_check block-raw-commands 2 "jq . .claude/settings.json > /tmp/x" "settings-shell-write"
+case_check block-raw-commands 2 "sd 'a' 'b' .claude/settings.json" "settings-sd-write"
 case_check block-raw-commands 0 "rg settings.json docs" "settings-name-allowed"
 case_check block-raw-commands 2 "cd .claude && jq . settings.json > out" "settings-relative-write"
 case_check block-raw-commands 0 "cd .claude && jq . settings.json" "settings-relative-read"
@@ -189,13 +191,35 @@ else
     verdict false "prompt-exit-handoff-file" "handoff missing"
 fi
 
-# Post-format re-read reminder
+# Post-format re-read reminder. Only an invocation fires it, never a filename
+# that appears as a search argument or inside a longer script name.
 payload_check post-format-reread-reminder 0 "Re-read any file" \
     '{"tool_name":"Bash","tool_input":{"command":"scripts/check.sh"}}' "format-reminder-emitted"
+payload_check post-format-reread-reminder 0 "Re-read any file" \
+    '{"tool_name":"Bash","tool_input":{"command":"cd repo && bash scripts/format.sh --changed"}}' "format-reminder-chained"
+payload_check post-format-reread-reminder 0 "Re-read any file" \
+    '{"tool_name":"Bash","tool_input":{"command":"bash scripts/verify-and-ship.sh --message x"}}' "format-reminder-ship"
 silent_check post-format-reread-reminder \
     '{"tool_name":"Bash","tool_input":{"command":"rg foo"}}' "format-reminder-skip-other-command"
 silent_check post-format-reread-reminder \
+    '{"tool_name":"Bash","tool_input":{"command":"rg -n hooks scripts/check.sh"}}' "format-reminder-skip-search-argument"
+silent_check post-format-reread-reminder \
+    '{"tool_name":"Bash","tool_input":{"command":"bash scripts/internal/analyzer-release-check.sh --base HEAD"}}' "format-reminder-skip-longer-name"
+silent_check post-format-reread-reminder \
     '{"tool_name":"Read","tool_input":{"file_path":"x"}}' "format-reminder-skip-other-tool"
+
+# Every hook the opencode guardrail plugin names must exist.
+plugin="$ROOT/.opencode/plugins/e128-guardrails/index.ts"
+missing_hooks=()
+while IFS= read -r hook; do
+    [[ -f "$ROOT/.claude/hooks/$hook" ]] || missing_hooks+=("$hook")
+done < <(rg -o -r '$1' '"[a-z][a-z0-9-]*"' "$plugin" 2>/dev/null \
+    | rg '^(block-|pre-|post-|init-|validate-|stop-|user-)' | sort -u)
+if [[ ${#missing_hooks[@]} -eq 0 ]]; then
+    verdict true "guardrail-plugin-hook-references" ""
+else
+    verdict false "guardrail-plugin-hook-references" "missing: ${missing_hooks[*]}"
+fi
 
 # Stop failure handoff, and the fresh-handoff guard
 sb=$(git_sandbox)

@@ -39,7 +39,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
 | `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`, env `E128_NO_JB=1`                |
-| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests. One run at a time.               | `--all`, `--no-format`, `--json`                                      |
+| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. One run at a time. | `--all`, `--no-format`, `--json`                                      |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
 | `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push) | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
@@ -126,7 +126,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `runtime-matrix.sh`    | Runtime pinning matrix: SDK pin, per-project target frameworks, Docker base images (--json) |
 | `diagnostics.sh`       | Parse .NET build diagnostics into structured records (--group, --code ID, --diff OLD NEW, --json) |
 | `readme-table-diff.sh` | Detect drift between a README table and its source of truth                      |
-| `coverage.sh`          | Run tests with in-process MTP coverage and build an HTML report                 |
+| `coverage.sh`          | Run tests with in-process MTP coverage and build an HTML report (`--gate-only` enforces the CI floors without the report) |
 | `coverage-areas.sh`    | Report Cobertura coverage by feature area, with line and assembly gates         |
 | `session-health.sh`    | Session analytics: error trends, tool counts, bash commands                     |
 | `session-mine.sh`      | Mine Claude Code session transcripts for repeated patterns                      |

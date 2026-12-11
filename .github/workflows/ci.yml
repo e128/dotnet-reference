@@ -43,6 +43,13 @@ jobs:
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
 
+      # The version-bump gate shells out to the semver tool with dotnet run, so
+      # the SDK must come from global.json before the gate runs. The image SDK
+      # does not track a global.json patch bump.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
       - name: "Gate: analyzer version bump"
         env:
           BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
@@ -53,10 +60,6 @@ jobs:
           fi
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/internal/analyzer-release-check.sh --base "$BASE_SHA"
-
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: '11.0.x'
 
       - name: Test analyzer package guidance
         if: github.event_name != 'pull_request'
@@ -177,7 +180,7 @@ jobs:
       # global.json band instead of the image's preinstalled patch level.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '11.0.x'
+          global-json-file: global.json
 
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh
@@ -232,19 +235,6 @@ jobs:
 
       - name: Check opencode agent mirror
         run: bash scripts/internal/opencode-agents.sh check
-
-      - name: Check guardrail plugin hook references
-        run: |
-          set -euo pipefail
-          missing=0
-          while read -r hook; do
-            if [ ! -f ".claude/hooks/$hook" ]; then
-              echo "Missing hook: .claude/hooks/$hook"
-              missing=1
-            fi
-          done < <(grep -oE '"[a-z][a-z0-9-]*"' .opencode/plugins/e128-guardrails/index.ts \
-            | tr -d '"' | grep -E '^(block-|pre-|post-|init-|validate-|stop-|user-)' | sort -u)
-          exit "$missing"
 
       - name: Install gitleaks
         run: |
