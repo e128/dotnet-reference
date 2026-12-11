@@ -117,6 +117,84 @@ public sealed class GetAttributeElementTypeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheSelectorSubjectIsADescendantElement()
+    {
+        const string code = """
+                            namespace AngleSharp.Dom
+                            {
+                                public interface IElement
+                                {
+                                    string GetAttribute(string name);
+                                    IElement QuerySelector(string selector);
+                                }
+                            }
+
+                            class Foo
+                            {
+                                void Parse(AngleSharp.Dom.IElement doc)
+                                {
+                                    var link = doc.QuerySelector("article a");
+                                    var href = link?.GetAttribute("href");
+                                }
+                            }
+                            """;
+        return AnalyzerTestRunner.VerifyAsync<GetAttributeElementTypeAnalyzer>(code);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheSelectorSubjectHasNoElementName()
+    {
+        const string code = """
+                            namespace AngleSharp.Dom
+                            {
+                                public interface IElement
+                                {
+                                    string GetAttribute(string name);
+                                    IElement QuerySelector(string selector);
+                                }
+                            }
+
+                            class Foo
+                            {
+                                void Parse(AngleSharp.Dom.IElement doc)
+                                {
+                                    var any = doc.QuerySelector("div .link");
+                                    var href = any?.GetAttribute("href");
+                                }
+                            }
+                            """;
+        return AnalyzerTestRunner.VerifyAsync<GetAttributeElementTypeAnalyzer>(code);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ReportsDiagnostic_WhenADescendantSelectorSubjectDoesNotCarryHref()
+    {
+        const string code = """
+                            namespace AngleSharp.Dom
+                            {
+                                public interface IElement
+                                {
+                                    string GetAttribute(string name);
+                                    IElement QuerySelector(string selector);
+                                }
+                            }
+
+                            class Foo
+                            {
+                                void Parse(AngleSharp.Dom.IElement doc)
+                                {
+                                    var span = doc.QuerySelector("nav span");
+                                    var href = span?.GetAttribute("href");
+                                }
+                            }
+                            """;
+        return AnalyzerTestRunner.VerifyAsync<GetAttributeElementTypeAnalyzer>(code, Expect(15, 25));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public void Initializes_WithoutTypeLoadException()
     {
         var analyzer = new GetAttributeElementTypeAnalyzer();

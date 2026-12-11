@@ -154,4 +154,19 @@ public sealed class ByteSizeForDataSizeAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheNameUsesTheChunkSizeSuffix()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ByteSizeForDataSizeAnalyzer>("""
+                           namespace Example.Classes
+                           {
+                               class C
+                               {
+                                   public int MaxChunkSize { get; set; }
+                               }
+                           }
+                           """);
+    }
 }

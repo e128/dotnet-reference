@@ -1,5 +1,5 @@
 # Consumer Harvest: 2026-12-05
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-11T15:40:33Z*
 
 This harvest reads the consumer repository from 2026-11-27 to 2026-12-05. It
 covers the watch dedupe work, the extraction options refactor, the plain output
@@ -145,8 +145,11 @@ public sealed class XenoAtomTerminalPrompt : ITerminalPrompt
 ```
 
 **Exemption.** E128045 stays silent in top-level statements, in a type named
-`Program`, and in a type that implements `Example.Rendering.ITerminalWriter` or
-`Example.Rendering.ITerminalPrompt`.
+`Program`, and in a type that implements an `ITerminalWriter` or
+`ITerminalPrompt` interface, whatever namespace declares it. The
+2026-12-11 pugworks triage widened the exemption from the
+`Example.Rendering` namespace to the interface name, because a consumer
+declares its own terminal abstraction.
 
 **Evidence.** Eight suppressions across `CorpusMcp/Program.cs`,
 `TravelSearch/Program.cs`, `AdoReports/Program.cs`, `Harvest/Program.cs`,
@@ -193,11 +196,8 @@ frequency 1, gap 0, expressibility 1, value 1.
   ships a suppression code action with a justification comment, so the escape
   hatch works as designed. The constant-bounded loop is already exempt when the
   bound is a literal. Score 2/5. Revisit when a fifth bounded-walk site lands.
-- **E128080 `ChunkSize` on a text chunker.** `ChunkSize` is a character count in
-  `ChunkingOptions` and `IndexOptions`. `BufferSize` is a character buffer in
-  `AdoClient`. The suffix is a byte size in other repositories. The remaining
-  suppressions are database DTOs and a GC counter, which need a mapping marker.
-  Score 2/5.
+  The 2026-12-11 pugworks triage reopened the two shapes it could verify, and
+  the open register holds them.
 - **SQLite `ExecuteScalarAsync` NULL assertion.** A direct cast or an equality
   assert fails on `DBNull.Value` already. The rule would improve only the
   message. Score 2/5.

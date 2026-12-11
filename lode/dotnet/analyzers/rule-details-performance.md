@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-11T15:40:33Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -14,6 +14,7 @@ Flags linear-time methods (`.Contains`, `.Any`, `.IndexOf`, `.Remove`, `.Exists`
 - `System.String` receivers: `string.Contains(substring)` and `string.IndexOf(substring)` are O(n) substring operations, not collection lookups. `System.String` implements `IEnumerable<char>`, which would otherwise cause false positives
 - O(1) lookup types: `ISet<T>`, `IReadOnlySet<T>`, `IDictionary<K,V>`, `IReadOnlyDictionary<K,V>`, `FrozenSet<T>`, `FrozenDictionary<K,V>`, `ImmutableHashSet<T>`, `ImmutableDictionary<K,V>`, checked via `SymbolEqualityComparer` against types resolved at `CompilationStart`
 - An `IQueryable<T>` receiver, because the cost is a database round trip and not an in-memory scan. E128180 owns that shape.
+- A `Skip` view receiver, because the view enumerates the collection only up to the skip count plus the early exit. The rule stays silent on `items.Skip(n).Any()` and the same shape in a LINQ lambda.
 - Constant-bound `for` loops (for example `for (int i = 0; i < 10; i++)`): compile-time constant bound means total work is bounded
 - Also detects `.Where(...).Count()` chains (linear scan + count = O(n) per call)
 

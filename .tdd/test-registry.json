@@ -1394,7 +1394,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ComparerSetConstructionAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1874,7 +1874,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2606,7 +2606,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4166,7 +4166,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LinearLookupInLoopE128AnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -5028,6 +5028,12 @@
       "verified_baseline": false,
       "registered_at": "2026-12-10T21:26:17Z",
       "registered_commit": "347f103de1315b920114b130be831765dd36296a"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-11T15:15:09Z",
+      "registered_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88"
     }
   },
   "tests": {
@@ -73660,6 +73666,246 @@
       "verified_baseline": true,
       "first_green_commit": "2e945caaa6a4e2f7a6372fd597d0fc82549f2c81",
       "first_green_at": "2026-12-07T18:08:06Z"
+    },
+    "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs::E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.ReportsDiagnostic_WhenADescendantSelectorSubjectDoesNotCarryHref": {
+      "test_file": "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.ReportsDiagnostic_WhenADescendantSelectorSubjectDoesNotCarryHref",
+      "method_name": "ReportsDiagnostic_WhenADescendantSelectorSubjectDoesNotCarryHref",
+      "class_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs::E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.Silent_WhenTheSelectorSubjectIsADescendantElement": {
+      "test_file": "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.Silent_WhenTheSelectorSubjectIsADescendantElement",
+      "method_name": "Silent_WhenTheSelectorSubjectIsADescendantElement",
+      "class_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs::E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.Silent_WhenTheSelectorSubjectHasNoElementName": {
+      "test_file": "tests/E128.Analyzers.Tests/GetAttributeElementTypeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests.Silent_WhenTheSelectorSubjectHasNoElementName",
+      "method_name": "Silent_WhenTheSelectorSubjectHasNoElementName",
+      "class_name": "E128.Analyzers.Tests.GetAttributeElementTypeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetConstructionAnalyzerTests.cs::E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests.Silent_WhenTheAddResultIsConsumed": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetConstructionAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests.Silent_WhenTheAddResultIsConsumed",
+      "method_name": "Silent_WhenTheAddResultIsConsumed",
+      "class_name": "E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs::E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.ProgramClass_NoDiagnostic": {
+      "test_file": "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.ProgramClass_NoDiagnostic",
+      "method_name": "ProgramClass_NoDiagnostic",
+      "class_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs::E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalWriterAdapter_InAConsumerNamespace_NoDiagnostic": {
+      "test_file": "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalWriterAdapter_InAConsumerNamespace_NoDiagnostic",
+      "method_name": "TerminalWriterAdapter_InAConsumerNamespace_NoDiagnostic",
+      "class_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs::E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalAdapter_InAConsumerNamespace_NoDiagnostic": {
+      "test_file": "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalAdapter_InAConsumerNamespace_NoDiagnostic",
+      "method_name": "TerminalAdapter_InAConsumerNamespace_NoDiagnostic",
+      "class_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs::E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalAdapter_NoDiagnostic": {
+      "test_file": "tests/E128.Analyzers.Tests/ConsoleDirectUseE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests.TerminalAdapter_NoDiagnostic",
+      "method_name": "TerminalAdapter_NoDiagnostic",
+      "class_name": "E128.Analyzers.Tests.ConsoleDirectUseE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenALocalAliasIsDisposed": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenALocalAliasIsDisposed",
+      "method_name": "Silent_WhenALocalAliasIsDisposed",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsUsedInAnAwaitUsingStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsUsedInAnAwaitUsingStatement",
+      "method_name": "Reports_WhenAParameterIsUsedInAnAwaitUsingStatement",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenARefParameterIsDisposed": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenARefParameterIsDisposed",
+      "method_name": "Silent_WhenARefParameterIsDisposed",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsDisposed": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsDisposed",
+      "method_name": "Reports_WhenAParameterIsDisposed",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAFieldAssignedFromAParameterIsDisposed": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAFieldAssignedFromAParameterIsDisposed",
+      "method_name": "Silent_WhenAFieldAssignedFromAParameterIsDisposed",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsUsedInAUsingStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsUsedInAUsingStatement",
+      "method_name": "Reports_WhenAParameterIsUsedInAUsingStatement",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAUsingDeclarationAliasesTheParameter": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAUsingDeclarationAliasesTheParameter",
+      "method_name": "Silent_WhenAUsingDeclarationAliasesTheParameter",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAParameterIsNotDisposable": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAParameterIsNotDisposable",
+      "method_name": "Silent_WhenAParameterIsNotDisposable",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAnOutParameterIsDisposed": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenAnOutParameterIsDisposed",
+      "method_name": "Silent_WhenAnOutParameterIsDisposed",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenTheParameterTypeIsAnInterface": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenTheParameterTypeIsAnInterface",
+      "method_name": "Reports_WhenTheParameterTypeIsAnInterface",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenADisposedParameterIsACapturedPrimaryConstructorParameter": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenADisposedParameterIsACapturedPrimaryConstructorParameter",
+      "method_name": "Silent_WhenADisposedParameterIsACapturedPrimaryConstructorParameter",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenACapturedPrimaryConstructorParameterIsDisposedAsynchronously": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Silent_WhenACapturedPrimaryConstructorParameterIsDisposedAsynchronously",
+      "method_name": "Silent_WhenACapturedPrimaryConstructorParameterIsDisposedAsynchronously",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs::E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsDisposedAsynchronously": {
+      "test_file": "tests/E128.Analyzers.Tests/InjectedDisposableDisposedAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests.Reports_WhenAParameterIsDisposedAsynchronously",
+      "method_name": "Reports_WhenAParameterIsDisposedAsynchronously",
+      "class_name": "E128.Analyzers.Tests.InjectedDisposableDisposedAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:16:04Z"
+    },
+    "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs::E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.Silent_WhenTheNameUsesTheChunkSizeSuffix": {
+      "test_file": "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.Silent_WhenTheNameUsesTheChunkSizeSuffix",
+      "method_name": "Silent_WhenTheNameUsesTheChunkSizeSuffix",
+      "class_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/LinearLookupInLoopE128AnalyzerTests.cs::E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests.SkipViewAny_InForeach_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/LinearLookupInLoopE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests.SkipViewAny_InForeach_DoesNotFire",
+      "method_name": "SkipViewAny_InForeach_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/LinearLookupInLoopE128AnalyzerTests.cs::E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests.SkipViewAny_InLinqLambda_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/LinearLookupInLoopE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests.SkipViewAny_InLinqLambda_DoesNotFire",
+      "method_name": "SkipViewAny_InLinqLambda_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.LinearLookupInLoopE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
+      "first_green_at": "2026-12-11T15:22:08Z"
     }
   }
 }

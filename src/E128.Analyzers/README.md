@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.27.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.28.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -847,7 +847,7 @@ Flags types that implement `IAsyncDisposable` but not `IDisposable`. Consumers u
 
 ### E128045 &mdash; Direct System.Console usage
 
-Flags direct use of `System.Console` members. Use `ILogger` for service code or `ITerminalWriter`/`ITerminalPrompt` for CLI code instead. The rule stays silent in top-level statements, in a type named `Program`, and in a type that implements `Example.Rendering.ITerminalWriter` or `Example.Rendering.ITerminalPrompt`, because the entry point and the terminal adapter are the two places that own the process streams. No code fix &mdash; the replacement depends on context.
+Flags direct use of `System.Console` members. Use `ILogger` for service code or `ITerminalWriter`/`ITerminalPrompt` for CLI code instead. The rule stays silent in top-level statements, in a type named `Program`, and in a type that implements an `ITerminalWriter` or `ITerminalPrompt` interface, whatever namespace declares it, because the entry point and the terminal adapter are the two places that own the process streams. No code fix &mdash; the replacement depends on context.
 
 ### E128046 &mdash; Excessive inheritance depth
 
@@ -1113,7 +1113,7 @@ private static ReadOnlySpan<byte> Magic => [0x50, 0x4B, 0x03, 0x04];
 
 ### E128066 &mdash; Linear lookup in loop (O(n²))
 
-Flags linear-time methods (`.Contains`, `.Any`, `.IndexOf`, `.Remove`, `.Exists`, `.Find`, `.FindAll`, `.FindIndex`) called on list/array/`IEnumerable<T>` types inside loops or LINQ lambdas. Also detects `.Where(...).Count()` chains. Excludes O(1) types (`HashSet<T>`, `Dictionary<K,V>`, `FrozenSet<T>`, etc.), an `IQueryable<T>` receiver that E128180 owns, and constant-bound `for` loops.
+Flags linear-time methods (`.Contains`, `.Any`, `.IndexOf`, `.Remove`, `.Exists`, `.Find`, `.FindAll`, `.FindIndex`) called on list/array/`IEnumerable<T>` types inside loops or LINQ lambdas. Also detects `.Where(...).Count()` chains. Excludes O(1) types (`HashSet<T>`, `Dictionary<K,V>`, `FrozenSet<T>`, etc.), an `IQueryable<T>` receiver that E128180 owns, a `Skip` view receiver, and constant-bound `for` loops. A `Skip` view enumerates the collection only up to the skip count plus the early exit, so a call on it is not a linear scan per iteration.
 
 ```csharp
 // Before (warns)
@@ -2551,7 +2551,7 @@ if (block.TextContent.Length < 200 && block.TextContent.Contains("cookie"))
 
 ### E128078 &mdash; GetAttribute("href") on element that does not carry href
 
-Flags `GetAttribute("href")` when the receiver is a local variable set from `QuerySelector` or `QuerySelectorAll` with a literal selector. Only `a`, `link`, `area`, and `base` elements carry `href`. The call returns null on any other element.
+Flags `GetAttribute("href")` when the receiver is a local variable set from `QuerySelector` or `QuerySelectorAll` with a literal selector. Only `a`, `link`, `area`, and `base` elements carry `href`. The call returns null on any other element. The element type comes from the rightmost compound selector, because that compound is the subject the query matches. A subject with no element name, such as `.link` or `*`, stays silent.
 
 ```csharp
 // Before (warns)
@@ -2585,7 +2585,7 @@ No code fix.
 
 ### E128080 &mdash; Use ByteSize for data-size values
 
-Flags a numeric property, parameter, field, or local variable whose name ends with a data-size suffix. The suffix list covers `Bytes`, `Kb`, `Kilobytes`, `Mb`, `Megabytes`, `Gb`, `Gigabytes`, `Tb`, `Terabytes`, `FileSize`, `MaxSize`, `CacheSize`, `BufferSize`, and `ChunkSize`. A nullable numeric reports too. Members declared inside a type named `ByteSize` are exempt. The rule matches that type by simple name, whatever its namespace. The rule reports at error. The code fix resolves the `ByteSize` type in the compilation, so a namespace move does not break the rewritten call.
+Flags a numeric property, parameter, field, or local variable whose name ends with a data-size suffix. The suffix list covers `Bytes`, `Kb`, `Kilobytes`, `Mb`, `Megabytes`, `Gb`, `Gigabytes`, `Tb`, `Terabytes`, `FileSize`, `MaxSize`, `CacheSize`, and `BufferSize`. `ChunkSize` is not a suffix, because a chunk size in a text-splitting API counts characters or tokens, not bytes. A nullable numeric reports too. Members declared inside a type named `ByteSize` are exempt. The rule matches that type by simple name, whatever its namespace. The rule reports at error. The code fix resolves the `ByteSize` type in the compilation, so a namespace move does not break the rewritten call.
 
 ```csharp
 // Before (error)
@@ -2828,7 +2828,7 @@ var cells = Enumerable.Range(0, columns.Count)
 
 ### E128152: Complexity ceiling: nested loops and non-memoized recursion
 
-Flags two shapes whose cost grows past the configured ceiling. Loop depth counts only loops whose trip count varies. A loop bounded by a constant, an array created with a constant length, or a constant collection expression does not raise the tier. A coordinate step adds no depth either: when an inner loop's trip count reads an element the enclosing loop produced, such as a cell inside a row, the enclosing loop does not count, because the pair costs one visit per element rather than one per pair. Two varying loops infer `quadratic`, three infer `cubic`, and four or more infer `cubic or worse`. A method that calls itself two or more times and passes a parameter made smaller by a constant step infers `exponential`. Recursion that halves its argument, such as binary search, stays silent. Recursion counts as memoized only when the body both reads and writes the same field or `IDictionary`-typed local. Reach is direct same-type recursion only. A single self-call such as tree or tail recursion stays silent, and a single loop stays silent. The diagnostic anchors on the inner loop or on the recursive method declaration.
+Flags two shapes whose cost grows past the configured ceiling. Loop depth counts only loops whose trip count varies. A loop with a compile-time constant bound, an array created with a constant length, or a constant collection expression does not raise the tier. A bound read from a parameter varies, because the caller can scale it. A coordinate step adds no depth either: when an inner loop's trip count reads an element the enclosing loop produced, such as a cell inside a row, the enclosing loop does not count, because the pair costs one visit per element rather than one per pair. Two varying loops infer `quadratic`, three infer `cubic`, and four or more infer `cubic or worse`. A method that calls itself two or more times and passes a parameter made smaller by a constant step infers `exponential`. Recursion that halves its argument, such as binary search, stays silent. Recursion counts as memoized only when the body both reads and writes the same field or `IDictionary`-typed local. Reach is direct same-type recursion only. A single self-call such as tree or tail recursion stays silent, and a single loop stays silent. The diagnostic anchors on the inner loop or on the recursive method declaration.
 
 Two code actions serve this rule. **Suppress with a justification comment** wraps the reported loop, or the reported recursive method, in a `#pragma warning disable` and `#pragma warning restore` pair. The disable line carries `// Justification: state why this site is output-bound`, which E128047 accepts. Replace that sentence with the reason. **Replace the nested scan with a set lookup** rewrites a two-deep equality scan as a `HashSet` lookup. The second action appears only when the outer loop is top level, the inner body is one `==` guard that returns on a match, the inner comparison side is exactly the iteration variable, and the method never mentions the inner collection anywhere else.
 
@@ -3622,7 +3622,7 @@ internal closed class Shape
 
 Flags a `HashSet<T>` that a comparer constructor creates and a later loop fills. The collection expression `[with(StringComparer.X), .. items]` passes the comparer as an argument and fills the set in one statement.
 
-A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent.
+A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent. An `Add` call directly in the loop body whose result flows anywhere also stays silent. An `Add` result that gates control flow makes the set a dedup gate, and the collection expression cannot express it.
 
 The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable, and the loop is a later sibling of the declaration. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 15.
 
@@ -4493,7 +4493,7 @@ No code fix applies, because the disposal point or the owner is a caller choice.
 
 Flags a `Dispose` or `DisposeAsync` call, or a `using` or `await using` statement, on a by-value method or constructor parameter whose type implements `IDisposable` or `IAsyncDisposable`. The caller owns an injected value, so the receiver must not release it.
 
-A field assigned from a parameter, a local alias, an `out` parameter, a `ref` parameter, and a `using var` alias stay silent. The rule reports the direct parameter disposal only.
+A field assigned from a parameter, a captured primary constructor parameter, a local alias, an `out` parameter, a `ref` parameter, and a `using var` alias stay silent. The rule reports the direct parameter disposal only. The compiler lowers a captured primary constructor parameter into an instance field, so the instance owns the value and its own members may release it.
 
 ```csharp
 // Before (warns)

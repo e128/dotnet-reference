@@ -1,3 +1,17 @@
+## Release 3.28.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128045 | E128-Design | Warning | E128-Design | Warning | The terminal-adapter exemption matches the interface name in any namespace, so a consumer's own ITerminalWriter or ITerminalPrompt implementation stays silent.
+E128066 | E128-Performance | Warning | E128-Performance | Warning | A call whose receiver is a Skip view stays silent, because the view enumerates only up to the skip count plus the early exit.
+E128078 | E128-Reliability | Warning | E128-Reliability | Warning | The element type comes from the rightmost compound selector, because that compound is the subject QuerySelector matches.
+E128080 | E128-Design | Error | E128-Design | Error | The ChunkSize suffix is removed, because chunk sizes in text splitting APIs count characters or tokens, not bytes.
+E128152 | E128-Performance | Warning | E128-Performance | Warning | The documented constant-bound exemption names a compile-time constant. A loop bound read from a parameter still raises the tier.
+E128226 | E128-Performance | Warning | E128-Performance | Warning | A set whose Add result gates control flow stays silent, because the collection expression cannot express a dedup gate.
+E128288 | E128-Reliability | Warning | E128-Reliability | Warning | A disposed captured primary constructor parameter stays silent, because the compiler lowers it into an instance field the instance owns.
+
 ## Release 3.26.0
 
 ### New Rules

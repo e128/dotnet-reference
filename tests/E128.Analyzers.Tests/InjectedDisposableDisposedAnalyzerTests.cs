@@ -202,4 +202,36 @@ public sealed class InjectedDisposableDisposedAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenADisposedParameterIsACapturedPrimaryConstructorParameter()
+    {
+        return VerifyAsync("""
+                           class C(Resource resource) : System.IDisposable
+                           {
+                               public void Dispose()
+                               {
+                                   resource.Dispose();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenACapturedPrimaryConstructorParameterIsDisposedAsynchronously()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+
+                           class C(Resource resource) : System.IAsyncDisposable
+                           {
+                               public async ValueTask DisposeAsync()
+                               {
+                                   await resource.DisposeAsync();
+                               }
+                           }
+                           """);
+    }
 }
