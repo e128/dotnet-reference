@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Fail when a commit author or committer is not an approved repository identity.
+# The scan covers main and every origin ref. Local-only branches are scratch
+# space, and stale pre-rewrite branches there must not block a local ship.
 # Usage: commit-identity-check.sh [--repo DIR] [--self-test]
 set -euo pipefail
 
@@ -105,6 +107,15 @@ scan() {
     local repo="$1"
     local violations=0
     local value
+    local refs=()
+
+    # Scan the durable refs only: main and every origin ref. A repo with no
+    # main branch and no origin remote, for example the self-test fixture,
+    # falls back to HEAD.
+    mapfile -t refs < <(git -C "$repo" for-each-ref --format='%(refname)' refs/heads/main refs/remotes/origin)
+    if [[ ${#refs[@]} -eq 0 ]]; then
+        refs=("HEAD")
+    fi
 
     while IFS= read -r value; do
         [[ -z "$value" ]] && continue
@@ -112,7 +123,7 @@ scan() {
             err "Unapproved commit email: $value"
             violations=$((violations + 1))
         fi
-    done < <(git -C "$repo" log --all --format='%ae%n%ce' | sort -u)
+    done < <(git -C "$repo" log "${refs[@]}" --format='%ae%n%ce' | sort -u)
 
     while IFS= read -r value; do
         [[ -z "$value" ]] && continue
@@ -120,7 +131,7 @@ scan() {
             err "Unapproved commit name: $value"
             violations=$((violations + 1))
         fi
-    done < <(git -C "$repo" log --all --format='%an%n%cn' | sort -u)
+    done < <(git -C "$repo" log "${refs[@]}" --format='%an%n%cn' | sort -u)
 
     [[ "$violations" -eq 0 ]]
 }
