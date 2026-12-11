@@ -188,13 +188,73 @@ public sealed class GetAttributeElementTypeAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
+        var subject = SelectorSubject(selector);
         var end = 0;
-        while (end < selector.Length && IsElementNameChar(selector[end]))
+        while (end < subject.Length && IsElementNameChar(subject[end]))
         {
             end++;
         }
 
-        return end > 0 ? selector.Substring(0, end) : null;
+        return end > 0 ? subject.Substring(0, end) : null;
+    }
+
+    /// <summary>
+    ///     Returns the rightmost compound selector, because that compound is the subject a
+    ///     QuerySelector matches. Combinators outside brackets and quotes split the chain.
+    /// </summary>
+    private static string SelectorSubject(string selector)
+    {
+        var split = -1;
+        var depth = 0;
+        var quote = '\0';
+
+        for (var i = 0; i < selector.Length; i++)
+        {
+            var c = selector[i];
+
+            if (quote is not '\0')
+            {
+                quote = c == quote ? '\0' : quote;
+            }
+            else if (IsQuoteOpen(c))
+            {
+                quote = c;
+            }
+            else if (IsGroupOpen(c))
+            {
+                depth++;
+            }
+            else if (IsGroupClose(c))
+            {
+                depth = Math.Max(0, depth - 1);
+            }
+            else if (depth is 0 && IsCombinator(c))
+            {
+                split = i;
+            }
+        }
+
+        return split < 0 ? selector : selector.Substring(split + 1).TrimStart();
+    }
+
+    private static bool IsQuoteOpen(char c)
+    {
+        return c is '"' or '\'';
+    }
+
+    private static bool IsGroupOpen(char c)
+    {
+        return c is '(' or '[';
+    }
+
+    private static bool IsGroupClose(char c)
+    {
+        return c is ')' or ']';
+    }
+
+    private static bool IsCombinator(char c)
+    {
+        return c is ' ' or '>' or '+' or '~';
     }
 
     private static bool IsElementNameChar(char c)

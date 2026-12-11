@@ -210,4 +210,29 @@ public sealed class ComparerSetConstructionAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheAddResultIsConsumed()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComparerSetConstructionAnalyzer>("""
+                           using System;
+                           using System.Collections.Generic;
+
+                           class C
+                           {
+                               void M(string[] items)
+                               {
+                                   var seen = new HashSet<string>(StringComparer.Ordinal);
+                                   foreach (var item in items)
+                                   {
+                                       if (!seen.Add(item))
+                                       {
+                                           continue;
+                                       }
+                                   }
+                               }
+                           }
+                           """);
+    }
 }

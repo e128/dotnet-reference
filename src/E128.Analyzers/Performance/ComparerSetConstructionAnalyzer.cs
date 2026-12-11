@@ -115,8 +115,11 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     True when every <c lang="csharp">Add</c> call on the set sits inside a loop. A set with
-    ///     no loop has nothing to move into the collection expression.
+    ///     True when every <c lang="csharp">Add</c> call on the set sits inside a loop and no
+    ///     <c lang="csharp">Add</c> call consumes its result. A set whose <c lang="csharp">Add</c>
+    ///     result gates control flow is a dedup gate, not a fill loop, and the collection
+    ///     expression cannot express it. A set with no loop has nothing to move into the
+    ///     collection expression.
     /// </summary>
     private static bool IsFilledByLoop(
         SyntaxNode scope,
@@ -138,10 +141,52 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
                 return false;
             }
 
+            if (!IsInsideLambda(invocation, scope) && ConsumesResult(invocation))
+            {
+                return false;
+            }
+
             addCount++;
         }
 
         return addCount > 0;
+    }
+
+    /// <summary>
+    ///     True when the <c lang="csharp">Add</c> result flows anywhere. A statement-level call
+    ///     and an assignment to a discard leave the value dead.
+    /// </summary>
+    private static bool ConsumesResult(InvocationExpressionSyntax invocation)
+    {
+        return invocation.Parent switch
+        {
+            ExpressionStatementSyntax => false,
+            AssignmentExpressionSyntax { Left: { } left } => IsDiscardTarget(left),
+            _ => true
+        };
+    }
+
+    private static bool IsDiscardTarget(ExpressionSyntax left)
+    {
+        return left is not IdentifierNameSyntax { Identifier.ValueText: "_" }
+               && !left.IsKind(SyntaxKind.DeclarationExpression);
+    }
+
+    /// <summary>
+    ///     True when a lambda sits between the node and the scope. A deferred Add inside a
+    ///     lambda keeps the report, because the lambda may run after the loop.
+    /// </summary>
+    private static bool IsInsideLambda(SyntaxNode node, SyntaxNode scope)
+    {
+        for (var current = node.Parent; current is not null && current != scope; current = current.Parent)
+        {
+            if (current is LambdaExpressionSyntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsInsideLoop(SyntaxNode node, SyntaxNode scope)

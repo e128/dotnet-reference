@@ -15,7 +15,7 @@ public sealed class ByteSizeForDataSizeAnalyzer : DiagnosticAnalyzer
     [
         "Bytes", "Kb", "Kilobytes", "Mb", "Megabytes",
         "Gb", "Gigabytes", "Tb", "Terabytes",
-        "FileSize", "MaxSize", "CacheSize", "BufferSize", "ChunkSize"
+        "FileSize", "MaxSize", "CacheSize", "BufferSize"
     ];
 
     private static readonly DiagnosticDescriptor Rule = new(

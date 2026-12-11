@@ -284,6 +284,47 @@ public sealed class LinearLookupInLoopE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task SkipViewAny_InLinqLambda_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LinearLookupInLoopAnalyzer>("""
+                           using System.Collections.Generic;
+                           using System.Linq;
+                           class C
+                           {
+                               void M(int threshold)
+                               {
+                                   var groups = new List<List<int>>();
+                                   _ = groups
+                                       .Where(g => g.Skip(threshold - 1).Any())
+                                       .ToList();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task SkipViewAny_InForeach_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LinearLookupInLoopAnalyzer>("""
+                           using System.Collections.Generic;
+                           using System.Linq;
+                           class C
+                           {
+                               void M(int threshold)
+                               {
+                                   var items = new List<int> { 1, 2, 3 };
+                                   foreach (var item in items)
+                                   {
+                                       if (items.Skip(threshold - 1).Any()) { }
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task DictionaryContainsKey_InForeach_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<LinearLookupInLoopAnalyzer>("""

@@ -1,5 +1,5 @@
 # Analyzer Package Ports
-*Updated: 2026-12-10T23:04:24Z*
+*Updated: 2026-12-11T15:40:33Z*
 
 Rules from the analyzer package reviews are reimplemented as E128 rules.
 Each entry records the source package, version, license, and URL. The
@@ -148,7 +148,9 @@ implementation reads the published rule documentation, not the source code.
 - URL: https://github.com/DotNetAnalyzers/IDisposableAnalyzers/blob/master/documentation/IDISP007.md
 - The rule reports a direct dispose or a `using` expression on a by-value
   parameter. A field assigned from a parameter, a local alias, an `out`
-  parameter, and a `ref` parameter stay silent.
+  parameter, a `ref` parameter, and a captured primary constructor parameter
+  stay silent. The compiler lowers a captured primary constructor parameter
+  into an instance field, so the instance owns the value.
 - The narrow shape clears all seven consumer IDISP007 suppressions, because
   each disposes a field or a property. One view model owns a transient watcher
   held in a primary constructor parameter. That site names E128288 as the

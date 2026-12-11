@@ -152,6 +152,11 @@ public sealed class LinearLookupInLoopAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (IsSkipView(memberAccess.Expression))
+        {
+            return;
+        }
+
         if (!IsLinearLookupType(receiverType, methodName))
         {
             return;
@@ -173,6 +178,17 @@ public sealed class LinearLookupInLoopAnalyzer : DiagnosticAnalyzer
         return (LinearMethods.Contains(methodName) || IsWhereCountPattern(invocation, memberAccess, methodName))
                && IsInsideLoopOrLinqLambda(invocation)
                && !IsInsideConstantBoundForLoop(invocation);
+    }
+
+    /// <summary>
+    ///     True when the receiver is a <c lang="csharp">Skip</c> view. The view enumerates the
+    ///     underlying collection only up to the skip count plus the early exit, so a call on it
+    ///     is not a linear scan of the collection per iteration.
+    /// </summary>
+    private static bool IsSkipView(ExpressionSyntax receiver)
+    {
+        return receiver is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access }
+               && string.Equals(access.Name.Identifier.ValueText, "Skip", StringComparison.Ordinal);
     }
 
     private static bool ResolvesToMethod(SyntaxNodeAnalysisContext context, InvocationExpressionSyntax invocation)

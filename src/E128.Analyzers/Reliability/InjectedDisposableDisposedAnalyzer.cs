@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Threading;
 using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -121,7 +122,32 @@ public sealed class InjectedDisposableDisposedAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
+        if (IsPrimaryConstructorParameter(parameter, context.CancellationToken))
+        {
+            return null;
+        }
+
         return parameter;
+    }
+
+    /// <summary>
+    ///     True when the parameter list belongs directly to a type declaration. The compiler
+    ///     lowers a captured primary constructor parameter into an instance field, so the
+    ///     instance owns the value and its own members may release it. A classic constructor
+    ///     parameter keeps the caller ownership rule.
+    /// </summary>
+    private static bool IsPrimaryConstructorParameter(IParameterSymbol parameter, CancellationToken cancellationToken)
+    {
+        foreach (var syntaxRef in parameter.DeclaringSyntaxReferences)
+        {
+            if (syntaxRef.GetSyntax(cancellationToken) is ParameterSyntax parameterSyntax
+                && parameterSyntax.Parent is ParameterListSyntax { Parent: TypeDeclarationSyntax })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsDisposeName(string name)

@@ -100,9 +100,8 @@ public sealed class ConsoleDirectUseAnalyzer : DiagnosticAnalyzer
     {
         foreach (var @interface in type.AllInterfaces)
         {
-            if ((string.Equals(@interface.Name, "ITerminalWriter", StringComparison.Ordinal)
-                 || string.Equals(@interface.Name, "ITerminalPrompt", StringComparison.Ordinal))
-                && Namespaces.Equals(@interface.ContainingNamespace, "Example.Rendering"))
+            if (string.Equals(@interface.Name, "ITerminalWriter", StringComparison.Ordinal)
+                || string.Equals(@interface.Name, "ITerminalPrompt", StringComparison.Ordinal))
             {
                 return true;
             }
