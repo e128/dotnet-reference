@@ -17,14 +17,14 @@
     <PackageVersion Include="CryptoHives.Foundation.Threading.Analyzers" Version="0.7.79" />
     <PackageVersion Include="HttpClient.Resilience.Analyzers" Version="0.1.216" />
     <PackageVersion Include="Meridian.Analyzer" Version="0.8.0" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.344" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.350" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
-    <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.5.4" />
+    <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
+    <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.6.1" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Roslynator.CodeAnalysis.Analyzers" Version="5.0.1" />
     <PackageVersion Include="Roslynator.Formatting.Analyzers" Version="5.0.1" />
-    <PackageVersion Include="SecuritySharp.Analyzers" Version="5.5.4" />
+    <PackageVersion Include="SecuritySharp.Analyzers" Version="5.6.1" />
     <PackageVersion Include="SharpSource" Version="1.33.4" />
     <PackageVersion Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
     <PackageVersion Include="ZeroAlloc.Analyzers" Version="1.13.2" />
@@ -41,7 +41,7 @@
     <!-- Benchmarking -->
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- Testing -->
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing" Version="1.1.4" />
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
@@ -50,13 +50,13 @@
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.4" />
     <PackageVersion Include="CsCheck" Version="5.0.2" />
     <!-- CLI -->
-    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+    <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <!-- Transitive pins -->
     <!-- CSharp.Workspaces: direct dependency of E128.Analyzers.CodeFixers. The fixer
          build matches the base analyzer band; every other project takes the current pin. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" Condition="'$(MSBuildProjectName)' == 'E128.Analyzers.CodeFixers'" />
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" Condition="'$(MSBuildProjectName)' != 'E128.Analyzers.CodeFixers'" />
     <!-- Transitive pins: deprecated or major-version-behind packages -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
   </ItemGroup>
 </Project>

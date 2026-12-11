@@ -58,7 +58,7 @@ public sealed class TestMethodReflectionAnalyzerTests
                                [Theory]
                                public void TestMethod()
                                {
-                                   var m = {|E128090:typeof(string).GetMethod("ToString")|};
+                                   var m = {|E128090:typeof(string).GetMethod("ToString", BindingFlags.NonPublic)|};
                                }
                            }
                            """);
@@ -93,7 +93,7 @@ public sealed class TestMethodReflectionAnalyzerTests
                                [Fact]
                                public void TestMethod()
                                {
-                                   var p = {|E128090:typeof(string).GetProperty("Length")|};
+                                   var p = {|E128090:typeof(string).GetProperty("Length", BindingFlags.NonPublic)|};
                                }
                            }
                            """);
@@ -112,7 +112,7 @@ public sealed class TestMethodReflectionAnalyzerTests
                                [Fact]
                                public void TestMethod()
                                {
-                                   var f = {|E128090:typeof(string).GetField("Empty")|};
+                                   var f = {|E128090:typeof(string).GetField("Empty", BindingFlags.NonPublic)|};
                                }
                            }
                            """);
@@ -141,11 +141,31 @@ public sealed class TestMethodReflectionAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task FactMethod_PublicOnlyReflection_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TestMethodReflectionAnalyzer>("""
+                           using System;
+                           using System.Reflection;
+                           class FactAttribute : Attribute { }
+                           class C
+                           {
+                               [Fact]
+                               public void TestMethod()
+                               {
+                                   var m = typeof(string).GetMethod("ToString", BindingFlags.Public);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task FactMethod_TypeBuilderDerivedReceiver_FiresE128090()
     {
         // TypeBuilder derives from System.Type, so its reflection-shaped member counts too.
         return AnalyzerTestRunner.VerifyAsync<TestMethodReflectionAnalyzer>("""
                            using System;
+                           using System.Reflection;
                            using System.Reflection.Emit;
                            class FactAttribute : Attribute { }
                            class C
@@ -153,7 +173,7 @@ public sealed class TestMethodReflectionAnalyzerTests
                                [Fact]
                                public void TestMethod()
                                {
-                                   var m = {|E128090:typeof(TypeBuilder).GetMethod("DefineType")|};
+                                   var m = {|E128090:typeof(TypeBuilder).GetMethod("DefineType", BindingFlags.NonPublic)|};
                                }
                            }
                            """);

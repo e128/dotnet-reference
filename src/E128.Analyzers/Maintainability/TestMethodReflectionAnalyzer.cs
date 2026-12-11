@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
@@ -16,6 +17,8 @@ public sealed class TestMethodReflectionAnalyzer : DiagnosticAnalyzer
     private const string BindingFlagsMetadataName = "System.Reflection.BindingFlags";
 
     private const string TypeMetadataName = "System.Type";
+
+    private const int NonPublicFlag = 32;
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -49,101 +52,114 @@ public sealed class TestMethodReflectionAnalyzer : DiagnosticAnalyzer
             }
 
             startContext.RegisterSyntaxNodeAction(
-                nodeContext => AnalyzeMemberAccess(nodeContext, bindingFlagsType, typeType),
-                SyntaxKind.SimpleMemberAccessExpression);
-            startContext.RegisterSyntaxNodeAction(
-                nodeContext => AnalyzeIdentifier(nodeContext, bindingFlagsType),
-                SyntaxKind.IdentifierName);
+                nodeContext => AnalyzeMethod(nodeContext, bindingFlagsType, typeType),
+                SyntaxKind.MethodDeclaration);
         });
     }
 
-    private static void AnalyzeMemberAccess(
+    private static void AnalyzeMethod(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol bindingFlagsType,
         INamedTypeSymbol typeType)
     {
-        var memberAccess = (MemberAccessExpressionSyntax)context.Node;
+        var declaration = (MethodDeclarationSyntax)context.Node;
 
-        if (!IsInsideTestMethod(memberAccess))
+        if (XunitTestHelper.GetFactOrTheoryAttribute(declaration) is null)
         {
             return;
         }
 
-        var receiverSymbol = context.SemanticModel.GetSymbolInfo(
-            memberAccess.Expression, context.CancellationToken).Symbol;
-        if (SymbolEqualityComparer.Default.Equals(receiverSymbol, bindingFlagsType))
+        var reflectionCalls = new List<InvocationExpressionSyntax>();
+        foreach (var node in declaration.DescendantNodes())
         {
-            context.ReportDiagnostic(
-                Diagnostic.Create(Rule, memberAccess.Expression.GetLocation(), "BindingFlags"));
-            return;
+            if (node is InvocationExpressionSyntax invocation)
+            {
+                if (AnalyzeInvocation(context, invocation, bindingFlagsType, typeType))
+                {
+                    reflectionCalls.Add(invocation);
+                }
+            }
+            else if (node is IdentifierNameSyntax identifier
+                     && !IsInsideReflectionCall(reflectionCalls, identifier))
+            {
+                AnalyzeIdentifier(context, identifier, bindingFlagsType);
+            }
         }
+    }
 
-        var methodName = memberAccess.Name.Identifier.ValueText;
-        if (!ReflectionMethods.Contains(methodName, StringComparer.Ordinal))
-        {
-            return;
-        }
+    private static bool IsInsideReflectionCall(
+        List<InvocationExpressionSyntax> reflectionCalls,
+        IdentifierNameSyntax identifier)
+    {
+        return reflectionCalls.Exists(call => call.ArgumentList.Span.Contains(identifier.Span));
+    }
 
-        var symbol = context.SemanticModel.GetSymbolInfo(memberAccess, context.CancellationToken).Symbol;
-        if (symbol is not IMethodSymbol method
+    private static bool AnalyzeInvocation(
+        SyntaxNodeAnalysisContext context,
+        InvocationExpressionSyntax invocation,
+        INamedTypeSymbol bindingFlagsType,
+        INamedTypeSymbol typeType)
+    {
+        if (invocation.Expression is not MemberAccessExpressionSyntax member
+            || !ReflectionMethods.Contains(member.Name.Identifier.ValueText, StringComparer.Ordinal)
+            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
             || !TypeSymbols.DerivesFrom(method.ContainingType, typeType))
         {
-            return;
+            return false;
         }
 
-        SyntaxNode reportNode = memberAccess.Parent is InvocationExpressionSyntax invocation
-            ? invocation
-            : memberAccess;
+        if (!RequestsNonPublic(context, invocation, bindingFlagsType))
+        {
+            return true;
+        }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, reportNode.GetLocation(), methodName));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), method.Name));
+        return true;
     }
 
-    private static void AnalyzeIdentifier(
+    private static bool RequestsNonPublic(
         SyntaxNodeAnalysisContext context,
+        InvocationExpressionSyntax invocation,
         INamedTypeSymbol bindingFlagsType)
     {
-        var identifier = (IdentifierNameSyntax)context.Node;
-
-        if (identifier.Parent is MemberAccessExpressionSyntax memberAccess
-            && memberAccess.Expression == identifier)
+        foreach (var argument in invocation.ArgumentList.Arguments)
         {
-            return;
-        }
-
-        if (!string.Equals(identifier.Identifier.ValueText, "BindingFlags", StringComparison.Ordinal))
-        {
-            return;
-        }
-
-        if (!IsInsideTestMethod(identifier))
-        {
-            return;
-        }
-
-        var symbol = context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol;
-        if (!SymbolEqualityComparer.Default.Equals(symbol, bindingFlagsType))
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(Diagnostic.Create(Rule, identifier.GetLocation(), "BindingFlags"));
-    }
-
-    private static bool IsInsideTestMethod(SyntaxNode node)
-    {
-        for (var current = node.Parent; current is not null; current = current.Parent)
-        {
-            if (current is MethodDeclarationSyntax methodDecl)
+            if (context.SemanticModel.GetTypeInfo(argument.Expression, context.CancellationToken).Type is not { } type
+                || !SymbolEqualityComparer.Default.Equals(type, bindingFlagsType))
             {
-                return HasTestAttribute(methodDecl);
+                continue;
             }
+
+            var constant = context.SemanticModel.GetConstantValue(argument.Expression, context.CancellationToken);
+            if (!constant.HasValue
+                || constant.Value is not int value
+                || (value & NonPublicFlag) is 0)
+            {
+                continue;
+            }
+
+            return true;
         }
 
         return false;
     }
 
-    private static bool HasTestAttribute(MethodDeclarationSyntax methodDecl)
+    private static void AnalyzeIdentifier(
+        SyntaxNodeAnalysisContext context,
+        IdentifierNameSyntax identifier,
+        INamedTypeSymbol bindingFlagsType)
     {
-        return XunitTestHelper.GetFactOrTheoryAttribute(methodDecl) is not null;
+        if (string.Equals(identifier.Identifier.ValueText, "var", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        if (context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol is not INamedTypeSymbol symbol
+            || !SymbolEqualityComparer.Default.Equals(symbol, bindingFlagsType))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(Rule, identifier.GetLocation(), "BindingFlags"));
     }
 }

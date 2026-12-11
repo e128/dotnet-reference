@@ -218,6 +218,43 @@ public sealed class CorePackageVersionAlignmentAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task KeepsMinorLinesApart()
+    {
+        return VerifyAsync(File("""
+                                    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+                                    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.1.2" />
+                                """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task StaysSilentForPackagesThatVersionOnTheirOwnMinorLine()
+    {
+        return VerifyAsync(File("""
+                                    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+                                    <PackageVersion Include="Microsoft.Extensions.AmbientMetadata.Application" Version="10.0.1" />
+                                    <PackageVersion Include="Microsoft.Extensions.AsyncState" Version="10.0.2" />
+                                    <PackageVersion Include="Microsoft.Extensions.AuditReports" Version="10.0.3" />
+                                    <PackageVersion Include="Microsoft.Extensions.Diagnostics.ExceptionSummarization" Version="10.0.4" />
+                                    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.Common" Version="10.0.5" />
+                                    <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.ResourceUtilization" Version="10.0.6" />
+                                    <PackageVersion Include="Microsoft.Extensions.ObjectPool.DependencyInjection" Version="10.0.7" />
+                                    <PackageVersion Include="Microsoft.Extensions.StaticAnalysis" Version="10.0.8" />
+                                """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task StaysSilentOnTheMajorEightLine()
+    {
+        return VerifyAsync(File("""
+                                    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+                                    <PackageVersion Include="Microsoft.Extensions.Logging" Version="8.0.34" />
+                                """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task StaysSilentOnMalformedXml()
     {
         return VerifyAsync("<Project><ItemGroup><PackageVersion Include=\"Microsoft.Extensions.Hosting\" Version=\"10.0.14\"");

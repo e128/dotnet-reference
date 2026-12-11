@@ -55,6 +55,11 @@ public sealed class MultiStringEqualsOrChainAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (ExpressionTreeContext.IsInExpressionTree(orExpr, context.SemanticModel, context.CancellationToken))
+        {
+            return;
+        }
+
         var infos = CollectStringEqualityInfos(context, operands);
         if (infos.Count < MinChainLength)
         {

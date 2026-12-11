@@ -16,7 +16,7 @@ namespace E128.Analyzers.Reliability;
 /// </remarks>
 internal static class CorePackageTrain
 {
-    private const int FirstLockstepMajor = 5;
+    private const int FirstLockstepMajor = 9;
 
     private const int VersionPartCount = 3;
 
@@ -104,7 +104,15 @@ internal static class CorePackageTrain
         "Microsoft.AspNetCore.Mvc.Versioning",
         "Microsoft.AspNetCore.OData",
         "Microsoft.AspNetCore.Razor.Language",
-        "Microsoft.AspNetCore.SystemWebAdapters"
+        "Microsoft.AspNetCore.SystemWebAdapters",
+        "Microsoft.Extensions.AmbientMetadata.Application",
+        "Microsoft.Extensions.AsyncState",
+        "Microsoft.Extensions.AuditReports",
+        "Microsoft.Extensions.Diagnostics.ExceptionSummarization",
+        "Microsoft.Extensions.Diagnostics.HealthChecks.Common",
+        "Microsoft.Extensions.Diagnostics.HealthChecks.ResourceUtilization",
+        "Microsoft.Extensions.ObjectPool.DependencyInjection",
+        "Microsoft.Extensions.StaticAnalysis"
     ];
 
     internal static bool Contains(string packageId)

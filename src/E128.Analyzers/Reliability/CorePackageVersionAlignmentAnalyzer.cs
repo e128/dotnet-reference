@@ -161,7 +161,11 @@ public sealed class CorePackageVersionAlignmentAnalyzer : DiagnosticAnalyzer
             element.AncestorsAndSelf()
                 .Select(static ancestor => ancestor.Attribute("Condition")?.Value.Trim())
                 .Where(static condition => !string.IsNullOrEmpty(condition)));
-        var group = version.Major.ToString(CultureInfo.InvariantCulture) + "|" + conditions;
+        var group = version.Major.ToString(CultureInfo.InvariantCulture)
+            + "."
+            + version.Minor.ToString(CultureInfo.InvariantCulture)
+            + "|"
+            + conditions;
         var location = Location.Create(path, span, text.Lines.GetLinePositionSpan(span));
         return new Pin(packageId, version, group, location);
     }

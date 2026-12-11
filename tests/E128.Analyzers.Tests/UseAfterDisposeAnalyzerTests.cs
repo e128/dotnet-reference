@@ -329,6 +329,42 @@ public sealed class UseAfterDisposeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task MemoryStreamToArrayAfterDispose_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           byte[] M()
+                                                                           {
+                                                                               var stream = new MemoryStream();
+                                                                               stream.Dispose();
+                                                                               return stream.ToArray();
+                                                                           }
+                                                                       }
+                                                                       """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task MemoryStreamGetBufferAfterDispose_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""
+                                                                       using System.IO;
+                                                                       class C
+                                                                       {
+                                                                           byte[] M()
+                                                                           {
+                                                                               var stream = new MemoryStream(8);
+                                                                               stream.Dispose();
+                                                                               return stream.GetBuffer();
+                                                                           }
+                                                                       }
+                                                                       """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task ReadInLaterNestedStatement_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<UseAfterDisposeAnalyzer>("""

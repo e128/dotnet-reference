@@ -26,6 +26,24 @@ public sealed class OrderByFirstE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CustomFirstExtension_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<OrderByFirstAnalyzer>("""
+                           using System.Collections.Generic;
+                           using System.Linq;
+                           static class Query
+                           {
+                               public static string First(this IOrderedEnumerable<string> ordered) => string.Empty;
+                           }
+                           class C
+                           {
+                               string M(List<string> items) => items.OrderBy(x => x.Length).First();
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task OrderByDescendingFirst_Fires_E128009()
     {
         return AnalyzerTestRunner.VerifyAsync<OrderByFirstAnalyzer>("""

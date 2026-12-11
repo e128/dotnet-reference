@@ -100,4 +100,34 @@ public sealed class ToCharArrayCopyAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ExpressionTreeLambda_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ToCharArrayCopyAnalyzer>("""
+            using System;
+            using System.Linq.Expressions;
+            class C
+            {
+                Expression<Func<string, char>> M() =>
+                    value => value.ToCharArray()[0];
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task QueryClauseOverIQueryable_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ToCharArrayCopyAnalyzer>("""
+            using System.Linq;
+            class C
+            {
+                IQueryable<char> M(IQueryable<string> source) =>
+                    from value in source
+                    select value.ToCharArray()[0];
+            }
+            """);
+    }
 }

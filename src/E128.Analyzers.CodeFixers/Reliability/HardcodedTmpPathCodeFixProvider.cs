@@ -29,10 +29,60 @@ public sealed class HardcodedTmpPathCodeFixProvider : E128CodeFixProviderBase
             _ = diagnostic.Properties.TryGetValue(
                 HardcodedTmpPathAnalyzer.PropRelativeSuffix, out var suffix);
 
+            if (!CanRewrite(suffix) || RequiresConstantContext((LiteralExpressionSyntax)node))
+            {
+                continue;
+            }
+
             CodeFixRegistration.Register(context, diagnostic, "Replace with Path.GetTempPath()", "ReplaceWithGetTempPath", ct => ReplaceWithGetTempPathAsync(context.Document, root, node, suffix, ct));
         }
 
         return Task.CompletedTask;
+    }
+
+    private static bool CanRewrite(string? suffix)
+    {
+        return suffix is null
+            || !suffix.Contains("/")
+            && !suffix.Contains("\\");
+    }
+
+    /// <summary>
+    ///     True when the literal sits where C# requires a compile-time constant: a const local or field,
+    ///     an attribute argument, a default parameter value, or a switch label. GetTempPath is not a
+    ///     constant expression there, so the rewrite would not compile.
+    /// </summary>
+    private static bool RequiresConstantContext(LiteralExpressionSyntax literal)
+    {
+        foreach (var ancestor in literal.Ancestors())
+        {
+            if (ancestor is AttributeArgumentSyntax or CaseSwitchLabelSyntax or ConstantPatternSyntax)
+            {
+                return true;
+            }
+
+            if (ancestor is EqualsValueClauseSyntax { Parent: ParameterSyntax })
+            {
+                return true;
+            }
+
+            if (ancestor is LocalDeclarationStatementSyntax localDeclaration)
+            {
+                return localDeclaration.IsConst;
+            }
+
+            if (ancestor is FieldDeclarationSyntax field)
+            {
+                return field.Modifiers.Any(SyntaxKind.ConstKeyword);
+            }
+
+            if (ancestor is StatementSyntax or MemberDeclarationSyntax)
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     private static Task<Document> ReplaceWithGetTempPathAsync(

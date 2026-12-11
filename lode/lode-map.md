@@ -125,6 +125,7 @@
 - [rule-details-candidates-batch.md](dotnet/analyzers/rule-details-candidates-batch.md): Detection shape for the 2026-11-27 batch E128256 to E128263 and the E128033 fix
 - [rule-details-package-ports.md](dotnet/analyzers/rule-details-package-ports.md): Detection shapes for the ported rules E128275 to E128345
 - [rule-details-package-ports-parity.md](dotnet/analyzers/rule-details-package-ports-parity.md): Parity records for each port family
+- [rule-details-port-batch.md](dotnet/analyzers/rule-details-port-batch.md): Detection shapes for the port batch E128346 to E128364
 - [rule-details-meridian-zeroalloc.md](dotnet/analyzers/rule-details-meridian-zeroalloc.md): Detection shapes for the Meridian and ZeroAlloc ports E128327 to E128345
 - [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
 - [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
@@ -136,6 +137,7 @@
 ## infrastructure/
 
 - [claude-code-maintenance.md](infrastructure/claude-code-maintenance.md): Harness maintenance: Claude Code and opencode v2 capability map, discovery rules, rule ownership
+- [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged published analyzer package, the opt-in build switch, and the findings backlog
 - [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts
 - [roslyn-navigator-mcp.md](infrastructure/roslyn-navigator-mcp.md): Local Roslyn Navigator MCP server: tool manifest, harness config, verification

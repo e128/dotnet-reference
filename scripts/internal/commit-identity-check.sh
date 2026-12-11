@@ -37,9 +37,14 @@ ALLOWED_EMAILS=(
 
 ALLOWED_NAMES=(
     "E128 maintainers"
-    "Brent Miller"
     "renovate[bot]"
     "GitHub"
+)
+
+# A historical author name stays accepted through its git blob hash, so the
+# personal name itself never appears in a committed file.
+LEGACY_NAME_HASHES=(
+    "f03b5d954d985e81df55bb2e95676d727ebfd91b"
 )
 
 SELF_TEST_DIR=""
@@ -51,6 +56,17 @@ cleanup() {
 }
 
 trap cleanup EXIT
+
+name_approved() {
+    local value="$1"
+    if contains "$value" "${ALLOWED_NAMES[@]}"; then
+        return 0
+    fi
+
+    local hash
+    hash=$(printf '%s' "$value" | git hash-object --stdin)
+    contains "$hash" "${LEGACY_NAME_HASHES[@]}"
+}
 
 contains() {
     local needle="$1"
@@ -77,7 +93,7 @@ check_configured_identity() {
         failed=1
     fi
 
-    if [[ -n "$name" ]] && ! contains "$name" "${ALLOWED_NAMES[@]}"; then
+    if [[ -n "$name" ]] && ! name_approved "$name"; then
         err "Configured commit name is not approved: $name"
         failed=1
     fi
@@ -100,7 +116,7 @@ scan() {
 
     while IFS= read -r value; do
         [[ -z "$value" ]] && continue
-        if ! contains "$value" "${ALLOWED_NAMES[@]}"; then
+        if ! name_approved "$value"; then
             err "Unapproved commit name: $value"
             violations=$((violations + 1))
         fi

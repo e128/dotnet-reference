@@ -199,4 +199,39 @@ public sealed class MultiStringEqualsOrChainAnalyzerTests
     }
 
     #endregion Mixed OR-chain — qualifying sub-group detected
+
+    #region Expression trees
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ExpressionTreeLambda_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MultiStringEqualsOrChainAnalyzer>("""
+                           using System;
+                           using System.Linq.Expressions;
+                           class C
+                           {
+                               Expression<Func<string, bool>> M() =>
+                                   text => text == "a" || text == "b" || text == "c";
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task QueryClauseOverIQueryable_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MultiStringEqualsOrChainAnalyzer>("""
+                           using System.Linq;
+                           class C
+                           {
+                               IQueryable<string> M(IQueryable<string> source) =>
+                                   from text in source
+                                   where text == "a" || text == "b" || text == "c"
+                                   select text;
+                           }
+                           """);
+    }
+
+    #endregion Expression trees
 }

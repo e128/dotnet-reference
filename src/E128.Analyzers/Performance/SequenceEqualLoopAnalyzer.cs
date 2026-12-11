@@ -75,7 +75,7 @@ public sealed class SequenceEqualLoopAnalyzer : DiagnosticAnalyzer
     {
         if (forStatement.Statement is not BlockSyntax loopBody
             || loopBody.Statements.Count is not 1
-            || loopBody.Statements[0] is not IfStatementSyntax ifStatement
+            || loopBody.Statements[0] is not IfStatementSyntax { Else: null } ifStatement
             || ifStatement.Condition is not BinaryExpressionSyntax comparison
             || !comparison.IsKind(SyntaxKind.NotEqualsExpression))
         {

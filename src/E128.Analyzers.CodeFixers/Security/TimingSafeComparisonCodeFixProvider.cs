@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -86,10 +87,64 @@ public sealed class TimingSafeComparisonCodeFixProvider : E128CodeFixProviderBas
         (ExpressionSyntax Left, ExpressionSyntax Right) operands,
         CancellationToken cancellationToken)
     {
-        return model.GetTypeInfo(operands.Left, cancellationToken).Nullability.FlowState
-               is not NullableFlowState.MaybeNull
-               && model.GetTypeInfo(operands.Right, cancellationToken).Nullability.FlowState
-               is not NullableFlowState.MaybeNull;
+        return IsProvablyNonNull(model, operands.Left, cancellationToken)
+               && IsProvablyNonNull(model, operands.Right, cancellationToken);
+    }
+
+    private static bool IsProvablyNonNull(
+        SemanticModel model,
+        ExpressionSyntax operand,
+        CancellationToken cancellationToken)
+    {
+        return model.GetTypeInfo(operand, cancellationToken).Nullability.FlowState
+                   is not NullableFlowState.MaybeNull
+               && !IsReassignedAfterInitializer(model, operand, cancellationToken);
+    }
+
+    /// <summary>
+    ///     A local that a later statement assigns, or an argument passes by reference, can hold a
+    ///     different value than its initializer. The fix cannot prove that value is non-null, so it
+    ///     declines instead of turning a SequenceEqual null exception into a passing comparison.
+    /// </summary>
+    private static bool IsReassignedAfterInitializer(
+        SemanticModel model,
+        ExpressionSyntax operand,
+        CancellationToken cancellationToken)
+    {
+        if (model.GetSymbolInfo(operand, cancellationToken).Symbol is not ILocalSymbol
+            {
+                DeclaringSyntaxReferences.Length: 1
+            } local
+            || local.DeclaringSyntaxReferences[0].GetSyntax(cancellationToken) is not VariableDeclaratorSyntax declarator)
+        {
+            return false;
+        }
+
+        var scope = declarator.Ancestors().FirstOrDefault(static node =>
+            node is MemberDeclarationSyntax
+                or AnonymousFunctionExpressionSyntax
+                or LocalFunctionStatementSyntax);
+
+        foreach (var node in (scope ?? declarator).DescendantNodes())
+        {
+            switch (node)
+            {
+                case AssignmentExpressionSyntax assignment
+                    when SymbolEqualityComparer.Default.Equals(
+                        model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol,
+                        local):
+                    return true;
+                case ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } argument
+                    when SymbolEqualityComparer.Default.Equals(
+                        model.GetSymbolInfo(argument.Expression, cancellationToken).Symbol,
+                        local):
+                    return true;
+                default:
+                    continue;
+            }
+        }
+
+        return false;
     }
 
     private static (ExpressionSyntax Left, ExpressionSyntax Right)? GetSequenceEqualOperands(

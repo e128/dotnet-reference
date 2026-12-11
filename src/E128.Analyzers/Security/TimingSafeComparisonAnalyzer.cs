@@ -29,6 +29,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
 
     private const int MaxDepth = 3;
     private const int StaticEqualsArgumentCount = 2;
+    private const int MinCompoundWordCount = 2;
 
     private static readonly ImmutableHashSet<string> SecretNameWords = ImmutableHashSet.Create(
         StringComparer.OrdinalIgnoreCase,
@@ -44,6 +45,19 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         "expected",
         "computed",
         "hash");
+
+    private static readonly ImmutableHashSet<string> CompoundPrefixes = ImmutableHashSet.Create(
+        StringComparer.OrdinalIgnoreCase,
+        "Computed",
+        "Expected",
+        "Received",
+        "Provided",
+        "Actual",
+        "Auth",
+        "Calculated",
+        "Supplied",
+        "Stored",
+        "Given");
 
     private static readonly ImmutableHashSet<string> ConvertEncoderMethods = ImmutableHashSet.Create(
         StringComparer.Ordinal,
@@ -90,7 +104,8 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
     {
         var binary = (BinaryExpressionSyntax)context.Node;
 
-        if (!IsSecretStringComparison(binary.Left, binary.Right, context.SemanticModel, context.CancellationToken))
+        if (!IsSecretStringComparison(binary.Left, binary.Right, context.SemanticModel, context.CancellationToken)
+            && !IsSecretCompareOrdinalResult(binary.Left, binary.Right, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
@@ -107,7 +122,8 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         var reported = InvocationNames.GetName(invocation) switch
         {
             "SequenceEqual" => IsSecretSequenceEqual(invocation, model, cancellationToken),
-            "Equals" => IsSecretStringEquals(invocation, model, cancellationToken),
+            "Equals" => IsSecretStringEquals(invocation, model, cancellationToken)
+                        || IsSecretComparerEquals(invocation, model, cancellationToken),
             _ => false
         };
 
@@ -124,11 +140,23 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        return TryGetSequenceEqualOperands(invocation, model, cancellationToken, out var left, out var right)
-               && IsByteSequence(left, model, cancellationToken)
-               && IsByteSequence(right, model, cancellationToken)
-               && (IsSecretDerived(left, model, depth: 0, cancellationToken)
-                   || IsSecretDerived(right, model, depth: 0, cancellationToken));
+        if (!TryGetSequenceEqualOperands(invocation, model, cancellationToken, out var left, out var right))
+        {
+            return false;
+        }
+
+        var byteSequence = IsByteSequence(left, model, cancellationToken)
+                           && IsByteSequence(right, model, cancellationToken);
+        var charSequence = IsCharSequence(left, model, cancellationToken)
+                           && IsCharSequence(right, model, cancellationToken);
+
+        if (!byteSequence && !charSequence)
+        {
+            return false;
+        }
+
+        return IsSecretSequenceOperand(left, model, allowBareTag: byteSequence, cancellationToken)
+               || IsSecretSequenceOperand(right, model, allowBareTag: byteSequence, cancellationToken);
     }
 
     /// <summary>
@@ -202,6 +230,101 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
               && invocation.Expression is MemberAccessExpressionSyntax memberAccess
               && IsSecretStringComparison(
                   memberAccess.Expression, arguments[0].Expression, model, cancellationToken);
+    }
+
+    /// <summary>
+    ///     Returns true for <c lang="csharp">string.CompareOrdinal(a, b) == 0</c> (or
+    ///     <c lang="csharp">!= 0</c>, with either operand order) when the comparison looks like a
+    ///     forgery check. <c lang="csharp">CompareOrdinal</c> walks the same way <c lang="csharp">==</c>
+    ///     does, so it leaks the matching prefix length.
+    /// </summary>
+    private static bool IsSecretCompareOrdinalResult(
+        ExpressionSyntax left,
+        ExpressionSyntax right,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (IsZeroConstant(left, model, cancellationToken)
+            && TryGetCompareOrdinalArguments(right, model, cancellationToken, out var leftArgument, out var rightArgument))
+        {
+            return IsSecretStringComparison(leftArgument, rightArgument, model, cancellationToken);
+        }
+
+        return IsZeroConstant(right, model, cancellationToken)
+               && TryGetCompareOrdinalArguments(left, model, cancellationToken, out leftArgument, out rightArgument)
+               && IsSecretStringComparison(leftArgument, rightArgument, model, cancellationToken);
+    }
+
+    private static bool IsZeroConstant(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        return model.GetConstantValue(expression, cancellationToken) is { HasValue: true, Value: 0 };
+    }
+
+    private static bool TryGetCompareOrdinalArguments(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        CancellationToken cancellationToken,
+        out ExpressionSyntax left,
+        out ExpressionSyntax right)
+    {
+        left = expression;
+        right = expression;
+
+        if (UnwrapComparisonOperand(expression) is not InvocationExpressionSyntax invocation
+            || invocation.ArgumentList.Arguments.Count is not StaticEqualsArgumentCount
+            || model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol
+            {
+                IsStatic: true,
+                Name: "CompareOrdinal",
+                ContainingType.SpecialType: SpecialType.System_String
+            })
+        {
+            return false;
+        }
+
+        left = invocation.ArgumentList.Arguments[0].Expression;
+        right = invocation.ArgumentList.Arguments[1].Expression;
+        return true;
+    }
+
+    /// <summary>
+    ///     Returns true for an instance <c lang="csharp">Equals</c> call on a framework
+    ///     <c lang="csharp">StringComparer</c>, such as
+    ///     <c lang="csharp">StringComparer.Ordinal.Equals(a, b)</c>. Every built-in comparer runs its
+    ///     string comparison in content-dependent time.
+    /// </summary>
+    private static bool IsSecretComparerEquals(
+        InvocationExpressionSyntax invocation,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (invocation.ArgumentList.Arguments.Count is not StaticEqualsArgumentCount
+            || model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method
+            || method.IsStatic
+            || !IsStringComparer(method.ContainingType))
+        {
+            return false;
+        }
+
+        return IsSecretStringComparison(
+            invocation.ArgumentList.Arguments[0].Expression,
+            invocation.ArgumentList.Arguments[1].Expression,
+            model,
+            cancellationToken);
+    }
+
+    private static bool IsStringComparer(INamedTypeSymbol? type)
+    {
+        return TypeSymbols.WalkBaseTypes(
+            type,
+            static current => string.Equals(current.Name, "StringComparer", StringComparison.Ordinal)
+                              && string.Equals(
+                                  current.ContainingNamespace?.ToDisplayString(),
+                                  "System",
+                                  StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -303,8 +426,76 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         return model.GetTypeInfo(expression, cancellationToken).Type
                is INamedTypeSymbol { TypeArguments.Length: 1 } namedType
                && namedType.TypeArguments[0].SpecialType is SpecialType.System_Byte
-               && (string.Equals(namedType.Name, "ReadOnlySpan", StringComparison.Ordinal)
-                   || string.Equals(namedType.Name, "Span", StringComparison.Ordinal));
+               && IsSpanType(namedType);
+    }
+
+    /// <summary>
+    ///     Returns true when the expression holds a one-dimensional <c lang="csharp">char[]</c>,
+    ///     <c lang="csharp">Span&lt;char&gt;</c>, or <c lang="csharp">ReadOnlySpan&lt;char&gt;</c>.
+    /// </summary>
+    private static bool IsCharSequence(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        return model.GetTypeInfo(expression, cancellationToken).Type switch
+        {
+            IArrayTypeSymbol { Rank: 1, ElementType.SpecialType: SpecialType.System_Char } => true,
+            INamedTypeSymbol { TypeArguments.Length: 1 } namedType
+                when namedType.TypeArguments[0].SpecialType is SpecialType.System_Char
+                     && IsSpanType(namedType) => true,
+            _ => false
+        };
+    }
+
+    private static bool IsSpanType(INamedTypeSymbol type)
+    {
+        return string.Equals(type.Name, "ReadOnlySpan", StringComparison.Ordinal)
+               || string.Equals(type.Name, "Span", StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Returns true when a sequence operand looks secret. A char sequence usually views a string,
+    ///     so the bare word Tag does not mark it secret on its own.
+    /// </summary>
+    private static bool IsSecretSequenceOperand(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        bool allowBareTag,
+        CancellationToken cancellationToken)
+    {
+        if (!IsSecretDerived(expression, model, depth: 0, cancellationToken))
+        {
+            return false;
+        }
+
+        return allowBareTag || !IsBareTagName(expression, model, cancellationToken);
+    }
+
+    private static bool IsBareTagName(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        var value = UnwrapComparisonOperand(expression);
+        var symbol = model.GetSymbolInfo(value, cancellationToken).Symbol;
+
+        if (symbol is null || !EndsInTag(symbol.Name))
+        {
+            return false;
+        }
+
+        var words = WordSplitter.Split(symbol.Name, "_.");
+        return words.Count < MinCompoundWordCount
+               || !CompoundPrefixes.Contains(words[words.Count - MinCompoundWordCount]);
+    }
+
+    private static bool EndsInTag(string name)
+    {
+        var words = WordSplitter.Split(name, "_.");
+
+        return words.Count > 0
+               && string.Equals(words[words.Count - 1], "Tag", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsSecretDerived(

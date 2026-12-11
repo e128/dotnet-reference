@@ -126,6 +126,50 @@ public sealed class PollingLoopNoTokenAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task TokenConsultedInLoopBody_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PollingLoopNoTokenAnalyzer>("""
+            using System.Threading;
+            using System.Threading.Tasks;
+            class C
+            {
+                async Task M(CancellationToken cancellationToken)
+                {
+                    while (true)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        await Task.Delay(100);
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task TokenPassedToCallInLoopBody_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PollingLoopNoTokenAnalyzer>("""
+            using System.Threading;
+            using System.Threading.Tasks;
+            class C
+            {
+                async Task M(CancellationToken cancellationToken)
+                {
+                    while (true)
+                    {
+                        await WorkAsync(cancellationToken);
+                        await Task.Delay(100);
+                    }
+                }
+
+                Task WorkAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CancellationAwareCondition_Silent()
     {
         return AnalyzerTestRunner.VerifyAsync<PollingLoopNoTokenAnalyzer>("""

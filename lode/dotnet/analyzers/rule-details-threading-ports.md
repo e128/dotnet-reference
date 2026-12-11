@@ -1,9 +1,9 @@
 # Rule Details: Threading Ports
-*Updated: 2026-12-08T15:26:26Z*
+*Updated: 2026-12-10T23:04:24Z*
 
 Parity records for E128299 to E128325. Each rule is an independent E128
 implementation of a rule from `Microsoft.VisualStudio.Threading.Analyzers`
-18.12.1. The README carries the consumer description. This page records the
+18.13.4. The README carries the consumer description. This page records the
 parity status and the divergences from each source rule. The package stays
 installed, so each E128 rule and its source rule can report the same line.
 
@@ -12,7 +12,8 @@ because that page already exceeds the 250-line guard.
 
 ## Source
 
-- Package: Microsoft.VisualStudio.Threading.Analyzers 18.12.1.
+- Package: Microsoft.VisualStudio.Threading.Analyzers 18.13.4. Its analyzer
+  assemblies are code-identical to 18.12.1, so no port changed.
 - License: MIT.
 - Documentation: https://microsoft.github.io/vs-threading/analyzers/
 - Repository: https://github.com/microsoft/vs-threading

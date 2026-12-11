@@ -90,4 +90,24 @@ public sealed class TimingSafeComparisonCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenAnOperandLocalIsReassignedAfterItsInitializer()
+    {
+        return CodeFixTestRunner.NoFixAsync<TimingSafeComparisonAnalyzer, TimingSafeComparisonCodeFixProvider>(
+            """
+            using System.Linq;
+
+            class C
+            {
+                bool M(byte[] expectedTag)
+                {
+                    byte[] computedTag = expectedTag;
+                    computedTag = new byte[0];
+                    return {|E128157:computedTag.SequenceEqual(expectedTag)|};
+                }
+            }
+            """);
+    }
 }

@@ -1,5 +1,5 @@
 # Reliability Rule Details: Concurrency
-*Updated: 2026-12-06T13:29:10Z*
+*Updated: 2026-12-10T23:04:24Z*
 
 Behavior notes for the reliability rules that cover async and concurrent code.
 The complete rule table, the severity, and the code-fix status live in
@@ -115,6 +115,8 @@ property, or single-return factory resolves to the creation.
 
 - An initializer that assigns `MaxDegreeOfParallelism`, whatever the value,
   including `-1` and a computed expression.
+- An assignment to the options value or a member of it before the call. A local
+  declared without a cap and capped later is not reported.
 - A parameter or an options value the rule cannot resolve to a creation.
 - A factory with more than one return statement.
 - A user type named `Parallel`.

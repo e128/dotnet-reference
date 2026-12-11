@@ -60,4 +60,34 @@ public sealed class HardcodedTmpPathCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAMultiSegmentRemainder()
+    {
+        return CodeFixTestRunner.NoFixAsync<HardcodedTmpPathAnalyzer, HardcodedTmpPathCodeFixProvider>("""
+            class C
+            {
+                void M()
+                {
+                    var path = {|E128023:"/tmp/app/cache"|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_InAConstantContext()
+    {
+        return CodeFixTestRunner.NoFixAsync<HardcodedTmpPathAnalyzer, HardcodedTmpPathCodeFixProvider>("""
+            class C
+            {
+                void M()
+                {
+                    const string path = {|E128023:"/tmp"|};
+                }
+            }
+            """);
+    }
 }

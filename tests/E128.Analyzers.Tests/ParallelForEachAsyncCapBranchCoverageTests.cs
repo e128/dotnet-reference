@@ -28,6 +28,18 @@ public sealed class ParallelForEachAsyncCapBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenALaterStatementCapsTheOptions()
+    {
+        return VerifyAsync("""
+                    var parallelOptions = new ParallelOptions();
+                    parallelOptions.MaxDegreeOfParallelism = 4;
+                    return Parallel.ForEachAsync(items, parallelOptions, (item, ct) => default);
+
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheNamedOptionsAreCapped()
     {
         return VerifyAsync("""

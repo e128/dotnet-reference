@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-07T16:42:47Z*
+*Updated: 2026-12-10T23:04:24Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -12,8 +12,9 @@ Flags `Task.Delay` inside a loop body when the resolved overload has no
 `CancellationToken` parameter. The wait does not observe cancellation.
 
 A call whose overload carries a `CancellationToken` stays silent. So does a loop
-whose condition reads a `CancellationToken`, such as
-`while (!token.IsCancellationRequested)`. `Thread.Sleep` is not this rule.
+that reads `IsCancellationRequested` or `ThrowIfCancellationRequested`, or passes
+a token to a call, in the condition or the body. A token that the loop only
+names does not silence the rule. `Thread.Sleep` is not this rule.
 
 No code fix. The token source is a caller decision.
 

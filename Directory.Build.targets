@@ -50,6 +50,21 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <!-- Dogfood: every non-test project runs the last published package against
+       its source, including the analyzer, code fixer, union, and tool projects.
+       A project reference or package reference from the analyzer to itself is a
+       cycle, so the staged DLLs are the only simple route. The Exists guard keeps
+       a clean checkout building before the stage runs. -->
+  <ItemGroup Condition="'$(DogfoodAnalyzers)' == 'true' and '$(IsTestProject)' != 'true' and '$(IsBenchmarkProject)' != 'true' and Exists('$(MSBuildThisFileDirectory)artifacts/dogfood/analyzers')">
+    <Analyzer Include="$(MSBuildThisFileDirectory)artifacts/dogfood/analyzers/*.dll" />
+  </ItemGroup>
+
+  <!-- Staged DLLs do not import the package build targets, so the central package
+       file needs its own AdditionalFiles item for E128326. -->
+  <ItemGroup Condition="'$(IsRoslynComponent)' == 'true' and Exists('$(MSBuildThisFileDirectory)Directory.Packages.props')">
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)Directory.Packages.props" Visible="false" />
+  </ItemGroup>
+
   <!-- The local build owns the package targets too: the compiler-host guard and
        the Directory.Packages.props AdditionalFiles item for E128326. Importing
        the file here replaces the targets that the package used to supply. -->

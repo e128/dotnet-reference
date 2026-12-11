@@ -103,4 +103,86 @@ public sealed class OrderByFirstE128CodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForFirstOverAReferenceType()
+    {
+        return CodeFixTestRunner.NoFixAsync<OrderByFirstAnalyzer, OrderByFirstCodeFixProvider>("""
+            using System.Collections.Generic;
+            using System.Linq;
+            class Item
+            {
+                public int Rank { get; set; }
+            }
+
+            class C
+            {
+                void M()
+                {
+                    var list = new List<Item>();
+                    var x = {|E128009:list.OrderBy(i => i.Rank).First()|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_ForAReferenceTypeKey()
+    {
+        return CodeFixTestRunner.NoFixAsync<OrderByFirstAnalyzer, OrderByFirstCodeFixProvider>("""
+            using System.Collections.Generic;
+            using System.Linq;
+            class C
+            {
+                void M()
+                {
+                    var list = new List<int> { 3, 1, 2 };
+                    var x = {|E128009:list.OrderBy(i => i.ToString()).FirstOrDefault()|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_ForFirstOrDefaultOverAReferenceType()
+    {
+        return VerifyFixAsync(
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            class Item
+            {
+                public int Rank { get; set; }
+            }
+
+            class C
+            {
+                void M()
+                {
+                    var list = new List<Item>();
+                    var x = {|E128009:list.OrderBy(i => i.Rank).FirstOrDefault()|};
+                }
+            }
+            """,
+            """
+            using System.Collections.Generic;
+            using System.Linq;
+            class Item
+            {
+                public int Rank { get; set; }
+            }
+
+            class C
+            {
+                void M()
+                {
+                    var list = new List<Item>();
+                    var x = list.MinBy(i => i.Rank);
+                }
+            }
+            """);
+    }
 }

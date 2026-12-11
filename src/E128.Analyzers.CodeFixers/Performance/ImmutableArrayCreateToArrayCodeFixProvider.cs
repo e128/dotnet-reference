@@ -16,9 +16,11 @@ public sealed class ImmutableArrayCreateToArrayCodeFixProvider : E128CodeFixProv
 {
     private const string InteropNamespace = "System.Runtime.InteropServices";
 
+    private const string MarshalMetadataName = InteropNamespace + ".ImmutableCollectionsMarshal";
+
     public override ImmutableArray<string> FixableDiagnosticIds => [ImmutableArrayCreateToArrayAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var invocation = root.FindNode(context.Diagnostics[0].Location.SourceSpan)
             .AncestorsAndSelf()
@@ -28,12 +30,16 @@ public sealed class ImmutableArrayCreateToArrayCodeFixProvider : E128CodeFixProv
         if (invocation is null
             || invocation.Expression is MemberAccessExpressionSyntax { Name: GenericNameSyntax })
         {
-            return Task.CompletedTask;
+            return;
+        }
+
+        var model = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (model?.Compilation.GetTypeByMetadataName(MarshalMetadataName) is null)
+        {
+            return;
         }
 
         CodeFixRegistration.Register(context, context.Diagnostics[0], "Use ImmutableCollectionsMarshal.AsImmutableArray", ImmutableArrayCreateToArrayAnalyzer.DiagnosticId, ct => ApplyFixAsync(context.Document, invocation, ct));
-
-        return Task.CompletedTask;
     }
 
     private static async Task<Document> ApplyFixAsync(
