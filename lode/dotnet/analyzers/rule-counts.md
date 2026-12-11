@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-11T01:02:41Z*
+*Updated: 2026-12-11T02:13:01Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with

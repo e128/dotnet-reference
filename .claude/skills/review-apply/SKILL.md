@@ -12,6 +12,8 @@ user-invocable: true
 
 Batch-apply findings from the most recent `mr-sparkle` plan. Ask only when a fix requires approval.
 
+For one pass that reviews and applies, use `/sparklify`. It runs this apply contract inside the review.
+
 ## Phase 1: Load Findings
 
 Load parsed findings from the latest `plans/review-*` dir (`tasks.md` preferred, `context.md` fallback), grouped by file with severity:
