@@ -105,7 +105,10 @@ jobs:
             --report-trx
 
       - name: "Report: TDD regressions"
-        if: always()
+        # The report is noise on a green run. It runs only when the job has a
+        # failing step, so a red run keeps the attribution and a green run
+        # prints nothing.
+        if: failure()
         continue-on-error: true
         run: |
           if [ -d ./test-results ] \
@@ -120,7 +123,8 @@ jobs:
               | "::warning title=Confirmed TDD regression::\(.test_name) failed after a production change."' \
               ./test-results/tdd-analysis.json || true
           else
-            echo "_TDD attribution unavailable: no TRX was produced._" >> "$GITHUB_STEP_SUMMARY"
+            # No TRX means no test ran, so there is nothing to attribute.
+            :
           fi
 
       - name: "Gate: Coverage"

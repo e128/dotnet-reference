@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-08T21:42:43Z*
+*Updated: 2026-12-11T03:40:37Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -26,17 +26,18 @@ The script has no squash option. Every run squashes the unpushed commits. An unk
 flowchart TD
     A[Validate] --> B[format.sh --changed]
     B --> C[version-bump.sh]
-    C --> D[check.sh --all or format.sh --check]
+    C --> R[rule-count.sh --check and --write on drift]
+    R --> D[check.sh --all or format.sh --check]
     D --> E[stage.sh --include-new]
     E --> F[Squash unpushed commits]
     F --> G[commit.sh with precommit scan]
     G --> H[git push -u origin BRANCH]
 ```
 
-The diagram shows seven steps after validation. Each step runs only when the step before it succeeds.
+The diagram shows seven steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. Each step runs only when the step before it succeeds.
 
 1. Format the changed files.
-2. Bump the version. The bump comes before the check, so the check verifies the final file contents.
+2. Bump the version. The bump comes before the check, so the check verifies the final file contents. After the bump, run `scripts/rule-count.sh --check`, and run `--write` when the generated snapshot is stale. The snapshot table carries the package version, so a bump makes it stale. The check step adds no diff when the snapshot is current.
 3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs. `--skip-tests` runs `scripts/format.sh --check` in this place, for a change set that holds no `.cs` file.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
@@ -45,7 +46,7 @@ The diagram shows seven steps after validation. Each step runs only when the ste
 
 ## Version Inference
 
-`scripts/internal/version-bump.sh` picks the bump level from the commit subjects that exist before the squash, the release-note rows, and the changed files since the merge base. The ship script passes the final message with `--message`. The bump script treats it as one more commit, so a `feat:` or breaking marker in the final message raises the bump level. Use `--no-version-bump` to skip the bump.
+`scripts/internal/version-bump.sh` picks the bump level from the commit subjects that exist before the squash, the release-note rows, and the changed files since the merge base. The ship script passes the final message with `--message`. The bump script treats it as one more commit, so a `feat:` or breaking marker in the final message raises the bump level. Use `--no-version-bump` to skip the bump. Pass `--base REF` after a merge, where the merge base with main is HEAD itself. The CI gate names the exact command in its failure message.
 
 The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. A branch with no changed file in the analyzer source scope skips the bump. Package metadata counts as a source change.
 
@@ -88,7 +89,7 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `version-bump`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Two cases swap in the real `precommit.sh`. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level.
 
 The suite takes about a minute. `scripts/ci.sh` and the CI `lint` job always run it. `scripts/check.sh --all` runs it when a script that it covers differs from the merge base with main.
 
@@ -108,9 +109,11 @@ The cases cover these behaviors:
 - Short-circuit on a format, bump, check, or precommit failure.
 - History restore after a failed commit.
 - The real precommit scan blocks an email address or a home path that sits in an earlier unpushed commit. The test builds each value at run time, so the test file holds neither.
+- The real precommit scan blocks a staged analyzer source change with no version bump, and passes the same staged change with a bump.
+- A stale rule-count snapshot is regenerated inside the ship pipeline and lands in the commit. A failing snapshot check stops the run before any history change.
 - A rejected push keeps the commit and prints the original `HEAD` with the restore command.
 - One squashed commit over an existing upstream, with the old pushed tip kept as the parent and the scan seeing every unpushed file.
 - One squashed commit on a first push.
-- The gate order: format, bump, check, precommit. The check runs after the bump and keeps the format step.
+- The gate order: format, bump, rule-count, check, precommit. The check runs after the bump and keeps the format step.
 - The `--no-version-bump` and `--json` options.
 - The `--skip-tests` option replaces the full check with a format check.

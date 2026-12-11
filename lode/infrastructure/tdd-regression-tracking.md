@@ -1,5 +1,5 @@
 # TDD Regression Tracking
-*Updated: 2026-12-08T23:10:00Z*
+*Updated: 2026-12-11T03:55:27Z*
 
 `scripts/tdd-track.sh` separates real regressions from Red-phase failures in
 the Red/Green TDD loop with coding LLMs. It records the provenance of every
@@ -154,7 +154,8 @@ Five surfaces read the same files.
 - `.claude/statusline.sh` shows the open event count from `.tdd/state.json`.
 - The CI `Report: TDD regressions` step writes the current-run summary and the
   historical markdown to the GitHub job summary. It adds a warning annotation
-  for each confirmed regression. The step runs after a failed test job.
+  for each confirmed regression. The step runs only when the job has a failing
+  step, so a green run prints nothing.
 
 CI analyzes with `--dry-run`, so a runner never rewrites the tracked files. The
 registry must be populated and committed from a local run. Do this once:

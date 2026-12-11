@@ -142,6 +142,15 @@ run_case_uncommitted() {
     run_case "$1" "$(git -C "$1" rev-parse HEAD)"
 }
 
+# Run the gate without --json so the human-facing error messages land in OUT.
+run_case_plain() {
+    if OUT="$(cd "$1" && bash "$CHECK" --base "$2" 2>&1)"; then
+        RC=0
+    else
+        RC=$?
+    fi
+}
+
 # Run the real version-bump.sh inside a repo and capture its output and exit code.
 run_bump() {
     local repo="$1"
@@ -373,6 +382,30 @@ printf 'more docs\n' >> "$BUMP_OUTSIDE/docs/readme.md"
 commit_all "$BUMP_OUTSIDE" "docs only"
 run_bump "$BUMP_OUTSIDE"
 expect_version "skips_the_bump_outside_the_package_trees" "$BUMP_OUTSIDE" "1.0.0"
+
+# On the default branch the merge base with main is HEAD itself, so the plain
+# bump command sees no change. The gate names --base so a post-merge run works.
+run_case_plain "$SOURCE_REJECT" "$(git -C "$SOURCE_REJECT" rev-parse HEAD~1)"
+expect "the_gate_message_names_a_base_aware_bump_command" 1 'version-bump.sh E128.Analyzers --base'
+
+BUMP_ON_MAIN="$SANDBOX/bump-on-main"
+seed_repo "$BUMP_ON_MAIN"
+printf '\n' >> "$BUMP_ON_MAIN/src/E128.Analyzers/Example.cs"
+commit_all "$BUMP_ON_MAIN" "feat: port a rule"
+run_bump "$BUMP_ON_MAIN"
+expect_version "the_plain_bump_on_main_sees_no_change" "$BUMP_ON_MAIN" "1.0.0"
+run_bump "$BUMP_ON_MAIN" --base "$(git -C "$BUMP_ON_MAIN" rev-parse HEAD~1)"
+expect_version "a_base_bump_rises_one_minor_for_a_feat_on_main" "$BUMP_ON_MAIN" "1.1.0"
+run_case "$BUMP_ON_MAIN" "$(git -C "$BUMP_ON_MAIN" rev-parse HEAD~1)"
+expect "the_gate_accepts_a_base_bump_on_main" 0 '"version_bump":"ok"'
+
+BUMP_ON_MAIN_TWICE="$SANDBOX/bump-on-main-twice"
+seed_repo "$BUMP_ON_MAIN_TWICE"
+printf '\n' >> "$BUMP_ON_MAIN_TWICE/src/E128.Analyzers/Example.cs"
+write_csproj "$BUMP_ON_MAIN_TWICE" "1.0.1"
+commit_all "$BUMP_ON_MAIN_TWICE" "source and bump"
+run_bump "$BUMP_ON_MAIN_TWICE" --base "$(git -C "$BUMP_ON_MAIN_TWICE" rev-parse HEAD~1)"
+expect_version "a_base_bump_that_already_meets_the_target_changes_nothing" "$BUMP_ON_MAIN_TWICE" "1.0.1"
 
 echo
 if [[ $FAILED -eq 0 ]]; then

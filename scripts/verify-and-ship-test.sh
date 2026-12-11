@@ -63,6 +63,17 @@ echo "bump $*" >> "$VAS_LOG"
 echo bumped >> version.txt
 exit 0
 EOF
+    cat > "$s/rule-count.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "rule-count $*" >> "$VAS_LOG"
+[[ "${VAS_FAIL:-}" == rule-count ]] && exit 1
+if [[ "$*" == *--check* ]]; then
+    [[ "${VAS_STALE:-}" == "1" ]] && exit 1
+else
+    [[ "${VAS_STALE:-}" == "1" ]] && echo regen >> version.txt
+fi
+exit 0
+EOF
     cat > "$s/internal/precommit.sh" <<'EOF'
 #!/usr/bin/env bash
 echo "precommit staged=$(git diff --cached --name-only | sort | tr '\n' ',')" >> "$VAS_LOG"
@@ -361,7 +372,7 @@ case_ships_one_commit_over_existing_upstream() {
     echo n > "$WORK/new.txt"
     run_ship -m "feat: ship it"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "gates run in order, bump before check" test "$(steps)" = "format bump check precommit"
+    expect "gates run in order, bump before check" test "$(steps)" = "format bump rule-count check precommit"
     expect "bump receives the final message" has_text "$LOG" "bump E128.Analyzers --message feat: ship it"
     expect "check runs the full suite" has_text "$LOG" "check --all"
     expect "check keeps the format step" lacks_text "$LOG" "--no-format"
@@ -405,7 +416,7 @@ case_no_version_bump_skips_bump() {
     echo change >> "$WORK/README.txt"
     run_ship --no-version-bump -m "docs: x"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "bump step is absent" test "$(steps)" = "format check precommit"
+    expect "bump step is absent" test "$(steps)" = "format rule-count check precommit"
     expect "check sees the unbumped version" has_text "$LOG" "version=1"
 }
 
@@ -427,7 +438,7 @@ case_skip_tests_runs_format_check() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "check step is replaced by a format check" has_text "$LOG" "format --check"
     expect "the full check never runs" lacks_text "$LOG" "check --all"
-    expect "gates run in order" test "$(steps)" = "format bump format precommit"
+    expect "gates run in order" test "$(steps)" = "format bump rule-count format precommit"
     expect "the branch is pushed" test "$(origin_sha feature/s)" = "$(sha HEAD)"
 }
 
@@ -460,6 +471,65 @@ case_message_sets_version_bump() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "shipped version follows the message" \
         test "$(g show HEAD:src/E128.Analyzers/E128.Analyzers.csproj | rg -o -r '$1' '<Version>([^<]+)')" = "$expected"
+}
+
+# A stale snapshot is regenerated in the ship pipeline and lands in the commit.
+case_regenerates_a_stale_rule_count_snapshot() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo change >> "$WORK/README.txt"
+    VAS_STALE=1 run_ship -m "feat: stale snapshot"
+    expect "exit code is zero" test "$RC" -eq 0
+    expect "the check ran" has_text "$LOG" "rule-count --check"
+    expect "the write ran" has_text "$LOG" "rule-count --write"
+    expect "the regenerated snapshot is committed" \
+        rg -q "regen" < <(g show HEAD:version.txt)
+}
+
+# A failing snapshot check stops the ship before any history change.
+case_stops_at_a_rule_count_failure() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo change >> "$WORK/README.txt"
+    local head
+    head="$(sha HEAD)"
+    FAIL_STEP=rule-count run_ship -m "feat: broken snapshot"
+    expect "exit code is nonzero" test "$RC" -ne 0
+    expect "the output names the failed gate" has_text "$FIX/out.txt" "Regenerating rule-count snapshot failed"
+    expect "HEAD is unchanged" test "$(sha HEAD)" = "$head"
+    expect "origin has no branch" test "$(origin_sha feature/x)" = "none"
+    expect "the run stopped before the full check" lacks_text "$LOG" "check "
+    expect "no precommit ran" lacks_text "$LOG" "precommit"
+}
+
+# The real precommit gate rejects an analyzer-source change with no version bump.
+case_real_precommit_blocks_analyzer_source_without_a_bump() {
+    make_fixture
+    cp "$SCRIPTS_DIR/internal/precommit.sh" "$WORK/scripts/internal/precommit.sh"
+    cp "$SCRIPTS_DIR/internal/analyzer-release-check.sh" "$WORK/scripts/internal/"
+    mkdir -p "$WORK/src/E128.Analyzers" "$WORK/tools/semver-compare"
+    printf '### New Rules\n\nRule ID | Category | Severity | Notes\n' \
+        > "$WORK/src/E128.Analyzers/AnalyzerReleases.Unshipped.md"
+    : > "$WORK/src/E128.Analyzers/AnalyzerReleases.Shipped.md"
+    printf 'namespace E128.Analyzers;\n' > "$WORK/src/E128.Analyzers/Example.cs"
+    printf '<Project><PropertyGroup><Version>1.0.0</Version></PropertyGroup></Project>\n' \
+        > "$WORK/src/E128.Analyzers/E128.Analyzers.csproj"
+    cp "$SCRIPTS_DIR/../tools/semver-compare/Program.cs" "$WORK/tools/semver-compare/Program.cs"
+    g add -A
+    g commit -q -m "add analyzer project"
+    g push -q origin main
+    g checkout -q -b feature/x
+    printf 'class Rule { }\n' > "$WORK/src/E128.Analyzers/Rule.cs"
+    g add src/E128.Analyzers/Rule.cs
+    (cd "$WORK" && ./scripts/internal/precommit.sh) > "$FIX/precommit.txt" 2>&1 || RC=$?
+    expect "the unbumped commit is blocked" test "$RC" -ne 0
+    expect "the block names the release check" has_text "$FIX/precommit.txt" "analyzer release check failed"
+    RC=0
+    printf '<Project><PropertyGroup><Version>1.0.1</Version></PropertyGroup></Project>\n' \
+        > "$WORK/src/E128.Analyzers/E128.Analyzers.csproj"
+    g add -A
+    (cd "$WORK" && ./scripts/internal/precommit.sh) > "$FIX/precommit.txt" 2>&1 || RC=$?
+    expect "the bumped commit passes" test "$RC" -eq 0
 }
 
 run_case() {
@@ -511,6 +581,10 @@ run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0
 run_case "bumps patch for a fix message" case_message_sets_version_bump "fix: repair a rule" 1.0.1
+run_case "regenerates a stale rule-count snapshot" case_regenerates_a_stale_rule_count_snapshot
+run_case "stops at a rule-count failure" case_stops_at_a_rule_count_failure
+run_case "real precommit blocks analyzer source without a bump" \
+    case_real_precommit_blocks_analyzer_source_without_a_bump
 run_case "bumps major for a breaking marker" case_message_sets_version_bump "feat!: drop a rule" 2.0.0
 run_case "bumps major for a breaking footer" \
     case_message_sets_version_bump $'fix: change a rule\n\nBREAKING CHANGE: the id moved' 2.0.0

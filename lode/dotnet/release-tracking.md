@@ -1,5 +1,5 @@
 # Roslyn Analyzer Release Tracking
-*Updated: 2026-12-09T14:05:00Z*
+*Updated: 2026-12-11T03:40:37Z*
 
 ## Overview
 
@@ -90,6 +90,17 @@ package metadata counts. A `.csproj` change alone therefore needs a patch bump,
 because the CI gate fails a push with a version equal to the base. Never leave
 the version on a number that nuget.org already carries, because the publish job
 skips an existing version.
+
+The same gate runs locally in `scripts/internal/precommit.sh`. A staged change
+in the analyzer source scope with a version equal to the base fails the commit
+scan, so every commit path (the ship pipeline, the commit agent, and a direct
+commit) needs the bump before the commit lands. The gate skips repositories
+that hold no `src/E128.Analyzers` directory or no semver tool.
+
+Pass `--base REF` to name the commit that carried the source change. On the
+default branch the merge base with `main` is `HEAD` itself, so the flag is the
+only way to run the remediation after a merge. The CI gate names the exact
+command with the base SHA in its failure message.
 
 **Pre-first-release:** keep all rules in `Unshipped.md`; `Shipped.md` starts with `; No shipped releases yet.`
 
