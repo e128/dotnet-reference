@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-11T05:21:07Z*
+*Updated: 2026-12-12T16:35:35Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -11,39 +11,11 @@ candidates from that pass ships as a real analyzer. See the catalog table for th
 rule ID, and see `src/E128.Analyzers/README.md` for the current rule
 description.
 
-The 2026-11-05 external sweep is complete. See
-[external-sweep.md](external-sweep.md).
-The twenty-practice performance sweep shipped fifteen rules, and its E128037
-extension also ships. See [performance-sweep.md](performance-sweep.md).
-The async sweep closed with no rule. See [async-sweep.md](async-sweep.md).
-The slopwatch read on 2026-11-18 ships E128232, E128236, and E128237. See
-[slopwatch-sweep.md](slopwatch-sweep.md).
-The five roadmap shapes ship as E128233 to E128237. See
-[rule-details-roadmap.md](../analyzers/rule-details-roadmap.md).
-
-The BlazingFastDotnet performance pass on 2026-11-25 shipped the struct-key
-equality shape as E128253. Detection shape:
-[rule-details-performance-equality.md](../analyzers/rule-details-performance-equality.md).
-
-The analyzer-security-batch-2 plan on 2026-11-27 shipped five security rules:
-E128264 to E128268. It also widened E128013 and E128014.
-
-The session fix read on 2026-12-01 added the foreign semantic model rule as
-E128269, with a code fix. The rule reports declaration syntax that reaches a
-semantic model with no syntax tree check. E128269 sits in
-`AnalyzerReleases.Unshipped.md` until the next package release. Evidence and the
-probe result: [session-fix-prevention.md](session-fix-prevention.md).
-
-The analyzer-candidates-batch plan on 2026-11-27 shipped eight rules:
-E128256 to E128263. That batch closed every open row from the consumer review
-read, the unsafe practices read, the second BlazingFastDotnet pass, and
-the naming read. All eight ship in release 3.8.0 of `AnalyzerReleases.Shipped.md`,
-together with E128264 to E128268.
-
-The vulnerability checklist sweep on 2026-11-27 checked two security
-checklists against the installed rule sets. It found three shapes with no
-owner. The path containment shape shipped as E128263, so two rows remain. See
-[vulnerability-sweep-2026-11-27.md](vulnerability-sweep-2026-11-27.md).
+The closed sweeps and reads keep their own files: the external sweep, the
+performance sweep, the async sweep, the slopwatch read, the roadmap pass, the
+security batch, the foreign semantic model read, the candidate batch, and the
+vulnerability checklist. Their rules are in the catalog table. The files are
+listed under Related in [index.md](index.md).
 
 The 2026-12-05 consumer harvest ships E128273 and E128274 in E128.Analyzers
 3.13.0. It also narrows E128001, E128045, and E128093. See
@@ -111,6 +83,12 @@ escapes before a written range. The source rules hold the `none` severity in
 `.globalconfig` with an E128 owner. The sweep file carries the owner checks and
 the port notes:
 [meridian-zeroalloc-port-review-2026-12-10.md](meridian-zeroalloc-port-review-2026-12-10.md).
+
+The 2026-12-12 register read ships E128365. It flags a method or property whose
+declared return type is a tuple with a nullable `string` element named `Error`,
+and it reads through `Task<T>` and `ValueTask<T>`. The rule skips an override, an
+explicit interface implementation, a partial implementation part, and a local
+function. A consumer that still carries the shape needs its own sweep.
 
 ## Catalog
 
@@ -242,6 +220,7 @@ the port notes:
 | E128343 | controller-static-mutable-state        | implemented | 4/5   | 2026-12-10 |
 | E128344 | signed-abs-before-modulo               | implemented | 3/5   | 2026-12-10 |
 | E128345 | large-temporary-array-pooling          | implemented | 3/5   | 2026-12-10 |
+| E128365 | nullable-error-tuple                   | implemented | 4/5   | 2026-12-12 |
 
 ## ID Maps And Owned Shapes
 

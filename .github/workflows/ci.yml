@@ -223,6 +223,12 @@ jobs:
       - name: Check fixer test warning strictness
         run: bash scripts/internal/fixer-strict-warnings.sh
 
+      - name: Check fixer await guards
+        run: bash scripts/internal/fixer-await-guard.sh
+
+      - name: Test fixer await guard
+        run: bash scripts/internal/fixer-await-guard.sh --self-test
+
       - name: Gate source comments
         run: bash scripts/comment-scan.sh
 

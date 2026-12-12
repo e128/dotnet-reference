@@ -40,7 +40,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
 | `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`, env `E128_NO_JB=1`                |
-| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--json`         |
+| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
 | `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
@@ -150,6 +150,8 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
 | `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |
+| `internal/fixer-await-guard.sh`      | Fail a fixer that inserts `await` without `CanAwaitAt` or `IsAwaitBlockedAt` (`--json`, `--self-test`) |
+| `internal/gate-plan.sh`              | Classify a change set into the check gates it needs (`--base`, `--json`, `--list`)         |
 | `internal/integrity-guard.sh`        | Block deleted tests, protected-file deletion, severity weakening, workflow gate removal, and deny-rule removal |
 | `internal/severity-reason-check.sh`  | Fail when `severity = none` has no written reason (`--json`, `--self-test`)                   |
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |

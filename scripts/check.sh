@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Verify format, build, tests, and repository gates.
-# Usage: check.sh [--all | --ship] [--no-build-test] [--no-format] [--json]
+# Usage: check.sh [--all | --ship] [--no-build-test] [--no-format] [--no-reuse] [--json]
+# A green run stamps the change-set hash. A later run on the same tree reuses it
+# until a file changes, so the ship does not repeat a check that already passed.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SCRIPTS="$(dirname "${BASH_SOURCE[0]}")"
-MODE=default; NO_BUILD_TEST=false; NO_FORMAT=false; JSON=false
+MODE=default; NO_BUILD_TEST=false; NO_FORMAT=false; NO_REUSE=false; JSON=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -12,6 +14,7 @@ while [[ $# -gt 0 ]]; do
         --ship)          MODE=ship ;;
         --no-build-test) NO_BUILD_TEST=true ;;
         --no-format)     NO_FORMAT=true ;;
+        --no-reuse)      NO_REUSE=true ;;
         --json)          JSON=true ;;
         *)               err "Unknown flag: $1"; exit 1 ;;
     esac
@@ -49,8 +52,8 @@ trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
 # and the package tests. --ship asks gate-plan.sh which gates the change set
 # needs, so a docs change runs no build and a script change runs no analyzer
 # gate. CI runs each script directly, so a gate left out of a ship still runs.
-ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
-DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
+ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
+DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
 
 case "$MODE" in
     all)  GATES=" $ALL_GATES " ;;
@@ -67,7 +70,61 @@ if [[ "$NO_BUILD_TEST" == true ]]; then
     done
 fi
 
-want() { [[ "$GATES" == *" $1 "* ]]; }
+base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
+STAMP="$ROOT/.claude/tmp/check-pass"
+
+# Hash the change set, not the commit graph: the diff from the base plus the
+# content of every untracked file. A squash keeps the same tree and stays
+# reusable, and an edit invalidates the stamp.
+change_hash() {
+    {
+        printf 'base=%s\n' "$base"
+        git -C "$ROOT" diff "$base" --binary
+        while IFS= read -r file; do
+            printf 'untracked=%s\n' "$file"
+            git -C "$ROOT" hash-object "$file"
+        done < <(git -C "$ROOT" ls-files --others --exclude-standard | sort)
+    } | git -C "$ROOT" hash-object --stdin
+}
+
+stamp_hash=""
+stamp_gates=""
+if [[ -f "$STAMP" ]]; then
+    while read -r key value; do
+        case "$key" in
+            hash) stamp_hash="$value" ;;
+            gates) stamp_gates=" $value " ;;
+        esac
+    done < "$STAMP"
+fi
+
+stamp_has() {
+    [[ "$stamp_gates" == *" $1 "* ]] && return 0
+    [[ "$1" == test && "$stamp_gates" == *" test+coverage "* ]]
+}
+
+read -r -a REQUESTED <<< "$GATES"
+REQUESTED_TOKENS=()
+for gate in "${REQUESTED[@]}"; do
+    if [[ "$MODE" == all && "$gate" == test ]]; then
+        REQUESTED_TOKENS+=("test+coverage")
+    else
+        REQUESTED_TOKENS+=("$gate")
+    fi
+done
+
+REUSED=false
+if [[ "$NO_REUSE" == false && -n "$stamp_hash" ]] && [[ "$stamp_hash" == "$(change_hash)" ]]; then
+    REUSED=true
+    for token in "${REQUESTED_TOKENS[@]}"; do
+        if ! stamp_has "$token"; then
+            REUSED=false
+            break
+        fi
+    done
+fi
+
+want() { [[ "$REUSED" == false && "$GATES" == *" $1 "* ]]; }
 
 STEPS=()
 RESULTS=()
@@ -134,13 +191,15 @@ gate_quiet fixer-decline "$SCRIPTS/internal/fixer-decline-coverage.sh"
 
 gate_quiet fixer-strict "$SCRIPTS/internal/fixer-strict-warnings.sh"
 
+gate_quiet fixer-await "$SCRIPTS/internal/fixer-await-guard.sh"
+
+gate_quiet fixer-await-test "$SCRIPTS/internal/fixer-await-guard.sh" --self-test
+
 gate_quiet coverage-fixtures "$SCRIPTS/coverage-areas.sh" --self-test
 
 gate_quiet analyzer-metadata-test "$SCRIPTS/internal/analyzer-metadata-check.sh" --self-test
 
 gate_quiet opencode-mirror "$SCRIPTS/internal/opencode-agents.sh" check
-
-base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 
 gate_loud integrity "$SCRIPTS/internal/integrity-guard.sh" --base "$base"
 
@@ -160,14 +219,28 @@ gate_quiet rule-count "$SCRIPTS/rule-count.sh" --check
 
 gate_quiet release-metadata "$SCRIPTS/internal/analyzer-metadata-check.sh"
 
-# --all and --ship run the CI test run with coverage and its floors, so the
-# gate exercises exactly the suite CI gates on. A bare check.sh stays quick.
+# --all runs the CI test run with coverage and its floors. --ship and a bare
+# check run the same full suite without instrumentation, so a green check is
+# reusable by the ship. CI still gates on the coverage floors.
 if want test; then
-    if [[ "$MODE" == all || "$MODE" == ship ]]; then
+    if [[ "$MODE" == all ]]; then
         gate_loud test "$SCRIPTS/coverage.sh" --gate-only
     else
         gate_loud test "$SCRIPTS/test.sh"
     fi
+fi
+
+if [[ "$REUSED" == true ]]; then
+    for gate in "${REQUESTED[@]}"; do
+        STEPS+=("$gate")
+        RESULTS+=("reused")
+    done
+elif [[ $EXIT -eq 0 ]]; then
+    stamp_tmp="$STAMP.$$"
+    {
+        printf 'hash %s\n' "$(change_hash)"
+        printf 'gates %s\n' "${REQUESTED_TOKENS[*]}"
+    } > "$stamp_tmp" && mv "$stamp_tmp" "$STAMP"
 fi
 
 if [[ "$JSON" == true ]]; then
@@ -181,6 +254,8 @@ else
     for i in "${!STEPS[@]}"; do
         if [[ "${RESULTS[$i]}" == "ok" ]]; then
             ok "${STEPS[$i]}"
+        elif [[ "${RESULTS[$i]}" == "reused" ]]; then
+            ok "${STEPS[$i]} (reused)"
         else
             err "${STEPS[$i]}"
         fi

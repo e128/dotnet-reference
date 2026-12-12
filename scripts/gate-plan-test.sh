@@ -108,7 +108,8 @@ case_script_change() {
     plan
     expect "not docs only" test "$(field docs_only)" = "false"
     expect "shell lint runs" has_gate shell
-    expect "build runs" has_gate build
+    expect "build stays off" lacks_gate build
+    expect "test stays off" lacks_gate test
     expect "analyzer gates stay off" lacks_gate analyzer-release
     expect "no version bump" test "$(field version_bump)" = "false"
 }

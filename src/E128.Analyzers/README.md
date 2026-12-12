@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.29.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.30.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -129,6 +129,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128309 | Avoid `async void` event handlers and local functions (E128007 owns other methods)                   | No       |
 | E128338 | Configuration read outside the composition root                                                        | No       |
 | E128343 | Mutable static state in a controller or authentication handler                                         | No       |
+| E128365 | Return a result type instead of a tuple with a nullable error string                                 | No       |
 
 ### Reliability
 

@@ -49,6 +49,7 @@ mapfile -t PATHS < <(
 )
 
 docs_only=true
+code=false
 shell=false
 comment=false
 prose=false
@@ -92,6 +93,9 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
         src/E128.Analyzers.CodeFixers/*|tests/E128.Analyzers.Tests/*) fixers=true ;;
     esac
     case "$path" in
+        src/*|tests/*|*.csproj|*.props|*.targets|*.slnx|global.json|nuget.config) code=true ;;
+    esac
+    case "$path" in
         src/*|tests/*|*.csproj|*.props|*.targets|*.slnx|global.json) release_build=true ;;
     esac
     case "$path" in
@@ -106,13 +110,16 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
     esac
 done
 
-# An empty change set runs the floor, because nothing proves the tree compiles.
+# An empty change set runs the floor plus the build and the test, because
+# nothing else proves the tree compiles. A script or document change compiles
+# no C# code, so it runs no build and no test.
 if [[ ${#PATHS[@]} -eq 0 ]]; then
     docs_only=false
+    code=true
 fi
 
 GATES=(format commit-identity integrity)
-if [[ "$docs_only" == false ]]; then
+if [[ "$code" == true ]]; then
     GATES+=(build test)
 fi
 
@@ -123,7 +130,7 @@ fi
 [[ "$mirror" == true ]] && GATES+=(opencode-mirror)
 [[ "$severity" == true ]] && GATES+=(severity-reason severity-reason-test)
 [[ "$analyzer" == true ]] && GATES+=(analyzer-release)
-[[ "$fixers" == true ]] && GATES+=(fixer-decline fixer-strict)
+[[ "$fixers" == true ]] && GATES+=(fixer-decline fixer-strict fixer-await fixer-await-test)
 [[ "$agent_tools" == true ]] && GATES+=(test-affected-test pr-body-test)
 [[ "$release_build" == true && "$docs_only" == false ]] && GATES+=(build-release)
 [[ "$analyzer" == true ]] && GATES+=(rule-count)

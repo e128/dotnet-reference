@@ -1,3 +1,11 @@
+## Release 3.30.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128365 | Design | Warning | Nullable error string in a tuple return type
+
 ## Release 3.29.0
 
 ### Changed Rules

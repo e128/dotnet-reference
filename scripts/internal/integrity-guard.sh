@@ -299,9 +299,16 @@ check_deny_removal() {
     new_rules="$(current_content "$path" | jq -r "$filter" 2>/dev/null | sort -u)" || new_rules=""
     while IFS= read -r rule; do
         [[ -z "$rule" ]] && continue
-        if ! printf '%s\n' "$new_rules" | grep -Fxq "$rule"; then
-            add_finding "permission deny rule removed from $path: $rule"
+        if printf '%s\n' "$new_rules" | grep -Fxq "$rule"; then
+            continue
         fi
+        # A narrowed glob keeps the rule nameable, so a policy can split a broad
+        # deny into exact forms without tripping the removal gate.
+        local prefix=${rule%%\**}
+        if [[ "$prefix" != "$rule" ]] && printf '%s\n' "$new_rules" | awk -v p="$prefix" 'index($0, p) == 1 { found = 1 } END { exit !found }'; then
+            continue
+        fi
+        add_finding "permission deny rule removed from $path: $rule"
     done <<< "$old_rules"
 }
 

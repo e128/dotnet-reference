@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-12T15:08:16Z*
+*Updated: 2026-12-12T16:29:22Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -62,10 +62,14 @@ The plan always starts with the floor. It holds `format`, `commit-identity`, and
 - `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, and `opencode.json` add `opencode-mirror`.
 - `src/E128.Analyzers/*` adds `severity-reason`, `severity-reason-test`, `analyzer-release`, `rule-count`, `analyzer-metadata-test`, and `release-metadata`.
 - `.editorconfig` and `.globalconfig` add `severity-reason` and `severity-reason-test`.
-- `src/E128.Analyzers.CodeFixers/*` and `tests/E128.Analyzers.Tests/*` add `fixer-decline` and `fixer-strict`.
+- `src/E128.Analyzers.CodeFixers/*` and `tests/E128.Analyzers.Tests/*` add `fixer-decline`, `fixer-strict`, `fixer-await`, and `fixer-await-test`.
 - `tests/*`, a project file, a targets file, a solution file, or `global.json` adds `build-release`.
 
-Any path outside `lode/`, `plans/`, `docs/`, and `*.md` adds `build` and `test`. A docs-only change therefore runs the floor and the document gates, with no build and no test. An empty change set runs the floor, because nothing proves the tree compiles.
+A path under `src/`, `tests/`, or a project, props, targets, solution, `global.json`, or `nuget.config` file adds `build` and `test`. A docs or script change compiles no C# code, so it runs neither. An empty change set runs the floor plus `build` and `test`, because nothing else proves the tree compiles.
+
+The ship and a bare check run the test gate with `scripts/test.sh`. Only `--all` runs `scripts/coverage.sh`, and CI owns the coverage floor.
+
+`scripts/check.sh` writes the change-set hash and the gates that passed to `.claude/tmp/check-pass` after a green run. A later run on the same tree reuses the stamp in under a second, so a check during development is not repeated by the ship. An edit changes the hash and forces a full run, and `--no-reuse` forces one on request. A stamp from `--all` satisfies a later ship, because it holds the coverage run. A ship stamp never satisfies `--all`.
 
 The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `coverage-fixtures`, `package-tests`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
 
@@ -116,7 +120,7 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
 
 `scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
 

@@ -290,6 +290,21 @@ EOF
     expect_text "permission deny rule removed" "the finding names the removed rule"
 }
 
+case_deny_rule_narrowed_passes() {
+    make_fixture
+    write_file ".claude/settings.json" <<'EOF'
+{"permissions":{"deny":["Bash(rm -rf *)","Bash(git push --force*)","Bash(git reset --hard*)"]}}
+EOF
+    g add -A
+    g commit -q -m "broad deny"
+    write_file ".claude/settings.json" <<'EOF'
+{"permissions":{"deny":["Bash(rm -rf *)","Bash(git push --force)","Bash(git push --force *)","Bash(git reset --hard*)"]}}
+EOF
+    g add -A
+    run_guard --staged
+    expect_rc 0 "a narrowed deny rule passes"
+}
+
 case_deny_rule_added_passes() {
     make_fixture
     write_file ".claude/settings.json" <<'EOF'
@@ -361,6 +376,7 @@ run_case "workflow addition passes" case_workflow_addition_passes
 run_case "pull_request_target fails" case_pull_request_target_fails
 run_case "deny rule removal fails" case_deny_rule_removed_fails
 run_case "deny rule addition passes" case_deny_rule_added_passes
+run_case "deny rule narrowing passes" case_deny_rule_narrowed_passes
 run_case "docs-only change passes" case_docs_only_passes
 run_case "base mode sees a commit" case_base_mode_detects_commit
 run_case "json output agrees" case_json_reports_findings
