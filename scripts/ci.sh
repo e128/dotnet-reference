@@ -45,6 +45,14 @@ else
     EXIT=1
 fi
 
+# Step 1b2: Change-set gate classifier
+if "$SCRIPTS/gate-plan-test.sh" > /dev/null 2>&1; then
+    RESULTS[gate_plan_tests]="ok"
+else
+    RESULTS[gate_plan_tests]="fail"
+    EXIT=1
+fi
+
 # Step 1c: Analyzer package guidance
 if "$SCRIPTS/analyzer-package-test.sh" > /dev/null 2>&1; then
     RESULTS[package_tests]="ok"
@@ -86,14 +94,14 @@ fi
 
 if [[ "$JSON" == true ]]; then
     printf '{"status":"%s"' "$([ $EXIT -eq 0 ] && echo ok || echo fail)"
-    for step in shell shell_tests package_tests format build test; do
+    for step in shell shell_tests gate_plan_tests package_tests format build test; do
         if [[ -n "${RESULTS[$step]+x}" ]]; then
             printf ',"%s":"%s"' "$step" "${RESULTS[$step]}"
         fi
     done
     printf '}\n'
 else
-    for step in shell shell_tests package_tests format build test; do
+    for step in shell shell_tests gate_plan_tests package_tests format build test; do
         if [[ -n "${RESULTS[$step]+x}" ]]; then
             if [[ "${RESULTS[$step]}" == "ok" ]]; then
                 ok "$step"

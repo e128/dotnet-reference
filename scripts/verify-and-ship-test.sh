@@ -74,6 +74,12 @@ else
 fi
 exit 0
 EOF
+    cat > "$s/internal/gate-plan.sh" <<'EOF'
+#!/usr/bin/env bash
+bump=true
+[[ "${VAS_NO_BUMP:-}" == "1" ]] && bump=false
+printf 'base=0000000\nchanged=1\ndocs_only=false\nversion_bump=%s\ngates=format rule-count build test\n' "$bump"
+EOF
     cat > "$s/internal/precommit.sh" <<'EOF'
 #!/usr/bin/env bash
 echo "precommit staged=$(git diff --cached --name-only | sort | tr '\n' ',')" >> "$VAS_LOG"
@@ -374,7 +380,7 @@ case_ships_one_commit_over_existing_upstream() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "gates run in order, bump before check" test "$(steps)" = "format bump rule-count check precommit"
     expect "bump receives the final message" has_text "$LOG" "bump E128.Analyzers --message feat: ship it"
-    expect "check runs the full suite" has_text "$LOG" "check --all"
+    expect "check runs the proportional ship gate" has_text "$LOG" "check --ship"
     expect "check keeps the format step" lacks_text "$LOG" "--no-format"
     expect "check sees the bumped version" has_text "$LOG" "version=2"
     expect "precommit sees the bumped file" has_text "$LOG" "version.txt"
@@ -430,15 +436,26 @@ case_json_output() {
         jq -e '.status == "ok" and .branch == "feature/j" and .version_bumped == true' "$FIX/out.txt" > /dev/null
 }
 
+# A change outside analyzer source keeps the analyzer package version.
+case_skips_bump_without_analyzer_change() {
+    make_fixture
+    g checkout -q -b feature/p
+    echo change >> "$WORK/README.txt"
+    VAS_NO_BUMP=1 run_ship -m "fix: docs"
+    expect "exit code is zero" test "$RC" -eq 0
+    expect "bump step is absent" test "$(steps)" = "format rule-count check precommit"
+    expect "check sees the unbumped version" has_text "$LOG" "version=1"
+}
+
 case_skip_tests_runs_format_check() {
     make_fixture
     g checkout -q -b feature/s
     echo change >> "$WORK/README.txt"
     run_ship --skip-tests -m "docs: s"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "check step is replaced by a format check" has_text "$LOG" "format --check"
+    expect "check keeps the doc gates without build or test" has_text "$LOG" "check --ship --no-build-test"
     expect "the full check never runs" lacks_text "$LOG" "check --all"
-    expect "gates run in order" test "$(steps)" = "format bump rule-count format precommit"
+    expect "gates run in order" test "$(steps)" = "format bump rule-count check precommit"
     expect "the branch is pushed" test "$(origin_sha feature/s)" = "$(sha HEAD)"
 }
 
@@ -576,7 +593,8 @@ run_case "keeps the commit and explains a rejected push" case_push_failure_keeps
 run_case "ships one commit over an existing upstream" case_ships_one_commit_over_existing_upstream
 run_case "ships one commit without an upstream" case_ships_one_commit_without_upstream
 run_case "skips the bump on request" case_no_version_bump_skips_bump
-run_case "skips the full check on request" case_skip_tests_runs_format_check
+run_case "skips the bump without an analyzer change" case_skips_bump_without_analyzer_change
+run_case "skips the build and test on request" case_skip_tests_runs_format_check
 run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0
