@@ -56,6 +56,40 @@ public sealed class ByteSizeForDataSizeAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task RecordPositionalParameter_WithFileSizeSuffix_ReportsOnce()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ByteSizeForDataSizeAnalyzer>("""
+                           record TrackedFile(string path, long? {|E128080:FileSize|} = null)
+                           {
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task RecordClassPositionalParameter_WithBytesSuffix_ReportsOnce()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ByteSizeForDataSizeAnalyzer>("""
+                           record struct MemoryDelta(long {|E128080:AllocatedBytes|})
+                           {
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ExplicitRecordProperty_WithBytesSuffix_ReportsOnce()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ByteSizeForDataSizeAnalyzer>("""
+                           record C
+                           {
+                               public long {|E128080:CacheSizeBytes|} { get; init; }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task FiresOnConstField_WithBytesSuffix()
     {
         return AnalyzerTestRunner.VerifyAsync<ByteSizeForDataSizeAnalyzer>("""

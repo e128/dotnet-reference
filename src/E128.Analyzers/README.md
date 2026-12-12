@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.28.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.29.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -547,12 +547,31 @@ async Task LoadData() { await db.QueryAsync(); }
 
 Flags `.Result`, `.GetAwaiter().GetResult()`, and `.Wait()` on tasks. These block the calling thread and risk deadlocks.
 
+The rule stays silent inside a synchronous-only contract. A method that overrides a base member, or implements an interface member, whose owning type declares no `Async` sibling cannot make its body async. This is the same guard E128093 uses. `IPostConfigureOptions<T>.PostConfigure` and `IDisposable.Dispose` are examples. A plain synchronous method still warns, because it can become async.
+
 ```csharp
 // Before (warns)
 var data = httpClient.GetAsync("/api").Result;
 
 // After
 var data = await httpClient.GetAsync("/api");
+```
+
+```csharp
+// Before (warns) inside a plain method
+public void Configure()
+{
+    var data = httpClient.GetAsync("/api").Result;
+}
+
+// Stays silent inside a synchronous-only interface implementation
+class OptionsConfig : IPostConfigureOptions<MyOptions>
+{
+    public void PostConfigure(string? name, MyOptions options)
+    {
+        _ = Task.Run(() => LoadAsync()).GetAwaiter().GetResult();
+    }
+}
 ```
 
 ### E128009 &mdash; OrderBy + First
@@ -2586,6 +2605,8 @@ No code fix.
 ### E128080 &mdash; Use ByteSize for data-size values
 
 Flags a numeric property, parameter, field, or local variable whose name ends with a data-size suffix. The suffix list covers `Bytes`, `Kb`, `Kilobytes`, `Mb`, `Megabytes`, `Gb`, `Gigabytes`, `Tb`, `Terabytes`, `FileSize`, `MaxSize`, `CacheSize`, and `BufferSize`. `ChunkSize` is not a suffix, because a chunk size in a text-splitting API counts characters or tokens, not bytes. A nullable numeric reports too. Members declared inside a type named `ByteSize` are exempt. The rule matches that type by simple name, whatever its namespace. The rule reports at error. The code fix resolves the `ByteSize` type in the compilation, so a namespace move does not break the rewritten call.
+
+A record positional parameter reports once. The compiler synthesizes a property or field for that parameter at the parameter's own span. The rule skips the synthesized member and reports through the parameter, so one declaration never produces two diagnostics at one location.
 
 ```csharp
 // Before (error)

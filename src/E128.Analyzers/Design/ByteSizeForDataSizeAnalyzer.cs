@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Immutable;
+using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -51,27 +53,55 @@ public sealed class ByteSizeForDataSizeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var (type, name, location) = context.Symbol switch
-        {
-            IPropertySymbol p => (p.Type, p.Name, FirstLocation(p)),
-            IParameterSymbol p => (p.Type, p.Name, FirstLocation(p)),
-            IFieldSymbol f => (f.Type, f.Name, FirstLocation(f)),
-            _ => default
-        };
-
-        if (type is null || location is null)
-        {
-            return;
-        }
-
-        var effectiveType = TypeSymbols.UnwrapNullable(type);
-
-        if (!IsDataSizeCandidate(effectiveType, context.Symbol.ContainingType, name))
+        if (TryGetCandidate(context.Symbol, context.CancellationToken, out var name) is not { } location)
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, location, name));
+    }
+
+    private static Location? TryGetCandidate(ISymbol symbol, CancellationToken cancellationToken, out string name)
+    {
+        name = symbol.Name;
+        var type = symbol switch
+        {
+            IPropertySymbol p => p.Type,
+            IParameterSymbol p => p.Type,
+            IFieldSymbol f => f.Type,
+            _ => null
+        };
+
+        var location = FirstLocation(symbol);
+        if (type is null || location is null)
+        {
+            return null;
+        }
+
+        if (!IsDataSizeCandidate(TypeSymbols.UnwrapNullable(type), symbol.ContainingType, name))
+        {
+            return null;
+        }
+
+        if (symbol is not IParameterSymbol && DeclaresThroughParameterSyntax(symbol, cancellationToken))
+        {
+            return null;
+        }
+
+        return location;
+    }
+
+    private static bool DeclaresThroughParameterSyntax(ISymbol symbol, CancellationToken cancellationToken)
+    {
+        foreach (var reference in symbol.DeclaringSyntaxReferences)
+        {
+            if (reference.GetSyntax(cancellationToken) is ParameterSyntax)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static Location? FirstLocation(ISymbol symbol)

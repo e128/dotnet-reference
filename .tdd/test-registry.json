@@ -2198,7 +2198,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -73906,6 +73906,86 @@
       "verified_baseline": true,
       "first_green_commit": "27e9029e7f6f2edee50fb926cde57e8bcdd34f88",
       "first_green_at": "2026-12-11T15:22:08Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.TaskResult_InSyncOnlyInterfaceImplementation_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.TaskResult_InSyncOnlyInterfaceImplementation_DoesNotFire",
+      "method_name": "TaskResult_InSyncOnlyInterfaceImplementation_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:55:35Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InSyncOnlyOverride_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InSyncOnlyOverride_DoesNotFire",
+      "method_name": "GetAwaiterGetResult_InSyncOnlyOverride_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:55:35Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InInterfaceImplementationWithAsyncSibling_FiresE128008": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InInterfaceImplementationWithAsyncSibling_FiresE128008",
+      "method_name": "GetAwaiterGetResult_InInterfaceImplementationWithAsyncSibling_FiresE128008",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:49:27Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InPlainMethodWithContractLikeName_FiresE128008": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InPlainMethodWithContractLikeName_FiresE128008",
+      "method_name": "GetAwaiterGetResult_InPlainMethodWithContractLikeName_FiresE128008",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:49:27Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InSyncOnlyInterfaceImplementation_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.GetAwaiterGetResult_InSyncOnlyInterfaceImplementation_DoesNotFire",
+      "method_name": "GetAwaiterGetResult_InSyncOnlyInterfaceImplementation_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:55:35Z"
+    },
+    "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs::E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.RecordClassPositionalParameter_WithBytesSuffix_ReportsOnce": {
+      "test_file": "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.RecordClassPositionalParameter_WithBytesSuffix_ReportsOnce",
+      "method_name": "RecordClassPositionalParameter_WithBytesSuffix_ReportsOnce",
+      "class_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:51:06Z"
+    },
+    "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs::E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.RecordPositionalParameter_WithFileSizeSuffix_ReportsOnce": {
+      "test_file": "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.RecordPositionalParameter_WithFileSizeSuffix_ReportsOnce",
+      "method_name": "RecordPositionalParameter_WithFileSizeSuffix_ReportsOnce",
+      "class_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:51:06Z"
+    },
+    "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs::E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.ExplicitRecordProperty_WithBytesSuffix_ReportsOnce": {
+      "test_file": "tests/E128.Analyzers.Tests/ByteSizeForDataSizeAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests.ExplicitRecordProperty_WithBytesSuffix_ReportsOnce",
+      "method_name": "ExplicitRecordProperty_WithBytesSuffix_ReportsOnce",
+      "class_name": "E128.Analyzers.Tests.ByteSizeForDataSizeAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7115e1cc2e56d93dae7a4797d55d9b0e03e064a3",
+      "first_green_at": "2026-12-12T11:51:06Z"
     }
   }
 }
