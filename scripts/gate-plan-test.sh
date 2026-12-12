@@ -76,6 +76,7 @@ case_docs_only() {
     expect "docs only" test "$(field docs_only)" = "true"
     expect "no version bump" test "$(field version_bump)" = "false"
     expect "format is present" has_gate format
+    expect "integrity is present" has_gate integrity
     expect "build is absent" lacks_gate build
     expect "test is absent" lacks_gate test
     expect "release build is absent" lacks_gate build-release
@@ -87,7 +88,7 @@ case_analyzer_source() {
     plan
     expect "not docs only" test "$(field docs_only)" = "false"
     expect "bumps the version" test "$(field version_bump)" = "true"
-    for gate in format commit-identity build test build-release comment-scan severity-reason \
+    for gate in format commit-identity integrity build test build-release comment-scan severity-reason \
         severity-reason-test analyzer-release analyzer-metadata-test release-metadata rule-count readme-diff; do
         expect "gate $gate is present" has_gate "$gate"
     done
@@ -127,6 +128,14 @@ case_instruction_rule() {
     plan
     expect "prose gate runs" has_gate prose
     expect "docs only" test "$(field docs_only)" = "true"
+}
+
+case_tool_change() {
+    make_fixture
+    commit_file tools/pr-body/Program.cs "app"
+    plan
+    expect "tool self-test runs" has_gate pr-body-test
+    expect "affected-test self-test runs" has_gate test-affected-test
 }
 
 case_untracked_file() {
@@ -194,6 +203,7 @@ run_case "analyzer README skips the version bump" case_analyzer_readme_only
 run_case "script change runs shell lint" case_script_change
 run_case "agent definition checks the mirror" case_agent_definition
 run_case "instruction rule runs the prose gate" case_instruction_rule
+run_case "tool change runs the tool self-tests" case_tool_change
 run_case "untracked file joins the change set" case_untracked_file
 run_case "clean tree runs the floor" case_clean_tree
 run_case "explicit base narrows the change set" case_base_override

@@ -46,6 +46,8 @@ Do not finish with a test commented out or skipped. Report a skip that predates 
 Report failures and skipped checks. Do not claim verification until the affected checks pass.
 The test execution order lives in `AGENTS.md` Workflow.
 
+The integrity guard blocks a deleted test, a protected-file deletion, and a weakened guardrail. See [Change Integrity Guard](../../lode/infrastructure/integrity-guard.md).
+
 ## Diagnostic Safety
 
 Get explicit approval before using `#pragma warning disable`, `[SuppressMessage]`, or an editorconfig severity downgrade.

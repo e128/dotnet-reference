@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-12T13:52:40Z*
+*Updated: 2026-12-12T15:08:16Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -45,11 +45,15 @@ The diagram shows the plan step and seven pipeline steps after validation. The r
 6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
 7. Push the branch.
 
+## Pull Request Body
+
+`scripts/pr-body.sh` writes the pull request body skeleton after the push. The `/yeet` skill calls it before `gh pr create`. The builder writes six sections, groups the changed files by area, and lists the gate plan. The agent fills the judgment sections. The contract lives in [Agent Workflow Scripts](agent-workflow-scripts.md).
+
 ## Gate Plan
 
 `scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. The change set runs from the merge base with the default branch to the working tree. It covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point.
 
-The plan always starts with the floor. It holds `format` and `commit-identity`. A path prefix adds its gate.
+The plan always starts with the floor. It holds `format`, `commit-identity`, and `integrity`. A path prefix adds its gate.
 
 - `scripts/*.sh` adds `shell`.
 - `src/*` adds `comment-scan` and `build-release`.
@@ -115,6 +119,10 @@ The soft reset keeps the index and the working tree.
 `scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
 
 `scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
+
+`scripts/integrity-guard-test.sh` runs the guard in temporary git repositories. The cases cover a deleted test, a moved test, and a removed test attribute. They also cover a protected deletion, a severity change, a workflow change, a deny-rule change, both modes, and the JSON output. See [Change Integrity Guard](integrity-guard.md).
+
+`scripts/test-affected.sh --self-test` and `scripts/pr-body.sh --self-test` run the in-memory fixtures for the two agent workflow tools. `scripts/check.sh` and the CI lint job run both. See [Agent Workflow Scripts](agent-workflow-scripts.md).
 
 The suite takes about a minute. `scripts/ci.sh` and the CI `lint` job always run it. `scripts/check.sh --all` always runs it, so a change that breaks the suite fails locally before the push.
 

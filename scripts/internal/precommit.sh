@@ -93,6 +93,13 @@ if [[ -d "$ROOT/src/E128.Analyzers" && -f "$ROOT/tools/semver-compare/Program.cs
     fi
 fi
 
+# Change integrity: a deleted test, a weakened guardrail, or a removed deny
+# rule fails the same way a secret does.
+if ! INTEGRITY=$(cd "$ROOT" && "$SCRIPTS/internal/integrity-guard.sh" --staged 2>&1); then
+    FINDINGS=$((FINDINGS + 1))
+    DETAILS+=("change integrity guard failed:" "$INTEGRITY")
+fi
+
 if [[ $FINDINGS -gt 0 ]]; then
     if [[ "$JSON" == true ]]; then
         json_object status=fail findings="$FINDINGS"

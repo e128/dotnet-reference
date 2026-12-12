@@ -1,5 +1,5 @@
 # Terminology
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-12T14:49:41Z*
 
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
 - **Package Train**: The .NET packages that one servicing build publishes at the same patch version. Membership lives in `CorePackageTrain`. See [Package Version Alignment](infrastructure/package-version-alignment.md).
@@ -34,5 +34,6 @@
 - **FIPS**: Federal Information Processing Standards. A cryptography compliance target. The rules E128071, E128075, and E128142 to E128151 enforce the policy. The container's stock Ubuntu Resolute OpenSSL package ships no FIPS provider.
 - **gitleaks**: An open source secret scanner. `scripts/internal/precommit.sh` runs it on the staged diff, and the CI `lint` job runs it on the full history. See `lode/infrastructure/secret-scanning.md`.
 - **Deterministic Script**: A `scripts/*.sh` wrapper that replaces an ad hoc command with a repeatable, token-free operation. See `scripts/README.md` for the script catalog.
+- **Change Integrity Guard**: The precommit, check, and CI gate. It blocks deleted test coverage, protected-file deletion, analyzer severity weakening, workflow gate removal, and deny-rule removal. See [Change Integrity Guard](infrastructure/integrity-guard.md).
 - **Shell Lint**: The check over tracked shell scripts. `scripts/lint-shell.sh` owns it. See [Shell Authoring](infrastructure/shell-authoring.md).
 - **Documentation Site**: The generated GitHub Pages site for E128.Analyzers. The build writes it to `site/out/`. See [GitHub Pages](infrastructure/github-pages.md).

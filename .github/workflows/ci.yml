@@ -50,6 +50,17 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: "Gate: change integrity"
+        env:
+          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            echo "No parent commit to compare; skipping the integrity gate."
+            exit 0
+          fi
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          bash scripts/internal/integrity-guard.sh --base "$BASE_SHA"
+
       - name: "Gate: analyzer version bump"
         env:
           BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
@@ -229,6 +240,14 @@ jobs:
 
       - name: Test gate plan
         run: bash scripts/gate-plan-test.sh
+
+      - name: Test change integrity guard
+        run: bash scripts/integrity-guard-test.sh
+
+      - name: Test agent workflow tools
+        run: |
+          bash scripts/test-affected.sh --self-test
+          bash scripts/pr-body.sh --self-test
 
       - name: Test analyzer release check
         run: bash scripts/analyzer-release-check-test.sh

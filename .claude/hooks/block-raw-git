@@ -104,7 +104,7 @@ check_tokens() {
         log)
             for argument in "${args[@]}"; do
                 if [ "$argument" = "--oneline" ]; then
-                    block "Use 'scripts/diff.sh --json' instead of raw 'git log --oneline'. See token-efficiency.md."
+                    block "Use 'scripts/log.sh' instead of raw 'git log --oneline'. See token-efficiency.md."
                 fi
             done
             ;;

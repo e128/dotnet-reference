@@ -35,6 +35,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | -------------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `build.sh`                       | Build the solution or a specific project                                                             | `--verbose`, `--project`, `--configuration`, `--errors`, `--warnings`, `--fix`, `--fast`, `--log` |
 | `test.sh`                        | Run tests (defaults to CI category)                                                                  | `--all`, `--verbose`, `--dry-run`, `--trait`, `--framework`, `--trx-dir` |
+| `test-affected.sh`               | Select and run the test classes affected by a change set                                             | `--base`, `--staged`, `--paths`, `--strict`, `--json`, `--dry-run`    |
 | `tdd-track.sh`                   | Classify test failures and keep the regression ledger                                                | `register`, `analyze`, `report`, `close`, `--trx`, `--dry-run`      |
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
@@ -43,8 +44,11 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
 | `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
+| `log.sh`                         | Print recent commits as `<short> <subject>`, or as structured JSON                                   | `--n`, `--range`, `--path`, `--since`, `--author`, `--json`           |
+| `pr-body.sh`                     | Write the PR body skeleton and the changed-file inventory                                            | `--base`, `--output`, `--json`, `--self-test`                         |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
 | `gate-plan-test.sh`              | Test the change-set gate classifier in temporary git repos                                          | none                                                                  |
+| `integrity-guard-test.sh`        | Test the change integrity guard in temporary git repos                                              | none                                                                  |
 
 ## Package Verification
 
@@ -146,6 +150,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
 | `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |
+| `internal/integrity-guard.sh`        | Block deleted tests, protected-file deletion, severity weakening, workflow gate removal, and deny-rule removal |
 | `internal/severity-reason-check.sh`  | Fail when `severity = none` has no written reason (`--json`, `--self-test`)                   |
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |
 | `internal/mechanical-diff.sh`        | Classify each changed file in the working diff as MECHANICAL (namespace rename) or SUBSTANTIVE |
@@ -156,7 +161,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/plan-gate.sh`              | Phase gate prerequisite verification                                                       |
 | `internal/plan-path.sh`              | Resolve a plan's canonical path by partial name                                            |
 | `internal/port-rule.sh`              | Scaffold an E128 analyzer, code fixer, tests, port record, and release row                 |
-| `internal/precommit.sh`              | Shell lint, PII and secret scan, and the analyzer release gate on staged files            |
+| `internal/precommit.sh`              | Shell lint, PII and secret scan, the analyzer release gate, and the change integrity guard on staged files |
 | `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
 | `internal/rule-fixtures.sh`          | Extract C# code fences from a rule document into fixture files                              |
