@@ -1,7 +1,7 @@
 # Shipping
-*Updated: 2026-12-11T03:40:37Z*
+*Updated: 2026-12-12T13:52:40Z*
 
-`scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version, runs the canonical check, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
+`scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
 ## Contract
 
@@ -13,7 +13,7 @@ scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--j
 | ------------------- | -------------------------------------------------- |
 | `--message`, `-m`   | Sets the commit message. The option is required.   |
 | `--no-version-bump` | Skips `scripts/internal/version-bump.sh`.          |
-| `--skip-tests`      | Skips the full check and runs a format check.      |
+| `--skip-tests`      | Skips the build and test half of the check.        |
 | `--json`            | Prints one JSON object and hides the step output.  |
 
 The message must hold no email address. The script rejects every address, including a reserved placeholder such as `user@example.com`.
@@ -24,25 +24,46 @@ The script has no squash option. Every run squashes the unpushed commits. An unk
 
 ```mermaid
 flowchart TD
-    A[Validate] --> B[format.sh --changed]
-    B --> C[version-bump.sh]
+    A[Validate] --> P[gate-plan.sh]
+    P --> B[format.sh --changed]
+    B --> C[version-bump.sh on an analyzer change]
     C --> R[rule-count.sh --check and --write on drift]
-    R --> D[check.sh --all or format.sh --check]
+    R --> D[check.sh --ship]
     D --> E[stage.sh --include-new]
     E --> F[Squash unpushed commits]
     F --> G[commit.sh with precommit scan]
     G --> H[git push -u origin BRANCH]
 ```
 
-The diagram shows seven steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. Each step runs only when the step before it succeeds.
+The diagram shows the plan step and seven pipeline steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. Each step runs only when the step before it succeeds.
 
 1. Format the changed files.
-2. Bump the version. The bump comes before the check, so the check verifies the final file contents. After the bump, run `scripts/rule-count.sh --check`, and run `--write` when the generated snapshot is stale. The snapshot table carries the package version, so a bump makes it stale. The check step adds no diff when the snapshot is current.
-3. Run `scripts/check.sh --all`. The check includes the format check. The script never passes `--no-format`. It also runs the analyzer release check when the diff touches `src/E128.Analyzers/`. The `--all` run adds `scripts/analyzer-package-test.sh`, the same Roslyn band and package guidance check that CI runs. It also runs the CI script suites (`verify-and-ship-test.sh`, `analyzer-release-check-test.sh`, `tdd-track-test.sh`), the generated agent mirror check, and the coverage floors of the CI test run. `--skip-tests` runs `scripts/format.sh --check` in this place. Pass `--skip-tests` only when the caller already verified the full check, and never infer it from the file types in the change set. A non-C# change (an SDK pin, a workflow, a hook) can break a CI script suite or the build.
+2. Bump the version when `gate-plan.sh` reports `version_bump=true`. The bump comes before the check, so the check verifies the final file contents. After the bump, run `scripts/rule-count.sh --check`, and run `--write` when the generated snapshot is stale. The snapshot table carries the package version, so a bump makes it stale. The check step adds no diff when the snapshot is current.
+3. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
 6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
 7. Push the branch.
+
+## Gate Plan
+
+`scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. The change set runs from the merge base with the default branch to the working tree. It covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point.
+
+The plan always starts with the floor. It holds `format` and `commit-identity`. A path prefix adds its gate.
+
+- `scripts/*.sh` adds `shell`.
+- `src/*` adds `comment-scan` and `build-release`.
+- `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, and `prompts/*` add `prose`.
+- `README.md` and `src/E128.Analyzers/*` add `readme-diff`.
+- `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, and `opencode.json` add `opencode-mirror`.
+- `src/E128.Analyzers/*` adds `severity-reason`, `severity-reason-test`, `analyzer-release`, `rule-count`, `analyzer-metadata-test`, and `release-metadata`.
+- `.editorconfig` and `.globalconfig` add `severity-reason` and `severity-reason-test`.
+- `src/E128.Analyzers.CodeFixers/*` and `tests/E128.Analyzers.Tests/*` add `fixer-decline` and `fixer-strict`.
+- `tests/*`, a project file, a targets file, a solution file, or `global.json` adds `build-release`.
+
+Any path outside `lode/`, `plans/`, `docs/`, and `*.md` adds `build` and `test`. A docs-only change therefore runs the floor and the document gates, with no build and no test. An empty change set runs the floor, because nothing proves the tree compiles.
+
+The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `coverage-fixtures`, `package-tests`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
 
 ## Version Inference
 
@@ -50,7 +71,7 @@ The diagram shows seven steps after validation. The rule-count sync sits between
 
 The CI job installs the SDK from `global.json` before the version gate. The gate runs the semver tool with `dotnet run`, so a runner image with an older SDK patch fails the tool. The gate then reports the tool error, not a bad version. A patch bump of the SDK pin can break this gate on the next push.
 
-The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. A branch with no changed file in the analyzer source scope skips the bump. Package metadata counts as a source change.
+The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump. Package metadata counts as a source change.
 
 ## Validation
 
@@ -91,7 +112,9 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh`. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
+
+`scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
 
 The suite takes about a minute. `scripts/ci.sh` and the CI `lint` job always run it. `scripts/check.sh --all` always runs it, so a change that breaks the suite fails locally before the push.
 
@@ -117,5 +140,6 @@ The cases cover these behaviors:
 - One squashed commit over an existing upstream, with the old pushed tip kept as the parent and the scan seeing every unpushed file.
 - One squashed commit on a first push.
 - The gate order: format, bump, rule-count, check, precommit. The check runs after the bump and keeps the format step.
-- The `--no-version-bump` and `--json` options.
-- The `--skip-tests` option replaces the full check with a format check.
+- The `--no-version-bump` option, and the automatic skip when the change set holds no analyzer source.
+- The `--json` option.
+- The `--skip-tests` option drops the build and test gate and keeps the document gates.

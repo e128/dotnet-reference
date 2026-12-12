@@ -39,11 +39,12 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
 | `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`, env `E128_NO_JB=1`                |
-| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. One run at a time. | `--all`, `--no-format`, `--json`                                      |
+| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--json`         |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push) | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
+| `gate-plan-test.sh`              | Test the change-set gate classifier in temporary git repos                                          | none                                                                  |
 
 ## Package Verification
 

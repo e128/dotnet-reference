@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # Verify format, build, tests, and repository gates.
-# Usage: check.sh [--all] [--no-format] [--json]
+# Usage: check.sh [--all | --ship] [--no-build-test] [--no-format] [--json]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SCRIPTS="$(dirname "${BASH_SOURCE[0]}")"
-ALL=false; NO_FORMAT=false; JSON=false
+MODE=default; NO_BUILD_TEST=false; NO_FORMAT=false; JSON=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --all)       ALL=true ;;
-        --no-format) NO_FORMAT=true ;;
-        --json)      JSON=true ;;
-        *)           err "Unknown flag: $1"; exit 1 ;;
+        --all)           MODE=all ;;
+        --ship)          MODE=ship ;;
+        --no-build-test) NO_BUILD_TEST=true ;;
+        --no-format)     NO_FORMAT=true ;;
+        --json)          JSON=true ;;
+        *)               err "Unknown flag: $1"; exit 1 ;;
     esac
     shift
 done
@@ -43,261 +45,128 @@ fi
 printf '%s\n' "$$" > "$LOCK/pid"
 trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
 
+# --all is the full superset: every local gate, including the fixture suites
+# and the package tests. --ship asks gate-plan.sh which gates the change set
+# needs, so a docs change runs no build and a script change runs no analyzer
+# gate. CI runs each script directly, so a gate left out of a ship still runs.
+ALL_GATES="shell commit-identity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
+DEFAULT_GATES="shell commit-identity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
+
+case "$MODE" in
+    all)  GATES=" $ALL_GATES " ;;
+    ship) GATES=" $("$SCRIPTS/internal/gate-plan.sh" --list | tr '\n' ' ') " ;;
+    *)    GATES=" $DEFAULT_GATES " ;;
+esac
+
+if [[ "$NO_FORMAT" == true ]]; then
+    GATES="${GATES/ format / }"
+fi
+if [[ "$NO_BUILD_TEST" == true ]]; then
+    for gate in build build-release test; do
+        GATES="${GATES/ "$gate" / }"
+    done
+fi
+
+want() { [[ "$GATES" == *" $1 "* ]]; }
+
 STEPS=()
 RESULTS=()
 EXIT=0
 
-# Step 1: Shell lint
-STEPS+=("shell")
-if "$SCRIPTS/lint-shell.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+step_ok() { STEPS+=("$1"); RESULTS+=("ok"); }
+step_fail() { STEPS+=("$1"); RESULTS+=("fail"); EXIT=1; }
 
-# Step 1a0: Commit author and committer identity
-STEPS+=("commit-identity")
-if "$SCRIPTS/internal/commit-identity-check.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+# Run a gate and discard its output. The gate reports its own failure.
+gate_quiet() {
+    local name="$1"
+    shift
+    want "$name" || return 0
+    if "$@" > /dev/null 2>&1; then step_ok "$name"; else step_fail "$name"; fi
+}
 
-# Step 1a: Source comment ban
-STEPS+=("comment-scan")
-if "$SCRIPTS/comment-scan.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+# Run a gate and print its output when it fails, because the detail is the report.
+gate_loud() {
+    local name="$1"
+    shift
+    want "$name" || return 0
+    local out
+    if out="$("$@" 2>&1)"; then
+        step_ok "$name"
+    else
+        step_fail "$name"
+        printf '%s\n' "$out" >&2
+    fi
+}
 
-# Step 1a1: Analyzer README drift
-STEPS+=("readme-diff")
-if "$SCRIPTS/readme-table-diff.sh" --analyzer > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet shell "$SCRIPTS/lint-shell.sh"
 
-# Step 1a2: Instruction tier prose gate
-STEPS+=("prose")
-if "$SCRIPTS/prose-gate.sh" --max-lines 530 > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet commit-identity "$SCRIPTS/internal/commit-identity-check.sh"
 
-# Step 1a3: Every severity none carries a written reason.
-STEPS+=("severity-reason")
-if "$SCRIPTS/internal/severity-reason-check.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet comment-scan "$SCRIPTS/comment-scan.sh"
 
-# Step 1a3a: The severity-reason gate's own fixtures.
-STEPS+=("severity-reason-test")
-if "$SCRIPTS/internal/severity-reason-check.sh" --self-test > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet readme-diff "$SCRIPTS/readme-table-diff.sh" --analyzer
 
-# Step 1a4: SDK, TFM, and container alignment.
-STEPS+=("runtime-matrix")
-if "$SCRIPTS/runtime-matrix.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet prose "$SCRIPTS/prose-gate.sh" --max-lines 530
 
-# Step 1a5: YAML syntax.
-STEPS+=("lint-yaml")
-if "$SCRIPTS/lint-yaml.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet severity-reason "$SCRIPTS/internal/severity-reason-check.sh"
+
+gate_quiet severity-reason-test "$SCRIPTS/internal/severity-reason-check.sh" --self-test
+
+gate_quiet runtime-matrix "$SCRIPTS/runtime-matrix.sh"
+
+gate_quiet lint-yaml "$SCRIPTS/lint-yaml.sh"
+
+# The fixture suites cover the shipping path and the release checkers. Only
+# --all runs them, because a change outside their subjects (a workflow, an SDK
+# pin) can still break them, and CI runs them on every push.
+for suite in verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test; do
+    gate_loud "$suite" bash "$SCRIPTS/$suite.sh"
+done
+
+gate_quiet hook-test "$SCRIPTS/hook-test.sh"
+
+gate_quiet permission-parity "$SCRIPTS/permission-parity.sh"
+
+gate_quiet fixer-decline "$SCRIPTS/internal/fixer-decline-coverage.sh"
+
+gate_quiet fixer-strict "$SCRIPTS/internal/fixer-strict-warnings.sh"
+
+gate_quiet coverage-fixtures "$SCRIPTS/coverage-areas.sh" --self-test
+
+gate_quiet analyzer-metadata-test "$SCRIPTS/internal/analyzer-metadata-check.sh" --self-test
+
+gate_quiet opencode-mirror "$SCRIPTS/internal/opencode-agents.sh" check
 
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 
-# Step 1b: Shipping tests, analyzer release fixtures, and TDD tracking fixtures.
-# CI runs these on every push, so --all runs them too. A change outside the
-# scripts they cover (global.json, a workflow, an SDK bump) still breaks them,
-# and a conditional run let that failure reach CI green-locally.
-if [[ "$ALL" == true ]]; then
-    for suite in verify-and-ship-test.sh analyzer-release-check-test.sh tdd-track-test.sh; do
-        STEPS+=("$suite")
-        if suite_out="$(bash "$SCRIPTS/$suite" 2>&1)"; then
-            RESULTS+=("ok")
-        else
-            RESULTS+=("fail")
-            EXIT=1
-            printf '%s\n' "$suite_out" >&2
-        fi
-    done
+gate_quiet analyzer-release "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base"
+
+gate_quiet package-tests "$SCRIPTS/analyzer-package-test.sh"
+
+if want format; then
+    gate_quiet format "$SCRIPTS/format.sh" --check
 fi
 
-# Step 1b2: Guard hook behavior
-STEPS+=("hook-test")
-if "$SCRIPTS/hook-test.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet build "$SCRIPTS/build.sh"
 
-# Step 1b2a: Harness permission parity
-STEPS+=("permission-parity")
-if "$SCRIPTS/permission-parity.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet build-release "$SCRIPTS/build.sh" --configuration Release
 
-# Step 1b2b: Every code fixer has a decline test or an allowlist entry
-STEPS+=("fixer-decline")
-if "$SCRIPTS/internal/fixer-decline-coverage.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet rule-count "$SCRIPTS/rule-count.sh" --check
 
-# Step 1b2c: Every new fixer test uses StrictWarnings or an allowlist entry.
-STEPS+=("fixer-strict")
-if "$SCRIPTS/internal/fixer-strict-warnings.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
+gate_quiet release-metadata "$SCRIPTS/internal/analyzer-metadata-check.sh"
 
-# Step 1b3: Coverage gate fixtures
-STEPS+=("coverage-fixtures")
-if "$SCRIPTS/coverage-areas.sh" --self-test > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
-
-# Step 1b4: Analyzer metadata gate fixtures and the generated agent mirror.
-STEPS+=("analyzer-metadata-test")
-if "$SCRIPTS/internal/analyzer-metadata-check.sh" --self-test > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
-
-STEPS+=("opencode-mirror")
-if "$SCRIPTS/internal/opencode-agents.sh" check > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
-
-# Step 1c: Analyzer release files and version bump. The check owns the analyzer
-# directory list and the base ref, so this step holds no copy of either.
-STEPS+=("analyzer-release")
-if "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    EXIT=1
-fi
-
-# Step 1d: Package compatibility and guidance before shipping.
-if [[ "$ALL" == true ]]; then
-    STEPS+=("package-tests")
-    if "$SCRIPTS/analyzer-package-test.sh" > /dev/null 2>&1; then
-        RESULTS+=("ok")
+# --all and --ship run the CI test run with coverage and its floors, so the
+# gate exercises exactly the suite CI gates on. A bare check.sh stays quick.
+if want test; then
+    if [[ "$MODE" == all || "$MODE" == ship ]]; then
+        gate_loud test "$SCRIPTS/coverage.sh" --gate-only
     else
-        RESULTS+=("fail")
-        EXIT=1
+        gate_loud test "$SCRIPTS/test.sh"
     fi
-fi
-
-# Step 2: Format check
-if [[ "$NO_FORMAT" == false ]]; then
-    STEPS+=("format")
-    if "$SCRIPTS/format.sh" --check > /dev/null 2>&1; then
-        RESULTS+=("ok")
-    else
-        RESULTS+=("fail")
-        EXIT=1
-    fi
-fi
-
-# Step 3: Build. Debug and Release compile different paths, so the local gate
-# checks both. CI validates Release separately.
-STEPS+=("build")
-if "$SCRIPTS/build.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    [[ $EXIT -eq 0 ]] && EXIT=1
-fi
-
-# Step 3a: Release build. A Release-only diagnostic must fail before the push.
-STEPS+=("build-release")
-if "$SCRIPTS/build.sh" --configuration Release > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    [[ $EXIT -eq 0 ]] && EXIT=1
-fi
-
-# Step 3b: Analyzer rule-count snapshot. Runs after the build, because the
-# E128.Analyzers row reads the local analyzer assembly.
-STEPS+=("rule-count")
-if "$SCRIPTS/rule-count.sh" --check > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    [[ $EXIT -eq 0 ]] && EXIT=1
-fi
-
-# Step 3b: Rule category and severity against the release rows. Reads the built assemblies.
-STEPS+=("release-metadata")
-if "$SCRIPTS/internal/analyzer-metadata-check.sh" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    [[ $EXIT -eq 0 ]] && EXIT=1
-fi
-
-# Step 4: Test. --all runs the CI test run with coverage and its floors, so the
-# ship gate exercises exactly the suite and coverage gate that CI gates on.
-STEPS+=("test")
-TEST_ARGS=()
-TEST_SCRIPT="$SCRIPTS/test.sh"
-if [[ "$ALL" == true ]]; then
-    TEST_ARGS+=(--gate-only)
-    TEST_SCRIPT="$SCRIPTS/coverage.sh"
-fi
-if "$TEST_SCRIPT" "${TEST_ARGS[@]}" > /dev/null 2>&1; then
-    RESULTS+=("ok")
-else
-    RESULTS+=("fail")
-    [[ $EXIT -eq 0 ]] && EXIT=1
 fi
 
 if [[ "$JSON" == true ]]; then
-    # Build JSON manually
-    printf '{"status":"%s","steps":{' "$([ $EXIT -eq 0 ] && echo ok || echo fail)"
+    printf '{"status":"%s","mode":"%s","steps":{' "$([ $EXIT -eq 0 ] && echo ok || echo fail)" "$MODE"
     for i in "${!STEPS[@]}"; do
         [[ $i -gt 0 ]] && printf ','
         printf '"%s":"%s"' "${STEPS[$i]}" "${RESULTS[$i]}"

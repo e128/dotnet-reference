@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Verify, squash, commit, and push a feature branch: format → bump → check → stage → squash → scan and commit → push.
+# The check is proportional to the change set. The version bump runs only when the change touches analyzer source.
 # Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -25,7 +26,7 @@ while [[ $# -gt 0 ]]; do
             echo "Options:"
             echo "  --message, -m MSG    Commit message (required)"
             echo "  --no-version-bump    Skip version-bump.sh"
-            echo "  --skip-tests         Replace the full check with format.sh --check"
+            echo "  --skip-tests         Skip the build and test half of the check"
             echo "  --json               Print one JSON object"
             echo "  --help               Show this help"
             exit 0
@@ -97,6 +98,13 @@ if [[ "$(git rev-parse HEAD)" == "$SQUASH_BASE" && -z "$(git status --porcelain)
     exit 1
 fi
 
+# ── Change plan ───────────────────────────────────
+# gate-plan.sh reads the merge base to the working tree, so the plan covers
+# unpushed commits, staged edits, and untracked files.
+PLAN="$("$ROOT/scripts/internal/gate-plan.sh")"
+plan_field() { printf '%s\n' "$PLAN" | sed -n "s/^$1=//p"; }
+plan_has_gate() { [[ " $(plan_field gates) " == *" $1 "* ]]; }
+
 # ── Pipeline ──────────────────────────────────────
 step=0
 total=7
@@ -129,7 +137,7 @@ if [[ "${E128_NO_JB:-0}" == "1" ]]; then
 fi
 run_gate "Formatting changed files" "$ROOT/scripts/format.sh" "${FORMAT_ARGS[@]}"
 
-if [[ "$VERSION_BUMP" == true ]]; then
+if [[ "$VERSION_BUMP" == true && "$(plan_field version_bump)" == true ]]; then
     run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE"
 else
     report_step "Skipping version bump"
@@ -139,15 +147,15 @@ fi
 # change makes it stale. Check first, regenerate only on drift, so a clean ship
 # adds no diff. The check step stays inside the bump section and keeps the
 # seven-step numbering stable.
-if ! "$ROOT/scripts/rule-count.sh" --check > /dev/null 2>&1; then
+if plan_has_gate rule-count && ! "$ROOT/scripts/rule-count.sh" --check > /dev/null 2>&1; then
     run_gate "Regenerating rule-count snapshot" "$ROOT/scripts/rule-count.sh" --write
 fi
 
+CHECK_ARGS=(--ship)
 if [[ "$SKIP_TESTS" == true ]]; then
-    run_gate "Checking format" "$ROOT/scripts/format.sh" --check
-else
-    run_gate "Running check (shell lint, format check, build, test)" "$ROOT/scripts/check.sh" --all
+    CHECK_ARGS+=(--no-build-test)
 fi
+run_gate "Running check (gates for the changed paths)" "$ROOT/scripts/check.sh" "${CHECK_ARGS[@]}"
 run_gate "Staging all changes" "$ROOT/scripts/internal/stage.sh" --include-new
 
 report_step "Squashing unpushed commits"
