@@ -1,5 +1,5 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-08T15:26:26Z*
+*Updated: 2026-12-12T17:13:01Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
@@ -85,6 +85,13 @@ was async, so a call inside `lock` became `await` inside the lock (CS1996).
 Rule: gate every await-inserting fixer with `FixSyntax.CanAwaitAt`, or
 `FixSyntax.IsAwaitBlockedAt` when the fix promotes a sync method to async.
 `CanAwaitAt` holds the async-function check and the blocked-site check.
+
+`scripts/internal/fixer-await-guard.sh` enforces the rule. It fails a fixer
+that calls `FixSyntax.Await` with no guard reference. The shared wrapper
+`AsyncSiblingCodeFixHelper.HasFixableEnclosingMethod` counts as a guard, and the
+check verifies that it still reaches `IsAwaitBlockedAt`. The architecture test
+`AwaitExpressionConstructionTests` owns the single construction point, so no
+fixer builds an await outside `FixSyntax.Await`.
 
 Test: one no-fix test per rejected site: lock, query, catch filter, unsafe. A
 statement-only invocation cannot sit in a query or a catch filter, so those

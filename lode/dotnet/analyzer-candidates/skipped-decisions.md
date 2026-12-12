@@ -1,8 +1,58 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-12T15:48:20Z*
 
 The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md). The 2026-12-06 batch decisions live in [skipped-decisions-batch-2.md](skipped-decisions-batch-2.md).
+
+## SharpSource SS066: Disposable Field Not Disposed
+
+**Pattern**: a field whose type implements `IDisposable` that the containing type never disposes.
+
+**Why skipped**: the rule cannot see ownership, and none of its five hits is a real leak. `PugFetcher._browserFetcher` is an injected singleton the container owns. `MhtmlConversionTests._fixture` is an xUnit class fixture the test host owns. `ComfyUIServerSupervisor._ensureTask` is a `Task`, whose disposal throws while the task is incomplete. `ComfyUIServerSupervisor._process` stays undisposed on purpose while an ensure is in flight, because a concurrent reader calls `HasExited`, which throws after disposal, and the `SafeHandle` finalizer releases the handle. `OllamaVisionClassifier._visionClient` is disposed through an `as IDisposable` cast the rule cannot follow. The consumer repository sets `dotnet_diagnostic.ss066.severity = none` with this cause.
+
+**Evidence**: 5 sites across `src/` and `tests/`, measured 2026-12-12 by the analyzer-strictness-audit Phase 2 sweep. Zero genuine findings.
+
+**Source**: `analyzer config 2026-12-12` (analyzer-strictness-audit Phase 2)
+
+## SharpSource SS039: Enum Without Default Value
+
+**Pattern**: an enum whose zero value is not named `None` or `Unknown`.
+
+**Why skipped**: the rule encodes a naming preference, not a defect. Every one of the 50 enums gives 0 a meaningful name: `FetchMode.HttpBasic`, `ColorMode.Auto`, `ColumnAlignment.Left`, `InboxItemKind.AssignedWorkItem`. Renaming those members would make each default less clear. Adding a second member at 0 would make `default(Enum)` ambiguous. The consumer repository sets `dotnet_diagnostic.ss039.severity = none` with this cause.
+
+**Evidence**: 50 enum declarations in `src/`, measured 2026-12-12 by the analyzer-strictness-audit Phase 3 sweep. Zero genuine findings.
+
+**Source**: `analyzer config 2026-12-12` (analyzer-strictness-audit Phase 3)
+
+## Roslynator RCS1250: Use Implicit Or Explicit Object Creation
+
+**Pattern**: `new TypeName(...)` where the target type already fixes `TypeName`.
+
+**Why skipped**: the rule duplicates IDE0090, which every project already configures through `csharp_style_implicit_object_creation_when_type_is_apparent`. It also blocks every build with ROS0003 until `roslynator_object_creation_type_style` is set, so its first configured run reported 699 sites that the existing style option already governs. The consumer repository sets `dotnet_diagnostic.rcs1250.severity = none` with this cause.
+
+**Evidence**: 699 sites across the solution, measured 2026-12-12 by the analyzer-strictness-audit Phase 3 sweep. Zero findings that IDE0090 does not already own.
+
+**Source**: `analyzer config 2026-12-12` (analyzer-strictness-audit Phase 3)
+
+## SonarAnalyzer S4040: Strings Should Be Normalized To Uppercase
+
+**Pattern**: a `ToLowerInvariant()` or `char.ToLowerInvariant()` call.
+
+**Why skipped**: all 7 sites lowercase on purpose. Kebab-case file names, RFC 3986 URL hosts, file extensions, and rank-folded keywords are required to be lowercase output. Each site already calls the invariant method, so the Turkish-I hazard the rule targets does not apply. Uppercasing would change user-visible file names, hosts, and keywords. The consumer repository sets `dotnet_diagnostic.s4040.severity = none` with this cause.
+
+**Evidence**: 7 sites in `src/`, measured 2026-12-12 by the analyzer-strictness-audit Phase 3 sweep. Zero genuine findings.
+
+**Source**: `analyzer config 2026-12-12` (analyzer-strictness-audit Phase 3)
+
+## SonarAnalyzer S1227: Break Statement In A Loop
+
+**Pattern**: a `break` statement inside a loop rather than inside a switch section.
+
+**Why skipped**: the recommended rewrite replaces every `break` with a flag variable, an extracted method, or a LINQ query. At all 42 sites the direct loop exit is the clearest form, and the rewrite hides the exit condition. The consumer repository sets `dotnet_diagnostic.s1227.severity = none` with this cause.
+
+**Evidence**: 42 sites (36 `src/`, 6 `tests/`), measured 2026-12-12 by the analyzer-strictness-audit Phase 3 sweep. Zero genuine findings.
+
+**Source**: `analyzer config 2026-12-12` (analyzer-strictness-audit Phase 3)
 
 ## Inline `new Option<T>(...)` Inside `Command.Create()`
 

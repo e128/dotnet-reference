@@ -2,7 +2,8 @@
 name: yeet
 description: >
   Ship it, formats, builds, tests, commits, and pushes.
-  The gate depth follows the change set: docs ship without a build or a test.
+  The gate depth follows the change set: a docs or script change ships without
+  a build or a test.
   Accepts --skip-tests flag to skip the build and test half of the check.
   Triggers on: ship it, yeet, push it, commit and push, deploy this, we're done,
   verify and ship, ship this branch.
@@ -37,8 +38,8 @@ after the branch was cut: report it and stop. Never rebase or force-push.
 conventional summary. Cap the subject at 72 characters. No email address. Never
 name Claude Code or Anthropic.
 
-**5. Ship.** Pass `--skip-tests` when the plan reports `docs_only=true`. A docs
-change then runs the document gates without a build or a test. Run
+**5. Ship.** The plan already leaves out `build` and `test` when no C# path
+changed. Pass `--skip-tests` only when the plan reports `docs_only=true`. Run
 `scripts/verify-and-ship.sh --message "<subject and body>"`. A failure stops the
 run. Report its output. Never retry a step by hand.
 
@@ -57,3 +58,6 @@ dry run stays full, so it catches a gate the ship would skip.
 and one pull request. A PII, build, or test failure halts the run. Never pass
 `--skip-tests` for a change that touches source. Re-read each `.cs` file after
 the format step before you edit it again.
+
+Never run `scripts/check.sh` before `/yeet`. The ship runs it, and a green check
+on the same tree is reused from the stamp, so a second run buys nothing.

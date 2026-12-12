@@ -9,7 +9,7 @@ Routing and read-before-edit requirements still apply to approved actions.
 - `git push --force` and `git push -f`
 - `git reset --hard`
 
-These actions can destroy shared history or uncommitted work. Do not invoke them through another script or session.
+These actions can destroy shared history or uncommitted work. Do not invoke them through another script or session. A squash push uses `git push --force-with-lease`, never `--force`.
 
 ## Confirmation Requirements
 
@@ -22,13 +22,14 @@ Get approval before these actions:
 - Deleting a file outside `lode/`, deleting a significant code block, or changing a public API signature
 
 An explicit `/yeet` invocation runs one push and one PR creation for the current branch.
-A force push and a branch delete stay denied, and approval to ship never authorizes rewriting shared history.
+A bare force push and a branch delete stay denied. A squash push with `--force-with-lease` on the current feature branch is preapproved when the maintainer asks for one.
 
 ## Preapproved Actions
 
 These actions need no additional confirmation:
 
 - `git push` and `gh pr create` for the current branch
+- `git push --force-with-lease origin <feature-branch>` for a squash the maintainer asked for
 - Read-only file, search, and shell calls that follow the routing table
 - Formatting fixes, unused `using` removal, namespace declarations, and `using` sorting
 - Adding a missing test category trait

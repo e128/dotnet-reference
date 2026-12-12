@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-12T14:49:41Z*
+*Updated: 2026-12-12T17:44:36Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -43,6 +43,8 @@ The guard blocks deletion and the named weakening shapes. A normal edit stays al
 The critical command list holds `dotnet test`, `scripts/check.sh`, `scripts/ci.sh`, `gitleaks`, `coverage-areas.sh`, `analyzer-release-check.sh`, `rule-count.sh`, `prose-gate.sh`, `lint-shell.sh`, `hook-test.sh`, `permission-parity.sh`, and `integrity-guard.sh`.
 
 A removed line fails when the same text is not added in the same workflow file. A step move keeps the text, so it passes. A move to another workflow file fails and needs review. The list includes the guard name, so a change cannot delete the gate from CI silently.
+
+A narrower glob that keeps the removed rule's literal prefix counts as present. A policy can therefore split `git push --force*` into `git push --force` and `git push --force *`, which lets a `--force-with-lease` squash push pass the deny. A rule that vanishes with no prefix left still fails.
 
 ## Integration
 

@@ -323,6 +323,7 @@ case_real_precommit_blocks_earlier_unpushed_content() {
     local kind="$1" needle="$2"
     make_fixture
     cp "$SCRIPTS_DIR/internal/precommit.sh" "$WORK/scripts/internal/precommit.sh"
+    cp "$SCRIPTS_DIR/internal/integrity-guard.sh" "$WORK/scripts/internal/"
     g checkout -q -b feature/x
     commit_file p1.txt p1 "p1"
     g push -q -u origin feature/x
@@ -523,6 +524,7 @@ case_stops_at_a_rule_count_failure() {
 case_real_precommit_blocks_analyzer_source_without_a_bump() {
     make_fixture
     cp "$SCRIPTS_DIR/internal/precommit.sh" "$WORK/scripts/internal/precommit.sh"
+    cp "$SCRIPTS_DIR/internal/integrity-guard.sh" "$WORK/scripts/internal/"
     cp "$SCRIPTS_DIR/internal/analyzer-release-check.sh" "$WORK/scripts/internal/"
     mkdir -p "$WORK/src/E128.Analyzers" "$WORK/tools/semver-compare"
     printf '### New Rules\n\nRule ID | Category | Severity | Notes\n' \
@@ -561,9 +563,12 @@ run_case() {
     else
         FAILED=$((FAILED + 1))
         err "$name ($CASE_FAILS failed assertion(s))"
-        if [[ -s "$FIX/out.txt" ]]; then
-            awk '{print "    | " $0}' "$FIX/out.txt" >&2
-        fi
+        local captured
+        for captured in "$FIX/out.txt" "$FIX/precommit.txt"; do
+            if [[ -s "$captured" ]]; then
+                awk '{print "    | " $0}' "$captured" >&2
+            fi
+        done
     fi
 }
 
