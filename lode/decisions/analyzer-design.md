@@ -1,11 +1,13 @@
 # Analyzer Decisions: Design
-*Updated: 2026-12-11T05:21:07Z*
+*Updated: 2026-12-12T12:31:25Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
 
 ## ByteSizeForDataSizeAnalyzer
 - ByteSizeForDataSizeAnalyzer.AnalyzeSymbol returns early when PartialMembers.IsImplementationPart is true. Roslyn raises a symbol action twice for a partial member, once per declaring part. As a result, reporting both would duplicate the diagnostic. Keep the guard so only the defining part reports.
+- Skips a property or field whose declaring syntax is a ParameterSyntax. A record positional parameter synthesizes such a member at the parameter span. The parameter also reports, so one declaration would yield two diagnostics. The synthesized member reports IsImplicitlyDeclared false, so the syntax reference is the reliable marker. Evidence: a consumer record DTO produced two identical diagnostics per site.
+- TryGetCandidate owns the full report decision. The method keeps AnalyzeSymbol simple and below the cyclomatic complexity gate.
 
 ## ClosedHierarchy
 - Reports a type only when the current compilation derives from it. The analysis sees only source types, so every recorded derivation lives in the base assembly.
@@ -70,6 +72,10 @@ Read this page before you change or delete the matching check.
 - Runs cheap gates before the interface-implementation walk. That walk resolves every interface member and is the expensive step. As a result, only methods that can report should reach it.
 - Collects referenced names in one body walk. Each parameter then costs a hash lookup instead of a fresh subtree walk, which keeps the rule linear in body size.
 - Exempts an underscore-prefixed parameter. The code fix would rename such a parameter to the discard convention anyway. As a result, reporting it would create a fix that changes nothing.
+
+## SyncOverAsyncAnalyzer
+- Stays silent when the enclosing method is a synchronous-only override or interface implementation. AsyncContractGuard supplies the check, the same guard E128093 uses. The rule message says to await, and such a method cannot await, so the report has no remedy. Evidence: a consumer implementation of IPostConfigureOptions<T>.PostConfigure blocks on Task.Run(...).GetAwaiter().GetResult() to escape a UI thread deadlock.
+- Keeps the main and Dispose exclusions. A static Main may be the only entry point, and Dispose runs on a synchronous contract.
 
 ## DirectRecursionAnalyzer
 - Does not count a call through another instance as direct recursion even when the receiver type matches. An implicit or explicit this receiver does count.

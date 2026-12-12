@@ -61,6 +61,11 @@ public sealed class SyncOverAsyncAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (Reliability.AsyncContractGuard.IsSynchronousContractBody(context.SemanticModel, memberAccess, context.CancellationToken))
+        {
+            return;
+        }
+
         context.ReportDiagnostic(Diagnostic.Create(Rule, memberAccess.GetLocation(), ".Result"));
     }
 
@@ -90,6 +95,11 @@ public sealed class SyncOverAsyncAnalyzer : DiagnosticAnalyzer
         }
 
         if (!TaskTypes.IsTaskOrValueTask(method.ContainingType))
+        {
+            return;
+        }
+
+        if (Reliability.AsyncContractGuard.IsSynchronousContractBody(context.SemanticModel, memberAccess, context.CancellationToken))
         {
             return;
         }

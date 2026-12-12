@@ -1,3 +1,12 @@
+## Release 3.29.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128008 | E128-Design | Warning | E128-Design | Warning | Stays silent inside a synchronous-only override or interface implementation, matching the E128093 guard.
+E128080 | E128-Design | Error | E128-Design | Error | Reports a record positional parameter once, not once each for the parameter and its synthesized member.
+
 ## Release 3.28.0
 
 ### Changed Rules
