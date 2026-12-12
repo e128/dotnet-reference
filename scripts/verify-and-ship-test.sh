@@ -108,6 +108,7 @@ make_fixture() {
     write_fakes
     printf 'one\n' > "$WORK/version.txt"
     printf 'base\n' > "$WORK/README.txt"
+    printf '.claude/tmp/\n' > "$WORK/.gitignore"
     g add -A
     g commit -q -m "base"
     g push -q origin main
@@ -551,6 +552,38 @@ case_real_precommit_blocks_analyzer_source_without_a_bump() {
     expect "the bumped commit passes" test "$RC" -eq 0
 }
 
+# A commit made outside the ship must carry a green check for its tree.
+case_commit_requires_a_green_check() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo changed > "$WORK/new.txt"
+    g add new.txt
+    local head
+    head="$(sha HEAD)"
+    RC=0
+    (cd "$WORK" && VAS_LOG="$LOG" ./scripts/internal/commit.sh "feat: x") \
+        > "$FIX/out.txt" 2>&1 || RC=$?
+    expect "the unchecked commit is blocked" test "$RC" -ne 0
+    expect "HEAD is unchanged" test "$(sha HEAD)" = "$head"
+    expect "the message names the check" has_text "$FIX/out.txt" "No green check covers this tree"
+}
+
+case_commit_accepts_a_matching_stamp() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo changed > "$WORK/new.txt"
+    g add new.txt
+    local hash
+    hash="$(cd "$WORK" && bash -c 'source scripts/lib.sh; change_set_hash')"
+    mkdir -p "$WORK/.claude/tmp"
+    printf 'hash %s\ngates format\n' "$hash" > "$WORK/.claude/tmp/check-pass"
+    RC=0
+    (cd "$WORK" && VAS_LOG="$LOG" ./scripts/internal/commit.sh "feat: x") \
+        > "$FIX/out.txt" 2>&1 || RC=$?
+    expect "the checked commit passes" test "$RC" -eq 0
+    expect "the commit lands" has_text "$FIX/out.txt" "Committed"
+}
+
 run_case() {
     local name="$1"
     shift
@@ -590,6 +623,8 @@ run_case "stops at a version bump failure" case_gate_failure bump
 run_case "stops at a check failure" case_gate_failure check
 run_case "stops at a precommit failure" case_gate_failure precommit
 run_case "restores history when the commit fails" case_commit_failure_restores_history
+run_case "blocks a commit with no green check" case_commit_requires_a_green_check
+run_case "accepts a commit with a matching stamp" case_commit_accepts_a_matching_stamp
 run_case "real precommit blocks an email from an earlier unpushed commit" \
     case_real_precommit_blocks_earlier_unpushed_content email "email address detected"
 run_case "real precommit blocks a home path from an earlier unpushed commit" \

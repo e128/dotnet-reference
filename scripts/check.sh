@@ -73,20 +73,6 @@ fi
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
 STAMP="$ROOT/.claude/tmp/check-pass"
 
-# Hash the change set, not the commit graph: the diff from the base plus the
-# content of every untracked file. A squash keeps the same tree and stays
-# reusable, and an edit invalidates the stamp.
-change_hash() {
-    {
-        printf 'base=%s\n' "$base"
-        git -C "$ROOT" diff "$base" --binary
-        while IFS= read -r file; do
-            printf 'untracked=%s\n' "$file"
-            git -C "$ROOT" hash-object "$file"
-        done < <(git -C "$ROOT" ls-files --others --exclude-standard | sort)
-    } | git -C "$ROOT" hash-object --stdin
-}
-
 stamp_hash=""
 stamp_gates=""
 if [[ -f "$STAMP" ]]; then
@@ -114,7 +100,7 @@ for gate in "${REQUESTED[@]}"; do
 done
 
 REUSED=false
-if [[ "$NO_REUSE" == false && -n "$stamp_hash" ]] && [[ "$stamp_hash" == "$(change_hash)" ]]; then
+if [[ "$NO_REUSE" == false && -n "$stamp_hash" ]] && [[ "$stamp_hash" == "$(change_set_hash "$base")" ]]; then
     REUSED=true
     for token in "${REQUESTED_TOKENS[@]}"; do
         if ! stamp_has "$token"; then
@@ -238,7 +224,7 @@ if [[ "$REUSED" == true ]]; then
 elif [[ $EXIT -eq 0 ]]; then
     stamp_tmp="$STAMP.$$"
     {
-        printf 'hash %s\n' "$(change_hash)"
+        printf 'hash %s\n' "$(change_set_hash "$base")"
         printf 'gates %s\n' "${REQUESTED_TOKENS[*]}"
     } > "$stamp_tmp" && mv "$stamp_tmp" "$STAMP"
 fi

@@ -2,9 +2,10 @@
 mode: subagent
 description: >
   Zero-friction commit: stages all modified tracked files and new files (excluding secrets),
-  drafts a conventional commit message from the diff, and commits with no attribution trailer
-  and no intermediate confirmation gates. The canonical commit path for this
-  repo. Use when changes are clearly scoped and the user just wants the commit done.
+  drafts a conventional commit message from the diff, runs the change-set check, and commits
+  with no attribution trailer and no intermediate confirmation gates. The canonical commit
+  path for this repo. Use when changes are clearly scoped and the user just wants the
+  commit done.
   Triggers on: commit, just commit, fast commit, commit everything, commit without asking,
   auto-commit.
 permissions:
@@ -40,12 +41,15 @@ One-shot autonomous commit. No per-step gates, no "does this look right?", no pe
    ```
    If precommit fails → stop and report the PII finding.
 
-4. Review staged changes:
+4. Review staged changes, then run the check:
    ```bash
    scripts/diff.sh --staged
+   scripts/check.sh --ship
    ```
+   A green check stamps the tree, and the gates follow the change set. A red gate stops the
+   commit: report the failing gate and stop.
 
-5. Commit via `internal/commit.sh` with `--skip-precommit` (already ran in step 3):
+5. Commit via `internal/commit.sh` with `--skip-precommit` (precommit already ran in step 3):
    ```bash
    scripts/internal/commit.sh --skip-precommit "Your commit message here"
    ```

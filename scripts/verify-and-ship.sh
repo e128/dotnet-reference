@@ -164,7 +164,7 @@ git reset --soft "$SQUASH_BASE"
 
 # commit.sh runs the precommit scan over the whole squashed index, then commits.
 report_step "Scanning and committing"
-if ! commit_out="$("$ROOT/scripts/internal/commit.sh" "$MESSAGE" 2>&1)"; then
+if ! commit_out="$("$ROOT/scripts/internal/commit.sh" --checked "$MESSAGE" 2>&1)"; then
     git reset --soft "$PRE_SQUASH_HEAD"
     err "Scan or commit failed. History is restored."
     printf '%s\n' "$commit_out" >&2

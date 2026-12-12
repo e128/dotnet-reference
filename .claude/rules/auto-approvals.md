@@ -9,7 +9,7 @@ Routing and read-before-edit requirements still apply to approved actions.
 - `git push --force` and `git push -f`
 - `git reset --hard`
 
-These actions can destroy shared history or uncommitted work. Do not invoke them through another script or session. A squash push uses `git push --force-with-lease`, never `--force`.
+These actions can destroy shared history or uncommitted work. Do not invoke them through another script or session.
 
 ## Confirmation Requirements
 
