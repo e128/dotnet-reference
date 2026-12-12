@@ -61,3 +61,7 @@ the format step before you edit it again.
 
 Never run `scripts/check.sh` before `/yeet`. The ship runs it, and a green check
 on the same tree is reused from the stamp, so a second run buys nothing.
+
+A hand-made commit needs a green check first. `scripts/internal/commit.sh`
+refuses a tree with no stamp, so run `scripts/check.sh --ship` before the
+commit. Never work around the refusal with a raw `git commit`.

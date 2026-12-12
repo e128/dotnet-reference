@@ -73,6 +73,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 
 - Use a `feature/`, `fix/`, or `refactor/` branch.
 - Commit or ship only when requested. Use the `smart-commit` agent for commits and `/yeet` for shipping.
+- Commit only through `scripts/internal/commit.sh`. It refuses a tree with no green check.
 - On a harness without agents or skills, use the matching script with the same approval policy.
 - Write concise imperative commit summaries.
 - Do not name Claude Code or Anthropic in a commit message or PR body. Add no attribution trailer. `scripts/internal/commit.sh` rejects the phrase.
@@ -119,8 +120,7 @@ Apply these questions before settling a design and during review:
 - Which test breaks the design on day one?
 - Which higher-level abstraction removes the problem?
 
-Write no implicit state machine. Flag an existing implicit state machine for refactoring.
-Module depth, ownership, and interface rules live in `lode/practices.md` (Design Principles).
+Write no implicit state machine. Flag an existing implicit state machine for refactoring. Module depth, ownership, and interface rules live in `lode/practices.md` (Design Principles).
 
 ## Instruction Maintenance
 
@@ -130,16 +130,13 @@ The maintenance method lives in `lode/infrastructure/instruction-file-maintenanc
 
 ## Codebase Gardening
 
-Treat the repository as a garden. Read the repository and the new pull requests
-before you change anything.
+Treat the repository as a garden. Read the repository and the new pull requests before you change anything.
 
 1. List the weeds: dead code, duplicated logic, sloppy patterns, and the
    mistakes that agents keep repeating.
 2. Wait for the maintainer to approve the list.
 3. Fix the approved items in one pull request for review.
-4. Turn each fix into a rule that stops the repeat: a lint rule, a test, a
-   stricter type, or a line in this file. Prefer a rule that fails loudly over
-   prose.
+4. Turn each fix into a rule that stops the repeat: a lint rule, a test, a stricter type, or a line in this file. Prefer a rule that fails loudly over prose.
 
 A later sweep reads only the pull requests that are new since the last sweep.
 Report an empty sweep in one line.

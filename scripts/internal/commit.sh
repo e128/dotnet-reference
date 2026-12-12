@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Commit helper. Rejects email addresses and Claude Code attribution in the message.
-# Usage: commit.sh [--skip-precommit] MESSAGE
+# A commit needs a green check that covers the working tree. The ship passes
+# --checked because it ran the check on the same tree.
+# Usage: commit.sh [--skip-precommit] [--checked] MESSAGE
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-SKIP_PRECOMMIT=false; MSG=""
+SKIP_PRECOMMIT=false; CHECKED=false; MSG=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --skip-precommit) SKIP_PRECOMMIT=true ;;
+        --checked)        CHECKED=true ;;
         --msg)            MSG="$2"; shift ;;
         -*)               err "Unknown flag: $1"; exit 1 ;;
         *)                [[ -z "$MSG" ]] && MSG="$1" ;;
@@ -40,6 +43,21 @@ SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "$SKIP_PRECOMMIT" == false ]]; then
     if ! "$SCRIPTS/internal/precommit.sh"; then
         err "Precommit checks failed"
+        exit 1
+    fi
+fi
+
+# A commit made outside the ship must carry a green check for this tree. The
+# stamp is keyed on content, so a squash of a verified tree still passes.
+if [[ "$CHECKED" == false ]]; then
+    ROOT="$(find_repo_root)"
+    STAMP="$ROOT/.claude/tmp/check-pass"
+    stamp_hash=""
+    if [[ -f "$STAMP" ]]; then
+        stamp_hash="$(sed -n 's/^hash //p' "$STAMP")"
+    fi
+    if [[ -z "$stamp_hash" || "$stamp_hash" != "$(change_set_hash)" ]]; then
+        err "No green check covers this tree. Run scripts/check.sh --ship, then commit."
         exit 1
     fi
 fi

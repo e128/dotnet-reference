@@ -173,6 +173,30 @@ changed_cs_files() {
     } | sort -u
 }
 
+# ── Change set identity ──────────────────────────
+# Hash the content of the change set from a base commit to the working tree.
+# A temporary index makes the hash independent of the staging state, so a green
+# check stays valid whether or not the files are staged.
+# Usage: change_set_hash [BASE_REF]
+change_set_hash() {
+    local root base default_ref gitdir tmp tree
+    root="$(find_repo_root)"
+    base="${1:-}"
+    if [[ -z "$base" ]]; then
+        default_ref="$(git -C "$root" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)"
+        base="${default_ref:-origin/main}"
+    fi
+    base="$(git -C "$root" merge-base "$base" HEAD 2>/dev/null || git -C "$root" rev-parse HEAD)"
+    gitdir="$(git -C "$root" rev-parse --absolute-git-dir)"
+    tmp="$(mktemp "$gitdir/change-set.XXXXXX")"
+    rm -f "$tmp"
+    GIT_INDEX_FILE="$tmp" git -C "$root" read-tree "$base"
+    GIT_INDEX_FILE="$tmp" git -C "$root" add --all
+    tree="$(GIT_INDEX_FILE="$tmp" git -C "$root" write-tree)"
+    rm -f "$tmp"
+    printf '%s\n' "$tree"
+}
+
 # ── Timestamp ────────────────────────────────────
 iso_timestamp() {
     date -u +"%Y-%m-%dT%H:%M:%SZ"

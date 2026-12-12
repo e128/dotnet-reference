@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-12T16:29:22Z*
+*Updated: 2026-12-12T18:20:00Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -42,7 +42,7 @@ The diagram shows the plan step and seven pipeline steps after validation. The r
 3. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
 4. Stage every change, including new files.
 5. Squash the unpushed commits with a soft reset.
-6. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer.
+6. Run `scripts/internal/commit.sh --checked`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer. The ship passes `--checked` because step 3 verified the same tree.
 7. Push the branch.
 
 ## Pull Request Body
@@ -70,6 +70,10 @@ A path under `src/`, `tests/`, or a project, props, targets, solution, `global.j
 The ship and a bare check run the test gate with `scripts/test.sh`. Only `--all` runs `scripts/coverage.sh`, and CI owns the coverage floor.
 
 `scripts/check.sh` writes the change-set hash and the gates that passed to `.claude/tmp/check-pass` after a green run. A later run on the same tree reuses the stamp in under a second, so a check during development is not repeated by the ship. An edit changes the hash and forces a full run, and `--no-reuse` forces one on request. A stamp from `--all` satisfies a later ship, because it holds the coverage run. A ship stamp never satisfies `--all`.
+
+`lib.sh` computes the hash with `change_set_hash`. The function builds a tree from a temporary index, so the hash does not depend on the staging state. A green check before `stage.sh` therefore stays valid after it.
+
+`scripts/internal/commit.sh` refuses a commit when no green check covers the tree. It compares the stamp hash with `change_set_hash` before it commits. A commit made outside the ship must run `scripts/check.sh --ship` first. The `--checked` flag skips the comparison, and only the ship passes it.
 
 The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `coverage-fixtures`, `package-tests`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
 
@@ -145,6 +149,7 @@ The cases cover these behaviors:
 - Rejection of the removed `--squash` flag and of a branch with nothing to ship.
 - Short-circuit on a format, bump, check, or precommit failure.
 - History restore after a failed commit.
+- A commit with no green check is blocked. A commit with a matching stamp passes.
 - The real precommit scan blocks an email address or a home path that sits in an earlier unpushed commit. The test builds each value at run time, so the test file holds neither.
 - The real precommit scan blocks a staged analyzer source change with no version bump, and passes the same staged change with a bump.
 - A stale rule-count snapshot is regenerated inside the ship pipeline and lands in the commit. A failing snapshot check stops the run before any history change.
