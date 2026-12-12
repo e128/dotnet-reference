@@ -42,10 +42,10 @@ change then runs the document gates without a build or a test. Run
 `scripts/verify-and-ship.sh --message "<subject and body>"`. A failure stops the
 run. Report its output. Never retry a step by hand.
 
-**6. Pull request.** Run `gh pr create --title "<subject>" --body "<body>"` when
-the branch is not `main` and no pull request exists. Omit a section that does
-not apply: Executive Summary, Code Changes, Tests and Tooling, Review Guide,
-Rollback, Links. Name what did not run. No email address. No footer.
+**6. Pull request.** Run `scripts/pr-body.sh --output .claude/tmp/pr-body.md`.
+Fill the judgment sections. Then run `gh pr create --title "<subject>"
+--body-file .claude/tmp/pr-body.md` when the branch is not `main` and no pull
+request exists. Name what did not run. No email address. No footer.
 
 **Dry run.** Run `scripts/format.sh --check`, `scripts/check.sh --all`,
 `scripts/internal/analyzer-release-check.sh --json`,

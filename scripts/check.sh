@@ -49,8 +49,8 @@ trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
 # and the package tests. --ship asks gate-plan.sh which gates the change set
 # needs, so a docs change runs no build and a script change runs no analyzer
 # gate. CI runs each script directly, so a gate left out of a ship still runs.
-ALL_GATES="shell commit-identity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
-DEFAULT_GATES="shell commit-identity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
+ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
+DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
 
 case "$MODE" in
     all)  GATES=" $ALL_GATES " ;;
@@ -119,9 +119,12 @@ gate_quiet lint-yaml "$SCRIPTS/lint-yaml.sh"
 # The fixture suites cover the shipping path and the release checkers. Only
 # --all runs them, because a change outside their subjects (a workflow, an SDK
 # pin) can still break them, and CI runs them on every push.
-for suite in verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test; do
+for suite in verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test; do
     gate_loud "$suite" bash "$SCRIPTS/$suite.sh"
 done
+
+gate_loud test-affected-test "$SCRIPTS/test-affected.sh" --self-test
+gate_loud pr-body-test "$SCRIPTS/pr-body.sh" --self-test
 
 gate_quiet hook-test "$SCRIPTS/hook-test.sh"
 
@@ -138,6 +141,8 @@ gate_quiet analyzer-metadata-test "$SCRIPTS/internal/analyzer-metadata-check.sh"
 gate_quiet opencode-mirror "$SCRIPTS/internal/opencode-agents.sh" check
 
 base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
+
+gate_loud integrity "$SCRIPTS/internal/integrity-guard.sh" --base "$base"
 
 gate_quiet analyzer-release "$SCRIPTS/internal/analyzer-release-check.sh" --base "$base"
 

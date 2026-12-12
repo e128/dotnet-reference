@@ -1,19 +1,21 @@
 # Keyword Shortcuts
 
-These user phrases always invoke the matching script or skill. This file owns
-phrase triggers. Run `scripts/help.sh` for the script list and `scripts/README.md`
-for the flags. A guard hook blocks a raw command that has a script.
+These phrases invoke the matching script or skill. Run `scripts/help.sh` for the
+script list and `scripts/README.md` for the flags. A guard hook blocks a raw command.
 
 | User says                                                           | Invokes                                      |
 | ------------------------------------------------------------------- | -------------------------------------------- |
 | `run tests` / `test this` / `run targeted tests` / `build and test` | `scripts/test.sh <ClassName>`                |
 | `run all tests` / `full test suite` / `test --all`                  | `scripts/test.sh --all`                      |
+| `test affected` / `affected tests` / `run affected tests`            | `scripts/test-affected.sh`                   |
 | `tdd analyze` / `attribute test failures` / `regression check`      | `scripts/tdd-track.sh analyze`               |
 | `regression report` / `past regressions`                            | `scripts/tdd-track.sh report --markdown`     |
 | `build` / `compile` / `run build` / `build project`                 | `scripts/build.sh [--project <name>] [--configuration <cfg>]` |
 | `am I good` / `check this` / `verify changes`                       | `scripts/check.sh`                           |
 | `what changed` / `show status`                                      | `scripts/status.sh`                          |
 | `show diff` / `diff summary`                                        | `scripts/diff.sh`                            |
+| `recent commits` / `show log` / `commit log`                        | `scripts/log.sh`                             |
+| `pr body` / `build pr body` / `pr description`                      | `scripts/pr-body.sh`                         |
 | `next task` / `task progress`                                       | `scripts/task.sh next`                       |
 | `format check` / `check format`                                     | `scripts/format.sh --check`                  |
 | `fix format` / `apply format`                                       | `scripts/format.sh --changed`                |

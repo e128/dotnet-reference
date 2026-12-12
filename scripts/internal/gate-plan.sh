@@ -59,6 +59,7 @@ severity=false
 fixers=false
 release_build=false
 version_bump=false
+agent_tools=false
 
 for path in ${PATHS[@]+"${PATHS[@]}"}; do
     case "$path" in
@@ -98,6 +99,11 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
             [[ "$path" == "src/E128.Analyzers/README.md" ]] || version_bump=true
             ;;
     esac
+    case "$path" in
+        tools/test-affected/* | tools/pr-body/* | scripts/test-affected.sh | scripts/pr-body.sh)
+            agent_tools=true
+            ;;
+    esac
 done
 
 # An empty change set runs the floor, because nothing proves the tree compiles.
@@ -105,7 +111,7 @@ if [[ ${#PATHS[@]} -eq 0 ]]; then
     docs_only=false
 fi
 
-GATES=(format commit-identity)
+GATES=(format commit-identity integrity)
 if [[ "$docs_only" == false ]]; then
     GATES+=(build test)
 fi
@@ -118,6 +124,7 @@ fi
 [[ "$severity" == true ]] && GATES+=(severity-reason severity-reason-test)
 [[ "$analyzer" == true ]] && GATES+=(analyzer-release)
 [[ "$fixers" == true ]] && GATES+=(fixer-decline fixer-strict)
+[[ "$agent_tools" == true ]] && GATES+=(test-affected-test pr-body-test)
 [[ "$release_build" == true && "$docs_only" == false ]] && GATES+=(build-release)
 [[ "$analyzer" == true ]] && GATES+=(rule-count)
 [[ "$analyzer" == true ]] && GATES+=(analyzer-metadata-test release-metadata)

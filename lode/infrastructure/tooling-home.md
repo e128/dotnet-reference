@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-12T15:08:16Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -49,7 +49,7 @@ return Runner.Run(args);
 - A tool writes JSON with `Utf8JsonWriter`. Reflective serialization fights the trim and AOT analyzers.
 - `tools/Directory.Build.props` sets one artifacts path per app, keyed by the app directory name. Every file-based app shares the virtual project name, so a shared path makes `dotnet run` reuse the wrong binary.
 
-The repository holds five file-based apps. `tools/analyzer-rule-count` is
+The repository holds seven file-based apps. `tools/analyzer-rule-count` is
 exposed as `scripts/rule-count.sh`. `tools/tdd-track` holds the TDD failure
 classifier, which `scripts/tdd-track.sh` calls for `classify` and `analyze`.
 `tools/comment-scan` holds the non-doc comment line rule, which
@@ -57,8 +57,12 @@ classifier, which `scripts/tdd-track.sh` calls for `classify` and `analyze`.
 holds semver precedence, which `scripts/internal/analyzer-release-check.sh`
 calls for a version comparison. `tools/package-align` holds version drift
 detection and repair for `Directory.Packages.props`, which
-`scripts/package-align.sh` calls for `check` and `fix`. See
-[Package Version Alignment](package-version-alignment.md). The comment and
+`scripts/package-align.sh` calls for `check` and `fix`. `tools/test-affected`
+holds the change-to-test mapping, which `scripts/test-affected.sh` calls.
+`tools/pr-body` holds the pull request body renderer, which
+`scripts/pr-body.sh` calls. See
+[Package Version Alignment](package-version-alignment.md) and
+[Agent Workflow Scripts](agent-workflow-scripts.md). The comment and
 semver apps carry `self-test` and `prop-test` modes, and the property mode uses
 CsCheck.
 `tools/Directory.Build.props` imports the root props, so each app keeps the full
