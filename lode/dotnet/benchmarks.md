@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-05T23:38:20Z*
+*Updated: 2026-12-13T22:47:32Z*
 
 ## Overview
 
@@ -33,6 +33,17 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 Run the project in Release. The `EntryPoint` doc comment holds the command line. Prefer a Linux container, because production runs on Linux. Treat a macOS run as a reference only. Build the project alone with `scripts/build.sh --project E128.Benchmarks`.
 
 The setup step records no timings. A comparison against a base commit needs a Linux container run first. Until then the performance comparison stays deferred.
+
+## Profile Findings
+
+A Linux container run on 2026-12-13 measured the whole analyzer package at about 20 ms and 5.4 MB of allocation for one sample compilation. The cost is spread across the rules, not concentrated in one rule.
+
+- A rule costs about 8 KB on average. The largest single-rule share measured 133 KB.
+- The largest shares come from Roslyn binding inside `GetSymbolInfo` and from syntax action dispatch. The rule logic adds little.
+- A guard moved ahead of the symbol lookup in `ConsoleDirectUseAnalyzer` changed the probe result by about 3 KB, inside the measurement noise. The change was not kept.
+- No single rule change clears the 1 percent allocation threshold.
+
+The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path.
 
 ## Related
 
