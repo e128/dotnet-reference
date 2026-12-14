@@ -286,6 +286,154 @@ public sealed class ComplexityCeilingE128AnalyzerTests
                                               }
                                               """;
 
+    private const string FixedStaticArrayCode = """
+                                                class C
+                                                {
+                                                    private static readonly string[] Names = { "a", "b" };
+                                                    private static readonly string[] Kinds = { "x", "y" };
+
+                                                    void M(string[] items)
+                                                    {
+                                                        foreach (var item in items)
+                                                        {
+                                                            foreach (var name in Names)
+                                                            {
+                                                                foreach (var kind in Kinds)
+                                                                {
+                                                                    _ = item + name + kind;
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                """;
+
+    private const string FixedStaticArrayForLoopCode = """
+                                                       class C
+                                                       {
+                                                           private static readonly string[] Names = { "a", "b" };
+
+                                                           void M(string[] items)
+                                                           {
+                                                               foreach (var item in items)
+                                                               {
+                                                                   for (var i = 0; i < Names.Length; i++)
+                                                                   {
+                                                                       _ = item + Names[i];
+                                                                   }
+                                                               }
+                                                           }
+                                                       }
+                                                       """;
+
+    private const string MutableStaticCollectionCode = """
+                                                       using System.Collections.Generic;
+
+                                                       class C
+                                                       {
+                                                           private static List<string> Names = new() { "a", "b" };
+
+                                                           void M(string[] items)
+                                                           {
+                                                               foreach (var item in items)
+                                                               {
+                                                                   foreach (var name in Names)
+                                                                   {
+                                                                       _ = item + name;
+                                                                   }
+                                                               }
+                                                           }
+                                                       }
+                                                       """;
+
+    private const string ComputedStaticArrayCode = """
+                                                   class C
+                                                   {
+                                                       private static readonly string[] Names = Load();
+
+                                                       static string[] Load() => new[] { "a", "b" };
+
+                                                       void M(string[] items)
+                                                       {
+                                                           foreach (var item in items)
+                                                           {
+                                                               foreach (var name in Names)
+                                                               {
+                                                                   _ = item + name;
+                                                               }
+                                                           }
+                                                       }
+                                                   }
+                                                   """;
+
+    private const string ClaimedAncestorWalkCode = """
+                                                   using System.Collections.Generic;
+
+                                                   class Node
+                                                   {
+                                                       public List<Node> Children { get; } = new();
+                                                       public Node Parent { get; set; }
+                                                   }
+
+                                                   class C
+                                                   {
+                                                       void Walk(Node start, List<string> output)
+                                                       {
+                                                           var claimed = new HashSet<Node>();
+                                                           var node = start;
+
+                                                           while (node != null)
+                                                           {
+                                                               if (!claimed.Add(node))
+                                                               {
+                                                                   break;
+                                                               }
+
+                                                               foreach (var child in node.Children)
+                                                               {
+                                                                   output.Add(child.ToString());
+                                                               }
+
+                                                               node = node.Parent;
+                                                           }
+                                                       }
+                                                   }
+                                                   """;
+
+    private const string UnrelatedClaimCode = """
+                                              using System.Collections.Generic;
+
+                                              class Node
+                                              {
+                                                  public List<Node> Children { get; } = new();
+                                                  public Node Parent { get; set; }
+                                              }
+
+                                              class C
+                                              {
+                                                  void Walk(Node start, List<Node> all, List<string> output)
+                                                  {
+                                                      var claimed = new HashSet<Node>();
+                                                      var node = start;
+
+                                                      while (node != null)
+                                                      {
+                                                          if (!claimed.Add(node))
+                                                          {
+                                                              break;
+                                                          }
+
+                                                          foreach (var other in all)
+                                                          {
+                                                              output.Add(other.ToString());
+                                                          }
+
+                                                          node = node.Parent;
+                                                      }
+                                                  }
+                                              }
+                                              """;
+
     [Fact]
     [Trait("Category", "CI")]
     public Task ComplexityCeilingAnalyzer_FlagsNestedLoop_WhenDepthExceedsCeiling()
@@ -456,5 +604,53 @@ public sealed class ComplexityCeilingE128AnalyzerTests
         return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(TriangularLoopCode,
             new DiagnosticResult("E128152", DiagnosticSeverity.Warning)
                 .WithLocation(7, 13));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_Silent_WhenInnerLoopsRunOverFixedStaticArrays()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(FixedStaticArrayCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_Silent_WhenForLoopBoundReadsFixedStaticArrayLength()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(FixedStaticArrayForLoopCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_FlagsNestedLoop_WhenStaticCollectionIsMutable()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(MutableStaticCollectionCode,
+            new DiagnosticResult("E128152", DiagnosticSeverity.Warning)
+                .WithLocation(11, 13));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_FlagsNestedLoop_WhenStaticArrayInitializerIsNotFixed()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(ComputedStaticArrayCode,
+            new DiagnosticResult("E128152", DiagnosticSeverity.Warning)
+                .WithLocation(11, 13));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_Silent_WhenAncestorWalkClaimsEachNodeOnce()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(ClaimedAncestorWalkCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ComplexityCeilingAnalyzer_FlagsNestedLoop_WhenClaimGuardNamesAnUnrelatedSymbol()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComplexityCeilingAnalyzer>(UnrelatedClaimCode,
+            new DiagnosticResult("E128152", DiagnosticSeverity.Warning)
+                .WithLocation(23, 13));
     }
 }

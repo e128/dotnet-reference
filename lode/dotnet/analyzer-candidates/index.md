@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-14T03:37:08Z*
+*Updated: 2026-12-14T04:44:37Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,12 +35,15 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
-| E128152 misses an output-bound cartesian generation and a visited-set claiming walk | `client triage pugworks` | 3/5 | new | Five suppressed E128152 sites in pugworks do bounded or output-linear work the tier model counts as quadratic or cubic. Shape A: nested `foreach` over static name lists whose body appends one row per iteration (`NameCatalog`, `MorpheusCommandTests`). Shape B: an ancestor walk that breaks on a failed `HashSet.Add`, so each node is claimed once (`HtmlNoiseCleaner`). A conservative exemption could treat an inner loop whose source is a fixed static field, or an iteration body that writes exactly one output row, as output-bound. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | E128103 flags a named HttpClient resolve whose registration lives in another compilation | `client triage pugworks` | 3/5 | new | `e128_registered_services` covers DI types across assemblies, but named `IHttpClientFactory.CreateClient(name)` resolves have no cross-compilation escape, so `AddOllamaAiServices` in a sibling assembly forces a suppression. Candidate: extend the option with `HttpClient:name` entries, or count an `AddHttpClient(name, ...)` call in a referenced assembly. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | E128049 accepts any suppression justification without verifying the claimed arm | `client triage pugworks` | 3/5 | new | Four of five E128049 suppressions in pugworks claim HttpClientFactory or JSON union reflection that the code no longer does. A widening could verify an attributed type against an `AddHttpClient<T>` call or `[JsonPolymorphic]`/`[JsonDerivedType]`, and flag a stale justification. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| E128340 fixer rewrites a `params T[]` body that consumes the array as `IEnumerable<T>` into uncompilable code | `session friction` | 3/5 | new | Pugworks `ClashRankerTests.Cluster` fed the params array to `.Select` twice. The fixer only checks that the body reads, so the span rewrite does not compile and needs a manual foreach rebuild. The guard belongs in the E128340 fixer: decline, or emit no fix, when the parameter flows to an `IEnumerable<T>`-consuming call. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | E128093 reports a synchronous helper whose only caller chain ends in a synchronous-only contract | `client triage pugworks` | 3/5 | new | Five pugworks suppressions sit in plain synchronous helpers. The caller chain ends in `BaseExporter<Activity>.Export`, an override with no async sibling. `AsyncContractGuard` exempts the override itself but not its helpers. The helpers cannot become async without changing the contract above them, so the report has no remedy. A widening could walk one level of callers, or accept a documented caller-contract comment. Frequency 1, coverage gap 1, expressibility 0, value 1. |
+
+Two rows closed on 2026-12-14 as widenings of shipped rules. E128340 declines
+its fix when a parameter reference would not compile against a span. E128152
+exempts a fixed static array and a claim-once walk. Both records moved to
+[catalog.md](catalog.md).
 
 No open row remains from the 2026-12-07 consumer sweep. The E128107
 `MagicConstantEcho` false positive was narrowed in place, and the E128220 fixer
@@ -186,3 +189,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding
 > **Why**: The repo blanket policy is error for analyzer diagnostics; a warning IDE row silently weakens the gate
 > **Source**: `correction 2026-12-14T03:37:08Z`, occurrence 1 of 3
+
+### Captured: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build (1/3): score pending
+> **Key**: `a-style-option-s-severity-suffix-overrides-the-paired-dotnet-`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build
+> **Why**: A promoted error row beside a suffixed style option is inert: IDE0039 and IDE0071 stayed at suggestion until the option was made unsigned, and removing the suffix surfaced six and one real sites
+> **Source**: `correction 2026-12-13T00:46:23Z`, occurrence 1 of 3

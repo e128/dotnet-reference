@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-12T16:35:35Z*
+*Updated: 2026-12-14T04:44:37Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -35,6 +35,13 @@ The 2026-12-05 analyzer package port ships E128275 to E128277 in release
 3.14.0 of `AnalyzerReleases.Shipped.md`. See
 [analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
 
+
+The 2026-12-14 consumer triage closed two rows as widenings of shipped rules.
+E128340 declines its fix when a parameter reference would not compile against a
+span. That covers an extension-method receiver, a member the span lacks, and an
+array-typed target. E128152 treats a loop over a fixed `static readonly` array
+as constant-trip. It also stops counting an enclosing loop that claims each
+element once through a failed set add.
 
 The 2026-12-10 consumer session resolved three false-positive rows in place
 without a new rule. E128333 matched every generic `Enum` method, so it now

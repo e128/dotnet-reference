@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -13,12 +14,14 @@ namespace E128.Analyzers.Performance;
 ///     E128152: Reports code whose inferred algorithmic complexity exceeds a configurable ceiling.
 ///     Loop nesting counts only loops whose trip count varies, so a loop bounded by a constant does
 ///     not raise the tier. A coordinate step, whose trip count depends on the element the enclosing
-///     loop produced, adds no depth either. Two varying loops infer `quadratic`, three infer `cubic`.
+///     loop produced, adds no depth either. A loop over a fixed static readonly array adds no depth.
+///     An enclosing loop that claims each element once through a failed set add adds no depth,
+///     because each element is processed once. Two varying loops infer `quadratic`, three infer `cubic`.
 ///     Recursion that branches on a shrinking argument infers `exponential` unless the method
 ///     memoizes the result. The ceiling is a named tier set by the `e128_max_complexity` option.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
+public sealed partial class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128152";
 
@@ -72,7 +75,7 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var (tier, tierRank) = GetLoopTier(CountVaryingEnclosingLoops(loop));
+        var (tier, tierRank) = GetLoopTier(CountVaryingEnclosingLoops(loop, context.CancellationToken));
         var ceiling = GetCeiling(context.Operation.Syntax.SyntaxTree, context.Options.AnalyzerConfigOptionsProvider);
 
         _ = TryGetTierRank(ceiling, out var ceilingRank);
@@ -85,9 +88,9 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(NestedLoopRule, context.Operation.Syntax.GetLocation(), tier, ceiling));
     }
 
-    private static int CountVaryingEnclosingLoops(ILoopOperation loop)
+    private static int CountVaryingEnclosingLoops(ILoopOperation loop, CancellationToken cancellationToken)
     {
-        var degree = HasConstantTripCount(loop) ? 0 : 1;
+        var degree = HasConstantTripCount(loop, cancellationToken) ? 0 : 1;
 
         for (var current = loop.Parent; current is not null; current = current.Parent)
         {
@@ -97,8 +100,9 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
             }
 
             if (current is ILoopOperation enclosing
-                && !HasConstantTripCount(enclosing)
-                && !IsCoordinateStep(loop, enclosing))
+                && !HasConstantTripCount(enclosing, cancellationToken)
+                && !IsCoordinateStep(loop, enclosing)
+                && !IsClaimOnceStep(loop, enclosing))
             {
                 degree++;
             }
@@ -222,12 +226,14 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
         return body.Syntax.Span;
     }
 
-    private static bool HasConstantTripCount(ILoopOperation loop)
+    private static bool HasConstantTripCount(ILoopOperation loop, CancellationToken cancellationToken)
     {
         return loop switch
         {
-            IForLoopOperation forLoop => HasConstantBound(forLoop.Condition),
-            IForEachLoopOperation forEachLoop => HasConstantSize(forEachLoop.Collection),
+            IForLoopOperation forLoop => HasConstantBound(forLoop.Condition)
+                                         || BoundsByFixedStaticLength(forLoop.Condition, cancellationToken),
+            IForEachLoopOperation forEachLoop => HasConstantSize(forEachLoop.Collection)
+                                                 || IsFixedStaticSource(forEachLoop.Collection, cancellationToken),
             _ => false,
         };
     }
@@ -519,16 +525,6 @@ public sealed class ComplexityCeilingAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static IOperation UnwrapImplicitConversion(IOperation operation)
-    {
-        while (operation is IConversionOperation { IsImplicit: true } conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
     }
 
     private static bool TryGetTierRank(string value, out int rank)
