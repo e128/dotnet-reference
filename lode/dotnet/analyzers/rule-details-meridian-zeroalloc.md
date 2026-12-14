@@ -1,5 +1,5 @@
 # Rule Details: Meridian and ZeroAlloc Ports
-*Updated: 2026-12-11T05:21:07Z*
+*Updated: 2026-12-14T04:44:37Z*
 
 Detection shapes for E128327 to E128345 and the E128192 widening. Each detector
 is narrower than its source where the source has a policy or a whole program
@@ -67,7 +67,10 @@ decision. The sweep file records the score and the owner check for each rule:
   deconstruction. An explicit element type keeps the diagnostic and gains no
   fix.
 - E128340 rewrites the parameter type and adds the `System` using. A parameter
-  with an attribute keeps the diagnostic and gains no fix.
+  with an attribute keeps the diagnostic and gains no fix. The fix also declines
+  when a reference to the parameter would not compile against a span: an
+  extension-method receiver such as LINQ, a member the span does not declare,
+  or a target type the span cannot convert to.
 - E128342 removes the copy. A parenthesized conditional receiver keeps the
   diagnostic and gains no fix.
 

@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-14T04:44:37Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -16,6 +16,8 @@ Read this page before you change or delete the matching check.
 
 ## ComplexityCeilingAnalyzer
 - Counts a for-loop counter as an element only when it indexes the collection the inner loop walks. A bound such as j < i still grows with the input. As a result, treating every counter as a non-element would miss real nesting.
+- Treats a loop over a fixed static readonly array as constant-trip. The field must be static, readonly, an array type, and carry an initializer that fixes its length. A mutable static collection or a computed array keeps its varying trip count.
+- Drops the enclosing depth when a loop body claims each element once through a failed set add and exits. The claimed symbol must be the one the inner loop's trip count reads. A guard on an unrelated symbol keeps the depth.
 
 ## DllImportToLibraryImportAnalyzer
 - Registers nothing when LibraryImportAttribute is absent. This holds because a target framework before .NET 7 has no remedy. Removing the gate would produce reports a consumer cannot fix.

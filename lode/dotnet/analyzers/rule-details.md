@@ -1,5 +1,5 @@
 # Rule Detail Notes
-*Updated: 2026-12-07T18:41:26Z*
+*Updated: 2026-12-14T04:44:37Z*
 
 Behavior notes for individual E128 rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. This
@@ -59,7 +59,7 @@ Rules E128109, E128110, and E128111 cover `stackalloc` limits, pooled buffer zer
 
 ### E128152: Complexity ceiling
 
-Reports a loop whose varying nesting depth, or a recursion whose argument shrinks by a constant step, passes the `e128_max_complexity` tier. Tiers run `linear`, `linearithmic`, `quadratic`, `cubic`, `exponential`. Constant-trip loops do not raise the depth, so `for (var i = 0; i < 4; i++)` inside a loop stays linear. A coordinate step, whose trip count depends on the element the enclosing loop produced, adds no depth either. An enclosing `for` loop counts its counter as a coordinate only when the counter indexes the collection the inner loop walks. A direct bound such as `j < i` still adds depth. Recursion that halves its argument stays silent. A cache counts only when the body reads and writes the same field or dictionary local.
+Reports a loop whose varying nesting depth, or a recursion whose argument shrinks by a constant step, passes the `e128_max_complexity` tier. Tiers run `linear`, `linearithmic`, `quadratic`, `cubic`, `exponential`. Constant-trip loops do not raise the depth, so `for (var i = 0; i < 4; i++)` inside a loop stays linear. A loop over a fixed `static readonly` array also has a constant trip count, because its length cannot grow. A mutable static collection, and a static array built by a call, still vary. A coordinate step, whose trip count depends on the element the enclosing loop produced, adds no depth either. An enclosing `for` loop counts its counter as a coordinate only when the counter indexes the collection the inner loop walks. A direct bound such as `j < i` still adds depth. An enclosing loop adds no depth when it claims each element once through a failed set add. The guard looks like `if (!seen.Add(node)) break;`, so each element is processed once. The claim must guard the symbol the inner loop's trip count reads. Recursion that halves its argument stays silent. A cache counts only when the body reads and writes the same field or dictionary local.
 
 Two code actions serve this rule. `ComplexityCeilingSuppressionCodeFixProvider` wraps the reported loop, or the reported recursive method, in a `#pragma warning disable E128152` pair carrying a `// Justification:` comment that E128047 accepts. `ComplexityCeilingMembershipScanCodeFixProvider` rewrites a nested equality scan as a set lookup. It offers the rewrite only when the outer loop is top level and sits in a statement list. The inner body must be one `==` guard that returns on a match without reading the inner variable. The elements must compare by value without a floating point type. The method must never mention the inner collection outside that loop.
 

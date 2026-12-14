@@ -74,6 +74,93 @@ public sealed class ParamsArrayReadOnlyCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheArrayFlowsToAnEnumerableCall()
+    {
+        return CodeFixTestRunner.NoFixAsync<
+            ParamsArrayReadOnlyAnalyzer,
+            ParamsArrayReadOnlyCodeFixProvider>(
+            """
+            using System.Linq;
+
+            class C
+            {
+                private void M({|E128340:params int[] values|})
+                {
+                    _ = values.Select(value => value).ToArray();
+                }
+            }
+            """,
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheArrayCallsAnArrayOnlyMember()
+    {
+        return CodeFixTestRunner.NoFixAsync<
+            ParamsArrayReadOnlyAnalyzer,
+            ParamsArrayReadOnlyCodeFixProvider>(
+            """
+            class C
+            {
+                private void M({|E128340:params int[] values|})
+                {
+                    _ = values.Clone();
+                }
+            }
+            """,
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheArrayIsAssignedToAnArrayLocal()
+    {
+        return CodeFixTestRunner.NoFixAsync<
+            ParamsArrayReadOnlyAnalyzer,
+            ParamsArrayReadOnlyCodeFixProvider>(
+            """
+            class C
+            {
+                private void M({|E128340:params int[] values|})
+                {
+                    int[] copy = values;
+                    _ = copy;
+                }
+            }
+            """,
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_WhenTheArrayIsIndexed()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                private void M({|E128340:params int[] values|})
+                {
+                    _ = values[0];
+                }
+            }
+            """,
+            """
+            using System;
+
+            class C
+            {
+                private void M(params ReadOnlySpan<int> values)
+                {
+                    _ = values[0];
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_AddsTheSystemUsing()
     {
         return VerifyFixAsync(
