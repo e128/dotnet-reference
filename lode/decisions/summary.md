@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-12-09T04:16:06Z*
+*Updated: 2026-12-14T03:39:01Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. The ban covers a comment at the start of a line and a trailing comment after code. A `//` inside a string or character literal stays allowed, because it is data. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -10,6 +10,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 
 - [analyzer-reliability.md](analyzer-reliability.md): Reliability rule detection limits and Roslyn behavior.
 - [analyzer-reliability-batch-2.md](analyzer-reliability-batch-2.md): 2026-12-06 reliability rule decisions.
+- [analyzer-cross-tree.md](analyzer-cross-tree.md): Cross-tree declaration reads, E128269, and the E128033 report location fallback.
 - [analyzer-security.md](analyzer-security.md): Security, unsafe, and file-system rule decisions.
 - [analyzer-performance.md](analyzer-performance.md): Performance rule gates and rewrite safety.
 - [analyzer-testing.md](analyzer-testing.md): Test-code rule heuristics.

@@ -28,14 +28,6 @@ public sealed partial class LowValueTestAnalyzer : DiagnosticAnalyzer
 
     private const int DuplicateKeyThreshold = 2;
 
-    private static readonly ImmutableHashSet<string> UnorderedResultMetadataNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal,
-        "ISet`1",
-        "IReadOnlySet`1",
-        "IDictionary`2",
-        "IReadOnlyDictionary`2",
-        "IDictionary");
-
     private static readonly ImmutableHashSet<string> LoggerTokens = ImmutableHashSet.Create(
         StringComparer.OrdinalIgnoreCase,
         "log",

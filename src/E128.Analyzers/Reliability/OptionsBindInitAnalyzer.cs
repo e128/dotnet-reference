@@ -153,9 +153,13 @@ public sealed class OptionsBindInitAnalyzer : DiagnosticAnalyzer
                     continue;
                 }
 
+                var location = context.Compilation.ContainsSyntaxTree(accessor.SyntaxTree)
+                    ? accessor.Keyword.GetLocation()
+                    : context.Node.GetLocation();
+
                 context.ReportDiagnostic(Diagnostic.Create(
                     Rule,
-                    accessor.Keyword.GetLocation(),
+                    location,
                     prop.Name,
                     type.Name));
             }

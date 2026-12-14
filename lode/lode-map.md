@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-14T03:39:01Z*
 
 ## Generated Docs
 
@@ -24,6 +24,7 @@
 - [summary.md](decisions/summary.md): Rationale moved out of source comments, page index, and how to add an entry
 - [analyzer-reliability.md](decisions/analyzer-reliability.md): Reliability rule detection limits and Roslyn behavior
 - [analyzer-reliability-batch-2.md](decisions/analyzer-reliability-batch-2.md): 2026-12-06 reliability rule decisions
+- [analyzer-cross-tree.md](decisions/analyzer-cross-tree.md): Cross-tree declaration reads, E128269, and E128033 report location fallback
 - [analyzer-security.md](decisions/analyzer-security.md): Security, unsafe, and file-system rule decisions
 - [analyzer-performance.md](decisions/analyzer-performance.md): Performance rule gates and rewrite safety
 - [analyzer-testing.md](decisions/analyzer-testing.md): Test-code rule heuristics

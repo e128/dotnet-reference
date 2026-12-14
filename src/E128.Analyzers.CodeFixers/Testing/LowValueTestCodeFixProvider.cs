@@ -23,6 +23,11 @@ public sealed class LowValueTestCodeFixProvider : E128CodeFixProviderBase
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [LowValueTestAnalyzer.SuggestionDiagnosticId, LowValueTestAnalyzer.WarningDiagnosticId];
 
+    public override FixAllProvider? GetFixAllProvider()
+    {
+        return LowValueTestFixAllProvider.Instance;
+    }
+
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
@@ -58,49 +63,41 @@ public sealed class LowValueTestCodeFixProvider : E128CodeFixProviderBase
             : document.WithSyntaxRoot(RemoveMethod(root, method));
     }
 
-    private static SyntaxNode RemoveMethod(SyntaxNode root, MethodDeclarationSyntax method)
+    internal static SyntaxNode RemoveMethod(SyntaxNode root, MethodDeclarationSyntax method)
     {
-        return IsTrailingMember(method)
-            ? TrimTrailingMember(root, method)
-            : root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) ?? root;
+        if (method.Parent is not TypeDeclarationSyntax type
+            || type.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) is not TypeDeclarationSyntax withoutMethod)
+        {
+            return root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) ?? root;
+        }
+
+        var index = type.Members.IndexOf(method);
+
+        return root.ReplaceNode(type, TrimBlankLineAround(withoutMethod, index));
     }
 
-    private static bool IsTrailingMember(MethodDeclarationSyntax method)
+    private static TypeDeclarationSyntax TrimBlankLineAround(TypeDeclarationSyntax type, int removedIndex)
     {
-        return method.Parent is TypeDeclarationSyntax type
-               && type.Members.Count > 1
-               && type.Members.Last() == method;
+        if (removedIndex >= 0 && removedIndex < type.Members.Count)
+        {
+            var next = type.Members[removedIndex];
+            return type.ReplaceNode(next, next.WithLeadingTrivia(WhitespaceOnly(next.GetLeadingTrivia())));
+        }
+
+        return type.WithCloseBraceToken(
+            type.CloseBraceToken.WithLeadingTrivia(WhitespaceOnly(type.CloseBraceToken.LeadingTrivia)));
     }
 
-    private static SyntaxNode TrimTrailingMember(SyntaxNode root, MethodDeclarationSyntax method)
-    {
-        return method.Parent is TypeDeclarationSyntax type
-               && type.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) is { } withoutMethod
-            ? root.ReplaceNode(type, WithoutBlankLine(withoutMethod))
-            : root;
-    }
-
-    private static TypeDeclarationSyntax WithoutBlankLine(TypeDeclarationSyntax type)
-    {
-        var leading = type.CloseBraceToken.LeadingTrivia;
-
-        return IsBlankOrIndent(leading)
-            ? type.WithCloseBraceToken(
-                type.CloseBraceToken.WithLeadingTrivia(
-                    SyntaxFactory.TriviaList(leading.Where(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)))))
-            : type;
-    }
-
-    private static bool IsBlankOrIndent(SyntaxTriviaList trivia)
+    private static SyntaxTriviaList WhitespaceOnly(SyntaxTriviaList trivia)
     {
         foreach (var item in trivia)
         {
             if (!item.IsKind(SyntaxKind.WhitespaceTrivia) && !item.IsKind(SyntaxKind.EndOfLineTrivia))
             {
-                return false;
+                return trivia;
             }
         }
 
-        return true;
+        return SyntaxFactory.TriviaList(trivia.Where(static item => item.IsKind(SyntaxKind.WhitespaceTrivia)));
     }
 }

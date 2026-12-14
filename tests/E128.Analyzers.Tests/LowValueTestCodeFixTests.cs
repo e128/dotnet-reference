@@ -153,6 +153,90 @@ public sealed class LowValueTestCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task CodeFix_RemovesMethod_WhenAnotherMemberFollows()
+    {
+        return VerifyAsync(
+            """
+            using Xunit;
+
+            public static class Calculator
+            {
+                public static int Echo(int value) => value;
+            }
+
+            public sealed class Subject
+            {
+                [Fact]
+                public void {|E128107:Should_SumTwoValues|}()
+                {
+                    Assert.Equal(1, Calculator.Echo(1));
+                }
+
+                public static int Zero() => 0;
+            }
+            """,
+            """
+            using Xunit;
+
+            public static class Calculator
+            {
+                public static int Echo(int value) => value;
+            }
+
+            public sealed class Subject
+            {
+                public static int Zero() => 0;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_RemovesBothMethods_WhenTwoAreReported()
+    {
+        return VerifyAsync(
+            """
+            using Xunit;
+
+            public static class Calculator
+            {
+                public static int Echo(int value) => value;
+            }
+
+            public sealed class Subject
+            {
+                public static int Zero() => 0;
+
+                [Fact]
+                public void {|E128108:Should_Echo|}()
+                {
+                    Assert.Equal(1, Calculator.Echo(1));
+                }
+
+                [Fact]
+                public void {|E128107:Should_EchoAgain|}()
+                {
+                    Assert.Equal(2, Calculator.Echo(2));
+                }
+            }
+            """,
+            """
+            using Xunit;
+
+            public static class Calculator
+            {
+                public static int Echo(int value) => value;
+            }
+
+            public sealed class Subject
+            {
+                public static int Zero() => 0;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task CodeFix_KeepsClosingBraceIndentation_WhenTypeIsNested()
     {
         return VerifyAsync(

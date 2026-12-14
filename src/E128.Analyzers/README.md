@@ -817,7 +817,7 @@ Flags `AddScoped<ConcreteType>()` / `AddTransient<ConcreteType>()` / `AddSinglet
 
 ### E128033 &mdash; Options class with init-only properties
 
-Flags options classes bound via `Bind(...)` or `BindConfiguration(...)` that have `init`-only properties. The analyzer resolves the `OptionsBuilder<T>` receiver type, so the extension-method form and the conditional-access form both report. The rule enforces a convention: options types bound from configuration keep mutable `set` accessors, so post-configure code, tests, and reload handlers can assign properties after construction. The report states the convention and does not claim a binder failure.
+Flags options classes bound via `Bind(...)` or `BindConfiguration(...)` that have `init`-only properties. The analyzer resolves the `OptionsBuilder<T>` receiver type, so the extension-method form and the conditional-access form both report. The rule enforces a convention: options types bound from configuration keep mutable `set` accessors, so post-configure code, tests, and reload handlers can assign properties after construction. The report states the convention and does not claim a binder failure. When the options type is declared in a referenced project, the report sits on the bind call, because a diagnostic location must belong to the analyzed compilation.
 
 ### E128034 &mdash; Constructor newing a DI-registered type
 
@@ -1525,7 +1525,8 @@ Flags an xUnit `[Fact]` or `[Theory]` method whose shape locks an implementation
 Such a test fails on every honest refactor. One condition reports E128107 at info. Two or more
 report E128108 at warning. Tune the severity with `dotnet_diagnostic.E128107.severity`
 or `dotnet_diagnostic.E128108.severity`. This repo keeps both at suggestion, so the code fix
-never auto-applies. The code fix deletes the whole test method.
+never auto-applies. The code fix deletes the whole test method and the blank line the deletion
+leaves behind. A fix-all deletes every reported method in one pass.
 
 The conditions:
 
@@ -1540,7 +1541,8 @@ The conditions:
 - `ConstructorPassthrough`: the assertion reads a member back off an object built from the same literal
 - `SelfFulfillingExpected`: the expected value and the actual value come from the same receiver
 - `MagicConstantEcho`: the expected literal also appears as a returned value in the production body
-- `OrderLock`: `Assert.Equal` pins the order of a set or dictionary result
+- `OrderLock`: `Assert.Equal` pins the order of an unordered set or dictionary result. A sorted
+  set or sorted dictionary keeps its defined order and stays silent.
 - `DuplicateCoverage`: another test in the same class calls the same method with the same literal arguments
 
 E128107 and E128108 share the conditions, so the `MagicConstantEcho` narrowing applies to both rules.
