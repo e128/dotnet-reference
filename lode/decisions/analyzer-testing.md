@@ -1,5 +1,5 @@
 # Analyzer Decisions: Testing
-*Updated: 2026-12-07T18:22:43Z*
+*Updated: 2026-12-14T03:39:01Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -30,6 +30,9 @@ Read this page before you change or delete the matching check.
 - Reports an echo only when the expected literal repeats an input. A literal that differs from every input states a result the code computed, which is a real assertion.
 - Drops a returned literal that a branch selects with the method's own parameter. A pure mapping function answers each input with a constant, and a test that asserts one of those answers checks the observable contract. A literal returned with no parameter-driven branch, or behind a branch decided by other state, still counts as a magic constant.
 - Accepts an exact-equality pin of the whole message but not an Assert.Contains substring check. This holds because a documented hint is the contract.
+
+## LowValueTestAnalyzer.Order
+- Keeps OrderLock silent for a sorted set or sorted dictionary. These types define their iteration order, so a test that pins that order checks observable behavior.
 
 ## LowValueTestAnalyzer
 - Disables both rules by default and documents an opt-in through dotnet_diagnostic severity. This holds because either condition can flag an ordinary unit test.

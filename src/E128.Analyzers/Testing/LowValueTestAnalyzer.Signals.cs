@@ -226,60 +226,6 @@ public sealed partial class LowValueTestAnalyzer
         return false;
     }
 
-    private static bool OrderLock(TestFacts facts)
-    {
-        foreach (var assertion in facts.Assertions)
-        {
-            if (PinsExactOrderOnUnorderedResult(facts, assertion))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool PinsExactOrderOnUnorderedResult(TestFacts facts, AssertionFact assertion)
-    {
-        if (!string.Equals(assertion.Symbol.Name, "Equal", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var arguments = assertion.Invocation.ArgumentList.Arguments;
-
-        if (arguments.Count < 2)
-        {
-            return false;
-        }
-
-        var actualType = facts.Model.GetTypeInfo(arguments[1].Expression, facts.CancellationToken).Type;
-        return IsSetOrDictionary(actualType);
-    }
-
-    private static bool IsSetOrDictionary(ITypeSymbol? type)
-    {
-        if (type is null)
-        {
-            return false;
-        }
-
-        if (UnorderedResultMetadataNames.Contains(type.OriginalDefinition.MetadataName))
-        {
-            return true;
-        }
-
-        foreach (var iface in type.AllInterfaces)
-        {
-            if (UnorderedResultMetadataNames.Contains(iface.OriginalDefinition.MetadataName))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static bool HasLiteralConstructedRead(TestFacts facts, AssertionFact assertion)
     {
         var nodes = assertion.Nodes;

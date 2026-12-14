@@ -1,5 +1,5 @@
 # Code Fix Output
-*Updated: 2026-11-17T03:01:43Z*
+*Updated: 2026-12-14T03:39:01Z*
 
 Rules for the text a fix writes and the text around it. A fix that emits a
 broken member costs more than a missing fix: the apply path writes it into the
@@ -149,16 +149,25 @@ member list.
 removed node. The line break that ended the previous token stays. That result
 is correct for the common case.
 
-A blank line between the removed member and the closing brace survives the
-removal. Trim that line only when the leading trivia of the closing brace holds
-whitespace and line breaks alone. Keep the whitespace, and drop the line
-breaks. Never clear the whole trivia list.
+A blank line at the removal point survives the removal. Trim that line only
+when the adjacent trivia holds whitespace and line breaks alone. Keep the
+whitespace, and drop the line breaks. Never clear the whole trivia list.
+
+The adjacent trivia depends on the position. A trailing member leaves the
+closing brace as the neighbor. A non-trailing member leaves the next member as
+the neighbor, and that member keeps the blank line in its leading trivia.
 
 Clearing the whole list moves the closing brace to column 0 when the type is
 nested. It also joins a trailing comment and the brace onto one line, which
 comments the brace out.
 
-`LowValueTestCodeFixProvider` follows this rule.
+A batch fix-all computes each removal from the original document. Two adjacent
+removals then edit the same blank line, and the merge drops one removal. A
+fix-all that can report adjacent members applies the removals one at a time in
+descending span order.
+
+`LowValueTestCodeFixProvider` follows these rules, and
+`LowValueTestFixAllProvider` owns its fix-all loop.
 
 ## Guard the Rewrite Shape
 

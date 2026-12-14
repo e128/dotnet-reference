@@ -746,6 +746,30 @@ public sealed partial class LowValueTestAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task OrderLock_StaysSilent_WhenTheResultIsOrderedByDefinition()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""
+                           using System.Collections.Generic;
+                           using Xunit;
+
+                           public static class NumberSet
+                           {
+                               public static SortedSet<int> Values { get; } = new SortedSet<int> { 3, 1, 2 };
+                           }
+
+                           public sealed class Subject
+                           {
+                               [Fact]
+                               public void Should_PreserveOrder()
+                               {
+                                   Assert.Equal(new[] { 1, 2, 3 }, NumberSet.Values);
+                               }
+                           }
+                           """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task DuplicateCoverage_ReportsSuggestion_WhenTwoTestsShareMethodAndLiteralArguments()
     {
         return AnalyzerTestRunner.VerifyAsync<LowValueTestAnalyzer>("""

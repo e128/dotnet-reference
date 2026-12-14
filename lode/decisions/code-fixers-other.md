@@ -1,5 +1,5 @@
 # Code Fixer Decisions: Testing and Security
-*Updated: 2026-12-07T18:40:57Z*
+*Updated: 2026-12-14T03:39:01Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -19,7 +19,14 @@ Read this page before you change or delete the matching check.
 
 ## LowValueTestCodeFixProvider
 - Anchors on the test method. The rule reports the method name. As a result, a diagnostic on any other node, or on a method without an xUnit attribute, registers no action.
-- Cleans the blank line left when the last member is removed. It keeps the closing brace indentation and leaves the trivia alone when it holds a comment or a directive.
+- Cleans the blank line left by a deletion. A non-trailing deletion trims the next member's leading trivia. A trailing deletion trims the closing brace trivia. Both keep indentation and leave the trivia alone when it holds a comment or a directive.
+- Uses LowValueTestFixAllProvider instead of the batch fixer. The batch fixer computes each deletion from the original document and merges the results. Two adjacent deletions edit the same blank line, so the merge drops one deletion.
+- Applies fix-all deletions one at a time in descending span order. Each deletion sees the document the previous one produced, so every span stays valid.
+
+## LowValueTestFixAllProvider
+- Deletes every method that carries a reported diagnostic and an xUnit attribute.
+- Falls back to the closing brace trim when the removed method was the last member, because no next member exists.
+- Checks the method name before it deletes. A stale span then registers no deletion instead of removing an unrelated member.
 
 ## MissingTraitCategoryCodeFixProvider
 - Copies only the indentation from the method's leading trivia. That trivia also holds the doc comment, and copying all of it would duplicate the comment.

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-12T16:29:22Z*
+*Updated: 2026-12-14T03:37:08Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -179,3 +179,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: Register a console logging provider in every CLI. Add no file sink.
 > **Why**: A missing provider discards every structured failure, and a file sink fills the owner's disk.
 > **Source**: `correction 2026-12-09T13:05:13Z`, occurrence 1 of 3
+
+### Captured: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding (1/3): score pending
+> **Key**: `raise-a-warning-severity-ide-diagnostic-in-editorconfig-to-er`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding
+> **Why**: The repo blanket policy is error for analyzer diagnostics; a warning IDE row silently weakens the gate
+> **Source**: `correction 2026-12-14T03:37:08Z`, occurrence 1 of 3
