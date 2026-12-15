@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-14T04:41:21Z*
+*Updated: 2026-12-15T13:47:24Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with
@@ -14,7 +14,7 @@ The count of analyzer rules that the repository enables at error, per package in
 | E128.Analyzers                             | 3.30.2        |   356 |      354 |     353 |        1 |           2 |
 | HttpClient.Resilience.Analyzers            | 0.1.216       |    27 |       21 |      21 |        0 |           6 |
 | Meridian.Analyzer                          | 0.8.0         |    63 |       12 |      12 |        0 |          51 |
-| Meziantou.Analyzer                         | 3.0.353       |   245 |      235 |     179 |       56 |          10 |
+| Meziantou.Analyzer                         | 3.0.354       |   245 |      235 |     179 |       56 |          10 |
 | Microsoft.CodeAnalysis.BannedApiAnalyzers  | 5.6.0         |     3 |        3 |       3 |        0 |           0 |
 | Microsoft.CodeAnalysis.CSharp.CodeStyle    | 5.12.0        |   119 |      113 |     113 |        0 |           6 |
 | Microsoft.CodeAnalysis.PublicApiAnalyzers  | 5.6.0         |    23 |       13 |      10 |        3 |          10 |
