@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -69,6 +70,19 @@ public sealed class PfxImportEphemeralKeySetAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                [
+                    "X509Certificate2",
+                    "X509CertificateLoader",
+                    "X509KeyStorageFlags",
+                ],
+                context.CancellationToken)
+            && !SyntaxTokenScan.ContainsPrefix(context.Compilation, "LoadPkcs12", context.CancellationToken))
+        {
+            return;
+        }
+
         var certificateTypes = MetadataTypes.Find(context.Compilation, CertificateMetadataName);
         var flagTypes = MetadataTypes.Find(context.Compilation, KeyStorageFlagsMetadataName);
 
@@ -133,7 +147,14 @@ public sealed class PfxImportEphemeralKeySetAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> flagTypes,
         int ephemeralKeySet)
     {
-        if (context.SemanticModel.GetOperation(context.Node, context.CancellationToken)
+        var invocationSyntax = (InvocationExpressionSyntax)context.Node;
+        var invocationName = InvocationNames.GetName(invocationSyntax);
+        if (invocationName is null || !IsPkcs12Loader(invocationName))
+        {
+            return;
+        }
+
+        if (context.SemanticModel.GetOperation(invocationSyntax, context.CancellationToken)
             is not IInvocationOperation invocation)
         {
             return;

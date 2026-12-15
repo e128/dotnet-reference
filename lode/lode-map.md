@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-14T03:39:01Z*
+*Updated: 2026-12-15T15:01:05Z*
 
 ## Generated Docs
 
@@ -57,7 +57,7 @@
 - [release-tracking.md](dotnet/release-tracking.md): AnalyzerReleases.Shipped/Unshipped.md format, RS2000-RS2008 rules, release workflow
 - [performance.md](dotnet/performance.md): Runtime knobs, profiling ladder, safe C# hot-path tips
 - [aspnet-core-performance.md](dotnet/aspnet-core-performance.md): Web request path, Zstandard compression decision, request logging
-- [benchmarks.md](dotnet/benchmarks.md): BenchmarkDotNet starter project: classes, invariants, the sealing-gate gap, and the deferred comparison
+- [benchmarks.md](dotnet/benchmarks.md): BenchmarkDotNet project, gate job, baseline, and profile findings
 - [unsafe-code.md](dotnet/unsafe-code.md): No-unsafe-code policy, E128 rule coverage map, known gaps
 - [implicit-state-machine-rule.md](dotnet/implicit-state-machine-rule.md): E128218 contract, detector families, scope, and noise budget
 - [implicit-state-machine-rule-design.md](dotnet/implicit-state-machine-rule-design.md): Field rules, evidence, registration sketch, and test coverage
@@ -158,6 +158,7 @@
 - [script-performance.md](infrastructure/script-performance.md): Bash performance rules: fork avoidance, the subshell trap, the version floor, byte-diff and shellcheck verification
 - [shell-authoring.md](infrastructure/shell-authoring.md): Tool prerequisites and shell-authoring checks
 - [shipping.md](infrastructure/shipping.md): Shipping-script branch guards, verification order, and unpushed commits
+- [performance-gate.md](infrastructure/performance-gate.md): Analyzer package baseline gate, weekly workflow, and thresholds
 - [tdd-regression-tracking.md](infrastructure/tdd-regression-tracking.md): Test provenance registry, TRX failure attribution, and the regression ledger
 - [tdd-regression-commands.md](infrastructure/tdd-regression-commands.md): tdd-track.sh commands (register, analyze, close, report) and the LLM workflow
 - [tooling-home.md](infrastructure/tooling-home.md): A C# file-based app first, a shell script for a shim or a text pipeline, native AOT on publish, never Rust or Go

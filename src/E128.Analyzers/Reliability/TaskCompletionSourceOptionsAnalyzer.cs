@@ -74,6 +74,14 @@ public sealed class TaskCompletionSourceOptionsAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                ["TaskCompletionSource", "SetResult", "SetException", "SetCanceled"],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var sources = new List<INamedTypeSymbol>();
         AddDefinitions(context.Compilation, "System.Threading.Tasks.TaskCompletionSource`1", sources);
         AddDefinitions(context.Compilation, "System.Threading.Tasks.TaskCompletionSource", sources);

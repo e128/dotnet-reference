@@ -1,12 +1,12 @@
 # Shipping
-*Updated: 2026-12-12T18:20:00Z*
+*Updated: 2026-12-15T15:53:20Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
 ## Contract
 
 ```bash
-scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json]
+scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--perf] [--json]
 ```
 
 | Option              | Effect                                             |
@@ -14,6 +14,7 @@ scripts/verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--j
 | `--message`, `-m`   | Sets the commit message. The option is required.   |
 | `--no-version-bump` | Skips `scripts/internal/version-bump.sh`.          |
 | `--skip-tests`      | Skips the build and test half of the check.        |
+| `--perf`            | Runs `scripts/perf-gate.sh` before staging.        |
 | `--json`            | Prints one JSON object and hides the step output.  |
 
 The message must hold no email address. The script rejects every address, including a reserved placeholder such as `user@example.com`.
@@ -29,21 +30,23 @@ flowchart TD
     B --> C[version-bump.sh on an analyzer change]
     C --> R[rule-count.sh --check and --write on drift]
     R --> D[check.sh --ship]
-    D --> E[stage.sh --include-new]
+    D --> Q[perf-gate.sh with --perf]
+    Q --> E[stage.sh --include-new]
     E --> F[Squash unpushed commits]
     F --> G[commit.sh with precommit scan]
     G --> H[git push -u origin BRANCH]
 ```
 
-The diagram shows the plan step and seven pipeline steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. Each step runs only when the step before it succeeds.
+The diagram shows the plan step and the pipeline steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. The performance gate step runs only with `--perf`, and the script reports it as skipped otherwise. Each step runs only when the step before it succeeds.
 
 1. Format the changed files.
 2. Bump the version when `gate-plan.sh` reports `version_bump=true`. The bump comes before the check, so the check verifies the final file contents. After the bump, run `scripts/rule-count.sh --check`, and run `--write` when the generated snapshot is stale. The snapshot table carries the package version, so a bump makes it stale. The check step adds no diff when the snapshot is current.
 3. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
-4. Stage every change, including new files.
-5. Squash the unpushed commits with a soft reset.
-6. Run `scripts/internal/commit.sh --checked`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer. The ship passes `--checked` because step 3 verified the same tree.
-7. Push the branch.
+4. Run `scripts/perf-gate.sh` when `--perf` is set. A regression stops the run before staging. See [performance-gate.md](performance-gate.md).
+5. Stage every change, including new files.
+6. Squash the unpushed commits with a soft reset.
+7. Run `scripts/internal/commit.sh --checked`. It runs the precommit scan over the whole squashed index, then commits. The scan therefore sees the contents of every earlier unpushed commit. The script rejects an email address or a Claude Code mention in the message. It adds no attribution trailer. The ship passes `--checked` because step 3 verified the same tree.
+8. Push the branch.
 
 ## Pull Request Body
 
@@ -73,7 +76,7 @@ The ship and a bare check run the test gate with `scripts/test.sh`. Only `--all`
 
 `lib.sh` computes the hash with `change_set_hash`. The function builds a tree from a temporary index, so the hash does not depend on the staging state. A green check before `stage.sh` therefore stays valid after it.
 
-`scripts/internal/commit.sh` refuses a commit when no green check covers the tree. It compares the stamp hash with `change_set_hash` before it commits. A commit made outside the ship must run `scripts/check.sh --ship` first. The `--checked` flag skips the comparison, and only the ship passes it.
+`scripts/internal/commit.sh` refuses a commit when no green check covers the tree. It compares the stamp hash with `change_set_hash` before it commits. A commit made outside the ship must run `scripts/check.sh --ship` first. The `--checked` flag skips the comparison, and only the ship passes it. The `--amend` flag replaces the current commit and runs the same guards.
 
 The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `coverage-fixtures`, `package-tests`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
 
@@ -124,7 +127,7 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, `perf-gate`, and `precommit` scripts log each call. The real `lib.sh`, `stage.sh`, and `commit.sh` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
 
 `scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
 
@@ -156,7 +159,8 @@ The cases cover these behaviors:
 - A rejected push keeps the commit and prints the original `HEAD` with the restore command.
 - One squashed commit over an existing upstream, with the old pushed tip kept as the parent and the scan seeing every unpushed file.
 - One squashed commit on a first push.
-- The gate order: format, bump, rule-count, check, precommit. The check runs after the bump and keeps the format step.
+- The gate order: format, bump, rule-count, check, perf-gate with `--perf`, precommit. The check runs after the bump and keeps the format step.
+- The `--perf` option runs the performance gate before staging, and a failing gate stops the ship.
 - The `--no-version-bump` option, and the automatic skip when the change set holds no analyzer source.
 - The `--json` option.
 - The `--skip-tests` option drops the build and test gate and keeps the document gates.

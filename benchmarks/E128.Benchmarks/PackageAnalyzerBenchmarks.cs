@@ -120,8 +120,12 @@ public class PackageAnalyzerBenchmarks
     [Benchmark]
     public Task<ImmutableArray<Diagnostic>> AllPackageAnalyzersAsync()
     {
-        return _compilation
-            .WithAnalyzers(_analyzers)
+        var options = new CompilationWithAnalyzersOptions(
+            options: new AnalyzerOptions([]),
+            onAnalyzerException: static (_, _, _) => { },
+            concurrentAnalysis: false,
+            logAnalyzerExecutionTime: false);
+        return new CompilationWithAnalyzers(_compilation, _analyzers, options)
             .GetAnalyzerDiagnosticsAsync(CancellationToken.None);
     }
 

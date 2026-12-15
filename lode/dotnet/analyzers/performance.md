@@ -1,9 +1,43 @@
 # Analyzer Performance
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-15T15:01:05Z*
 
 Every analyzer in `src/E128.Analyzers` runs on each compilation and each edit. A
 slow analyzer multiplies its cost by the number of nodes it registers for.
 These rules keep the cost near linear in the size of the file.
+
+## Token Prefilter at Compilation Start
+
+Action registration costs memory even when no matching node exists. Before a
+compilation-start callback resolves types and registers actions, scan the
+compilation identifier tokens with `SyntaxTokenScan.ContainsAny` or
+`SyntaxTokenScan.ContainsPrefix`.
+
+Use this gate only when every report requires a literal identifier token in the
+source. A method name such as `CreateUnbounded` or a type name such as
+`SslStream` qualifies. A type reachable only through `var` or an inferred
+expression does not qualify.
+
+```csharp
+context.RegisterCompilationStartAction(static start =>
+{
+    if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["CreateUnbounded"], start.CancellationToken))
+    {
+        return;
+    }
+
+    start.RegisterSyntaxNodeAction(Analyze, SyntaxKind.InvocationExpression);
+});
+```
+
+The scan walks every syntax tree once per gated analyzer. Keep the token list
+small and exact, and prefer one shared gate over one token check per node.
+
+## Cache Compilation-Local Lookups
+
+`MetadataTypes.Find` caches `GetTypesByMetadataName` results per compilation.
+`XunitTestHelper.IsTestCompilation` caches its answer per compilation. Both use
+`ConditionalWeakTable<Compilation, ...>`, so an entry vanishes with the
+compilation.
 
 ## Bind Late
 

@@ -5,18 +5,19 @@ description: >
   The gate depth follows the change set: a docs or script change ships without
   a build or a test.
   Accepts --skip-tests flag to skip the build and test half of the check.
+  Accepts --perf (also "full yeet") to run the analyzer package performance gate before shipping.
   Triggers on: ship it, yeet, push it, commit and push, deploy this, we're done,
-  verify and ship, ship this branch.
+  verify and ship, ship this branch, full yeet.
   For preflight, preflight check, quality check, pre-commit check, or ready to commit,
   run with --dry-run: the quality gate only, no commit or push.
-argument-hint: "[--skip-tests] [--dry-run]"
+argument-hint: "[--skip-tests] [--perf] [--dry-run]"
 ---
 
 # Yeet Skill
 
-`scripts/verify-and-ship.sh` runs the pipeline: format, bump, check, stage,
-squash, scan, commit, push. `scripts/internal/gate-plan.sh` decides which gates
-the change set needs. This skill keeps the judgment steps.
+`scripts/verify-and-ship.sh` runs the pipeline: format, bump, check, perf gate,
+stage, squash, scan, commit, push. `scripts/internal/gate-plan.sh` decides which
+gates the change set needs. This skill keeps the judgment steps.
 
 **1. Context.** Run `git fetch origin --quiet`, `scripts/status.sh --classify --json`,
 and `scripts/branch.sh --json`. A `behind` above zero means `origin/main` moved
@@ -39,7 +40,8 @@ conventional summary. Cap the subject at 72 characters. No email address. Never
 name Claude Code or Anthropic.
 
 **5. Ship.** The plan already leaves out `build` and `test` when no C# path
-changed. Pass `--skip-tests` only when the plan reports `docs_only=true`. Run
+changed. Pass `--skip-tests` only when the plan reports `docs_only=true`. Add
+`--perf` when the user says "full yeet" or `--perf`. Run
 `scripts/verify-and-ship.sh --message "<subject and body>"`. A failure stops the
 run. Report its output. Never retry a step by hand.
 

@@ -199,6 +199,11 @@ public sealed class ForeignTestDisableAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeTree(SyntaxTreeAnalysisContext context)
     {
         var root = context.Tree.GetRoot(context.CancellationToken);
+        if (!root.ContainsDirectives)
+        {
+            return;
+        }
+
         var collecting = false;
         var depth = 0;
 

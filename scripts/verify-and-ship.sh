@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Verify, squash, commit, and push a feature branch: format → bump → check → stage → squash → scan and commit → push.
+# Verify, squash, commit, and push a feature branch: format → bump → check → perf gate → stage → squash → scan and commit → push.
 # The check is proportional to the change set. The version bump runs only when the change touches analyzer source.
-# Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json] [--help]
+# Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--perf] [--json] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
@@ -9,6 +9,7 @@ cd "$ROOT" || exit 1
 JSON=false
 VERSION_BUMP=true
 SKIP_TESTS=false
+PERF=false
 MESSAGE=""
 
 while [[ $# -gt 0 ]]; do
@@ -16,17 +17,19 @@ while [[ $# -gt 0 ]]; do
         --json)             JSON=true ;;
         --no-version-bump)  VERSION_BUMP=false ;;
         --skip-tests)       SKIP_TESTS=true ;;
+        --perf)             PERF=true ;;
         --message|-m)       shift; MESSAGE="${1:?--message requires a value}" ;;
         --help)
-            echo "Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--json]"
+            echo "Usage: verify-and-ship.sh --message MSG [--no-version-bump] [--skip-tests] [--perf] [--json]"
             echo "  Ship the current feature branch as one commit."
-            echo "  Pipeline: format → bump → check → stage → squash → scan and commit → push."
+            echo "  Pipeline: format → bump → check → perf gate → stage → squash → scan and commit → push."
             echo "  The script squashes only commits that no remote has seen and never force-pushes."
             echo ""
             echo "Options:"
             echo "  --message, -m MSG    Commit message (required)"
             echo "  --no-version-bump    Skip version-bump.sh"
             echo "  --skip-tests         Skip the build and test half of the check"
+            echo "  --perf               Run scripts/perf-gate.sh before staging (blocks allocation regressions)"
             echo "  --json               Print one JSON object"
             echo "  --help               Show this help"
             exit 0
@@ -156,6 +159,11 @@ if [[ "$SKIP_TESTS" == true ]]; then
     CHECK_ARGS+=(--no-build-test)
 fi
 run_gate "Running check (gates for the changed paths)" "$ROOT/scripts/check.sh" "${CHECK_ARGS[@]}"
+if [[ "$PERF" == true ]]; then
+    run_gate "Running performance gate" "$ROOT/scripts/perf-gate.sh"
+else
+    report_step "Skipping performance gate"
+fi
 run_gate "Staging all changes" "$ROOT/scripts/internal/stage.sh" --include-new
 
 report_step "Squashing unpushed commits"
@@ -181,7 +189,7 @@ if ! push_out="$(git push -u origin "$BRANCH" 2>&1)"; then
 fi
 
 if [[ "$JSON" == true ]]; then
-    json_object status=ok branch="$BRANCH" commit="$(git rev-parse HEAD)" message="$MESSAGE" version_bumped="$VERSION_BUMP" tests_skipped="$SKIP_TESTS"
+    json_object status=ok branch="$BRANCH" commit="$(git rev-parse HEAD)" message="$MESSAGE" version_bumped="$VERSION_BUMP" tests_skipped="$SKIP_TESTS" perf_checked="$PERF"
 else
     ok "Shipped $BRANCH"
 fi

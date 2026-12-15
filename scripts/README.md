@@ -43,7 +43,8 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--json` |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--perf`, `--json` |
+| `perf-gate.sh`                   | Build and run the analyzer package benchmark, then compare allocation and time against the committed baseline | `--update`, `--runner container\|host`, `--compare-only`, `--runs N`, `--results DIR`, `--baseline FILE`, `--json` |
 | `log.sh`                         | Print recent commits as `<short> <subject>`, or as structured JSON                                   | `--n`, `--range`, `--path`, `--since`, `--author`, `--json`           |
 | `pr-body.sh`                     | Write the PR body skeleton and the changed-file inventory                                            | `--base`, `--output`, `--json`, `--self-test`                         |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
@@ -145,7 +146,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | ------------------------------------ | ------------------------------------------------------------------------------------------ |
 | `internal/analyzer-release-check.sh` | Validate analyzer release files (Unshipped/Shipped) against source DiagnosticId constants |
 | `internal/analyzer-promote.sh`       | Move Unshipped rule rows into a new Shipped release section                                |
-| `internal/commit.sh`                 | Commit helper: blocks email addresses, Claude Code attribution, and a tree with no green check (`--checked`) |
+| `internal/commit.sh`                 | Commit helper: blocks email addresses, Claude Code attribution, and a tree with no green check (`--checked`, `--amend`) |
 | `internal/commit-identity-check.sh`  | Fail when a commit author or committer on `main` or an `origin/*` ref is not an approved identity (`--self-test`)         |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |

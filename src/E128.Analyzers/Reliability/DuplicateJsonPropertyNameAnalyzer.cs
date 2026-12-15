@@ -57,6 +57,14 @@ public sealed class DuplicateJsonPropertyNameAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                ["JsonPropertyName", "JsonPropertyNameAttribute"],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var jsonPropertyNameTypes = MetadataTypes.Find(context.Compilation, JsonPropertyNameMetadataName);
 
         if (jsonPropertyNameTypes.IsEmpty)

@@ -35,6 +35,8 @@ script list and `scripts/README.md` for the flags. A guard hook blocks a raw com
 | `poll until` / `wait for build` / `loop until`                      | `scripts/loop.sh`                            |
 | `analyzer context` / `analyzer status`                              | `scripts/analyzer-context.sh`                |
 | `verify and ship` / `ship this branch`                              | `/yeet`                                      |
+| `full yeet` / `ship with perf gate`                                 | `/yeet --perf`                               |
+| `perf gate` / `check performance`                                   | `scripts/perf-gate.sh`                       |
 | `lode guard` / `check lode size`                                    | `scripts/lode-guard.sh <file>`               |
 | `lode check` / `check lode files` / `lint lode`                     | `scripts/lode-check.sh --changed`            |
 | `analyzer stats` / `rule count`                                     | `scripts/analyzer-stats.sh`                  |

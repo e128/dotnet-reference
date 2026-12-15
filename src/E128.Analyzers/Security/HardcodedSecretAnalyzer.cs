@@ -99,6 +99,11 @@ public sealed class HardcodedSecretAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.StringLiteralExpression,
                 SyntaxKind.Utf8StringLiteralExpression);
 
+            if (!SyntaxTokenScan.ContainsPrefix(start.Compilation, "Import", start.CancellationToken))
+            {
+                return;
+            }
+
             var postQuantumTypes = PostQuantumImportSinks.Resolve(start.Compilation);
             if (postQuantumTypes.IsEmpty)
             {
@@ -116,6 +121,14 @@ public sealed class HardcodedSecretAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> postQuantumTypes)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
+        var invocationName = InvocationNames.GetName(invocation);
+        if (invocationName is null
+            || !invocationName.StartsWith("Import", StringComparison.Ordinal)
+            || invocationName.IndexOf("Private", StringComparison.Ordinal) < 0)
+        {
+            return;
+        }
+
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
                 is not IMethodSymbol method
             || !PostQuantumImportSinks.IsImportSink(method, postQuantumTypes))

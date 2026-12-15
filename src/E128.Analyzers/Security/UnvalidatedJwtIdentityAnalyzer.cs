@@ -32,6 +32,32 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         "Add",
         "AddRange");
 
+    private static readonly ImmutableArray<string> RelevanceTokens =
+    [
+        "User",
+        "AuthenticationTicket",
+        "ClaimsIdentity",
+        "ClaimsPrincipal",
+        "JwtSecurityToken",
+        "JwtSecurityTokenHandler",
+        "JsonWebToken",
+        "JsonWebTokenHandler",
+        "ReadJwtToken",
+        "ReadJsonWebToken",
+        "ReadToken",
+        "ValidateToken",
+        "ValidateTokenAsync",
+        "AddClaims",
+        "AddClaim",
+        "AddIdentity",
+        "AddIdentities",
+        "Add",
+        "AddRange",
+        "TryGetClaim",
+        "TryGetPayloadValue",
+        "TryGetHeaderValue",
+    ];
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Unvalidated JWT claims used as an identity",
@@ -54,6 +80,11 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, RelevanceTokens, start.CancellationToken))
+            {
+                return;
+            }
+
             var types = new KnownTypes(start.Compilation);
             if ((types.JwtHandlers.IsEmpty && types.JsonHandlers.IsEmpty)
                 || types.Identities.IsEmpty || types.Principals.IsEmpty

@@ -2,15 +2,16 @@
 # Commit helper. Rejects email addresses and Claude Code attribution in the message.
 # A commit needs a green check that covers the working tree. The ship passes
 # --checked because it ran the check on the same tree.
-# Usage: commit.sh [--skip-precommit] [--checked] MESSAGE
+# Usage: commit.sh [--skip-precommit] [--checked] [--amend] MESSAGE
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-SKIP_PRECOMMIT=false; CHECKED=false; MSG=""
+SKIP_PRECOMMIT=false; CHECKED=false; AMEND=false; MSG=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --skip-precommit) SKIP_PRECOMMIT=true ;;
         --checked)        CHECKED=true ;;
+        --amend)          AMEND=true ;;
         --msg)            MSG="$2"; shift ;;
         -*)               err "Unknown flag: $1"; exit 1 ;;
         *)                [[ -z "$MSG" ]] && MSG="$1" ;;
@@ -63,6 +64,10 @@ if [[ "$CHECKED" == false ]]; then
 fi
 
 # Commit the message as written. No attribution trailer is appended.
-git commit -m "$MSG"
+if [[ "$AMEND" == true ]]; then
+    git commit --amend -m "$MSG"
+else
+    git commit -m "$MSG"
+fi
 
 ok "Committed: $MSG"
