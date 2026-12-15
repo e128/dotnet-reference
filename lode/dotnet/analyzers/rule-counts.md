@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-15T15:29:11Z*
+*Updated: 2026-12-15T17:58:39Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with
@@ -11,7 +11,7 @@ The count of analyzer rules that the repository enables at error, per package in
 | ------------------------------------------ | ------------- | ----: | -------: | ------: | -------: | ----------: |
 | CancelCop.Analyzer                         | 1.52.52       |    50 |       42 |      42 |        0 |           8 |
 | CryptoHives.Foundation.Threading.Analyzers | 0.7.79        |    11 |        6 |       6 |        0 |           5 |
-| E128.Analyzers                             | 3.31.0        |   356 |      354 |     353 |        1 |           2 |
+| E128.Analyzers                             | 3.32.0        |   369 |      367 |     366 |        1 |           2 |
 | HttpClient.Resilience.Analyzers            | 0.1.216       |    27 |       21 |      21 |        0 |           6 |
 | Meridian.Analyzer                          | 0.8.0         |    63 |       12 |      12 |        0 |          51 |
 | Meziantou.Analyzer                         | 3.0.354       |   245 |      235 |     179 |       56 |          10 |
@@ -28,7 +28,7 @@ The count of analyzer rules that the repository enables at error, per package in
 | SharpSource                                | 1.33.4        |    66 |       65 |      64 |        1 |           1 |
 | SonarAnalyzer.CSharp                       | 10.38.0.16364 |   460 |      442 |     314 |      128 |          18 |
 | ZeroAlloc.Analyzers                        | 1.13.2        |    64 |       38 |      38 |        0 |          26 |
-| **Total**                                  |               |  1975 |     1769 |    1516 |      253 |         206 |
+| **Total**                                  |               |  1988 |     1782 |    1529 |      253 |         206 |
 <!-- rule-count:end -->
 
 ## Method

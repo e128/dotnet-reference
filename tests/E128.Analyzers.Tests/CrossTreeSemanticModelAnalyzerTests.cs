@@ -475,7 +475,7 @@ public sealed class CrossTreeSemanticModelAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Silent_WhenTheContextModelIsNeverRead()
+    public Task Reports_WhenAReferenceLocationFeedsReportDiagnostic()
     {
         return VerifyAsync("""
                            using Microsoft.CodeAnalysis;
@@ -489,8 +489,109 @@ public sealed class CrossTreeSemanticModelAnalyzerTests
                                    {
                                        context.ReportDiagnostic(Diagnostic.Create(
                                            new DiagnosticDescriptor("X", "t", "m", "c", DiagnosticSeverity.Warning, true),
-                                           reference.GetSyntax(context.CancellationToken).GetLocation()));
+                                           {|E128269:reference.GetSyntax(context.CancellationToken)|}.GetLocation()));
                                    }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAReferenceLocationFeedsDiagnosticCreate()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+
+                           class C
+                           {
+                               static Diagnostic? Report(ISymbol symbol, DiagnosticDescriptor rule, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       return Diagnostic.Create(rule, {|E128269:reference.GetSyntax(token)|}.GetLocation());
+                                   }
+
+                                   return null;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_Once_WhenTheModelIsReadAndTheLocationFeedsDiagnosticCreate()
+    {
+        return VerifyAsync("""
+                           using Microsoft.CodeAnalysis;
+                           using Microsoft.CodeAnalysis.Diagnostics;
+
+                           class C
+                           {
+                               static void Run(SyntaxNodeAnalysisContext context, ISymbol symbol)
+                               {
+                                   var model = context.SemanticModel;
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       context.ReportDiagnostic(Diagnostic.Create(
+                                           new DiagnosticDescriptor("X", "t", "m", "c", DiagnosticSeverity.Warning, true),
+                                           {|E128269:reference.GetSyntax(context.CancellationToken)|}.GetLocation()));
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenContainsSyntaxTreeGuardsAModelSymbolRead()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+
+                           class C
+                           {
+                               static void Run(Compilation compilation, ISymbol symbol, SemanticModel model, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       if (!compilation.ContainsSyntaxTree(reference.SyntaxTree))
+                                       {
+                                           continue;
+                                       }
+
+                                       model.GetDeclaredSymbol({|E128269:reference.GetSyntax(token)|});
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenDiagnosticCreateChecksContainsSyntaxTree()
+    {
+        return VerifyAsync("""
+                           using System.Threading;
+                           using Microsoft.CodeAnalysis;
+
+                           class C
+                           {
+                               static Diagnostic? Report(Compilation compilation, ISymbol symbol, DiagnosticDescriptor rule, CancellationToken token)
+                               {
+                                   foreach (var reference in symbol.DeclaringSyntaxReferences)
+                                   {
+                                       if (!compilation.ContainsSyntaxTree(reference.SyntaxTree))
+                                       {
+                                           continue;
+                                       }
+
+                                       return Diagnostic.Create(rule, reference.GetSyntax(token).GetLocation());
+                                   }
+
+                                   return null;
                                }
                            }
                            """);

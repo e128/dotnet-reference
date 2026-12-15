@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-15T15:01:05Z*
+*Updated: 2026-12-15T18:01:40Z*
 
 ## Generated Docs
 
@@ -130,6 +130,7 @@
 - [rule-details-meridian-zeroalloc.md](dotnet/analyzers/rule-details-meridian-zeroalloc.md): Detection shapes for the Meridian and ZeroAlloc ports E128327 to E128345
 - [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
 - [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
+- [rule-details-harvest-2026-12-15.md](dotnet/analyzers/rule-details-harvest-2026-12-15.md): Detection shapes for E128366 to E128378, the E128156 and E128269 widenings, and batch lessons
 
 ## dotnet-reference/
 

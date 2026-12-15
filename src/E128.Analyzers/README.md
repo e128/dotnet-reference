@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.31.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.32.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -273,6 +273,12 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128358 | Prefer a using statement                                                              | No       |
 | E128359 | Dispose the previous value before reassignment                                        | No       |
 | E128360 | Do not lock on a publicly accessible instance                                         | No       |
+| E128366 | Redirected process stream is never read                                                | No       |
+| E128367 | Cancelled process wait leaves the child running                                        | No       |
+| E128368 | Unfiltered cancellation catch exits the loop                                           | No       |
+| E128369 | Async lambda passed to a synchronous overload                                          | Yes      |
+| E128376 | Symbol identity compared by display string                                             | No       |
+| E128378 | KeepNoTrivia removal drops directive lines                                             | Yes      |
 
 ### Performance
 
@@ -353,6 +359,10 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128361 | Use Span membership instead of IndexOf membership comparison                                                     | No       |
 | E128362 | Unnecessary async and await                                                                                      | No       |
 | E128345 | Large temporary array allocated per call                                                                          | No       |
+| E128371 | `ToArray` copy before a span overload (default: Info)                                                             | No       |
+| E128372 | Certificate `RawData` allocates a copy (default: Info)                                                            | Yes      |
+| E128373 | gRPC metadata key is not lowercase (default: Info)                                                                | Yes      |
+| E128377 | Type resolution runs for every node                                                                               | No       |
 
 ### Security
 
@@ -432,6 +442,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128363 | Method too long                                                                         | No       |
 | E128094 | `#pragma warning disable` before file-scoped namespace (default: Error)                 | Yes      |
 | E128300 | Async suffix does not match the return type (code fix renames private methods only)     | Yes      |
+| E128374 | Variable is named underscore                                                            | No       |
 
 ### Testing
 
@@ -448,6 +459,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128108 | Test matches two or more low-value test conditions (off by default)   | Yes      |
 | E128236 | A test waits a fixed delay instead of a signal                        | No       |
 | E128237 | A test is disabled outside the xUnit Skip form                        | No       |
+| E128375 | Test data source is named by a string                                 | No       |
 
 ### Maintainability
 
@@ -481,6 +493,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128200 | Do not declare a function pointer type                                                               | Yes      |
 | E128254 | Do not write a static readonly field through reflection                                              | No       |
 | E128261 | Byte-wise access of a padded struct                                                                  | No       |
+| E128370 | Pointer from a `fixed` statement escapes its scope                                                   | No       |
 
 ## What each rule catches
 
@@ -1959,7 +1972,7 @@ using var hmac = new HMACSHA256(new byte[32]);
 
 ### E128156: HttpClient certificate validation accepts every certificate
 
-Flags a certificate validation callback that accepts every certificate. The rule reads three callback targets: `HttpClientHandler.ServerCertificateCustomValidationCallback`, `SslClientAuthenticationOptions.RemoteCertificateValidationCallback` (for example `SocketsHttpHandler.SslOptions`), and the `userCertificateValidationCallback` argument of the `SslStream` constructor. The rule reads three accepting shapes: an expression whose constant value is `true` (including `x || true`), the framework `DangerousAcceptAnyServerCertificateValidator` member, and a function that returns such an expression. The function may be a lambda, an anonymous method, or a method, local, or field that resolves to one. A callback that reads the certificate chain or the policy errors is not reported. This rule is an error, so the build fails.
+Flags a certificate validation callback that accepts every certificate. The rule reads five callback targets: `HttpClientHandler.ServerCertificateCustomValidationCallback`, `ClientWebSocketOptions.RemoteCertificateValidationCallback`, `WinHttpHandler.ServerCertificateValidationCallback`, `SslClientAuthenticationOptions.RemoteCertificateValidationCallback` (for example `SocketsHttpHandler.SslOptions`), and the `userCertificateValidationCallback` argument of the `SslStream` constructor. The rule reads three accepting shapes: an expression whose constant value is `true` (including `x || true`), the framework `DangerousAcceptAnyServerCertificateValidator` member, and a function that returns such an expression. The function may be a lambda, an anonymous method, or a method, local, or field that resolves to one. A callback that reads the certificate chain or the policy errors is not reported. This rule is an error, so the build fails.
 
 Code fix removes the accepting callback assignment, or drops the `SslStream` callback argument. A setup that accepted a self-signed certificate fails on the next request, which is the purpose of the rule.
 
@@ -4227,7 +4240,7 @@ Flags a `SymmetricAlgorithm.Key` assignment, an object initializer, or a `Create
 
 ### E128269 &mdash; Declaration syntax read without a syntax tree check
 
-Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` when a `SemanticModel` is in scope and the containing type never compares a tree (`==`, `!=`, `is`, `Equals`, `ReferenceEquals`, or `GetSemanticModel`). A `GetSyntax` result that only feeds an `is` type test stays silent. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
+Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSyntaxReferences` in two cases. The first case feeds a `SemanticModel` and the containing type never compares a tree (`==`, `!=`, `is`, `Equals`, `ReferenceEquals`, or `GetSemanticModel`). The second case supplies the location argument of `Diagnostic.Create`, because that call rejects a location from a tree outside the compilation; in that case a `Compilation.ContainsSyntaxTree` check also counts as a guard. A `GetSyntax` result that only feeds an `is` type test stays silent. The element comes from a `foreach` variable, an index, `First`, or `FirstOrDefault`. A symbol that is not a local can declare itself in another file, and a `SemanticModel` method throws `ArgumentException` for a node from another tree. The throw shows as AD0001 in the consumer build. A local, parameter, or range variable symbol stays silent, and so does a method with no `SemanticModel` and no context that exposes one. The rule runs only in a compilation that references `Microsoft.CodeAnalysis`. The code fix inserts `if (reference.SyntaxTree != model.SyntaxTree) { continue; }` as the first statement of a `foreach` loop. It registers no fix when two model expressions are in scope or for the index, `First`, and `FirstOrDefault` shapes.
 
 ### E128270 &mdash; Rented pooled buffer is never returned
 
@@ -5162,6 +5175,64 @@ public Task SaveAsync()
 The code fix removes `async` and returns the task. It applies when the `await` is the only statement or the expression body. A member with earlier statements gets no action, because a synchronous exception would escape instead of faulting the task.
 
 This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threading.Analyzers rule VSTHRD202. RCS1174 overlaps it. The rule lacks the exception-preserving fix and does not support Visual Basic.
+
+### E128366: Redirected process stream is never read
+
+Flags a `Process.Start()` call when the enclosing member sets `StartInfo.RedirectStandardOutput` or `StartInfo.RedirectStandardError` to `true` and never reads `StandardOutput`, `StandardError`, `BeginOutputReadLine`, or `BeginErrorReadLine`. The child blocks when the pipe buffer fills, and the parent waits forever. A member with no visible redirect assignment, a read stream, and `UseShellExecute = true` stay silent. No code fix.
+
+### E128367: Cancelled process wait leaves the child running
+
+Flags `Process.WaitForExitAsync(token)` when the enclosing member never calls `Kill` on the same process instance. A cancelled wait stops the parent wait and leaves the child running. The rule reads a local, field, or parameter receiver and a matching `Kill` call on that symbol. No code fix.
+
+### E128368: Unfiltered cancellation catch exits the loop
+
+Flags a `catch` clause for `OperationCanceledException` or a derived type that has no `when` filter, sits inside a loop, and leaves the loop with `break`, `continue`, or `return`. A timeout and a caller cancellation then look the same, and one request timeout stops the loop. A filter, a rethrow, and a catch outside a loop stay silent. No code fix.
+
+### E128369: Async lambda passed to a synchronous overload
+
+Flags an async lambda passed to a delegate parameter of a method whose type also declares a matching `NameAsync` method with a Task-returning delegate. The synchronous call returns at the first await, so the caller cannot observe completion, retries, or failures. The rule matches the sibling by parameter count, parameter types, and accessibility. A synchronous lambda and a type without an async sibling stay silent.
+
+The code fix rewrites an expression statement inside an async method to `await NameAsync(...)`. It declines a call that is part of a larger expression, a non-async member, and a sibling that returns no task.
+
+### E128370: Pointer from a fixed statement escapes its scope
+
+Flags a pointer local from `fixed (T* p = ...)` that leaves the block through `return p;`, a `Span<T>` or `ReadOnlySpan<T>` constructor in a return, or an assignment to a field or to a local declared outside the block. The pointer is no longer pinned after the block. Use inside the block, a dereference copied to a value, and a span built from the array stay silent. No code fix.
+
+### E128371: ToArray copy before a span overload
+
+Flags a `ToArray()` call on a byte array, `ReadOnlySpan<byte>`, or `ReadOnlyMemory<byte>` passed to `SHA256.HashData`, `SHA512.HashData`, `CryptographicOperations.FixedTimeEquals`, `Convert.ToBase64String`, `Convert.ToHexString`, or `Encoding.GetString` when a span overload exists for that argument position. The rule reports the copy, not the target call. A target with no span sibling and a non-byte element type stay silent. No code fix. The default severity is Info.
+
+### E128372: Certificate RawData allocates a copy
+
+Flags a read of `X509Certificate2.RawData` when the target framework provides `RawDataMemory`. The property copies the certificate bytes, and `RawDataMemory.Span` reads the same bytes without the copy. The rule runs only when `RawDataMemory` exists. A `nameof` argument stays silent. The default severity is Info.
+
+The code fix replaces `cert.RawData` with `cert.RawDataMemory.Span`. It declines when the rewritten statement would not compile, for example an assignment to a `byte[]`.
+
+### E128373: gRPC metadata key is not lowercase
+
+Flags a `Metadata.Entry(string, string)` constructor whose key is a string literal with an ASCII uppercase letter. The call lowercases the key on every call, so the literal allocates a copy. A lowercase literal, a non-literal key, and the `byte[]` value overload stay silent. The default severity is Info. The code fix lowercases the literal.
+
+### E128374: Variable is named underscore
+
+Flags a local declaration, `foreach`, `using`, `for`, `catch`, or pattern variable whose identifier is exactly `_` and which binds to a real symbol. A reader takes the name for a discard, but the variable holds a value and stays in scope. A discard assignment, `out _`, `is T _`, and a lambda parameter named `_` bind to no symbol and stay silent. No code fix.
+
+### E128375: Test data source is named by a string
+
+Flags `[TestCaseSource("...")]` and `[ValueSource("...")]` when the attribute resolves to the NUnit attribute and the first argument is a string literal. A literal does not follow a rename, so the test fails at run time, and `nameof` fails at compile time instead. The `(Type, string)` overload, a non-literal argument, and a compilation without the NUnit attributes stay silent. No code fix.
+
+### E128376: Symbol identity compared by display string
+
+Flags `ToDisplayString()` on a receiver that implements `ITypeSymbol` when the text feeds a comparison: `==` or `!=` against a constant string, `string.Equals` with a constant string, `StartsWith`, `HashSet<string>.Contains`, or a `switch`. The text depends on the display format, nullable annotations, and generic spelling, so a change silently breaks the check. The rule follows one local hop. A namespace receiver and message formatting stay silent. No code fix.
+
+### E128377: Type resolution runs for every node
+
+Flags `Compilation.GetTypeByMetadataName`, `GetTypesByMetadataName`, or a same-tree helper that calls one, inside a method, local function, or lambda that receives a per-node analysis context. The lookup then walks the references for every node, symbol, operation, or syntax tree. A call in a compilation-start or compilation-end action and a lookup captured into a local before registration stay silent. The rule reports the resolution call, not the registration. No code fix.
+
+### E128378: KeepNoTrivia removal drops directive lines
+
+Flags `RemoveNode` or `RemoveNodes` with `SyntaxRemoveOptions.KeepNoTrivia` when the removed node is a statement or a member declaration. The option drops the `#if` and `#pragma` lines that sit in the removed trivia, so an `#if` line goes and its `#endif` stays. The result is a compiler error. `KeepUnbalancedDirectives`, an attribute, and an expression node stay silent.
+
+The code fix replaces the option with `SyntaxRemoveOptions.KeepUnbalancedDirectives`. It declines a bare name from a static import and an alias for the type.
 
 ## Requirements
 

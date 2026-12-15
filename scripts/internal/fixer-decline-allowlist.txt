@@ -26,6 +26,7 @@ DllImportToLibraryImport  # defensive guard. The analyzer reports only where the
 ElementLoopToBulkSpan  # defensive guard. The analyzer reports only where the guard passes.
 EncodeInLoop  # defensive guard. The analyzer reports only where the guard passes.
 EventArgsEmpty  # defensive guard. The analyzer reports only where the guard passes.
+GrpcMetadataKeyCasing  # defensive guard. The analyzer reports only for an uppercase literal, which the fix always rewrites.
 HttpClientResponseHeadersRead  # defensive guard. The analyzer reports only where the guard passes.
 ImmutableArrayCreateToArray  # defensive guard. The analyzer reports only where the guard passes.
 ListGetRange  # defensive guard. The analyzer reports only where the guard passes.
@@ -33,7 +34,6 @@ LoggerArgumentGuard  # defensive guard. The analyzer reports only where the guar
 ManualBitCount  # defensive guard. The analyzer reports only where the guard passes.
 ManualSpanSum  # defensive guard. The analyzer reports only where the guard passes.
 MiddlewareNextDelegate  # defensive guard. The analyzer reports only where the guard passes.
-OrderByFirst  # no decline branch. The fixer offers an action for every reported diagnostic.
 PresizeCollection  # defensive guard. The analyzer reports only where the guard passes.
 ReadonlyFieldLoopHoist  # defensive guard. The analyzer reports only where the guard passes.
 RuntimeRegexToGenerated  # defensive guard. The analyzer reports only where the guard passes.
@@ -47,7 +47,6 @@ ArrayReferenceComparison  # defensive guard. The analyzer reports only where the
 CatchFilterOce  # defensive guard. The analyzer reports only where the guard passes.
 CollectionMutationInEnumeration  # defensive guard. The analyzer reports only where the guard passes.
 DateTimeParseRoundtrip  # no decline branch. The fixer offers an action for every reported diagnostic.
-HardcodedTmpPath  # defensive guard. The analyzer reports only where the guard passes.
 HttpClientMissingOceCatch  # defensive guard. The analyzer reports only where the guard passes.
 LazyFieldThreadSafety  # defensive guard. The analyzer reports only where the guard passes.
 OceWhenTokenFilter  # defensive guard. The analyzer reports only where the guard passes.
