@@ -15,16 +15,26 @@ namespace E128.Benchmarks;
 ///     The process starts in the output folder. WebApplicationFactory reads MvcTestingAppManifest.json from the
 ///     current folder, and BenchmarkDotNet writes its default artifacts there, inside the ignored artifacts tree.
 ///     The change also makes a relative path in a command-line argument resolve against the output folder.
+///     Pass <c lang="bash">--gate</c> to run the short job used by the performance gate.
 /// </summary>
 internal static class EntryPoint
 {
+    private const string GateFlag = "--gate";
+
     private static void Main(string[] args)
     {
         Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
+        var gate = Array.Exists(args, static argument => string.Equals(argument, GateFlag, StringComparison.Ordinal));
+        var runArgs = gate
+            ? Array.FindAll(args, static argument => !string.Equals(argument, GateFlag, StringComparison.Ordinal))
+            : args;
+        var job = gate
+            ? Job.ShortRun.WithInvocationCount(32).WithWarmupCount(8)
+            : Job.Default;
         var config = DefaultConfig.Instance
-            .AddJob(Job.Default.WithToolchain(InProcessEmitToolchain.Instance));
+            .AddJob(job.WithToolchain(InProcessEmitToolchain.Instance));
 
-        _ = BenchmarkSwitcher.FromAssembly(typeof(EntryPoint).Assembly).Run(args, config);
+        _ = BenchmarkSwitcher.FromAssembly(typeof(EntryPoint).Assembly).Run(runArgs, config);
     }
 }

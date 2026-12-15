@@ -40,18 +40,20 @@ public sealed class ConsoleDirectUseAnalyzer : DiagnosticAnalyzer
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(AnalyzeNode, SyntaxKind.SimpleMemberAccessExpression);
+        context.RegisterCompilationStartAction(static start =>
+        {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["Console"], start.CancellationToken))
+            {
+                return;
+            }
+
+            start.RegisterSyntaxNodeAction(AnalyzeNode, SyntaxKind.SimpleMemberAccessExpression);
+        });
     }
 
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context)
     {
         var memberAccess = (MemberAccessExpressionSyntax)context.Node;
-
-        if (IsExempt(context))
-        {
-            return;
-        }
-
         var symbolInfo = context.SemanticModel.GetSymbolInfo(memberAccess, context.CancellationToken);
         var symbol = symbolInfo.Symbol;
         if (symbol is null)
@@ -65,7 +67,7 @@ public sealed class ConsoleDirectUseAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!IsSystemConsole(containingType))
+        if (!IsSystemConsole(containingType) || IsExempt(context))
         {
             return;
         }

@@ -33,6 +33,8 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
     private const string SslStreamMetadataName = "System.Net.Security.SslStream";
 
+    private const string SslStreamTypeName = "SslStream";
+
     private const string SslCallbackPropertyName = "RemoteCertificateValidationCallback";
 
     private const string SslStreamCallbackParameterName = "userCertificateValidationCallback";
@@ -68,6 +70,19 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                [
+                    CallbackPropertyName,
+                    SslCallbackPropertyName,
+                    SslStreamTypeName,
+                    DangerousValidatorName,
+                ],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var handlerTypes = MetadataTypes.Find(context.Compilation, HandlerMetadataName);
         var sslOptionsTypes = MetadataTypes.Find(context.Compilation, SslOptionsMetadataName);
         var sslStreamTypes = MetadataTypes.Find(context.Compilation, SslStreamMetadataName);

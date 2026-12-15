@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "runtime": "linux-arm64",
+  "recordedAt": "2026-12-15T15:00:48Z",
+  "commit": "ae801963",
+  "job": "ShortRun",
+  "results": [
+    {
+      "name": "E128.Benchmarks.PackageAnalyzerBenchmarks.AllPackageAnalyzersAsync",
+      "meanNs": 20934501.661458332,
+      "standardDeviationNs": 1270354.1774437057,
+      "standardErrorNs": 733439.3263132891,
+      "n": 3,
+      "allocatedBytes": 3771010
+    }
+  ]
+}

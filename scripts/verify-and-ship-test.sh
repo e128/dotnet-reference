@@ -86,6 +86,12 @@ echo "precommit staged=$(git diff --cached --name-only | sort | tr '\n' ',')" >>
 [[ "${VAS_FAIL:-}" == precommit ]] && exit 1
 exit 0
 EOF
+    cat > "$s/perf-gate.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "perf-gate $*" >> "$VAS_LOG"
+[[ "${VAS_FAIL:-}" == perf ]] && exit 1
+exit 0
+EOF
     chmod +x "$s"/*.sh "$s"/internal/*.sh
 }
 
@@ -461,6 +467,31 @@ case_skip_tests_runs_format_check() {
     expect "the branch is pushed" test "$(origin_sha feature/s)" = "$(sha HEAD)"
 }
 
+case_perf_flag_runs_the_gate() {
+    make_fixture
+    g checkout -q -b feature/p
+    echo change >> "$WORK/README.txt"
+    run_ship --perf -m "feat: p"
+    expect "exit code is zero" test "$RC" -eq 0
+    expect "the gate runs after check and before precommit" test "$(steps)" = "format bump rule-count check perf-gate precommit"
+    expect "the gate receives no extra flags" has_text "$LOG" "perf-gate "
+    expect "the branch is pushed" test "$(origin_sha feature/p)" = "$(sha HEAD)"
+}
+
+case_perf_gate_failure_stops_ship() {
+    make_fixture
+    g checkout -q -b feature/p
+    echo change >> "$WORK/README.txt"
+    local head
+    head="$(sha HEAD)"
+    FAIL_STEP=perf run_ship --perf -m "feat: p"
+    expect "exit code is nonzero" test "$RC" -ne 0
+    expect "run stops at the performance gate" test "$(steps | awk '{print $NF}')" = "perf-gate"
+    expect "nothing pushed" test "$(origin_sha feature/p)" = none
+    expect "HEAD unchanged" test "$(sha HEAD)" = "$head"
+    expect "nothing staged before the failure" test -z "$(g diff --cached --name-only)"
+}
+
 case_rejects_nothing_to_ship() {
     make_fixture
     g checkout -q -b feature/x
@@ -635,6 +666,8 @@ run_case "ships one commit without an upstream" case_ships_one_commit_without_up
 run_case "skips the bump on request" case_no_version_bump_skips_bump
 run_case "skips the bump without an analyzer change" case_skips_bump_without_analyzer_change
 run_case "skips the build and test on request" case_skip_tests_runs_format_check
+run_case "runs the performance gate on request" case_perf_flag_runs_the_gate
+run_case "stops at a performance gate failure" case_perf_gate_failure_stops_ship
 run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0

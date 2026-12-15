@@ -31,7 +31,7 @@ public sealed class FileLengthTests
             ["src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs"] = 804,
             ["src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Recording.cs"] = 820,
             ["src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs"] = 460,
-            ["src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs"] = 573,
+            ["src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs"] = 580,
             ["src/E128.Analyzers/FileSystem/FileSystemPathAnalyzer.cs"] = 413,
             ["src/E128.Analyzers/LoopContext.cs"] = 411,
             ["src/E128.Analyzers/Performance/ComplexityCeilingAnalyzer.cs"] = 580,
@@ -56,17 +56,17 @@ public sealed class FileLengthTests
             ["src/E128.Analyzers/Security/FipsSymbolHelpers.BufferLength.cs"] = 410,
             ["src/E128.Analyzers/Security/FipsSymbolHelpers.cs"] = 888,
             ["src/E128.Analyzers/Security/FipsUnapprovedHashAnalyzer.cs"] = 607,
-            ["src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs"] = 431,
+            ["src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs"] = 444,
             ["src/E128.Analyzers/Security/HttpBodyReadWithoutSizeBoundAnalyzer.cs"] = 607,
             ["src/E128.Analyzers/Security/InsecureRandomInCryptoContextAnalyzer.cs"] = 572,
             ["src/E128.Analyzers/Security/LogPathLeakAnalyzer.cs"] = 407,
             ["src/E128.Analyzers/Security/PathContainmentPrefixAnalyzer.cs"] = 986,
-            ["src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs"] = 1109,
+            ["src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs"] = 1114,
             ["src/E128.Analyzers/Security/TimingSafeComparisonAnalyzer.cs"] = 744,
             ["src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs"] = 406,
-            ["src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs"] = 998,
+            ["src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs"] = 1029,
             ["src/E128.Analyzers/Testing/LowValueTestAnalyzer.Signals.cs"] = 603,
-            ["src/E128.Analyzers/Testing/LowValueTestAnalyzer.cs"] = 450,
+            ["src/E128.Analyzers/Testing/LowValueTestAnalyzer.cs"] = 450
         }.ToFrozenDictionary(StringComparer.Ordinal);
 
     [Fact]
@@ -84,11 +84,11 @@ public sealed class FileLengthTests
             if (actual > allowed)
             {
                 offenders.Add(relative
-                    + ": "
-                    + actual.ToString(CultureInfo.InvariantCulture)
-                    + " lines, allowed "
-                    + allowed.ToString(CultureInfo.InvariantCulture)
-                    + ". Split the file, or raise its entry in FileLengthTests after review.");
+                              + ": "
+                              + actual.ToString(CultureInfo.InvariantCulture)
+                              + " lines, allowed "
+                              + allowed.ToString(CultureInfo.InvariantCulture)
+                              + ". Split the file, or raise its entry in FileLengthTests after review.");
             }
         }
 

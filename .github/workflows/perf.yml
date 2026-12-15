@@ -1,0 +1,97 @@
+name: Performance
+
+# Weekly analyzer package benchmark. Fails on an allocation regression above the
+# committed baseline threshold. A run that improves the baseline opens a pull
+# request that updates benchmarks/baselines/package-analyzers.json.
+on:
+  schedule:
+    - cron: '30 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-benchmark
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  benchmark:
+    name: Analyzer package benchmark
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Run performance gate
+        run: scripts/perf-gate.sh --runner host
+
+      - name: Compare against the baseline
+        id: compare
+        run: |
+          scripts/perf-gate.sh --compare-only --runner host --json > perf-report.json
+          cat perf-report.json
+          improved=$(jq -r '. as $r | ((.rows | map(select(.allocationChangePercent < (0 - $r.allocationThresholdPercent))) | length) > 0) or ((.newInCurrent | length) > 0)' perf-report.json)
+          echo "improved=$improved" >> "$GITHUB_OUTPUT"
+
+      - name: Write the comparison summary
+        run: |
+          {
+            echo "## Analyzer package benchmark"
+            echo '```'
+            scripts/perf-gate.sh --compare-only --runner host
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Update the baseline and open a pull request
+        if: steps.compare.outputs.improved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="perf/baseline-${GITHUB_RUN_ID}"
+          {
+            echo "Weekly performance baseline update."
+            echo
+            echo '```'
+            scripts/perf-gate.sh --compare-only --runner host
+            echo '```'
+          } > pr-body.md
+          scripts/perf-gate.sh --compare-only --runner host --update
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]"
+          git switch -c "$branch"
+          git add benchmarks/baselines/package-analyzers.json
+          git commit -m "chore(perf): update analyzer package baseline"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(perf): update analyzer package baseline" \
+            --body-file pr-body.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-results
+          path: |
+            perf-report.json
+            artifacts/perf-gate/results/
+          retention-days: 30
+          if-no-files-found: ignore

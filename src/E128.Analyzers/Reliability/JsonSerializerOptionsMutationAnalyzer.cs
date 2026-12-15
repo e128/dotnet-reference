@@ -53,6 +53,14 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                ["JsonSerializer", "JsonSerializerOptions"],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var optionsTypes = MetadataTypes.Find(context.Compilation, OptionsMetadataName);
 
         if (optionsTypes.IsEmpty)

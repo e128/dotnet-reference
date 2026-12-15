@@ -44,11 +44,21 @@ public sealed class ParallelForEachAsyncCapAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
 
         context.RegisterCompilationStartAction(static compilationContext =>
+        {
+            if (!SyntaxTokenScan.ContainsAny(
+                    compilationContext.Compilation,
+                    [ForEachAsyncMethodName],
+                    compilationContext.CancellationToken))
+            {
+                return;
+            }
+
             _ = MetadataTypes.TryRegisterForTypes(
                 compilationContext,
                 [ParallelMetadataName, ParallelOptionsMetadataName],
                 static (nodeContext, types) => AnalyzeInvocation(nodeContext, types[0], types[1]),
-                SyntaxKind.InvocationExpression));
+                SyntaxKind.InvocationExpression);
+        });
     }
 
     private static void AnalyzeInvocation(

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -12,6 +13,8 @@ namespace E128.Analyzers.Testing;
 /// </summary>
 internal static class XunitTestHelper
 {
+    private static readonly ConditionalWeakTable<Compilation, StrongBox<bool>> TestCompilationCache = new();
+
     internal static bool IsXunitTestMethod(IMethodSymbol method)
     {
         foreach (var attribute in method.GetAttributes())
@@ -82,6 +85,13 @@ internal static class XunitTestHelper
     ///     returns null when two references declare the type, so the check reads every match.
     /// </summary>
     internal static bool IsTestCompilation(Compilation compilation, CancellationToken cancellationToken = default)
+    {
+        return TestCompilationCache.GetValue(
+            compilation,
+            _ => new StrongBox<bool>(IsTestCompilationCore(compilation, cancellationToken))).Value;
+    }
+
+    private static bool IsTestCompilationCore(Compilation compilation, CancellationToken cancellationToken)
     {
         var hasFramework = !compilation.GetTypesByMetadataName("Xunit.FactAttribute").IsEmpty
                            || !compilation.GetTypesByMetadataName("NUnit.Framework.TestAttribute").IsEmpty

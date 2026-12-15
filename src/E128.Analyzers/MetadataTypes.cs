@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -11,13 +13,18 @@ internal static class MetadataTypes
 {
     internal const string Unsafe = "System.Runtime.CompilerServices.Unsafe";
 
+    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<string, ImmutableArray<INamedTypeSymbol>>> TypeCache = new();
+
     /// <summary>
     ///     Returns every type with the metadata name. GetTypeByMetadataName returns null when two
     ///     referenced assemblies define the same name, which would silently turn a rule off.
     /// </summary>
     internal static ImmutableArray<INamedTypeSymbol> Find(Compilation compilation, string metadataName)
     {
-        return compilation.GetTypesByMetadataName(metadataName);
+        var cache = TypeCache.GetValue(
+            compilation,
+            static _ => new ConcurrentDictionary<string, ImmutableArray<INamedTypeSymbol>>(StringComparer.Ordinal));
+        return cache.GetOrAdd(metadataName, compilation.GetTypesByMetadataName);
     }
 
     internal static bool Contains(ImmutableArray<INamedTypeSymbol> types, ISymbol? candidate)

@@ -59,6 +59,11 @@ public sealed class RecursiveDeleteRootAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static startContext =>
         {
+            if (!SyntaxTokenScan.ContainsAny(startContext.Compilation, ["Delete"], startContext.CancellationToken))
+            {
+                return;
+            }
+
             var directoryTypes = MetadataTypes.Find(startContext.Compilation, DirectoryMetadataName);
             var directoryInfoTypes = MetadataTypes.Find(startContext.Compilation, DirectoryInfoMetadataName);
             if (directoryTypes.IsEmpty || directoryInfoTypes.IsEmpty)

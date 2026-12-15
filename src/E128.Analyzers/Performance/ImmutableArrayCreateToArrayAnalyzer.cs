@@ -50,6 +50,14 @@ public sealed class ImmutableArrayCreateToArrayAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static compilationContext =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    compilationContext.Compilation,
+                    ["Create", "CreateRange", "ToArray"],
+                    compilationContext.CancellationToken))
+            {
+                return;
+            }
+
             var freshOwners = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
             foreach (var metadataName in FreshArrayToArrayOwnerMetadataNames)
             {

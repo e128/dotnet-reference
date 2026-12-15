@@ -69,6 +69,8 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableDictionary<string, string?> ValidationAttributesProperties =
         ImmutableDictionary<string, string?>.Empty.Add(HasValidationAttributesPropertyName, "true");
 
+    private static readonly ImmutableArray<string> RegistrationTokens = ["AddOptions", "Configure"];
+
     private static readonly ImmutableHashSet<string> RegistrationMethodNames = ImmutableHashSet.Create(
         StringComparer.Ordinal,
         "AddOptions",
@@ -103,6 +105,11 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(context.Compilation, RegistrationTokens, context.CancellationToken))
+        {
+            return;
+        }
+
         var serviceCollectionExtensions = MetadataTypes.Find(context.Compilation, ServiceCollectionExtensionsMetadataName)
             .AddRange(MetadataTypes.Find(context.Compilation, ConfigurationExtensionsMetadataName));
         if (serviceCollectionExtensions.IsEmpty)

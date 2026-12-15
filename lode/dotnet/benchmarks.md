@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-13T22:47:32Z*
+*Updated: 2026-12-15T15:01:05Z*
 
 ## Overview
 
@@ -22,9 +22,10 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 - `EntryPoint` replaces a top-level `Program`. The Web project exposes `Program` through `InternalsVisibleTo`, and a second `Program` causes CS0436.
 - `EntryPoint.Main` sets the working directory to `AppContext.BaseDirectory`. `WebApplicationFactory` reads `MvcTestingAppManifest.json` from the working directory. A relative path in a command-line argument resolves against that folder, so pass absolute paths.
 - `EntryPoint.Main` adds `InProcessEmitToolchain` to the default config, so the benchmarks run in the host process. JIT and tiering state carries over between cases.
-- `WebEndpointBenchmarks` runs the app behind the test server. The numbers exclude the network and the Kestrel socket layer. A `FixedGreetingRepository` replaces the in-memory repository, so stored state stays constant and the numbers do not drift. The repository cost is not measured.
+- `EntryPoint.Main` recognizes `--gate` and selects `Job.ShortRun` with 32 invocations and 8 warmups. The performance gate passes this flag.
 - `AnalyzerBenchmarks` builds the sample compilation once, so the numbers show warm analyzer cost. It throws when the sample has a compile error. `GlobalSetup` throws when an analyzer reports no diagnostic.
 - `PackageAnalyzerBenchmarks` measures the consumer build path. It finds each `[DiagnosticAnalyzer]` type in the analyzer assembly by reflection, so a new rule joins the run without an edit.
+- `PackageAnalyzerBenchmarks` runs `CompilationWithAnalyzers` with `concurrentAnalysis: false` so allocation is deterministic.
 - `PackageAnalyzerBenchmarks` references every trusted platform assembly of the host runtime. `GlobalSetup` throws when it finds no analyzer or the run reports no diagnostic. The code fixers are not measured.
 - `CoreBenchmarks` uses a `FixedGreetingRepository` with no greetings for the save benchmark, and a seeded in-memory repository for the read benchmark.
 
@@ -32,20 +33,20 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 
 Run the project in Release. The `EntryPoint` doc comment holds the command line. Prefer a Linux container, because production runs on Linux. Treat a macOS run as a reference only. Build the project alone with `scripts/build.sh --project E128.Benchmarks`.
 
-The setup step records no timings. A comparison against a base commit needs a Linux container run first. Until then the performance comparison stays deferred.
+The local gate uses the podman SDK container and the committed baseline. See [performance-gate.md](../infrastructure/performance-gate.md) for the gate contract.
 
 ## Profile Findings
 
-A Linux container run on 2026-12-13 measured the whole analyzer package at about 20 ms and 5.4 MB of allocation for one sample compilation. The cost is spread across the rules, not concentrated in one rule.
+A Linux container run on 2026-12-15 measured the whole analyzer package at about 20.9 ms and 3.60 MB of allocation for one sample compilation. The cost is spread across the rules, not concentrated in one rule. The largest shares come from Roslyn binding inside `GetSymbolInfo` and from syntax action registration.
 
-- A rule costs about 8 KB on average. The largest single-rule share measured 133 KB.
-- The largest shares come from Roslyn binding inside `GetSymbolInfo` and from syntax action dispatch. The rule logic adds little.
-- A guard moved ahead of the symbol lookup in `ConsoleDirectUseAnalyzer` changed the probe result by about 3 KB, inside the measurement noise. The change was not kept.
-- No single rule change clears the 1 percent allocation threshold.
+- Compilation-wide identifier token prefilters in `SyntaxTokenScan` skip action registration when an analyzer's required identifier token is absent from every syntax tree.
+- `XunitTestHelper.IsTestCompilation` and `MetadataTypes.Find` cache per-compilation results in `ConditionalWeakTable` and `ConcurrentDictionary` instances.
+- The committed baseline records the lowest-allocation sample from three short runs. The in-process toolchain shows occasional allocation outliers, so a single run is not reliable.
 
 The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path.
 
 ## Related
 
 - [performance.md](performance.md): runtime knobs and the profiling ladder
+- [performance-gate.md](../infrastructure/performance-gate.md): baseline gate and weekly workflow
 - [project-structure.md](project-structure.md): solution layout
