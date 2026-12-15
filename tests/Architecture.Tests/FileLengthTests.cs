@@ -41,7 +41,7 @@ public sealed class FileLengthTests
             ["src/E128.Analyzers/Reliability/AppSettingsKeyReader.cs"] = 459,
             ["src/E128.Analyzers/Reliability/BlockingTaskWaitAnalyzer.cs"] = 427,
             ["src/E128.Analyzers/Reliability/CaptiveDependencyAnalyzer.cs"] = 722,
-            ["src/E128.Analyzers/Reliability/CrossTreeSemanticModelAnalyzer.cs"] = 519,
+            ["src/E128.Analyzers/Reliability/CrossTreeSemanticModelAnalyzer.cs"] = 600,
             ["src/E128.Analyzers/Reliability/DiskIoCatalog.cs"] = 683,
             ["src/E128.Analyzers/Reliability/DiskRoundtripAnalyzer.cs"] = 608,
             ["src/E128.Analyzers/Reliability/ForeignTaskAwaitAnalyzer.cs"] = 442,

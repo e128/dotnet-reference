@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-14T04:44:37Z*
+*Updated: 2026-12-15T18:01:40Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -31,10 +31,10 @@ The hand-rolled process capture shape ships as E128223, the first rule from the
 conversion plan. The .NET 11 conversion sweep is closed, and its five rules
 ship. See [net11-conversion-sweep.md](net11-conversion-sweep.md).
 
-The 2026-12-05 analyzer package port ships E128275 to E128277 in release
-3.14.0 of `AnalyzerReleases.Shipped.md`. See
-[analyzer-package-ports.md](../../decisions/analyzer-package-ports.md).
-
+The 2026-12-15 harvest ships E128366 to E128378 in package 3.32.0. Three rules
+come from a benchmark and code review pass over this repository, and ten come
+from a consumer rule-set review. The batch also widens E128156 and E128269.
+See [rule-details-harvest-2026-12-15.md](../analyzers/rule-details-harvest-2026-12-15.md).
 
 The 2026-12-14 consumer triage closed two rows as widenings of shipped rules.
 E128340 declines its fix when a parameter reference would not compile against a
@@ -43,14 +43,11 @@ array-typed target. E128152 treats a loop over a fixed `static readonly` array
 as constant-trip. It also stops counting an enclosing loop that claims each
 element once through a failed set add.
 
-The 2026-12-10 consumer session resolved three false-positive rows in place
-without a new rule. E128333 matched every generic `Enum` method, so it now
-requires the name `Parse` or `TryParse`. E128362 required the awaited statement
-to be first but never last, so a test that awaited and then asserted reported a
-rewrite that would invert the order; the awaited statement must now be the only
-block operation. E128328 gained the receiver-surface widening, and E128338
-gained the parameter-handoff exclusion for the
-`AddXxx(this IServiceCollection, IConfiguration)` registration pattern.
+The 2026-12-10 consumer session resolved three false-positive rows in place.
+E128333 requires the name `Parse` or `TryParse`. E128362 requires the only
+awaited statement to be the only block operation. E128328 gained the
+receiver-surface widening, and E128338 exempts the
+`AddXxx(this IServiceCollection, IConfiguration)` handoff.
 
 The 2026-12-06 candidate batch ships E128292 to E128298. It also narrows
 E128076 to live AngleSharp collections, widens E128165 to post-quantum
@@ -228,6 +225,19 @@ function. A consumer that still carries the shape needs its own sweep.
 | E128344 | signed-abs-before-modulo               | implemented | 3/5   | 2026-12-10 |
 | E128345 | large-temporary-array-pooling          | implemented | 3/5   | 2026-12-10 |
 | E128365 | nullable-error-tuple                   | implemented | 4/5   | 2026-12-12 |
+| E128366 | redirected-stream-never-read           | implemented | 3/5   | 2026-12-15 |
+| E128367 | cancelled-process-wait-without-kill    | implemented | 3/5   | 2026-12-15 |
+| E128368 | unfiltered-cancellation-loop-exit      | implemented | 3/5   | 2026-12-15 |
+| E128369 | async-lambda-at-sync-overload          | implemented | 4/5   | 2026-12-15 |
+| E128370 | fixed-pointer-escape                   | implemented | 3/5   | 2026-12-15 |
+| E128371 | toarray-to-span-overload               | implemented | 3/5   | 2026-12-15 |
+| E128372 | certificate-rawdata-copy               | implemented | 3/5   | 2026-12-15 |
+| E128373 | grpc-metadata-key-casing               | implemented | 3/5   | 2026-12-15 |
+| E128374 | underscore-variable                    | implemented | 3/5   | 2026-12-15 |
+| E128375 | nunit-source-nameof                    | implemented | 2/5   | 2026-12-15 |
+| E128376 | display-string-identity                | implemented | 5/5   | 2026-12-15 |
+| E128377 | per-node-type-resolution               | implemented | 4/5   | 2026-12-15 |
+| E128378 | keep-no-trivia-directive-drop          | implemented | 4/5   | 2026-12-15 |
 
 ## ID Maps And Owned Shapes
 

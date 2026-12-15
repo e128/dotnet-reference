@@ -1,3 +1,30 @@
+## Release 3.32.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128366 | Reliability | Warning | Redirected process stream is never read
+E128367 | Reliability | Warning | Cancelled process wait leaves the child running
+E128368 | Reliability | Warning | Unfiltered cancellation catch exits the loop
+E128369 | Reliability | Warning | Async lambda passed to a synchronous overload
+E128370 | Unsafe | Warning | Pointer from a fixed statement escapes its scope
+E128371 | Performance | Info | ToArray copy before a span overload
+E128372 | Performance | Info | Certificate RawData allocates a copy
+E128373 | Performance | Info | gRPC metadata key is not lowercase
+E128374 | Style | Warning | Variable is named underscore
+E128375 | Testing | Warning | Test data source is named by a string
+E128376 | Reliability | Warning | Symbol identity compared by display string
+E128377 | Performance | Warning | Type resolution runs for every node
+E128378 | Reliability | Warning | KeepNoTrivia removal drops directive lines
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128156 | E128-Security | Error | E128-Security | Error | Also covers `ClientWebSocketOptions` and `WinHttpHandler` certificate callbacks.
+E128269 | E128-Reliability | Warning | E128-Reliability | Warning | Also reports a `GetSyntax` call that supplies the location argument of `Diagnostic.Create`.
+
 ## Release 3.30.0
 
 ### New Rules

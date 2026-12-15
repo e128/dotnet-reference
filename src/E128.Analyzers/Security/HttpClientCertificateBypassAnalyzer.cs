@@ -29,9 +29,15 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
     private const string CallbackPropertyName = "ServerCertificateCustomValidationCallback";
 
+    private const string WinHttpCallbackPropertyName = "ServerCertificateValidationCallback";
+
     private const string SslOptionsMetadataName = "System.Net.Security.SslClientAuthenticationOptions";
 
     private const string SslStreamMetadataName = "System.Net.Security.SslStream";
+
+    private const string ClientWebSocketOptionsMetadataName = "System.Net.WebSockets.ClientWebSocketOptions";
+
+    private const string WinHttpHandlerMetadataName = "System.Net.Http.WinHttpHandler";
 
     private const string SslStreamTypeName = "SslStream";
 
@@ -74,9 +80,12 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
                 context.Compilation,
                 [
                     CallbackPropertyName,
+                    WinHttpCallbackPropertyName,
                     SslCallbackPropertyName,
                     SslStreamTypeName,
                     DangerousValidatorName,
+                    "ClientWebSocketOptions",
+                    "WinHttpHandler",
                 ],
                 context.CancellationToken))
         {
@@ -86,14 +95,28 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
         var handlerTypes = MetadataTypes.Find(context.Compilation, HandlerMetadataName);
         var sslOptionsTypes = MetadataTypes.Find(context.Compilation, SslOptionsMetadataName);
         var sslStreamTypes = MetadataTypes.Find(context.Compilation, SslStreamMetadataName);
+        var clientWebSocketOptionsTypes = MetadataTypes.Find(context.Compilation, ClientWebSocketOptionsMetadataName);
+        var winHttpHandlerTypes = MetadataTypes.Find(context.Compilation, WinHttpHandlerMetadataName);
 
-        if (handlerTypes.IsEmpty && sslOptionsTypes.IsEmpty && sslStreamTypes.IsEmpty)
+        if (handlerTypes.IsEmpty
+            && sslOptionsTypes.IsEmpty
+            && sslStreamTypes.IsEmpty
+            && clientWebSocketOptionsTypes.IsEmpty
+            && winHttpHandlerTypes.IsEmpty)
         {
             return;
         }
 
+        ImmutableArray<INamedTypeSymbol> callbackOwnerTypes =
+        [
+            .. handlerTypes,
+            .. sslOptionsTypes,
+            .. clientWebSocketOptionsTypes,
+            .. winHttpHandlerTypes,
+        ];
+
         context.RegisterSyntaxNodeAction(
-            ctx => AnalyzeAssignment(ctx, handlerTypes, sslOptionsTypes),
+            ctx => AnalyzeAssignment(ctx, callbackOwnerTypes),
             SyntaxKind.SimpleAssignmentExpression);
 
         if (!sslStreamTypes.IsEmpty)
@@ -135,13 +158,13 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeAssignment(
         SyntaxNodeAnalysisContext context,
-        ImmutableArray<INamedTypeSymbol> handlerTypes,
-        ImmutableArray<INamedTypeSymbol> sslOptionsTypes)
+        ImmutableArray<INamedTypeSymbol> callbackOwnerTypes)
     {
         var assignment = (AssignmentExpressionSyntax)context.Node;
 
         if (GetAssignedMemberName(assignment.Left) is not { } memberName
             || (!string.Equals(memberName, CallbackPropertyName, StringComparison.Ordinal)
+                && !string.Equals(memberName, WinHttpCallbackPropertyName, StringComparison.Ordinal)
                 && !string.Equals(memberName, SslCallbackPropertyName, StringComparison.Ordinal)))
         {
             return;
@@ -149,8 +172,7 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
 
         if (context.SemanticModel.GetSymbolInfo(assignment.Left, context.CancellationToken).Symbol
             is not IPropertySymbol property
-            || !(MetadataTypes.Contains(handlerTypes, property.ContainingType)
-                 || MetadataTypes.Contains(sslOptionsTypes, property.ContainingType)))
+            || !IsCallbackOwner(callbackOwnerTypes, property.ContainingType))
         {
             return;
         }
@@ -165,6 +187,13 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, assignment.GetLocation()));
+    }
+
+    private static bool IsCallbackOwner(ImmutableArray<INamedTypeSymbol> callbackOwnerTypes, ITypeSymbol? containingType)
+    {
+        return MetadataTypes.Contains(callbackOwnerTypes, containingType)
+               || TypeSymbols.IsNamed(containingType, "ClientWebSocketOptions", "System.Net.WebSockets")
+               || TypeSymbols.IsNamed(containingType, "WinHttpHandler", "System.Net.Http");
     }
 
     private static string? GetAssignedMemberName(ExpressionSyntax left)

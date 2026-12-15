@@ -221,6 +221,11 @@ Severity: **Warning**. Flags `SyntaxReference.GetSyntax` on an element of
 nothing compares syntax trees. A model method throws `ArgumentException` for a
 node from another tree. The throw shows as AD0001 in the consumer build.
 
+The rule also flags a `GetSyntax` call that supplies the location argument of
+`Diagnostic.Create`, because that call rejects a location from a tree outside
+the compilation. In that case a `Compilation.ContainsSyntaxTree` check counts
+as a guard.
+
 The element comes from a `foreach` variable, an index, `First`, or
 `FirstOrDefault`. The rule stays silent in these cases:
 

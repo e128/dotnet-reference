@@ -27,6 +27,9 @@ namespace E128.Analyzers.Reliability;
 ///     <c lang="csharp">ReferenceEquals</c>) or a <c lang="csharp">GetSemanticModel</c> call, and a read on a
 ///     property chain of a syntax node, such as <c lang="csharp">context.Node.SyntaxTree</c>, does not count.
 ///     A <c lang="csharp">GetSyntax</c> result that only feeds a type or pattern test with no variable is not reported.
+///     The rule also reports a <c lang="csharp">GetSyntax</c> call that supplies the location argument of
+///     <c lang="csharp">Diagnostic.Create</c>, because that call rejects a location from a tree outside the
+///     compilation. In that case a <c lang="csharp">Compilation.ContainsSyntaxTree</c> check also counts as a guard.
 ///     The code fix registers only when the loop uses the reference variable for nothing but
 ///     <c lang="csharp">GetSyntax</c>.
 ///     It reports a foreach loop once, at the first call on the loop variable.
@@ -61,6 +64,12 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
     private const string SyntaxTreeName = "SyntaxTree";
 
     private const string SemanticModelName = "SemanticModel";
+
+    private const string DiagnosticMetadataName = "Microsoft.CodeAnalysis.Diagnostic";
+
+    private const string DiagnosticCreateName = "Create";
+
+    private const string ContainsSyntaxTreeName = "ContainsSyntaxTree";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -107,6 +116,7 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
         var invocation = (InvocationExpressionSyntax)context.Node;
         if (GetReceiver(invocation) is not { } receiver || !IsGetSyntaxCall(invocation, context, types))
         {
+            AnalyzeReportSink(invocation, context, types);
             return;
         }
 
@@ -117,7 +127,7 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
             || IsOnlyInspected(invocation)
             || source.Loop is { } loop && !IsFirstCallInLoop(loop, invocation)
             || CollectModelExpressions(invocation, source.Loop, model, types, token) is not { Count: > 0 } models
-            || ReadsSyntaxTree(invocation, model, types, token))
+            || ReadsSyntaxTree(invocation, model, types, false, token))
         {
             return;
         }
@@ -126,6 +136,48 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
             Rule,
             invocation.GetLocation(),
             BuildProperties(source, models)));
+    }
+
+    private static void AnalyzeReportSink(
+        InvocationExpressionSyntax invocation,
+        SyntaxNodeAnalysisContext context,
+        RoslynTypes types)
+    {
+        if (!IsReportSink(invocation, context, types))
+        {
+            return;
+        }
+
+        foreach (var call in invocation.DescendantNodes().OfType<InvocationExpressionSyntax>())
+        {
+            if (GetReceiver(call) is not { } receiver || !IsGetSyntaxCall(call, context, types))
+            {
+                continue;
+            }
+
+            var model = context.SemanticModel;
+            var token = context.CancellationToken;
+            if (FindSource(receiver, call, model, types, token) is not { } source
+                || IsLocalKind(model.GetTypeInfo(source.SymbolExpression, token).Type, types)
+                || CollectModelExpressions(call, source.Loop, model, types, token) is { Count: > 0 }
+                || ReadsSyntaxTree(call, model, types, true, token))
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(Diagnostic.Create(Rule, call.GetLocation()));
+            return;
+        }
+    }
+
+    private static bool IsReportSink(
+        InvocationExpressionSyntax invocation,
+        SyntaxNodeAnalysisContext context,
+        RoslynTypes types)
+    {
+        return string.Equals(InvocationNames.GetName(invocation), DiagnosticCreateName, StringComparison.Ordinal)
+               && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is IMethodSymbol method
+               && TypeSymbols.Matches(method.ContainingType, types.Diagnostic);
     }
 
     private static ImmutableDictionary<string, string?> BuildProperties(
@@ -340,17 +392,19 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
         SyntaxNode node,
         SemanticModel model,
         RoslynTypes types,
+        bool allowContainsSyntaxTree,
         CancellationToken token)
     {
         var type = node.Ancestors().OfType<TypeDeclarationSyntax>().FirstOrDefault();
         return type is not null
-               && type.DescendantNodes().Any(candidate => IsTreeGuardRead(candidate, model, types, token));
+               && type.DescendantNodes().Any(candidate => IsTreeGuardRead(candidate, model, types, allowContainsSyntaxTree, token));
     }
 
     private static bool IsTreeGuardRead(
         SyntaxNode node,
         SemanticModel model,
         RoslynTypes types,
+        bool allowContainsSyntaxTree,
         CancellationToken token)
     {
         if (!IsSyntaxTreeAccess(node))
@@ -365,20 +419,21 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
             _ => null,
         };
 
-        return IsComparedOrResolved(node)
+        return IsComparedOrResolved(node, allowContainsSyntaxTree)
                && (receiver is null || !IsUnrelatedNodeRead(receiver, model, types, token));
     }
 
-    private static bool IsComparedOrResolved(SyntaxNode node)
+    private static bool IsComparedOrResolved(SyntaxNode node, bool allowContainsSyntaxTree)
     {
         var read = OutermostRead(node);
         return read.Parent switch
         {
             BinaryExpressionSyntax binary => binary.Kind() is SyntaxKind.EqualsExpression or SyntaxKind.NotEqualsExpression,
             IsPatternExpressionSyntax => true,
-            MemberAccessExpressionSyntax access => access.Expression == read && IsTreeComparisonName(access.Name.Identifier.ValueText),
+            MemberAccessExpressionSyntax access => access.Expression == read
+                                                   && IsTreeComparisonName(access.Name.Identifier.ValueText, allowContainsSyntaxTree),
             ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax call } =>
-                InvocationNames.GetName(call) is { } name && IsTreeComparisonName(name),
+                InvocationNames.GetName(call) is { } name && IsTreeComparisonName(name, allowContainsSyntaxTree),
             _ => false,
         };
     }
@@ -397,11 +452,12 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
         return read;
     }
 
-    private static bool IsTreeComparisonName(string name)
+    private static bool IsTreeComparisonName(string name, bool allowContainsSyntaxTree)
     {
         return string.Equals(name, "Equals", StringComparison.Ordinal)
                || string.Equals(name, "ReferenceEquals", StringComparison.Ordinal)
-               || string.Equals(name, "GetSemanticModel", StringComparison.Ordinal);
+               || string.Equals(name, "GetSemanticModel", StringComparison.Ordinal)
+               || (allowContainsSyntaxTree && string.Equals(name, ContainsSyntaxTreeName, StringComparison.Ordinal));
     }
 
     private static bool IsOnlyInspected(InvocationExpressionSyntax invocation)
@@ -470,17 +526,17 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
             INamedTypeSymbol syntaxReference,
             INamedTypeSymbol semanticModel,
             INamedTypeSymbol syntaxNode,
-            INamedTypeSymbol? localSymbol,
-            INamedTypeSymbol? parameterSymbol,
-            INamedTypeSymbol? rangeVariableSymbol)
+            INamedTypeSymbol diagnostic,
+            OptionalSymbols optional)
         {
             Symbol = symbol;
             SyntaxReference = syntaxReference;
             SemanticModel = semanticModel;
             SyntaxNode = syntaxNode;
-            LocalSymbol = localSymbol;
-            ParameterSymbol = parameterSymbol;
-            RangeVariableSymbol = rangeVariableSymbol;
+            Diagnostic = diagnostic;
+            LocalSymbol = optional.LocalSymbol;
+            ParameterSymbol = optional.ParameterSymbol;
+            RangeVariableSymbol = optional.RangeVariableSymbol;
         }
 
         internal INamedTypeSymbol Symbol { get; }
@@ -490,6 +546,8 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
         internal INamedTypeSymbol SemanticModel { get; }
 
         internal INamedTypeSymbol SyntaxNode { get; }
+
+        internal INamedTypeSymbol Diagnostic { get; }
 
         internal INamedTypeSymbol? LocalSymbol { get; }
 
@@ -503,17 +561,40 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
             var syntaxReference = compilation.GetTypeByMetadataName(SyntaxReferenceMetadataName);
             var semanticModel = compilation.GetTypeByMetadataName(SemanticModelMetadataName);
             var syntaxNode = compilation.GetTypeByMetadataName(SyntaxNodeMetadataName);
+            var diagnostic = compilation.GetTypeByMetadataName(DiagnosticMetadataName);
 
             return symbol is null || syntaxReference is null || semanticModel is null || syntaxNode is null
+                   || diagnostic is null
                 ? null
                 : new RoslynTypes(
                     symbol,
                     syntaxReference,
                     semanticModel,
                     syntaxNode,
-                    compilation.GetTypeByMetadataName(LocalSymbolMetadataName),
-                    compilation.GetTypeByMetadataName(ParameterSymbolMetadataName),
-                    compilation.GetTypeByMetadataName(RangeVariableSymbolMetadataName));
+                    diagnostic,
+                    new OptionalSymbols(
+                        compilation.GetTypeByMetadataName(LocalSymbolMetadataName),
+                        compilation.GetTypeByMetadataName(ParameterSymbolMetadataName),
+                        compilation.GetTypeByMetadataName(RangeVariableSymbolMetadataName)));
+        }
+
+        private sealed class OptionalSymbols
+        {
+            internal OptionalSymbols(
+                INamedTypeSymbol? localSymbol,
+                INamedTypeSymbol? parameterSymbol,
+                INamedTypeSymbol? rangeVariableSymbol)
+            {
+                LocalSymbol = localSymbol;
+                ParameterSymbol = parameterSymbol;
+                RangeVariableSymbol = rangeVariableSymbol;
+            }
+
+            internal INamedTypeSymbol? LocalSymbol { get; }
+
+            internal INamedTypeSymbol? ParameterSymbol { get; }
+
+            internal INamedTypeSymbol? RangeVariableSymbol { get; }
         }
     }
 }

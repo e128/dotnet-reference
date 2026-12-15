@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-15T18:01:40Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -37,6 +37,7 @@ train package to the highest pin of its major line and `Condition` chain. See
 | Which E128 rules overlap a third-party rule?    | [redundant-rules.md](redundant-rules.md)          |
 | What is the FIPS policy set?                     | [fips-rules.md](fips-rules.md)                    |
 | How does the package pin rule work?              | [rule-details-package-alignment.md](rule-details-package-alignment.md) |
+| Which shapes came from the 2026-12-15 harvest?   | [rule-details-harvest-2026-12-15.md](rule-details-harvest-2026-12-15.md) |
 
 ## Shared Invariants
 

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-14T04:44:37Z*
+*Updated: 2026-12-15T18:01:40Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -98,6 +98,14 @@ A union field that holds a disposable state value must implement the full
 field value before reassignment, and S3881 and CA2215 require the template
 method once the base implements `IDisposable`. A mutable collection member on a
 state record trips E128177, so the seen-file set is a `FrozenSet`.
+
+## Repository Harvest, 2026-12-15
+
+A benchmark and code review pass over this repository produced nine shapes. The
+top three ship as E128376, E128377, and E128378. The BatchFixer widening ships
+inside E128269. The remaining shapes stay unregistered until a real defect
+repeats: a bind before a syntax gate, a subtree rescan, an unguarded statement
+edit, an unsynchronized singleton collection, and a capturing cache factory.
 
 ## Tier 2 Candidates
 
