@@ -29,16 +29,32 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  ci:
-    name: Format + Build + Test
+  format:
+    name: Format Check
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          # TDD attribution compares HEAD~1 with HEAD, so one extra commit is
-          # enough for a main-branch run.
-          fetch-depth: 2
+          global-json-file: global.json
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Format check
+        run: dotnet format E128.Reference.slnx --verify-no-changes
+
+  release:
+    name: Release Build + Gates
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
@@ -72,19 +88,11 @@ jobs:
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           bash scripts/internal/analyzer-release-check.sh --base "$BASE_SHA"
 
-      - name: Test analyzer package guidance
-        if: github.event_name != 'pull_request'
-        run: scripts/analyzer-package-test.sh
-
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
           restore-keys: nuget-${{ runner.os }}-
-
-      - name: Format check
-        run: dotnet format E128.Reference.slnx --verify-no-changes
 
       # Release and Debug compile different paths: Release clears
       # EnablePreviewFeatures while Debug sets it. Validate Release here.
@@ -98,12 +106,36 @@ jobs:
       - name: "Gate: analyzer rule-count snapshot"
         run: bash scripts/rule-count.sh --check
 
-      - name: "Gate: rule category and severity"
-        run: bash scripts/internal/analyzer-metadata-check.sh
+  test:
+    name: Build + Test + Coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # TDD attribution compares HEAD~1 with HEAD, so one extra commit is
+          # enough for a main-branch run.
+          fetch-depth: 2
+
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+
+      # The SDK must come from global.json so the image patch level cannot
+      # drift from the repository pin.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # This job owns the cache write. Sibling jobs restore it read-only.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
 
       # Coverage collects in Debug with the in-process coverage extension.
       - name: Build (Debug, coverage)
-        run: dotnet build E128.Reference.slnx --configuration Debug -clp:ErrorsOnly --no-restore
+        run: dotnet build E128.Reference.slnx --configuration Debug -clp:ErrorsOnly
 
       - name: Test
         run: |
@@ -156,6 +188,30 @@ jobs:
         if: always()
         continue-on-error: true
         run: bash scripts/coverage-areas.sh --markdown >> "$GITHUB_STEP_SUMMARY"
+
+  package:
+    name: Analyzer Package Guidance
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Test analyzer package guidance
+        run: scripts/analyzer-package-test.sh
 
   # Shell lint, agent mirror, guardrails, and the secret scan share one runner
   # and one full-history checkout instead of three separate spins.
@@ -234,6 +290,9 @@ jobs:
 
       - name: Gate analyzer README
         run: bash scripts/readme-table-diff.sh --analyzer
+
+      - name: Gate rule category and severity
+        run: bash scripts/internal/analyzer-metadata-check.sh
 
       - name: Test coverage gate fixtures
         run: bash scripts/coverage-areas.sh --self-test

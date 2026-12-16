@@ -331,10 +331,13 @@ podman compose down
 
 **GitHub Actions** (`.github/workflows/ci.yml`) runs on a push to `main` and on manual dispatch. A feature branch gets no hosted run. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
 
-Two jobs run in parallel:
+Five jobs run in parallel:
 
-1. **Format + Build + Test**: format check (`dotnet format --verify-no-changes`), a Release build, a Debug build that feeds coverage, CI-category tests with coverage, and an 80% line and assembly coverage gate
-2. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
+1. **Format Check**: `dotnet format --verify-no-changes`
+2. **Release Build + Gates**: change integrity, analyzer version bump, a Release build, and the rule-count snapshot
+3. **Build + Test + Coverage**: a Debug build, CI-category tests with coverage, and an 80% line and assembly coverage gate
+4. **Analyzer Package Guidance**: `scripts/analyzer-package-test.sh` on non-PR runs
+5. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
 
 **NuGet publishing** (`.github/workflows/publish.yml`) starts when the CI workflow completes with success on `main`. A failed CI run skips publishing. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org.
 
