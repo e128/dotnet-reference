@@ -1,5 +1,5 @@
 # Dependency Policy
-*Updated: 2026-12-01T12:54:48Z*
+*Updated: 2026-12-16T10:36:27Z*
 
 ## Selection Criteria
 
@@ -52,6 +52,7 @@ Renovate manages dependency PRs via `renovate.json`. Key rules:
 - Patch and minor updates group as `non-major` and auto-merge.
 - Major version bumps require manual review.
 - Security updates bypass schedule and grouping and auto-merge. They still wait for the release age.
+- Renovate merges its own PRs directly (`platformAutomerge` is `false`). The `Renovate` GitHub App is a bypass actor on the `e128` ruleset, so main keeps the review requirement for human PRs.
 - Renovate limits PRs and branches to one concurrent each to keep the pipeline green.
 
 ## Supply Chain Security
