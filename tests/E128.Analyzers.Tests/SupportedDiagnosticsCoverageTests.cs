@@ -94,10 +94,24 @@ public sealed class SupportedDiagnosticsCoverageTests
         };
 
         return assemblies
-            .SelectMany(static assembly => assembly.GetTypes())
+            .SelectMany(LoadTypes)
             .Where(static t => t is { IsAbstract: false, IsInterface: false }
                                && typeof(DiagnosticAnalyzer).IsAssignableFrom(t))
             .Order(TypeComparer.Instance);
+    }
+
+    private static IEnumerable<Type> LoadTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException exception)
+        {
+            throw new InvalidOperationException(
+                $"Type load failed for {assembly.GetName().Name}.",
+                exception);
+        }
     }
 
     private static bool IsValidId(string id)

@@ -236,9 +236,23 @@ public sealed class AnalyzerStructureTests
 
     private static IEnumerable<Type> TypesIn(Assembly assembly, Type baseType)
     {
-        return assembly.GetTypes()
+        return LoadTypes(assembly)
             .Where(type => type is { IsAbstract: false, IsInterface: false }
                            && baseType.IsAssignableFrom(type));
+    }
+
+    private static Type[] LoadTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException exception)
+        {
+            throw new InvalidOperationException(
+                $"Type load failed for {assembly.GetName().Name}.",
+                exception);
+        }
     }
 
     private static ImmutableHashSet<string> DescriptorIds()

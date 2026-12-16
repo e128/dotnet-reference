@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-15T18:01:40Z*
+*Updated: 2026-12-16T15:29:13Z*
 
 ## Generated Docs
 
@@ -68,6 +68,7 @@
 
 - [index.md](dotnet/analyzer-candidates/index.md): Open register for every analyzer candidate, with schema, scores, and the capture ledger
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
+- [catalog-history.md](dotnet/analyzer-candidates/catalog-history.md): Release, sweep, and narrowing notes that the catalog outgrew
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
 - [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
@@ -89,6 +90,7 @@
 - [meridian-zeroalloc-port-review-2026-12-10.md](dotnet/analyzer-candidates/meridian-zeroalloc-port-review-2026-12-10.md): 2026-12-10 Meridian 0.8.0 and ZeroAlloc 1.13.2 read, with twenty open port candidates and the owned-shape map
 - [redos-sweep-2026-11-27.md](dotnet/analyzer-candidates/redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268 and whose two widenings ship in E128013 and E128014
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
+- [codeanalyzer-harvest-2026-12-16.md](dotnet/analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, skipped shapes, and open widenings
 
 ### dotnet/analyzers/
 
@@ -131,6 +133,7 @@
 - [rule-details-threading-ports.md](dotnet/analyzers/rule-details-threading-ports.md): Parity records and divergences for the VSTHRD ports E128299 to E128325
 - [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
 - [rule-details-harvest-2026-12-15.md](dotnet/analyzers/rule-details-harvest-2026-12-15.md): Detection shapes for E128366 to E128378, the E128156 and E128269 widenings, and batch lessons
+- [rule-details-harvest-2026-12-16.md](dotnet/analyzers/rule-details-harvest-2026-12-16.md): Detection shapes for E128379 to E128398, shared helpers, and batch lessons
 
 ## dotnet-reference/
 

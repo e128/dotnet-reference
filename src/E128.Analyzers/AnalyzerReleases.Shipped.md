@@ -1,3 +1,30 @@
+## Release 3.33.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128379 | E128-Security | Error | RSA use where a post-quantum algorithm is available
+E128380 | E128-Security | Warning | Secret member printed by record ToString
+E128381 | E128-Security | Info | Unzeroed key and password buffers
+E128382 | E128-Security | Warning | Remote query string built by interpolation
+E128383 | E128-Security | Warning | Credentials formatted into an ODBC connection string
+E128384 | E128-Security | Warning | Regex replacement string built from a runtime value
+E128385 | E128-Reliability | Warning | Placeholder await of a completed task
+E128386 | E128-Reliability | Warning | Blocking wait in a synchronous function
+E128387 | E128-Reliability | Warning | Task.Run wraps a single log call
+E128388 | E128-Reliability | Warning | Add IDisposable interface
+E128389 | E128-Reliability | Warning | Call Dispose(true)
+E128390 | E128-Reliability | Warning | Call Dispose(false)
+E128391 | E128-Reliability | Warning | SuppressFinalize on a sealed type
+E128392 | E128-Reliability | Warning | Seal a class with no virtual DisposeAsyncCore
+E128393 | E128-Reliability | Warning | Equals parameter without NotNullWhen
+E128394 | E128-Reliability | Warning | Rethrow of a stored exception without ExceptionDispatchInfo
+E128395 | E128-Reliability | Warning | Unsigned or int arithmetic that wraps before widening to long
+E128396 | E128-Reliability | Warning | Exception message passed to a log method without the exception
+E128397 | E128-Reliability | Warning | Assembly.GetTypes without a ReflectionTypeLoadException handler
+E128398 | E128-Style | Info | Elapsed time measured by wall-clock subtraction
+
 ## Release 3.32.0
 
 ### New Rules

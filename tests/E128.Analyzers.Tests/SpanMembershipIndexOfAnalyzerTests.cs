@@ -209,6 +209,50 @@ public sealed class SpanMembershipIndexOfAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_ForStartCountAndLookalikeSpanOverloads()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SpanMembershipIndexOfAnalyzer>("""
+            using System;
+            namespace My
+            {
+                public readonly ref struct Span<T>
+                {
+                    public int IndexOf(T value) => -1;
+                    public bool Contains(T value) => false;
+                }
+            }
+            class C
+            {
+                bool M(string s, char c, My.Span<char> lookalike)
+                {
+                    return s.IndexOf(c, 1) >= 0
+                        || s.IndexOf("x", 1) >= 0
+                        || s.IndexOf(c, 1, 1) >= 0
+                        || s.IndexOf("x", 1, 1) >= 0
+                        || lookalike.IndexOf('a') >= 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenComparisonArgumentIsNamedOutOfOrder()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SpanMembershipIndexOfAnalyzer>("""
+            using System;
+            class C
+            {
+                void M(string s)
+                {
+                    _ = {|E128361:s.IndexOf(comparisonType: StringComparison.Ordinal, value: "x") > -1|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_ForGeneratedCode()
     {
         return AnalyzerTestRunner.VerifyAsync<SpanMembershipIndexOfAnalyzer>("""

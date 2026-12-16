@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-15T15:01:05Z*
+*Updated: 2026-12-16T15:29:13Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -86,6 +86,17 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `ConstantSources` | Classifies a literal, byte array, base64 call, or static storage with a constant initializer. |
 | `PostQuantumImportSinks` | The post-quantum type-name table and the private-key import sink test. |
 | `AssertionDelegates` | True for a lambda argument to `Xunit.Assert.ThrowsAsync` or `ThrowsAnyAsync`. |
+| `FrameworkTypes.ResolveUnique` | Resolves a metadata name when exactly one type matches. |
+| `InvokedCall` | Reads the call name, receiver, and location from an invocation. |
+| `TypeHierarchy` | Shared base-type, constructed-type, and containment checks. |
+| `TaskSymbols` | Resolves task and value-task symbols for the async rules. |
+| `SecurityCryptoFacts` | Caches framework cryptography type and method classifications. |
+| `WordSplitter` | Splits identifier names into words for secret and template checks. |
+| `SecretNameMatcher` | Classifies secret-like names for the security rules. |
+| `ReceiverAssignments` | Finds assignments on the same receiver and strips trivial wrappers. |
+| `DisposalSymbols` | Resolves disposable contracts and checks own `Dispose(bool)` calls. |
+| `TypeVisibility` | Reports whether a type is externally visible. |
+| `FrameworkRequiresUnsealed` | Matches classes that framework or benchmark rules require unsealed. |
 
 ## Code Fix Helpers
 
