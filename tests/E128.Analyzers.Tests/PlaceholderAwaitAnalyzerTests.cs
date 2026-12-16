@@ -249,6 +249,89 @@ public sealed class PlaceholderAwaitAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenConfigureAwaitBooleanIsTrue()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PlaceholderAwaitAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               void Work() { }
+
+                               async Task M()
+                               {
+                                   Work();
+                                   {|E128385:await Task.CompletedTask.ConfigureAwait(true)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenDelayUsesDefaultCancellationToken()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PlaceholderAwaitAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               void Work() { }
+
+                               async Task M()
+                               {
+                                   Work();
+                                   {|E128385:await Task.Delay(0, default)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenPlaceholderWrappedInParenthesesAndCast()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PlaceholderAwaitAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               void Work() { }
+
+                               async Task M()
+                               {
+                                   Work();
+                                   {|E128385:await ((Task)Task.CompletedTask)|};
+                               }
+
+                               async Task N()
+                               {
+                                   Work();
+                                   {|E128385:await (Task.CompletedTask).ConfigureAwait(false)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenConfigureAwaitArgumentIsNotConstant()
+    {
+        return AnalyzerTestRunner.VerifyAsync<PlaceholderAwaitAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               async Task M(bool continueOnCapturedContext)
+                               {
+                                   await Task.CompletedTask.ConfigureAwait(continueOnCapturedContext);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_ForProjectLookalikePlaceholder()
     {
         return AnalyzerTestRunner.VerifyAsync<PlaceholderAwaitAnalyzer>("""

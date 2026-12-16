@@ -280,4 +280,107 @@ public sealed class SealAsyncDisposableAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyWrongShapedHooksExist()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public class {|E128392:C|} : IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+                               private static ValueTask DisposeAsyncCore(int value) => ValueTask.CompletedTask;
+                               private ValueTask DisposeAsyncCore(int first, int second) => ValueTask.CompletedTask;
+                               private ValueTask<T> DisposeAsyncCore<T>() => ValueTask.FromResult(default(T)!);
+                               private Task DisposeAsyncCore() => Task.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenHookNameIsAField()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public class {|E128392:C|} : IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+                               protected int DisposeAsyncCore;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyHookIsProtectedAndNonVirtual()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public class {|E128392:C|} : IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+                               protected ValueTask DisposeAsyncCore() => ValueTask.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyHookIsInternalVirtual()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public class {|E128392:C|} : IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+                               internal virtual ValueTask DisposeAsyncCore() => ValueTask.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenProtectedInternalVirtualHookExists()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public class C : IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+                               protected internal virtual ValueTask DisposeAsyncCore() => ValueTask.CompletedTask;
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenBaseClassDeclaresVirtualHook()
+    {
+        return VerifyAsync("""
+                           using System;
+                           using System.Threading.Tasks;
+
+                           public abstract class Base
+                           {
+                               protected virtual ValueTask DisposeAsyncCore() => ValueTask.CompletedTask;
+                           }
+
+                           public class C : Base, IAsyncDisposable
+                           {
+                               public ValueTask DisposeAsync() => this.DisposeAsyncCore();
+                           }
+                           """);
+    }
 }
