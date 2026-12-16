@@ -2,6 +2,7 @@ using System;
 using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using BenchmarkDotNet.Attributes;
@@ -91,13 +92,27 @@ public class PackageAnalyzerBenchmarks
 
     private readonly ImmutableArray<DiagnosticAnalyzer> _analyzers =
     [
-        .. typeof(ExcessiveInheritanceAnalyzer).Assembly.GetTypes()
+        .. LoadAnalyzerTypes(typeof(ExcessiveInheritanceAnalyzer).Assembly)
             .Where(static type => !type.IsAbstract
                 && typeof(DiagnosticAnalyzer).IsAssignableFrom(type)
                 && Attribute.IsDefined(type, typeof(DiagnosticAnalyzerAttribute), inherit: false))
             .Select(static type => (DiagnosticAnalyzer)(Activator.CreateInstance(type)
                 ?? throw new InvalidOperationException($"Cannot create analyzer {type.FullName}.")))
     ];
+
+    private static Type[] LoadAnalyzerTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException exception)
+        {
+            throw new InvalidOperationException(
+                $"Type load failed for {assembly.GetName().Name}.",
+                exception);
+        }
+    }
 
     [GlobalSetup]
     public async Task VerifyPackageReportsAsync()

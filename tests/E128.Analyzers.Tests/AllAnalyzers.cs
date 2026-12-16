@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Reflection;
@@ -26,7 +27,7 @@ internal static class AllAnalyzers
         ];
 
         var analyzers = ImmutableArray.CreateBuilder<DiagnosticAnalyzer>();
-        foreach (var type in assemblies.SelectMany(static assembly => assembly.GetTypes()))
+        foreach (var type in assemblies.SelectMany(LoadTypes))
         {
             if (type is not { IsAbstract: false, IsInterface: false }
                 || !typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
@@ -46,5 +47,19 @@ internal static class AllAnalyzers
     private static object? Create(Type type)
     {
         return Activator.CreateInstance(type);
+    }
+
+    private static IEnumerable<Type> LoadTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException exception)
+        {
+            throw new InvalidOperationException(
+                $"Type load failed for {assembly.GetName().Name}.",
+                exception);
+        }
     }
 }

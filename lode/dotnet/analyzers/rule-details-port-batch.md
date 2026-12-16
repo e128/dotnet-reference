@@ -1,5 +1,5 @@
 # Rule Details: Port Batch
-*Updated: 2026-12-11T05:21:07Z*
+*Updated: 2026-12-16T16:51:59Z*
 
 Detection shapes for E128346 to E128364, ported from a sibling analysis
 package. Each rule is narrower than its source where the source depends on a
@@ -57,11 +57,13 @@ score and the owner check for each shape:
 
 ## Performance
 
-- E128361 reports a string or char or byte span `IndexOf` call compared only
-  for membership. The supported bounds and operators are `>= 0`, `< 0`,
-  `> -1`, `<= -1`, `== -1`, and `!= -1`. A non-literal bound, a non-ordinal
-  string overload, a `CA2249` owned form, an expression tree, and a missing
-  `Contains` overload clear the finding.
+- E128361 reports a framework string, char span, or byte span `IndexOf` call
+  compared only for membership. The supported bounds and operators are `>= 0`,
+  `< 0`, `> -1`, `<= -1`, `== -1`, and `!= -1`. Only value-only and
+  `StringComparison` overloads qualify, so start or count overloads stay silent.
+  A non-literal bound, a non-ordinal string overload, a `CA2249` owned form, an
+  expression tree, a lookalike span type, and a missing `Contains` overload
+  clear the finding.
 - E128362 reports an async method that awaits one task as its only statement
   and returns it. A second await, an earlier statement, a statement after the
   await, or another return clears the finding. The rule offers no code fix

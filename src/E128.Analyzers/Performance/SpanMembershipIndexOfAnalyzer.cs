@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Immutable;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace E128.Analyzers.Performance;
 
@@ -15,6 +17,8 @@ namespace E128.Analyzers.Performance;
 public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128361";
+
+    private const int ValueAndComparisonParameterCount = 2;
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -48,15 +52,7 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeComparison(SyntaxNodeAnalysisContext context)
     {
         var comparison = (BinaryExpressionSyntax)context.Node;
-        if (MembershipCall(comparison, context) is not
-            {
-                Invocation: var invocation,
-                Bound: var bound,
-            }
-            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
-                is not IMethodSymbol { Name: "IndexOf", IsStatic: false } method
-            || IsInsideExpressionTree(comparison, context)
-            || !IsReportable(comparison, bound, method, invocation, context))
+        if (TryMatch(comparison, context.SemanticModel, context.CancellationToken) is null)
         {
             return;
         }
@@ -64,20 +60,46 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, comparison.GetLocation()));
     }
 
-    private static (InvocationExpressionSyntax Invocation, int Bound)? MembershipCall(
+    internal static MembershipMatch? TryMatch(
         BinaryExpressionSyntax comparison,
-        SyntaxNodeAnalysisContext context)
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
-        if (IsMembershipBound(comparison.Left, context) is { } leftBound
-            && comparison.Right is InvocationExpressionSyntax left)
+        if (MembershipCall(comparison, semanticModel, cancellationToken) is not
+            {
+                Invocation: var invocation,
+                Bound: var bound,
+                Negated: var negated,
+            }
+            || semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol
+                is not IMethodSymbol { Name: "IndexOf", IsStatic: false } method
+            || !IsFrameworkContainer(method, semanticModel.Compilation)
+            || !IsMembershipOverload(method)
+            || IsInsideExpressionTree(comparison, semanticModel, cancellationToken)
+            || !IsReportable(comparison, bound, method, invocation, semanticModel, cancellationToken))
         {
-            return IsMembershipForm(Flip(comparison.Kind()), leftBound) ? (left, leftBound) : null;
+            return null;
         }
 
-        return IsMembershipBound(comparison.Right, context) is { } rightBound
+        return new MembershipMatch(invocation, negated);
+    }
+
+    private static (InvocationExpressionSyntax Invocation, int Bound, bool Negated)? MembershipCall(
+        BinaryExpressionSyntax comparison,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        if (IsMembershipBound(comparison.Left, semanticModel, cancellationToken) is { } leftBound
+            && comparison.Right is InvocationExpressionSyntax left)
+        {
+            var flipped = Flip(comparison.Kind());
+            return IsMembershipForm(flipped, leftBound) ? (left, leftBound, IsNegatedForm(flipped)) : null;
+        }
+
+        return IsMembershipBound(comparison.Right, semanticModel, cancellationToken) is { } rightBound
                && comparison.Left is InvocationExpressionSyntax right
                && IsMembershipForm(comparison.Kind(), rightBound)
-            ? (right, rightBound)
+            ? (right, rightBound, IsNegatedForm(comparison.Kind()))
             : null;
     }
 
@@ -86,7 +108,8 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
         int bound,
         IMethodSymbol method,
         InvocationExpressionSyntax invocation,
-        SyntaxNodeAnalysisContext context)
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
         var receiver = method.ReceiverType;
         if (receiver is null)
@@ -97,11 +120,32 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
         if (receiver.SpecialType is SpecialType.System_String)
         {
             return !IsCa2249Owned(comparison.Kind(), bound)
-                && IsOrdinal(method, invocation, context)
-                && HasContainsString(method, context.Compilation);
+                && IsOrdinal(method, invocation, semanticModel, cancellationToken)
+                && HasContainsString(method, semanticModel.Compilation);
         }
 
-        return HasContainsSpan(receiver);
+        return IsFrameworkSpan(receiver, semanticModel.Compilation);
+    }
+
+    private static bool IsFrameworkContainer(IMethodSymbol method, Compilation compilation)
+    {
+        var container = method.ContainingType;
+        if (container is null)
+        {
+            return false;
+        }
+
+        return container.SpecialType is SpecialType.System_String
+            || IsFrameworkSpan(container, compilation)
+            || (method.ReducedFrom is not null
+                && TypeSymbols.IsNamed(container, "MemoryExtensions", "System")
+                && !SymbolEqualityComparer.Default.Equals(container.ContainingAssembly, compilation.Assembly));
+    }
+
+    private static bool IsMembershipOverload(IMethodSymbol method)
+    {
+        return method.Parameters.Length is 1
+            || (method.Parameters.Length is ValueAndComparisonParameterCount && IsStringComparisonType(method.Parameters[1].Type));
     }
 
     private static SyntaxKind Flip(SyntaxKind kind)
@@ -137,6 +181,13 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
                && bound is -1;
     }
 
+    private static bool IsNegatedForm(SyntaxKind kind)
+    {
+        return kind is SyntaxKind.LessThanExpression
+            or SyntaxKind.EqualsExpression
+            or SyntaxKind.LessThanOrEqualExpression;
+    }
+
     private static bool IsCa2249Owned(SyntaxKind kind, int bound)
     {
         return (kind is SyntaxKind.GreaterThanOrEqualExpression && bound is 0)
@@ -147,13 +198,14 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
     private static bool IsOrdinal(
         IMethodSymbol method,
         InvocationExpressionSyntax invocation,
-        SyntaxNodeAnalysisContext context)
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
         for (var i = 0; i < method.Parameters.Length; i++)
         {
             if (IsStringComparisonType(method.Parameters[i].Type))
             {
-                return IsOrdinalArgument(invocation, i, context);
+                return IsOrdinalArgument(invocation, i, semanticModel, cancellationToken);
             }
         }
 
@@ -170,31 +222,48 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
 
     private static bool IsOrdinalArgument(
         InvocationExpressionSyntax invocation,
-        int index,
-        SyntaxNodeAnalysisContext context)
+        int ordinal,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
-        if (index >= invocation.ArgumentList.Arguments.Count)
+        if (semanticModel.GetOperation(invocation, cancellationToken) is not IInvocationOperation operation)
         {
             return false;
         }
 
-        var argument = invocation.ArgumentList.Arguments[index];
-        var name = context.SemanticModel.GetSymbolInfo(argument.Expression, context.CancellationToken)
-            .Symbol is IFieldSymbol field
-            ? field.Name
-            : null;
-        return string.Equals(name, "Ordinal", StringComparison.Ordinal)
-            || string.Equals(name, "OrdinalIgnoreCase", StringComparison.Ordinal);
+        foreach (var argument in operation.Arguments)
+        {
+            if (argument.Parameter?.Ordinal != ordinal)
+            {
+                continue;
+            }
+
+            if (StripConversions(argument.Value) is not IFieldReferenceOperation field)
+            {
+                return false;
+            }
+
+            return string.Equals(field.Field.Name, "Ordinal", StringComparison.Ordinal)
+                || string.Equals(field.Field.Name, "OrdinalIgnoreCase", StringComparison.Ordinal);
+        }
+
+        return false;
+    }
+
+    private static IOperation StripConversions(IOperation operation)
+    {
+        var current = operation;
+        while (current is IConversionOperation conversion)
+        {
+            current = conversion.Operand;
+        }
+
+        return current;
     }
 
     private static bool IsStringComparisonType(ITypeSymbol type)
     {
-        return string.Equals(type.Name, "StringComparison", StringComparison.Ordinal);
-    }
-
-    private static bool HasContainsSpan(ITypeSymbol receiver)
-    {
-        return TrySpanElement(receiver, out _);
+        return TypeSymbols.IsNamed(type, "StringComparison", "System");
     }
 
     private static bool HasContainsString(IMethodSymbol method, Compilation compilation)
@@ -243,25 +312,28 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool TrySpanElement(ITypeSymbol receiver, out ITypeSymbol element)
+    private static bool IsFrameworkSpan(ITypeSymbol receiver, Compilation compilation)
     {
-        element = receiver;
-        if (receiver is not INamedTypeSymbol named || named.TypeArguments.Length is not 1)
+        if (receiver is not INamedTypeSymbol named
+            || named.TypeArguments.Length is not 1
+            || SymbolEqualityComparer.Default.Equals(named.ContainingAssembly, compilation.Assembly))
         {
             return false;
         }
 
-        if (!string.Equals(named.Name, "Span", StringComparison.Ordinal)
-            && !string.Equals(named.Name, "ReadOnlySpan", StringComparison.Ordinal))
+        if (!TypeSymbols.IsNamed(named, "Span", "System")
+            && !TypeSymbols.IsNamed(named, "ReadOnlySpan", "System"))
         {
             return false;
         }
 
-        element = named.TypeArguments[0];
-        return element.SpecialType is SpecialType.System_Char or SpecialType.System_Byte;
+        return named.TypeArguments[0].SpecialType is SpecialType.System_Char or SpecialType.System_Byte;
     }
 
-    private static bool IsInsideExpressionTree(SyntaxNode node, SyntaxNodeAnalysisContext context)
+    private static bool IsInsideExpressionTree(
+        SyntaxNode node,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
         for (var current = node.Parent; current is not null; current = current.Parent)
         {
@@ -270,7 +342,7 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var type = context.SemanticModel.GetTypeInfo(lambda, context.CancellationToken).ConvertedType;
+            var type = semanticModel.GetTypeInfo(lambda, cancellationToken).ConvertedType;
             return type is INamedTypeSymbol named
                 && string.Equals(named.Name, "Expression", StringComparison.Ordinal);
         }
@@ -280,14 +352,15 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
 
     private static int? IsMembershipBound(
         ExpressionSyntax expression,
-        SyntaxNodeAnalysisContext context)
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
         if (!IsNumericLiteral(expression))
         {
             return null;
         }
 
-        return context.SemanticModel.GetConstantValue(expression, context.CancellationToken)
+        return semanticModel.GetConstantValue(expression, cancellationToken)
             is { HasValue: true, Value: int value } && value is 0 or -1
             ? value
             : null;
@@ -300,5 +373,18 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
             RawKind: (int)SyntaxKind.UnaryMinusExpression,
             Operand: LiteralExpressionSyntax,
         };
+    }
+
+    internal sealed class MembershipMatch
+    {
+        internal MembershipMatch(InvocationExpressionSyntax invocation, bool negated)
+        {
+            Invocation = invocation;
+            Negated = negated;
+        }
+
+        internal InvocationExpressionSyntax Invocation { get; }
+
+        internal bool Negated { get; }
     }
 }

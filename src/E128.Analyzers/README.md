@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.32.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.33.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -279,6 +279,19 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128369 | Async lambda passed to a synchronous overload                                          | Yes      |
 | E128376 | Symbol identity compared by display string                                             | No       |
 | E128378 | KeepNoTrivia removal drops directive lines                                             | Yes      |
+| E128385 | Placeholder await of a completed task                                                  | No       |
+| E128386 | Blocking wait in a synchronous function                                                | No       |
+| E128387 | Task.Run wraps a single log call                                                       | No       |
+| E128388 | Add IDisposable interface                                                              | No       |
+| E128389 | Call Dispose(true)                                                                     | No       |
+| E128390 | Call Dispose(false)                                                                    | No       |
+| E128391 | SuppressFinalize on a sealed type                                                      | No       |
+| E128392 | Seal a class with no virtual DisposeAsyncCore                                          | No       |
+| E128393 | Equals parameter without NotNullWhen                                                   | No       |
+| E128394 | Rethrow of a stored exception without ExceptionDispatchInfo                            | No       |
+| E128395 | Unsigned or int arithmetic that wraps before widening to long                          | No       |
+| E128396 | Exception message passed to a log method without the exception                         | No       |
+| E128397 | Assembly.GetTypes without a ReflectionTypeLoadException handler                        | No       |
 
 ### Performance
 
@@ -356,7 +369,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128340 | Params array parameter is only read                                                                               | Yes      |
 | E128341 | Small fixed size buffer allocated on the heap                                                                     | No       |
 | E128342 | Redundant `ToList` or `ToArray` call                                                                              | Yes      |
-| E128361 | Use Span membership instead of IndexOf membership comparison                                                     | No       |
+| E128361 | Use Span membership instead of IndexOf membership comparison                                                     | Yes      |
 | E128362 | Unnecessary async and await                                                                                      | No       |
 | E128345 | Large temporary array allocated per call                                                                          | No       |
 | E128371 | `ToArray` copy before a span overload (default: Info)                                                             | No       |
@@ -425,6 +438,12 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128347 | Database connection without enforced TLS                                       | No       |
 | E128348 | Sensitive diagnostics enabled outside development                              | No       |
 | E128349 | Fixed salt in password-based key derivation                                    | No       |
+| E128379 | RSA use where a post-quantum algorithm is available (default: Error)            | No       |
+| E128380 | Secret member printed by record ToString                                       | No       |
+| E128381 | Unzeroed key and password buffers (default: Info)                              | No       |
+| E128382 | Remote query string built by interpolation                                     | No       |
+| E128383 | Credentials formatted into an ODBC connection string                           | No       |
+| E128384 | Regex replacement string built from a runtime value                            | No       |
 
 ### Style
 
@@ -443,6 +462,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128094 | `#pragma warning disable` before file-scoped namespace (default: Error)                 | Yes      |
 | E128300 | Async suffix does not match the return type (code fix renames private methods only)     | Yes      |
 | E128374 | Variable is named underscore                                                            | No       |
+| E128398 | Elapsed time measured by wall-clock subtraction (default: Info)                         | Yes      |
 
 ### Testing
 
@@ -5233,6 +5253,88 @@ Flags `Compilation.GetTypeByMetadataName`, `GetTypesByMetadataName`, or a same-t
 Flags `RemoveNode` or `RemoveNodes` with `SyntaxRemoveOptions.KeepNoTrivia` when the removed node is a statement or a member declaration. The option drops the `#if` and `#pragma` lines that sit in the removed trivia, so an `#if` line goes and its `#endif` stays. The result is a compiler error. `KeepUnbalancedDirectives`, an attribute, and an expression node stay silent.
 
 The code fix replaces the option with `SyntaxRemoveOptions.KeepUnbalancedDirectives`. It declines a bare name from a static import and an alias for the type.
+
+### E128379: RSA use where a post-quantum algorithm is available
+
+Flags framework `RSA` use for encryption or signing when the compilation provides in-box `MLKem` or `MLDsa`. The rule reports encrypting with `MLKem` available and signing with `MLDsa` available. Decrypting, verifying, key import and export, and key management stay silent. A type that only derives from framework `RSA` stays silent. The default severity is Error.
+
+### E128380: Secret member printed by record ToString
+
+Flags a record whose generated formatting would print a secret-named public instance field or readable property. It also flags a base record with a custom `ToString` and a secret member. A record that overrides `ToString` or declares `PrintMembers` stays silent, and so does a base record that seals `ToString`.
+
+### E128381: Unzeroed key and password buffers
+
+Flags a local `byte[]` created from a key or password source and passed to an HMAC, authenticated cipher, or PBKDF2 sink without zeroing. The source shapes are `RandomNumberGenerator.GetBytes`, `Rfc2898DeriveBytes.Pbkdf2`, private key export, and text encoding of a secret-named value. A local zeroed with `CryptographicOperations.ZeroMemory`, a reassigned local, and a value that escapes stay silent. The default severity is Info.
+
+### E128382: Remote query string built by interpolation
+
+Flags a query string assembled from runtime values and passed to an `HttpClient` request, a `Uri`, or an `HttpRequestMessage`. It also flags a Refit query placeholder whose value is interpolated, including a value joined from a select. Escaped values, constants, value types without a query marker, and project-declared lookalike clients stay silent.
+
+### E128383: Credentials formatted into an ODBC connection string
+
+Flags a credential value formatted into an ODBC connection string with `string.Format`, interpolation, or concatenation. The rule reports each value after a credential keyword such as `Uid`, `Pwd`, or `Password` when the text names ODBC or flows to `OdbcConnection`. Values from `OdbcConnectionStringBuilder`, escaped values, constants, and generated code stay silent.
+
+### E128384: Regex replacement string built from a runtime value
+
+Flags the `replacement` argument of `Regex.Replace` when it holds a runtime string. The rule follows composites and one local or readonly field. A constant, `string.Empty`, a `MatchEvaluator` overload, a name ending in `Replacement`, `Template`, `Substitution`, or `Format`, and a value escaped with `Replace("$", "$$")` stay silent.
+
+### E128385: Placeholder await of a completed task
+
+Flags an `await` of `Task.CompletedTask`, `Task.FromResult`, or a zero-delay `Task.Delay` that is the only wait in the function and completes at once. A function whose single await belongs to E128362 stays silent, because the pass-through rule owns that shape. Another real await, an async loop, an async iterator, a non-zero delay, and a delay with a real cancellation token stay silent.
+
+### E128386: Blocking wait in a synchronous function
+
+Flags `Task.Wait` inside a synchronous function or lambda that can become async, including a lambda passed to a method with an async sibling overload. `GetAwaiter().GetResult()` stays silent because E128008 owns it. Public and protected members on externally visible types, overrides, interface implementations, constructors, accessors, entry points, finalizers, and expression trees stay silent.
+
+### E128387: Task.Run wraps a single log call
+
+Flags an awaited `Task.Run` whose delegate only makes one logging call. A log call with a `LoggerMessage` attribute reports. A delegate with CPU-bound work, extra statements, an async lambda, or a method group stays silent, and so does a task that is stored, returned, or passed on.
+
+### E128388: Add IDisposable interface
+
+Flags a class that declares a public parameterless `Dispose` method but does not implement `IDisposable`. A type that already implements `IDisposable`, including through an alias or another partial declaration, stays silent. A `Dispose` with a parameter or an override stays silent.
+
+### E128389: Call Dispose(true)
+
+Flags a call to `Dispose(bool)` from `Dispose()` with `false`. A sealed type, an explicit implementation, and an unsealed type with a virtual `Dispose(bool)` overload are considered. Passing `true`, an abstract `Dispose`, and a call on another instance stay silent.
+
+### E128390: Call Dispose(false)
+
+Flags a call to `Dispose(bool)` with `true` from a finalizer of a sealed type. A finalizer that passes `false` stays silent. A call with a named constant `true` reports when the target is the same instance.
+
+### E128391: SuppressFinalize on a sealed type
+
+Flags `GC.SuppressFinalize(this)` in a sealed type whose type chain declares no finalizer. A type that declares a finalizer, a base type that declares a finalizer, and an unsealed type stay silent. A call with an argument other than `this` or on an unrelated type stays silent.
+
+### E128392: Seal a class with no virtual DisposeAsyncCore
+
+Flags an unsealed externally visible class that implements `IAsyncDisposable` without a protected virtual `DisposeAsyncCore` method. A class that is already sealed, has a virtual hook, is internal, derives from `DispatchProxy`, or requires unsealing for a benchmark stays silent. A class that also implements `IDisposable` stays silent.
+
+### E128393: Equals parameter without NotNullWhen
+
+Flags an `Equals` override or `IEquatable` implementation whose nullable reference parameter lacks `[NotNullWhen(true)]`. A parameter that is non-nullable or a nullable value type stays silent, and so does a value type container and a compiler-synthesized record `Equals`.
+
+### E128394: Rethrow of a stored exception without ExceptionDispatchInfo
+
+Flags a `throw` of an exception value that a catch clause stored earlier outside that catch clause. `ExceptionDispatchInfo.Capture(stored).Throw()`, a new exception that wraps the stored one, a bare `rethrow`, and a throw inside the storing catch clause stay silent.
+
+### E128395: Unsigned or int arithmetic that wraps before widening to long
+
+Flags addition, subtraction, or multiplication in `int` or `uint` arithmetic whose result then widens to `long`. Casting an operand to `long` first, constant operands, a checked context, narrow operands, and a result that stays narrow stay silent.
+
+### E128396: Exception message passed to a log method without the exception
+
+Flags a logger call in a catch clause that logs `exception.Message` without passing the exception. The rule recognizes logging extension calls and `LoggerMessage` methods, including a message held in a local or built by interpolation or concatenation. Passing the exception, logging outside a catch clause, and a project logger wrapper without the attribute stay silent.
+
+### E128397: Assembly.GetTypes without a ReflectionTypeLoadException handler
+
+Flags `Assembly.GetTypes` without a surrounding handler that catches `ReflectionTypeLoadException` or a base exception type. A filter, a try block that catches only an unrelated exception, and a call in a catch or finally block of a guarded try stay silent. A guarded call in a lambda outside the try scope reports.
+
+### E128398: Elapsed time measured by wall-clock subtraction
+
+Flags a local initialized from `DateTime.Now`, `DateTime.UtcNow`, `DateTimeOffset.Now`, or `DateTimeOffset.UtcNow` and then subtracted from a second read in the same method. A stored, returned, passed, logged, interpolated, or reassigned local stays silent, and so does a local used as the minuend. The default severity is Info.
+
+The code fix replaces the local with a `long` from `Stopwatch.GetTimestamp()` and each subtraction with `Stopwatch.GetElapsedTime(local)`. It declines when the compilation lacks the `Stopwatch.GetElapsedTime` overload.
 
 ## Requirements
 

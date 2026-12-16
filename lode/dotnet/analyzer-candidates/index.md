@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-15T18:01:40Z*
+*Updated: 2026-12-16T15:29:13Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -107,6 +107,12 @@ inside E128269. The remaining shapes stay unregistered until a real defect
 repeats: a bind before a syntax gate, a subtree rescan, an unguarded statement
 edit, an unsynchronized singleton collection, and a capturing cache factory.
 
+## CodeAnalyzer Harvest, 2026-12-16
+
+A read of the CodeAnalyzer suite shipped E128379 to E128398 and two fixers.
+Two shapes stay skipped or owned, and four widenings stay open. See
+[codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md).
+
 ## Tier 2 Candidates
 
 A Tier 2 shape clears the score bar and waits for a real defect in review. The
@@ -138,6 +144,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 ## Related
 
 - [catalog.md](catalog.md): settled rules and the shipped release table
+- [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, skipped shapes, and open widenings
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
 - [session-fix-prevention.md](session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [skipped-decisions.md](skipped-decisions.md): every declined shape and its reason

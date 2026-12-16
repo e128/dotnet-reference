@@ -23,7 +23,7 @@
 
   <!-- NuGet Packaging -->
   <PropertyGroup>
-    <Version>3.32.0</Version>
+    <Version>3.33.0</Version>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>
