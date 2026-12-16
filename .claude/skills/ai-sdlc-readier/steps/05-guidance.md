@@ -22,7 +22,9 @@ file this step names.
 3. **Integrate only missing requirements into existing sections.** Place design and module
    guidance with existing design guidance. Place reuse guidance with existing coding or
    workflow guidance. Place the gate-weakening rule and the analyzer-fix guidance with
-   existing quality or safety guidance. Place reference-cleanup requirements with existing
+   existing quality or safety guidance. Place instruction-placement rules with existing
+   workflow or coding guidance. Place behavior-verification rules with existing testing
+   guidance. Place reference-cleanup requirements with existing
    dependency or build guidance. Place pull request evidence requirements with existing
    review or writing guidance. Adapt project paths and commands to the recorded contract.
    Do not copy example project names. These instructions govern later descriptions, not

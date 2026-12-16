@@ -3,6 +3,22 @@
 Source text for the Integrated Guidance step. Integrate missing requirements into the
 target active instruction file. Adapt paths and commands to the target.
 
+## Instruction Placement
+
+Put a rule in the build when a tool can check it. Put a rule in the instruction file only
+when no tool can check it, or the model needs it before it chooses an implementation. When
+the build enforces warnings and code style, state that the build is also the linter. State
+what to do instead of only what to avoid. Keep one good example of each convention in the
+code. Separate old code that agents must not copy from old code that they may change. Do not
+add instructions that make a headless agent stop and ask.
+
+## Behavior Verification
+
+Do not rely on a green build or passing unit tests to prove that a change works. Use a
+repository script that builds, runs the tests, starts the app, and calls the changed
+behavior over its real interface. Call an API endpoint over HTTP, for example. Read the
+agent final summary too, and check its claims with the script.
+
 ## Design Challenge
 
 Apply these questions before you settle a design, and again in review.

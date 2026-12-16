@@ -222,6 +222,23 @@ Use the [Meziantou installation and configuration reference](https://github.com/
 and [Microsoft diagnostic severity scope](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/configuration-options#scope).
 The docs link explains rules. The installed version defines the inventory.
 
+## Banned APIs
+
+A banned API list enforces a convention that the compiler cannot know. Suggest it when
+legal C# code can break a project rule, such as a direct clock read. Ask before you add
+`Microsoft.CodeAnalysis.BannedApiAnalyzers`, because it is not an authorized analyzer
+addition.
+
+1. Add the package with `PrivateAssets="all"` through the repository package convention.
+2. Add `BannedSymbols.txt` as an `AdditionalFiles` item in the root `Directory.Build.props`.
+3. Write one `symbol;message` line per banned call. Use `T:`, `M:`, or `P:` prefixes. Make
+   the message name the replacement, such as a `TimeProvider` parameter.
+4. List exact symbols only. The analyzer misses overloads and wrappers, such as
+   `TimeProvider.System.GetUtcNow()` when the list names `DateTime.UtcNow`.
+5. Ask before marking an existing violation with a narrow `[SuppressMessage]`. Record each
+   approval under `authorized_suppressions`. Add no global suppression.
+6. Verify enforcement with a disposable violation, as the Meziantou verification requires.
+
 ## Existing Code Fixes and Verification
 
 1. **Capture findings.** Build with both analyzer policies enabled and the Repository
