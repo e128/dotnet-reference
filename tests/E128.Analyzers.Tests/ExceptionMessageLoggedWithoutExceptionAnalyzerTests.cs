@@ -321,6 +321,74 @@ public sealed class ExceptionMessageLoggedWithoutExceptionAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenLocalInitializerDoesNotHoldTheCaughtMessage()
+    {
+        return VerifyAsync("""
+                void M()
+                {
+                    try { Work(); }
+                    catch (Exception ex)
+                    {
+                        var reason = "retry";
+                        logger.LogWarning("Failed: {Reason}", reason);
+                    }
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenLocalIsReassignedAfterTheLogCall()
+    {
+        return VerifyAsync("""
+                void M()
+                {
+                    try { Work(); }
+                    catch (Exception ex)
+                    {
+                        var reason = ex.Message;
+                        logger.LogWarning("Failed: {Reason}", {|E128396:reason|});
+                        reason = "retry";
+                    }
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAnotherAssignmentSitsBetweenLocalAndLogCall()
+    {
+        return VerifyAsync("""
+                void M()
+                {
+                    try { Work(); }
+                    catch (Exception ex)
+                    {
+                        var reason = ex.Message;
+                        ex.Data["seen"] = true;
+                        logger.LogWarning("Failed: {Reason}", {|E128396:reason|});
+                    }
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_ForLocalExceptionMessageDeclaredOutsideCatch()
+    {
+        return VerifyAsync("""
+                void M()
+                {
+                    var stored = new Exception("failed");
+                    try { Work(); }
+                    catch (Exception ex) { _ = ex; }
+                    logger.LogWarning("Failed: {Reason}", stored.Message);
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenCodeIsGenerated()
     {
         return AnalyzerTestRunner.VerifyAsync<ExceptionMessageLoggedWithoutExceptionAnalyzer>("""

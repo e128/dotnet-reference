@@ -32,6 +32,12 @@ public sealed class BlockingWaitInSynchronousFunctionAnalyzerTests
             public static Builder<T> Tree<T>(this Builder<T> builder, Expression<Action<T>> predicate) => builder;
 
             public static Builder<T> TreeAsync<T>(this Builder<T> builder, Func<T, CancellationToken, Task<bool>> predicate) => builder;
+
+            public static Builder<T> MustTask<T>(this Builder<T> builder, Func<T, Task> predicate) => builder;
+
+            public static Builder<T> Slow<T>(this Builder<T> builder, Func<T, bool> predicate) => builder;
+
+            public static Builder<T> SlowAsync<T>(this Builder<T> builder, string name) => builder;
         }
 
         """;
@@ -247,6 +253,44 @@ public sealed class BlockingWaitInSynchronousFunctionAnalyzerTests
                 {
                     repo.ExistsAsync("a", default).Wait();
                     return await Task.FromResult(true);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenLambdaReturnsAPassthroughTask()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingWaitInSynchronousFunctionAnalyzer>(Builder + """
+            class V
+            {
+                void M(Builder<string> rule, IRepository repo)
+                {
+                    rule.MustTask(n =>
+                    {
+                        repo.ExistsAsync(n, default).Wait();
+                        return Task.CompletedTask;
+                    });
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAsyncSiblingDoesNotTakeATaskDelegate()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingWaitInSynchronousFunctionAnalyzer>(Builder + """
+            class V
+            {
+                void M(Builder<string> rule, IRepository repo)
+                {
+                    rule.Slow(n =>
+                    {
+                        repo.ExistsAsync(n, default).Wait();
+                        return true;
+                    });
                 }
             }
             """);

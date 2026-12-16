@@ -143,6 +143,58 @@ public sealed class EqualsWithoutNotNullWhenAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenDerivedOverrideHidesBaseOverride()
+    {
+        return AnalyzerTestRunner.VerifyAsync<EqualsWithoutNotNullWhenAnalyzer>("""
+            #nullable enable
+
+            class Base
+            {
+                public override bool Equals(object? {|E128393:obj|}) => false;
+            }
+
+            class Derived : Base
+            {
+                public override bool Equals(object? {|E128393:obj|}) => false;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTypeImplementsIEquatableAndAnotherInterface()
+    {
+        return AnalyzerTestRunner.VerifyAsync<EqualsWithoutNotNullWhenAnalyzer>("""
+            #nullable enable
+
+            using System;
+
+            class C : IEquatable<C>, IDisposable
+            {
+                public bool Equals(C? {|E128393:other|}) => false;
+                public void Dispose() { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenOtherAttributePrecedesNotNullWhenTrue()
+    {
+        return AnalyzerTestRunner.VerifyAsync<EqualsWithoutNotNullWhenAnalyzer>("""
+            #nullable enable
+
+            using System.Diagnostics.CodeAnalysis;
+
+            class C
+            {
+                public override bool Equals([MaybeNull, NotNullWhen(true)] object? obj) => false;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenMethodHasAnotherEqualsShape()
     {
         return AnalyzerTestRunner.VerifyAsync<EqualsWithoutNotNullWhenAnalyzer>("""
