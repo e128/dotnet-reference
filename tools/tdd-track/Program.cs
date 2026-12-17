@@ -217,8 +217,7 @@ internal static partial class Program
     private static bool IsVerified(JsonNode? entry)
     {
         return entry?["verified_baseline"] is JsonValue value
-            && value.TryGetValue<bool>(out var flag)
-            && flag;
+            && value.GetValueKind() is JsonValueKind.True;
     }
 
     private static string Origin(JsonNode? entry, JsonObject? files, string testFile)
@@ -261,8 +260,8 @@ internal static partial class Program
     {
         return node is JsonObject obj
                && obj[name] is JsonValue value
-               && value.TryGetValue<string>(out var text)
-            ? text
+               && value.GetValueKind() is JsonValueKind.String
+            ? value.GetValue<string>()
             : string.Empty;
     }
 
