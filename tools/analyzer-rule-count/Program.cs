@@ -15,12 +15,19 @@
 #:include ReleaseAudit.cs
 #:include ReportRenderer.cs
 #:include SnapshotDocument.cs
+#:include SelfTests.cs
 
 using System;
 using System.Threading;
+using System.Threading.Tasks;
 using E128.Tools;
 
 const int usageExitCode = 2;
+
+if (Array.IndexOf(args, "--self-test") >= 0)
+{
+    return await RunSelfTestAsync();
+}
 
 ToolOptions options;
 try
@@ -62,6 +69,17 @@ try
 
     if (options.Check)
     {
+        var silent = RuleCountBuilder.SilentOffRules(counts);
+        if (silent.Count > 0)
+        {
+            await Console.Error.WriteLineAsync(
+                ("An off-by-default rule resolves to off. Add dotnet_diagnostic.<ID>.severity = error, or = none with a reason:"
+                    + Environment.NewLine
+                    + string.Join(Environment.NewLine, silent)).AsMemory(),
+                CancellationToken.None);
+            return 1;
+        }
+
         if (await SnapshotDocument.IsCurrentAsync(options.Root, output))
         {
             await Console.Out.WriteLineAsync("Rule-count snapshot is current".AsMemory(), CancellationToken.None);
@@ -80,4 +98,17 @@ catch (InvalidOperationException exception)
 {
     await Console.Error.WriteLineAsync(exception.Message.AsMemory(), CancellationToken.None);
     return 1;
+}
+
+static async Task<int> RunSelfTestAsync()
+{
+    var failures = SelfTests.Run();
+    foreach (var failure in failures)
+    {
+        await Console.Error.WriteLineAsync(failure.AsMemory(), CancellationToken.None);
+    }
+
+    await Console.Out.WriteLineAsync(
+        (failures.Count is 0 ? "ok self-test" : "self-test failed").AsMemory(), CancellationToken.None);
+    return failures.Count is 0 ? 0 : 1;
 }

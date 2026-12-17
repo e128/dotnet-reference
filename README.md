@@ -329,17 +329,18 @@ podman compose down
 
 ## CI/CD
 
-**GitHub Actions** (`.github/workflows/ci.yml`) runs on a push to `main` and on manual dispatch. A feature branch gets no hosted run. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
+**GitHub Actions** (`.github/workflows/ci.yml`) runs on a pull request, on a push to `main`, on a weekly schedule, and on manual dispatch. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
 
-Five jobs run in parallel:
+Six jobs run in parallel:
 
 1. **Format Check**: `dotnet format --verify-no-changes`
-2. **Release Build + Gates**: change integrity, analyzer version bump, a Release build, and the rule-count snapshot
+2. **Release Build + Gates**: change integrity, analyzer version bump, a Release build, and the rule-count snapshot and severity policy
 3. **Build + Test + Coverage**: a Debug build, CI-category tests with coverage, and an 80% line and assembly coverage gate
-4. **Analyzer Package Guidance**: `scripts/analyzer-package-test.sh` on non-PR runs
-5. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
+4. **Analyzer Package Guidance**: `scripts/analyzer-package-test.sh` packs the package, checks its assets, and builds one consumer on each Roslyn band
+5. **Dogfood Analyzers**: `scripts/internal/dogfood-check.sh` rebuilds every project with the staged analyzers and fails on a finding outside the checked-in baseline
+6. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
 
-**NuGet publishing** (`.github/workflows/publish.yml`) starts when the CI workflow completes with success on `main`. A failed CI run skips publishing. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org.
+**NuGet publishing** (`.github/workflows/publish.yml`) starts when the CI workflow completes with success on `main`. A failed CI run skips publishing. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org. One publish runs at a time, and a successful push creates the `v<version>` tag at the tested commit.
 
 ## dotnet-overhaul Skill
 

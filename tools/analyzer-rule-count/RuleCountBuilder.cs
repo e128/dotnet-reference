@@ -50,6 +50,28 @@ internal sealed class RuleCountBuilder
         return counts;
     }
 
+    /// <summary>
+    ///     An off-by-default rule with no per-id line, no category key, and no
+    ///     bulk key resolves to off. A package bump can add one, and nothing
+    ///     else reports it.
+    /// </summary>
+    internal static IReadOnlyList<string> SilentOffRules(IReadOnlyList<PackageRuleCount> counts)
+    {
+        var violations = new List<string>(counts.Count);
+        foreach (var count in counts)
+        {
+            foreach (var entry in count.BelowRules)
+            {
+                if (entry.EndsWith("=off", StringComparison.Ordinal))
+                {
+                    violations.Add($"{count.PackageId}: {entry[..^"=off".Length]}");
+                }
+            }
+        }
+
+        return violations;
+    }
+
     private async Task<IReadOnlyList<PackagePin>> ReadPinsAsync()
     {
         var path = Path.Combine(_root, PropsFile);

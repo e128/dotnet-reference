@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 ## Generated Docs
 
@@ -142,7 +142,7 @@
 ## infrastructure/
 
 - [claude-code-maintenance.md](infrastructure/claude-code-maintenance.md): Harness maintenance: Claude Code and opencode v2 capability map, discovery rules, rule ownership
-- [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged published analyzer package, the opt-in build switch, and the findings backlog
+- [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged analyzer package, the opt-in build switch, the local stage, and the CI baseline gate
 - [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts

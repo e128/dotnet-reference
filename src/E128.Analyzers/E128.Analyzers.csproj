@@ -23,7 +23,7 @@
 
   <!-- NuGet Packaging -->
   <PropertyGroup>
-    <Version>3.33.0</Version>
+    <Version>3.33.1</Version>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>
@@ -42,6 +42,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- The RS analyzer set is pinned, not inherited from the Roslyn band, so a
+         Roslyn bump cannot change it silently. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <PackageReference Include="PolySharp" PrivateAssets="all" />
   </ItemGroup>

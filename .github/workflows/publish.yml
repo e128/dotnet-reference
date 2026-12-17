@@ -1,8 +1,10 @@
 name: Publish
 
-# Publish only after CI passes on main. GitHub reads this workflow from the
-# default branch, so a change to this trigger takes effect after the merge.
-# A feature-branch push never reaches here because CI does not run on it.
+# Publish only after CI passes on a push to this repository's main branch.
+# GitHub reads this workflow from the default branch, so a change to this
+# trigger takes effect after the merge. CI also runs on pull requests, and
+# workflow_run.branches matches the head branch name alone. The job guard
+# rejects every run that is not a push from this repository.
 on:
   workflow_run:
     workflows: [CI]
@@ -15,12 +17,26 @@ permissions:
 jobs:
   publish:
     name: Pack + Push E128.Analyzers
-    if: github.event.workflow_run.conclusion == 'success'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-26.04
+    timeout-minutes: 20
     environment: release
+    # One publish at a time. The version check is check-then-act, so two runs
+    # that both read "not on nuget.org" would both try to push. The guard
+    # sits on the job so a skipped publish never occupies the pending slot.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      exists: ${{ steps.check.outputs.exists }}
 
     env:
       DOTNET_NOLOGO: true
@@ -32,13 +48,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # workflow_run checks out the default branch by default. Use the
-          # commit that the CI run tested.
+          # commit that the CI run tested. The job holds no write token, so
+          # build logic never sees git credentials.
           ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
 
       - name: Check if version already published
         id: check
         run: |
-          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<.*/\1/p' src/E128.Analyzers/E128.Analyzers.csproj)
+          VERSION=$(sed -n 's/.*<Version>\([^<]*\)<.*/\1/p' src/E128.Analyzers/E128.Analyzers.csproj | head -1)
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The package version '$VERSION' is not a valid NuGet version."
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             "https://api.nuget.org/v3-flatcontainer/e128.analyzers/${VERSION}/e128.analyzers.${VERSION}.nupkg")
@@ -49,6 +71,37 @@ jobs:
             echo "exists=false" >> "$GITHUB_OUTPUT"
             echo "Version $VERSION not found on nuget.org — will publish"
           fi
+
+      # The package version and the tag carry the same number. A tag that
+      # already exists must name the commit CI tested, so a published version
+      # always maps to one tagged commit. The check runs only for a publish,
+      # because a merge that keeps the version leaves the tag at its release
+      # commit.
+      - name: Verify release tag
+        if: steps.check.outputs.exists == 'false'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          TAG="v$VERSION"
+          HEAD_SHA=$(git rev-parse HEAD)
+          set +e
+          REACHED=$(git ls-remote --exit-code origin "refs/tags/$TAG^{}" "refs/tags/$TAG")
+          RC=$?
+          set -e
+          if [ "$RC" = "2" ]; then
+            echo "$TAG does not exist and is created after the push."
+            exit 0
+          fi
+          if [ "$RC" != "0" ]; then
+            echo "::error::Cannot read tags from origin (exit $RC)."
+            exit 1
+          fi
+          TAG_SHA=$(printf '%s\n' "$REACHED" | awk 'NR == 1 { first = $1 } /\^\{\}$/ { peeled = $1 } END { print (peeled ? peeled : first) }')
+          if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
+            echo "::error::$TAG points to $TAG_SHA, not the tested commit $HEAD_SHA."
+            exit 1
+          fi
+          echo "$TAG already points at the tested commit."
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         if: steps.check.outputs.exists == 'false'
@@ -90,15 +143,74 @@ jobs:
 
       - name: Push
         if: steps.check.outputs.exists == 'false'
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: >
           dotnet nuget push ./nupkgs/*.nupkg
-          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
+          --api-key "$NUGET_API_KEY"
           --source https://api.nuget.org/v3/index.json
 
       - name: Summary
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          EXISTS: ${{ steps.check.outputs.exists }}
         run: |
-          if [ "${{ steps.check.outputs.exists }}" = "true" ]; then
-            echo "### Skipped — ${{ steps.check.outputs.version }} already on nuget.org" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$EXISTS" = "true" ]; then
+            echo "### Skipped — $VERSION already on nuget.org" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "### Published E128.Analyzers ${{ steps.check.outputs.version }} to nuget.org" >> "$GITHUB_STEP_SUMMARY"
+            echo "### Published E128.Analyzers $VERSION to nuget.org" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  tag:
+    name: Tag the published version
+    needs: publish
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    # Only this job holds a write token, and it runs no build logic.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      # A lightweight tag carries no tagger identity and no message, and it
+      # links the published version to the commit CI tested. A rerun after a
+      # successful push reaches this step, so an existing tag at the same
+      # commit is accepted. A version published by an earlier run has no known
+      # commit here, so a missing tag fails the run instead of naming a guess.
+      - name: Ensure the published version is tagged
+        env:
+          VERSION: ${{ needs.publish.outputs.version }}
+          EXISTS: ${{ needs.publish.outputs.exists }}
+        run: |
+          TAG="v$VERSION"
+          HEAD_SHA=$(git rev-parse HEAD)
+          set +e
+          EXISTING=$(git ls-remote --exit-code origin "refs/tags/$TAG^{}" "refs/tags/$TAG")
+          RC=$?
+          set -e
+          if [ "$RC" != "0" ] && [ "$RC" != "2" ]; then
+            echo "::error::Cannot read tags from origin (exit $RC)."
+            exit 1
+          fi
+          if [ "$EXISTS" != "false" ]; then
+            if [ "$RC" = "2" ]; then
+              echo "::error::$TAG is published but has no tag. Create it at the published commit."
+              exit 1
+            fi
+            echo "$TAG exists for the published version."
+            exit 0
+          fi
+          if [ "$RC" = "0" ]; then
+            TAG_SHA=$(printf '%s\n' "$EXISTING" | awk 'NR == 1 { first = $1 } /\^\{\}$/ { peeled = $1 } END { print (peeled ? peeled : first) }')
+            if [ "$TAG_SHA" != "$HEAD_SHA" ]; then
+              echo "::error::$TAG points to $TAG_SHA, not the published commit $HEAD_SHA."
+              exit 1
+            fi
+            echo "$TAG already names the published commit."
+            exit 0
+          fi
+          git tag "$TAG"
+          git push origin "refs/tags/$TAG"

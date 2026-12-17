@@ -41,7 +41,8 @@ dotnet_diagnostic.xUnit1030.severity = none
 
 # ── Enabled Off-by-Default Rules ──────────────
 # Each list below names every DiagnosticDescriptor with IsEnabledByDefault == false in the
-# pinned package version. Regenerate the lists after a package bump.
+# pinned package version. Regenerate the lists after a package bump. The rule-count gate
+# fails when a package rule resolves to off, so a missing line cannot ship.
 # CA rules need no line here: AnalysisMode = All in Directory.Build.props enables them.
 # CA1707 carries its own line in the "Explicit CA Severities" section above.
 
@@ -328,8 +329,30 @@ dotnet_diagnostic.ide0210.severity = none        # Convert to top-level statemen
 
 # --- Needs a file or option the repo lacks ---
 dotnet_diagnostic.s1451.severity = none          # Copyright header: needs a headerFormat option
-# RS0051 to RS0058: internal API tracking needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt.
-# RS1020: needs an AnalyzerCategories.txt additional file. Both groups are off by default, so no line is needed.
+dotnet_diagnostic.rs0051.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0052.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0053.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0054.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0055.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0056.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0057.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs0058.severity = none         # Internal API tracking: needs InternalAPI.Shipped.txt and InternalAPI.Unshipped.txt
+dotnet_diagnostic.rs1020.severity = none         # Category check: needs an AnalyzerCategories.txt additional file
+
+# --- Off by default in the pinned package, not adopted ---
+# The package ships every rule below off. Each line records the maintainer
+# decision not to adopt it, so a package bump cannot add an unreviewed rule that
+# resolves to off. Reviewed 2026-12-17.
+dotnet_diagnostic.psh1100.severity = none        # Maintainer decision: opt-in hot-path rule needs the avoid_linq_on_hot_path file option
+dotnet_diagnostic.psh1114.severity = none        # Maintainer decision: freezing a static lookup trades startup time for lookup speed
+dotnet_diagnostic.psh1306.severity = none        # Maintainer decision: one-time initialization guard is not adopted
+dotnet_diagnostic.psh1309.severity = none        # Maintainer decision: UnsafeRegister skips execution context flow, so it needs review
+dotnet_diagnostic.psh1319.severity = none        # Maintainer decision: member token propagation adds a per-type convention
+dotnet_diagnostic.psh1410.severity = none        # Maintainer decision: AggressiveInlining advice is too noisy
+dotnet_diagnostic.ses1406.severity = none        # Maintainer decision: non-public reflection sites are reviewed individually
+dotnet_diagnostic.za0503.severity = none         # Maintainer decision: opt-in rule flags every boxing conversion
+dotnet_diagnostic.za1602.severity = none         # Maintainer decision: false sharing depends on platform cache-line layout
+dotnet_diagnostic.za1705.severity = none         # Maintainer decision: AOT publish checks cover the shipping apps
 
 # --- Maintainer decision ---
 dotnet_diagnostic.cs1591.severity = none         # Missing XML comment for public member: maintainer turned it off

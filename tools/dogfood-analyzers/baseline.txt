@@ -1,0 +1,376 @@
+# Self-dogfood baseline.
+# Format: <count>|<rule>|<path>|<message>. Regenerate with scripts/internal/dogfood-check.sh --update.
+# Every row is a reviewed, accepted finding. Removing a row is a fix.
+1|E128009|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|Replace OrderBy/OrderByDescending + First/FirstOrDefault with MinBy/MaxBy for O(n) instead of O(n log n)
+1|E128027|src/E128.Analyzers.CodeFixers/Reliability/TaskWhenAllCancellationPropagationCodeFixProvider.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Design/ConcreteOnlyDiRegistrationAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Performance/DllImportToLibraryImportAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.SpecialType>' should be 'FrozenSet<Microsoft.CodeAnalysis.SpecialType>' for optimized read performance
+1|E128027|src/E128.Analyzers/Reliability/ConcreteTypeDiDependencyAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.Dictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' should be 'FrozenDictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' for optimized read performance
+2|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Reliability/GetAttributeElementTypeAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|Static readonly 'System.Collections.Generic.Dictionary<Microsoft.CodeAnalysis.SpecialType, int>' should be 'FrozenDictionary<Microsoft.CodeAnalysis.SpecialType, int>' for optimized read performance
+2|E128027|src/E128.Analyzers/Reliability/TaskWhenAllCancellationPropagationAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.SpecialType>' should be 'FrozenSet<Microsoft.CodeAnalysis.SpecialType>' for optimized read performance
+2|E128027|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
+1|E128027|src/E128.Analyzers/Unsafe/UnsafeAsToBitCastAnalyzer.cs|Static readonly 'System.Collections.Generic.Dictionary<Microsoft.CodeAnalysis.SpecialType, int>' should be 'FrozenDictionary<Microsoft.CodeAnalysis.SpecialType, int>' for optimized read performance
+1|E128029|src/E128.Analyzers.CodeFixers/Reliability/EventUnsubscribeCodeFixProvider.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Design/ByteSizeUnwrapViaCastAnalyzer.cs|Replace 6 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Design/DateTimeDirectUseAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Performance/RedundantQuerySelectorAllMaterializationAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Performance/SmallFixedBufferStackallocAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'named.Name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/AppSettingsKeyReader.cs|Replace 3 '||'-chained string equality tests on 'token' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/CollectionMutationInEnumerationAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/ConfigurationKeyMissingAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/CreatedDisposableNotDisposedAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/CrossTreeSemanticModelAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/DiskRoundtripAnalyzer.cs|Replace 5 '||'-chained string equality tests on 'typeName' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/JsonSerializerOptionsMutationAnalyzer.cs|Replace 5 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/SubstringLengthUnderflowAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'method.Name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Reliability/TaskCompletionSourceOptionsAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Security/DatabaseTransportSecurityAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'field.Name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Security/DynamicRegexPatternAnalyzer.cs|Replace 8 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Security/FipsSymbolHelpers.BufferLength.cs|Replace 3 '||'-chained string equality tests on 'method.Name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Security/PfxImportEphemeralKeySetAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'methodName' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Testing/UnconditionalTestDelayAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Testing/UnconditionalTestDelayAnalyzer.cs|Replace 5 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+2|E128029|src/E128.Analyzers/Testing/XunitTestHelper.cs|Replace 4 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128029|src/E128.Analyzers/Unsafe/UnsafeCopyReferenceTypeAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
+1|E128043|src/E128.Analyzers.CodeFixers/Design/DynamicallyAccessedMembersGuardCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers.CodeFixers/Performance/StaticReadonlyFrozenCollectionCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers.CodeFixers/Reliability/CatchFilterOceCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+2|E128043|src/E128.Analyzers.CodeFixers/Reliability/CrossTreeSemanticModelCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+2|E128043|src/E128.Analyzers.CodeFixers/Reliability/DiskRoundtripCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers.CodeFixers/Reliability/GeneratedRegexCompiledCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers.CodeFixers/Reliability/GeneratedRegexTimeoutCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers.CodeFixers/Security/Sha3FamilyCodeFixProvider.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers/Design/PrimaryConstructorBackingFieldAnalyzer.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers/Reliability/FireAndForgetCallInUsingBlockAnalyzer.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers/Reliability/OptionsBindInitAnalyzer.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers/Reliability/TaskDelegateConversions.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128043|src/E128.Analyzers/Testing/TestCodeCommentAnalyzer.cs|Replace null-forgiving operator '!' with a proper null check or type annotation
+1|E128052|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|'TryTokenize' exposes mutable 'System.Collections.Generic.List<Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax>?' — use 'IReadOnlyList<Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax>' instead
+1|E128052|src/E128.Analyzers.CodeFixers/Style/WallClockElapsedCodeFixProvider.cs|'Subtractions' exposes mutable 'System.Collections.Generic.List<Microsoft.CodeAnalysis.CSharp.Syntax.BinaryExpressionSyntax>' — use 'IReadOnlyList<Microsoft.CodeAnalysis.CSharp.Syntax.BinaryExpressionSyntax>' instead
+1|E128052|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|'LocalMembers' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ILocalSymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ILocalSymbol>' instead
+1|E128052|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|'LocalNegated' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ILocalSymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ILocalSymbol>' instead
+1|E128052|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|'Members' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ISymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ISymbol>' instead
+1|E128052|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|'Negated' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ISymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ISymbol>' instead
+1|E128052|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|'Nullable' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ISymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ISymbol>' instead
+1|E128052|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|'FlattenOrChain' exposes mutable 'System.Collections.Generic.List<Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax>' — use 'IReadOnlyList<Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax>' instead
+1|E128052|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|'BuildAssignmentPositions' exposes mutable 'System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int>>' — use 'IReadOnlyDictionary<string, System.Collections.Generic.List<int>>' instead
+1|E128052|src/E128.Analyzers/Security/PathContainmentPrefixAnalyzer.cs|'Visited' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.ILocalSymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.ILocalSymbol>' instead
+1|E128052|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Support.cs|'Reachable' exposes mutable 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.IMethodSymbol>' — use 'IReadOnlySet<Microsoft.CodeAnalysis.IMethodSymbol>' instead
+1|E128052|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Support.cs|'Tokens' exposes mutable 'System.Collections.Generic.List<Microsoft.CodeAnalysis.IOperation>' — use 'IReadOnlyList<Microsoft.CodeAnalysis.IOperation>' instead
+1|E128052|src/E128.Analyzers/Style/WallClockElapsedAnalyzer.cs|'Subtractions' exposes mutable 'System.Collections.Generic.List<Microsoft.CodeAnalysis.Location>' — use 'IReadOnlyList<Microsoft.CodeAnalysis.Location>' instead
+1|E128061|src/E128.Analyzers.CodeFixers/Performance/StringConcatInLoopCodeFixProvider.cs|Static readonly array 'BuilderNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers.CodeFixers/Security/DecompressionBoundCodeFixProvider.cs|Static readonly array 'TotalNameCandidates' is mutable through its indexer
+1|E128061|src/E128.Analyzers.CodeFixers/Security/DecompressionBoundCodeFixProvider.cs|Static readonly array 'WriteNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Design/HttpContextAccessorInServiceAnalyzer.cs|Static readonly array 'AllowedInterfaceNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|Static readonly array 'LifecycleStems' is mutable through its indexer
+1|E128061|src/E128.Analyzers/FrameworkAssemblyIdentity.cs|Static readonly array 'FrameworkPublicKeyTokens' is mutable through its indexer
+1|E128061|src/E128.Analyzers/InModifierHelper.cs|Static readonly array 'ModifierOrder' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Performance/PerNodeTypeResolutionAnalyzer.cs|Static readonly array 'CompilationContextNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Performance/PerNodeTypeResolutionAnalyzer.cs|Static readonly array 'PerNodeContextNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/GeneratedRegexBacktrackingHelpers.cs|Static readonly array 'LookaroundPrefixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/GuardPredicateReturnsTrueAnalyzer.cs|Static readonly array 'GuardPrefixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/HardcodedTmpPathAnalyzer.cs|Static readonly array 'TempPrefixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/MainThreadTypeUsageWithoutGuardAnalyzer.cs|Static readonly array 'ListSeparators' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/ReferenceTypeInFinalizerAnalyzer.cs|Static readonly array 'InteropTypeNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/ReferenceTypeInFinalizerAnalyzer.cs|Static readonly array 'PinvokeAttributeNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/SyncCallInAsyncContextAnalyzer.cs|Static readonly array 'DefaultExclusions' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/TextContentGuardAnalyzer.cs|Static readonly array 'MatchMethods' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/ThreadingRuleAssertions.cs|Static readonly array 'DefaultAssertions' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Reliability/ThreadingRuleAssertions.cs|Static readonly array 'DefaultChecks' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/AppSettingsSecretAnalyzer.cs|Static readonly array 'SecretSuffixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DatabaseTransportSecurityAnalyzer.cs|Static readonly array 'SqlBuilderTypes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DatabaseTransportSecurityAnalyzer.cs|Static readonly array 'SqlConnectionTypes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'BoundWords' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'CopyNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'DecompressionMetadataNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'ReadNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'ThrowIfNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Static readonly array 'WriteNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/DevelopmentGuard.cs|Static readonly array 'DevelopmentNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/FipsHmacKeyLengthAnalyzer.cs|Static readonly array 'NameSeparators' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/FipsUnapprovedHashAnalyzer.cs|Static readonly array 'AdditionalForbiddenAlgorithmNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs|Static readonly array 'CredentialWords' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs|Static readonly array 'NonCredentialSuffixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs|Static readonly array 'PasswordKeys' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs|Static readonly array 'ServerKeys' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/HardcodedUrlAnalyzer.cs|Static readonly array 'AllowedHostSuffixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/InsecureRandomInCryptoContextAnalyzer.cs|Static readonly array 'CryptographyNamespaces' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/LogPathLeakAnalyzer.cs|Static readonly array 'SanitizingPathMethods' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Controllers.cs|Static readonly array 'AuthorizationFilterNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Controllers.cs|Static readonly array 'ExcludedActionNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Endpoints.cs|Static readonly array 'AuthorizationMethodNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Endpoints.cs|Static readonly array 'MapMethodNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/PostQuantumImportSinks.cs|Static readonly array 'TypeNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'FrameworkTypeNames' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'SafeSuffixes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'SensitiveWholeWords' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'SensitiveWords' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Style/UnjustifiedSuppressionAttributeAnalyzer.cs|Static readonly array 'CheckedAttributes' is mutable through its indexer
+1|E128061|src/E128.Analyzers/Style/UntrackedTodoAnalyzer.cs|Static readonly array 'Markers' is mutable through its indexer
+1|E128066|src/E128.Analyzers.CodeFixers/Design/DirectHttpClientInstantiationCodeFixProvider.cs|'Any' on '@interface.GetMembers()' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+2|E128066|src/E128.Analyzers.CodeFixers/Design/DirectHttpClientInstantiationCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|'Any' on 'modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|'Contains' on 'names' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|'Exists' on 'covered' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+9|E128066|src/E128.Analyzers.CodeFixers/FixSyntax.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Performance/LargeStructByValueCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Performance/SearchValuesHoistingCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Reliability/EventUnsubscribeCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Reliability/HardcodedTmpPathCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+2|E128066|src/E128.Analyzers.CodeFixers/Reliability/UnawaitedSwitchToMainThreadCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers.CodeFixers/Unsafe/FixedBufferFieldCodeFixProvider.cs|'Any' on 'Locations' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Design/ClosedHierarchy.cs|'IndexOf' on 'modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+3|E128066|src/E128.Analyzers/Design/ControllerStaticMutableStateAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Design/DateTimeDirectUseAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Recording.cs|'Contains' on 'LocalNegated' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Design/SyncOverAsyncAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Performance/ComplexityCeilingAnalyzer.cs|'Contains' on 'Locals' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+2|E128066|src/E128.Analyzers/Performance/SearchValuesHoistingAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+2|E128066|src/E128.Analyzers/Reliability/AsyncContextSyntaxHelper.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/BlockingTaskWaitAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/ExceptionMessageLoggedWithoutExceptionAnalyzer.cs|'Any' on 'ElementValues' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/PreferUsingAnalyzer.cs|'Any' on 'reference.Ancestors()
+1|E128066|src/E128.Analyzers/Reliability/ReferenceTypeInFinalizerAnalyzer.cs|'Contains' on 'PinvokeAttributeNames' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|'Any' on 'ConstructorArguments' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|'Any' on 'NamedArguments' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Reliability/UnboundedTaskWhenAllAnalyzer.cs|'IndexOf' on 'Statements' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|'Any' on '.Accessors' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|'Contains' on 'before' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|'Exists' on 'definitions' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Style/AsyncMethodSuffixAnalyzer.cs|'Any' on 'current.GetMembers(name)' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Style/AsyncMethodSuffixAnalyzer.cs|'Any' on 'iface.GetMembers(name)' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Testing/ForeignTestDisableAnalyzer.cs|'Contains' on 'TestAttributeNames' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+2|E128066|src/E128.Analyzers/Unsafe/UnsafeAsPointerEscapeAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128068|src/E128.Analyzers.CodeFixers/Testing/LowValueTestFixAllProvider.cs|'OrderBy' inside a loop re-sorts on every iteration — sort once before the loop or use an ordered collection
+1|E128068|src/E128.Analyzers.CodeFixers/Testing/LowValueTestFixAllProvider.cs|'ThenByDescending' inside a loop re-sorts on every iteration — sort once before the loop or use an ordered collection
+2|E128068|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|'OrderBy' inside a loop re-sorts on every iteration — sort once before the loop or use an ordered collection
+1|E128069|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|Insert(0, ...) shifts all elements on every call — use LinkedList<T> or collect and reverse
+1|E128069|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Insert(0, ...) shifts all elements on every call — use LinkedList<T> or collect and reverse
+1|E128074|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|Property 'Hole' in readonly struct 'StringPart' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|Property 'Text' in readonly struct 'StringPart' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Security/DecompressionBoundCodeFixProvider.cs|Property 'CountArgumentText' in readonly struct 'WriteTarget' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Security/DecompressionBoundCodeFixProvider.cs|Property 'WriteStatement' in readonly struct 'WriteTarget' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Property 'DocumentId' in readonly struct 'RenameInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Property 'NewName' in readonly struct 'RenameInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Property 'OldName' in readonly struct 'RenameInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Property 'Span' in readonly struct 'RenameInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'BuilderExtensions' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'Configuration' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'OptionsBuilder' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'ServiceCollection' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'ServiceCollectionExtensions' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Property 'ValidateOptions' in readonly struct 'RuleTypes' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|Property 'ComparisonKey' in readonly struct 'StringEqualityInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|Property 'Literal' in readonly struct 'StringEqualityInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|Property 'OperandText' in readonly struct 'StringEqualityInfo' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'FactoryNode' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'HasMultipleWrites' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'IsAsync' in readonly struct 'ReadOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'IsAsync' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'IsAwaited' in readonly struct 'ReadOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'Kind' in readonly struct 'ReadOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'Kind' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'PathKey' in readonly struct 'ReadOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'PathKey' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'ReportNode' in readonly struct 'ReadOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'ReportNode' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Property 'SourceExpr' in readonly struct 'WriteOp' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|Property 'CloseIndex' in readonly struct 'NestedQuantifierSpan' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|Property 'OpenIndex' in readonly struct 'NestedQuantifierSpan' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|Property 'QuantifierIndex' in readonly struct 'NestedQuantifierSpan' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|Property 'QuantifierLength' in readonly struct 'NestedQuantifierSpan' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|Property 'SingleAtomBody' in readonly struct 'NestedQuantifierSpan' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Security/ReceiverAssignments.cs|Property 'DeclaredLocal' in readonly struct 'Receiver' has only a get accessor — use 'init' to make immutability explicit
+1|E128074|src/E128.Analyzers/Security/ReceiverAssignments.cs|Property 'Operation' in readonly struct 'Receiver' has only a get accessor — use 'init' to make immutability explicit
+1|E128080|src/E128.Analyzers.CodeFixers/Security/AesGcmTagSizeCodeFixProvider.cs|'RequiredTagBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers.CodeFixers/Security/DecompressionBoundCodeFixProvider.cs|'DefaultMaxOutputBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers.CodeFixers/Security/HttpBodyBoundCodeFixProvider.cs|'DefaultMaxBodyBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Performance/LargeTemporaryArrayPoolingAnalyzer.cs|'MinimumPoolBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Performance/SmallFixedBufferStackallocAnalyzer.cs|'MaximumStackBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|'MaxStackBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Security/FipsAesGcmTagSizeAnalyzer.cs|'RequiredTagBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Security/FipsAesGcmTagSizeAnalyzer.cs|'tagBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128080|src/E128.Analyzers/Security/FipsHmacKeyLengthAnalyzer.cs|'keyBytes' is numeric but its name suggests a data size. Use ByteSize instead to eliminate unit ambiguity at call sites.
+1|E128098|src/E128.Analyzers/Security/AppSettingsSecretAnalyzer.cs|Two or more chained .Replace calls on the same string can be collapsed into a single pass
+1|E128098|src/E128.Analyzers/Security/FipsHmacKeyLengthAnalyzer.cs|Two or more chained .Replace calls on the same string can be collapsed into a single pass
+1|E128106|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|'rewritten' is indexed with a bound taken from 'originals', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers.CodeFixers/Reliability/GeneratedRegexOverlappingCodeFixProvider.cs|'inClass' is indexed with a bound taken from 'pattern', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers.CodeFixers/Security/InsecureRandomInCryptoContextCodeFixProvider.cs|'values' is indexed with a bound taken from 'ordered', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Recording.cs|'resolved' is indexed with a bound taken from 'records', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|'right' is indexed with a bound taken from 'left', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Performance/ComplexityCeilingAnalyzer.cs|'method.Parameters' is indexed with a bound taken from 'invocation.Arguments', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Performance/GrpcMetadataKeyCasingAnalyzer.cs|'constructor.Parameters' is indexed with a bound taken from 'arguments', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Performance/Utf8StringParseAnalyzer.cs|'candidate.Parameters' is indexed with a bound taken from 'expected', so a shorter collection throws IndexOutOfRangeException
+3|E128106|src/E128.Analyzers/Reliability/GeneratedRegexBacktrackingHelpers.cs|'inClass' is indexed with a bound taken from 'pattern', so a shorter collection throws IndexOutOfRangeException
+5|E128106|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|'inClass' is indexed with a bound taken from 'pattern', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Security/DatabaseTransportSecurityAnalyzer.cs|'method.Parameters' is indexed with a bound taken from 'creation.ArgumentList.Arguments', so a shorter collection throws IndexOutOfRangeException
+2|E128106|src/E128.Analyzers/Security/FipsSymbolHelpers.cs|'values' is indexed with a bound taken from 'targets', so a shorter collection throws IndexOutOfRangeException
+1|E128106|src/E128.Analyzers/Security/FixedKdfSaltAnalyzer.cs|'method.Parameters' is indexed with a bound taken from 'arguments', so a shorter collection throws IndexOutOfRangeException
+1|E128152|src/E128.Analyzers.CodeFixers/Reliability/AsyncLambdaAtSyncOverloadCodeFixProvider.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers.CodeFixers/Style/PragmaBundlingCodeFixProvider.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Design/HttpContextAccessorInServiceAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+2|E128152|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/FileSystem/FileSystemPathAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/LoopContext.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Performance/LinearLookupInLoopAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Performance/ManualBitCountAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Performance/Utf8StringParseAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/AsyncLambdaAtSyncOverloadAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/BlockingWaitInSynchronousFunctionAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/DisposalSymbols.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/DuplicateJsonPropertyNameAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/ExceptionMessageInControlFlowAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/FireAndForgetCallInUsingBlockAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/FrameworkRequiresUnsealed.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+2|E128152|src/E128.Analyzers/Reliability/GeneratedRegexBacktrackingHelpers.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/GeneratedRegexHelpers.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+2|E128152|src/E128.Analyzers/Reliability/HttpClientMissingOceCatchAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/LegacyThreadSwitchingAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/MainThreadTypeUsageWithoutGuardAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/RecordMutableCollectionEqualityAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/SealAsyncDisposableAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Reliability/ThreadingRuleSymbols.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Security/RecordSecretMemberAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128152|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|This loop nesting is at tier `quadratic`, past the configured ceiling `linear`. Hoist the outer work or track the inner iteration on a set-based collection.
+1|E128165|src/E128.Analyzers/Security/HardcodedPasswordArgumentAnalyzer.cs|Hardcoded credential in 'PasswordWord': expose it through an options class bound to configuration
+1|E128198|src/E128.Analyzers/Reliability/HardcodedTmpPathAnalyzer.cs|Check the length before Substring(start, length - 1) runs
+1|E128199|src/E128.Analyzers.CodeFixers/Design/ByteSizeForDataSizeCodeFixProvider.cs|Method 'FindByteSizeType' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'CollectDerivedTypes' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'TryAddPattern' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'TryExpandClosed' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Performance/AggressiveOptimizationCodeFixProvider.cs|Method 'StripAggressiveOptimization' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Performance/ComplexityCeilingMembershipScanCodeFixProvider.cs|Method 'RootsAt' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Performance/RuntimeRegexToGeneratedCodeFixProvider.cs|Method 'CollectFlags' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers.CodeFixers/Security/InsecureCookieBuilderCodeFixProvider.cs|Method 'ReplaceNone' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Design/PluralTwinTypeNameAnalyzer.cs|Method 'Visit' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/LoopCount.cs|Method 'IsNameChain' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Maintainability/SwitchEnumExhaustivenessAnalyzer.cs|Method 'AddPatternMembers' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Performance/ParallelForEachAsyncCapAnalyzer.cs|Method 'ResolveOptionsExpression' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Performance/ReadonlyFieldLoopHoistAnalyzer.cs|Method 'PerIterationNodes' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/CatchFilterOceAnalyzer.cs|Method 'ContainsNotPattern' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/FileInfoToctouAnalyzer.cs|Method 'GetGuardedValue' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/GeneratedRegexAnalyzer.cs|Method 'ExpressionContainsOption' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/HandRolledProcessCaptureAnalyzer.cs|Method 'StartInfoCreationBinds' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/ImmutableArrayDefaultAnalyzer.cs|Method 'AssignmentTargets' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/MixedOwnershipMemberAnalyzer.cs|Method 'Leaves' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/NullTaskReturnAnalyzer.cs|Method 'CollectNullBranches' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/PlaceholderAwaitAnalyzer.cs|Method 'Scan' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/ReturnCreatedAndCachedAnalyzer.cs|Method 'CollectLeaves' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/SemaphoreSlimReleaseAnalyzer.cs|Method 'CanLeaveTheBlock' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/TaskRunSynchronousLogCallAnalyzer.cs|Method 'ContainsCall' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/TextContentGuardAnalyzer.cs|Method 'FlattenBinaryChain' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Reliability/UnboundedTaskWhenAllAnalyzer.cs|Method 'TryGetSelectInvocation' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/DevelopmentGuard.cs|Method 'IsDevelopmentCondition' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsRsaKeySizeAnalyzer.cs|Method 'TryGetCurveName' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsSymbolHelpers.BufferLength.cs|Method 'TryGetConstantByteLength' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsSymbolHelpers.cs|Method 'HashAlgorithmNames' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsSymbolHelpers.cs|Method 'TryGetHashAlgorithmName' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsSymbolHelpers.cs|Method 'TryGetResolvedConstant' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/FipsTlsVersionAnalyzer.cs|Method 'IsAllowedProtocolValue' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HardcodedJwtSigningKeyAnalyzer.cs|Method 'IsHardcodedKey' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HttpBodyReadWithoutSizeBoundAnalyzer.cs|Method 'PatternHoldsWhenNull' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HttpBodyReadWithoutSizeBoundAnalyzer.cs|Method 'Terminates' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HttpBodyReadWithoutSizeBoundAnalyzer.cs|Method 'TrueWhenNull' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HttpClientCertificateBypassAnalyzer.cs|Method 'AcceptsEveryCertificate' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/HttpClientCertificateBypassAnalyzer.cs|Method 'IsAlwaysTrue' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/InsecureRandomInCryptoContextAnalyzer.cs|Method 'AddNamespaceNames' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/InsecureRandomInCryptoContextAnalyzer.cs|Method 'AddTypeNames' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/InsecureRandomInCryptoContextAnalyzer.cs|Method 'IsValueLike' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/PathContainmentPrefixAnalyzer.cs|Method 'SeparatorTest' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/ReceiverAssignments.cs|Method 'SameReceiver' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'IsSafeRoot' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'IsSeparatorBoundedRoot' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'IsTempRooted' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'UnwrapGetFullPath' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Method 'LeafName' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'Exits' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'PassedResults' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'SameStorage' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|Method 'Branches' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/StatementExits.cs|Method 'EndsInExit' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Testing/XunitTestHelper.cs|Method 'SimpleName' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Unsafe/PaddedStructMarshalCopyAnalyzer.cs|Method 'FieldSize' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Unsafe/UnsafeAsToBitCastAnalyzer.cs|Method 'TryGetFixedSize' calls itself. Replace the recursion with iteration.
+2|E128205|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|'lines' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Design/ImplicitStateMachineCodeFixProvider.cs|'names' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Performance/ConcurrentDictionaryTryGetValueCodeFixProvider.cs|'rewritten' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Performance/FileStreamUseAsyncCodeFixProvider.cs|'separators' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Performance/LargeStructByValueCodeFixProvider.cs|'spansByDocument' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Performance/RuntimeRegexToGeneratedCodeFixProvider.cs|'modifierTexts' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Reliability/EventUnsubscribeCodeFixProvider.cs|'methods' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|'parts' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers.CodeFixers/Style/PragmaBundlingCodeFixProvider.cs|'ids' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Evidence.cs|'cluster' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Recording.cs|'fields' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/FileSystem/FileSystemPathAnalyzer.cs|'stringParameters' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/Reliability/FlagsMemberValueAnalyzer.cs|'singleBits' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/Reliability/PropertyReturnsCreatedDisposableAnalyzer.cs|'values' is filled in a loop with a known count — pass the count to the constructor
+1|E128205|src/E128.Analyzers/Testing/LowValueTestAnalyzer.Signals.cs|'calls' is filled in a loop with a known count — pass the count to the constructor
+1|E128215|src/E128.Analyzers.CodeFixers/FixSyntax.cs|'builder' is appended in a loop with a known count — pass an initial capacity
+1|E128215|src/E128.Analyzers.CodeFixers/Performance/IndexOfAnyToSearchValuesCodeFixProvider.cs|'sb' is appended in a loop with a known count — pass an initial capacity
+1|E128215|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|'buffer' is appended in a loop with a known count — pass an initial capacity
+1|E128215|src/E128.Analyzers.CodeFixers/Style/NamingStyleCodeFixProvider.cs|'builder' is appended in a loop with a known count — pass an initial capacity
+2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Parameter 'left' passes 'RenameInfo' (at least 32 bytes) by value — use 'in' or a reference type
+2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Parameter 'right' passes 'RenameInfo' (at least 32 bytes) by value — use 'in' or a reference type
+2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Parameter 'left' passes 'RuleTypes' (at least 32 bytes) by value — use 'in' or a reference type
+2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Parameter 'right' passes 'RuleTypes' (at least 32 bytes) by value — use 'in' or a reference type
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Parameter 'left' passes 'WriteOp' (at least 32 bytes) by value — use 'in' or a reference type
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Parameter 'right' passes 'WriteOp' (at least 32 bytes) by value — use 'in' or a reference type
+1|E128226|src/E128.Analyzers.CodeFixers/Performance/ComplexityCeilingMembershipScanCodeFixProvider.cs|Set 'taken' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
+1|E128226|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Set 'registered' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
+1|E128235|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|Readonly array field 'LifecycleStems' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Readonly array field 'ReadNames' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Readonly array field 'ThrowIfNames' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Readonly array field 'WriteNames' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/HardcodedSecretAnalyzer.cs|Readonly array field 'ServerKeys' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/LogPathLeakAnalyzer.cs|Readonly array field 'SanitizingPathMethods' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Readonly array field 'SensitiveWholeWords' is read once per iteration — hoist it into a local before the loop
+1|E128235|src/E128.Analyzers/Style/UntrackedTodoAnalyzer.cs|Readonly array field 'Markers' is read once per iteration — hoist it into a local before the loop
+1|E128245|src/E128.Analyzers.CodeFixers/Performance/ComparerSetCollectionCodeFixProvider.cs|'LanguageVersion' has no member with value '1500'
+1|E128247|src/E128.Analyzers/Reliability/ReferenceTypeInFinalizerAnalyzer.cs|Readonly field '_safeSpan' holds a mutable struct and copies on every member call
+1|E128247|src/E128.Analyzers/TrackerReference.cs|Readonly field 'MatchTimeout' holds a mutable struct and copies on every member call
+1|E128269|src/E128.Analyzers/Reliability/BlockingTaskWaitAnalyzer.cs|'GetSyntax' on a declaring reference can return a node from another syntax tree: compare 'SyntaxTree' with the semantic model's tree first
+1|E128269|src/E128.Analyzers/Security/ConstantSources.cs|'GetSyntax' on a declaring reference can return a node from another syntax tree: compare 'SyntaxTree' with the semantic model's tree first
+1|E128376|src/E128.Analyzers.CodeFixers/Performance/HttpClientResponseHeadersReadCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers.CodeFixers/Performance/OrderByFirstCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+3|E128376|src/E128.Analyzers.CodeFixers/Reliability/TaskWhenAllCancellationPropagationCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers.CodeFixers/Security/UncontainedRootJoinCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Design/ExecuteScalarNullGuardAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Performance/AlternateLookupAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Performance/ComparerSetConstructionAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Performance/ReadOnlyMemoryStreamAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/BareParseAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/ConcreteTypeDiDependencyAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/DateTimeParseRoundtripAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/DisposableSingletonFactoryAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/EnumParseResultNotValidatedAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Reliability/EventSubscriptionLeakAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+4|E128376|src/E128.Analyzers/Reliability/HandRolledProcessCaptureAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/HealthCheckWithoutRegistrationAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/JsonDocumentLifetimeAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/OceWhenTokenFilterAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/PathCombineSegmentAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/SignedAbsBeforeModuloAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Reliability/TaskCompletionSourceOptionsAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Reliability/TaskWhenAllCancellationPropagationAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/DatabaseTransportSecurityAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/DynamicRegexPatternAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Security/FixedKdfSaltAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+3|E128376|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/TimingSafeComparisonAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128376|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+2|E128376|src/E128.Analyzers/Unsafe/FunctionPointerDelegateLifetimeAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
+1|E128378|src/E128.Analyzers.CodeFixers/Performance/LoopHoistHelper.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
+1|E128378|src/E128.Analyzers.CodeFixers/Security/CertificateValidationBypassCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
+1|E128378|src/E128.Analyzers.CodeFixers/Security/ChainVerificationFlagsCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
+1|E128378|src/E128.Analyzers.CodeFixers/Security/WeakTlsSwitchCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
+2|E128378|src/E128.Analyzers.CodeFixers/Testing/LowValueTestCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives

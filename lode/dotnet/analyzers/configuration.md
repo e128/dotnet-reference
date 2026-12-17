@@ -1,6 +1,6 @@
 # Analyzer Configuration
 
-*Updated: 2026-12-04T14:51:34Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 How a rule reads a configuration value. The project-level file split lives in
 [Analyzers](../analyzers.md) § Configuration Split. This file covers the
@@ -86,6 +86,11 @@ over both bulk forms.
 
 A bulk key reaches only a rule whose default is enabled. A rule that declares
 `isEnabledByDefault: false` stays silent until a rule-specific key turns it on.
+
+The rule-count gate enforces that second rule. It fails when a pinned package
+ships a rule that still resolves to `off`. A package bump then cannot add an
+unreviewed silent rule. The root `.globalconfig` records every such rule as
+`error` or as `none` with a written reason.
 
 ## MSBuild Properties
 

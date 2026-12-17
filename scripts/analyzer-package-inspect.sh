@@ -47,6 +47,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 [[ -n "$PACKAGE" ]] || { err "Package ID required"; usage >&2; exit 1; }
+# The ID becomes a path segment and a URL query value. Any other character can
+# escape the scratch directory or change the request.
+[[ "$PACKAGE" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || {
+    err "Invalid package ID: $PACKAGE"
+    exit 1
+}
 if [[ -n "$PREFIX" ]]; then
     [[ "$PREFIX" =~ ^[A-Z]+$ ]] || { err "--prefix must contain uppercase letters only"; exit 1; }
 fi
@@ -63,6 +69,12 @@ if [[ -z "$VERSION" ]]; then
         | jq -r '.data[0].version // empty')"
     [[ -n "$VERSION" ]] || { err "Package not found on nuget.org: $PACKAGE"; exit 1; }
 fi
+# The version becomes a path segment and a URL value, whether a caller passes
+# it or the search API returns it.
+[[ "$VERSION" =~ ^[A-Za-z0-9][A-Za-z0-9.+-]*$ ]] || {
+    err "Invalid version: $VERSION"
+    exit 1
+}
 
 mkdir -p "$SCRATCH/$VERSION"
 NUPKG="$SCRATCH/$VERSION/$LOWER.$VERSION.nupkg"

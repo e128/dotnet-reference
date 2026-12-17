@@ -1,5 +1,5 @@
 # Dogfood Analyzers
-*Updated: 2026-12-11T00:42:37Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 The repository analyzes its own source with the published `E128.Analyzers`
 package. A project reference from the analyzer project to itself is a cycle, so
@@ -32,16 +32,29 @@ scripts/dogfood-analyzers.sh
 DogfoodAnalyzers=true scripts/build.sh --errors
 ```
 
-## Findings Backlog
+`--local` stages the current Release build instead of the published package.
+The command copies the analyzer, fixer, and union DLLs from
+`artifacts/bin/<project>/release` and writes `<version>-local` in `version.txt`.
+Run a Release build first. A branch can drift past the last release, so the CI
+gate uses `--local` and gates the code in the branch.
 
-The first staged run (version 3.26.0) reports about 290 findings in the analyzer,
-code fixer, union, and tool projects. The largest groups are E128199,
-E128061, E128066, E128074, E128152, E128029, E128106, E128027, and E128052.
-Many are analyzer-shaped code that the rules read as production code.
+## CI Gate and Baseline
 
-The backlog is a work queue, not a gate. Fix a finding in source. Do not add a
-severity override, and do not pin an older package to hide a finding. Turn the
-staged item on in CI when the backlog reaches zero.
+`scripts/internal/dogfood-check.sh` runs the gate. It builds Release, stages
+`--local`, touches tracked C# files so the analyzers rerun, and rebuilds each
+project with `DogfoodAnalyzers=true` and `--no-dependencies`. A finding in one
+project therefore cannot stop the next project from compiling. It then compares
+each finding with `tools/dogfood-analyzers/baseline.txt` by rule, file, message,
+and count. Line numbers stay out of the key. `--update` writes the count for
+every row, and a row without a count names one occurrence.
+
+The baseline holds every reviewed, accepted finding. A finding outside it fails
+the gate. A row that no longer occurs is reported and pruned with `--update`.
+Accept a finding only after review, and state the reason in the pull request.
+Fix a finding in source. Do not add a severity override, and do not pin an older
+package to hide a finding.
+
+The CI job `Dogfood Analyzers` runs the same script on every pull request.
 
 ## Related
 

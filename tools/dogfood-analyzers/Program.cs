@@ -5,9 +5,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Text.Json;
+using System.Xml.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -41,6 +43,17 @@ internal static class Program
             return 1;
         }
 
+        if (Array.IndexOf(args, "--local") >= 0)
+        {
+            if (args.Length is not 1)
+            {
+                await Console.Error.WriteLineAsync("dogfood-analyzers: --local takes no other argument", CancellationToken.None);
+                return 1;
+            }
+
+            return await StageLocalAsync(root);
+        }
+
         var version = args.Length is 2 && string.Equals(args[0], "--version", StringComparison.Ordinal) ? args[1] : null;
         var client = Client;
         version ??= await LatestVersionAsync(client);
@@ -50,13 +63,7 @@ internal static class Program
             return 1;
         }
 
-        var stage = Path.Combine(root, StageRelativePath);
-        if (Directory.Exists(stage))
-        {
-            Directory.Delete(stage, recursive: true);
-        }
-
-        Directory.CreateDirectory(stage);
+        var stage = ResetStage(root);
         var package = await DownloadAsync(client, version);
         if (package is null)
         {
@@ -74,6 +81,80 @@ internal static class Program
         await File.WriteAllTextAsync(Path.Combine(stage, "version.txt"), version, CancellationToken.None);
         await Console.Out.WriteLineAsync($"dogfood-analyzers: staged {copied.ToString(CultureInfo.InvariantCulture)} assemblies from {version}", CancellationToken.None);
         return 0;
+    }
+
+    /// <summary>
+    ///     Stages the current Release build instead of a published package. CI gates
+    ///     the code in the branch, because a branch can drift past the last release.
+    /// </summary>
+    private static async Task<int> StageLocalAsync(string root)
+    {
+        string[] projects = ["E128.Analyzers", "E128.Analyzers.CodeFixers", "E128.Analyzers.Union"];
+        var sources = projects
+            .Select(project => Path.Combine(root, "artifacts", "bin", project, "release", project + ".dll"))
+            .ToArray();
+        for (var index = 0; index < sources.Length; index++)
+        {
+            if (!File.Exists(sources[index]))
+            {
+                await Console.Error.WriteLineAsync(
+                    $"dogfood-analyzers: {sources[index]} is missing. Run a Release build first.".AsMemory(),
+                    CancellationToken.None);
+                return 1;
+            }
+        }
+
+        var stage = ResetStage(root);
+        for (var index = 0; index < sources.Length; index++)
+        {
+            File.Copy(sources[index], Path.Combine(stage, Path.GetFileName(sources[index])), overwrite: true);
+        }
+
+        var version = LocalVersion(root);
+        await File.WriteAllTextAsync(Path.Combine(stage, "version.txt"), version, CancellationToken.None);
+        await Console.Out.WriteLineAsync(
+            $"dogfood-analyzers: staged {sources.Length} assemblies from the local Release build ({version})".AsMemory(),
+            CancellationToken.None);
+        return 0;
+    }
+
+    private static string ResetStage(string root)
+    {
+        var stage = Path.Combine(root, StageRelativePath);
+        if (Directory.Exists(stage))
+        {
+            // A reparse point is a link to another location. Deleting through it
+            // would remove files outside the stage.
+            var options = new EnumerationOptions
+            {
+                RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.ReparsePoint,
+            };
+            foreach (var file in Directory.GetFiles(stage, "*", options))
+            {
+                File.Delete(file);
+            }
+
+            var directories = Directory.GetDirectories(stage, "*", options);
+            Array.Sort(directories, static (left, right) => right.Length.CompareTo(left.Length));
+            foreach (var directory in directories)
+            {
+                Directory.Delete(directory);
+            }
+
+            Directory.Delete(stage);
+        }
+
+        Directory.CreateDirectory(stage);
+        return stage;
+    }
+
+    private static string LocalVersion(string root)
+    {
+        var path = Path.Combine(root, "src", "E128.Analyzers", "E128.Analyzers.csproj");
+        var document = XDocument.Load(path);
+        var version = document.Descendants("Version").FirstOrDefault()?.Value;
+        return string.IsNullOrWhiteSpace(version) ? "local" : version + "-local";
     }
 
     private static string? FindRoot()
