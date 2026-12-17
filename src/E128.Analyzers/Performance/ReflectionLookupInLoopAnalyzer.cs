@@ -29,7 +29,13 @@ public sealed class ReflectionLookupInLoopAnalyzer : DiagnosticAnalyzer
         "GetConstructor",
         "GetEvent",
         "GetNestedType",
-        "GetInterface");
+        "GetInterface",
+        "GetGenericArguments",
+        "GetInterfaces",
+        "GetProperties",
+        "GetMethods",
+        "GetMembers",
+        "GetCustomAttributes");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

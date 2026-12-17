@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-17T18:02:49Z*
 
 ## Generated Docs
 
@@ -91,6 +91,7 @@
 - [redos-sweep-2026-11-27.md](dotnet/analyzer-candidates/redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268 and whose two widenings ship in E128013 and E128014
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [codeanalyzer-harvest-2026-12-16.md](dotnet/analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, skipped shapes, and open widenings
+- [giorgi-performance-sweep-2026-12-17.md](dotnet/analyzer-candidates/giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, five shipped candidates, ten open ones, and the owned-shape map
 
 ### dotnet/analyzers/
 
@@ -134,6 +135,8 @@
 - [rule-details-package-alignment.md](dotnet/analyzers/rule-details-package-alignment.md): E128326 package train membership, condition grouping, fix, and limits
 - [rule-details-harvest-2026-12-15.md](dotnet/analyzers/rule-details-harvest-2026-12-15.md): Detection shapes for E128366 to E128378, the E128156 and E128269 widenings, and batch lessons
 - [rule-details-harvest-2026-12-16.md](dotnet/analyzers/rule-details-harvest-2026-12-16.md): Detection shapes for E128379 to E128398, shared helpers, and batch lessons
+- [rule-details-performance-hot-path.md](dotnet/analyzers/rule-details-performance-hot-path.md): Detection shapes for hot-path performance rules E128399 to E128410
+- [rule-details-performance-list-loops.md](dotnet/analyzers/rule-details-performance-list-loops.md): Detection shapes for list and reduction loop rules E128084, E128135, and E128207
 
 ## dotnet-reference/
 

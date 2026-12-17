@@ -40,7 +40,17 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
         "CollectionsMarshal.AsSpan returns a span over the internal array with no copy. " +
         "The rule stays silent when the loop mutates the list or can run other code that may resize it, because the span reads stale memory after a resize.");
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, LoopRule];
+    private static readonly DiagnosticDescriptor ForeachRule = new(
+        DiagnosticId,
+        "Use CollectionsMarshal.AsSpan instead of a List foreach",
+        "The foreach copies List<T> value-type elements through the enumerator. Enumerate CollectionsMarshal.AsSpan(list) instead.",
+        "E128-Performance",
+        DiagnosticSeverity.Warning,
+        true,
+        "A List<T> enumerator copies value-type elements through the enumerator. CollectionsMarshal.AsSpan returns a span over the internal array with no copy. " +
+        "The rule stays silent when the loop reads or mutates the list or can run other code that may resize it.");
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, LoopRule, ForeachRule];
 
     public override void Initialize(AnalysisContext context)
     {
@@ -65,7 +75,91 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
                 [CollectionsMarshalMetadataName, ListMetadataName],
                 static (nodeContext, types) => AnalyzeLoop(nodeContext, types[1]),
                 SyntaxKind.ForStatement);
+
+            _ = MetadataTypes.TryRegisterForTypes(
+                compilationContext,
+                [CollectionsMarshalMetadataName, ListMetadataName],
+                static (nodeContext, types) => AnalyzeForeach(nodeContext, types[1]),
+                SyntaxKind.ForEachStatement);
         });
+    }
+
+    private static void AnalyzeForeach(SyntaxNodeAnalysisContext context, ImmutableArray<INamedTypeSymbol> listTypes)
+    {
+        if (!TryMatchForEach(
+                (ForEachStatementSyntax)context.Node,
+                context.SemanticModel,
+                listTypes,
+                context.CancellationToken,
+                out _))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(ForeachRule, context.Node.GetLocation()));
+    }
+
+    /// <summary>
+    ///     Matches a <c lang="csharp">foreach (var item in list)</c> over a
+    ///     <c lang="csharp">List&lt;T&gt;</c> with value-type elements and a body that only reads
+    ///     the list. The analyzer and the fix provider call this one helper.
+    /// </summary>
+    internal static bool TryMatchForEach(
+        ForEachStatementSyntax loop,
+        SemanticModel model,
+        ImmutableArray<INamedTypeSymbol> listTypes,
+        CancellationToken cancellationToken,
+        out ExpressionSyntax? list)
+    {
+        list = null;
+        if (!IsValueTypeList(loop.Expression, model, listTypes, cancellationToken)
+            || model.GetSymbolInfo(loop.Expression, cancellationToken).Symbol is not (ILocalSymbol or IParameterSymbol or IFieldSymbol)
+            || BodyReferencesList(loop.Statement, loop.Expression, model, cancellationToken)
+            || ListLoopGuard.MayRunOtherCode(loop.Statement, model, cancellationToken))
+        {
+            return false;
+        }
+
+        list = loop.Expression;
+        return true;
+    }
+
+    private static bool IsValueTypeList(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        ImmutableArray<INamedTypeSymbol> listTypes,
+        CancellationToken cancellationToken)
+    {
+        return IsNameChain(expression)
+               && model.GetTypeInfo(expression, cancellationToken).Type is INamedTypeSymbol receiver
+               && MetadataTypes.ContainsOriginalDefinition(listTypes, receiver)
+               && receiver.TypeArguments.Length is 1
+               && receiver.TypeArguments[0].IsValueType;
+    }
+
+    private static bool BodyReferencesList(
+        StatementSyntax body,
+        ExpressionSyntax listExpression,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        var listSymbol = model.GetSymbolInfo(listExpression, cancellationToken).Symbol;
+        if (listSymbol is null)
+        {
+            return true;
+        }
+
+        foreach (var identifier in body.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+        {
+            if (SymbolEqualityComparer.Default.Equals(
+                    model.GetSymbolInfo(identifier, cancellationToken).Symbol,
+                    listSymbol))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void AnalyzeLoop(SyntaxNodeAnalysisContext context, ImmutableArray<INamedTypeSymbol> listTypes)
@@ -198,86 +292,7 @@ public sealed class ListGetRangeAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        return !BodyMayRunOtherCode(loop.Statement, model, cancellationToken);
-    }
-
-    /// <summary>
-    ///     Reports whether the loop body can hand control to code that may resize the list through
-    ///     another reference: an await, a yield, a call into source code or an overridable member,
-    ///     a delegate call, or a source property accessor with a body. A span over the list keeps
-    ///     the old buffer after such a resize. A user-defined operator or conversion that resizes
-    ///     the list is outside this check.
-    /// </summary>
-    private static bool BodyMayRunOtherCode(
-        StatementSyntax body,
-        SemanticModel model,
-        CancellationToken cancellationToken)
-    {
-        foreach (var node in body.DescendantNodesAndSelf())
-        {
-            if (NodeMayRunOtherCode(node, model, cancellationToken))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool NodeMayRunOtherCode(SyntaxNode node, SemanticModel model, CancellationToken cancellationToken)
-    {
-        return node switch
-        {
-            AwaitExpressionSyntax or YieldStatementSyntax => true,
-            InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or IdentifierNameSyntax
-                or ElementAccessExpressionSyntax =>
-                RunsOtherCode(model.GetSymbolInfo(node, cancellationToken).Symbol, cancellationToken),
-            _ => false
-        };
-    }
-
-    private static bool RunsOtherCode(ISymbol? symbol, CancellationToken cancellationToken)
-    {
-        return symbol switch
-        {
-            IMethodSymbol method => method.MethodKind is MethodKind.DelegateInvoke
-                                    || HasSourceBody(method, cancellationToken)
-                                    || IsOverridable(method),
-            IPropertySymbol property => HasSourceBody(property.GetMethod, cancellationToken)
-                                        || HasSourceBody(property.SetMethod, cancellationToken)
-                                        || IsOverridable(property.GetMethod)
-                                        || IsOverridable(property.SetMethod),
-            _ => false
-        };
-    }
-
-    private static bool HasSourceBody(IMethodSymbol? method, CancellationToken cancellationToken)
-    {
-        if (method is null)
-        {
-            return false;
-        }
-
-        foreach (var reference in method.DeclaringSyntaxReferences)
-        {
-            if (reference.GetSyntax(cancellationToken) is not AccessorDeclarationSyntax { Body: null, ExpressionBody: null })
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsOverridable(IMethodSymbol? method)
-    {
-        return method is not null
-               && !method.IsSealed
-               && !method.ContainingType.IsSealed
-               && (method.IsVirtual
-                   || method.IsAbstract
-                   || method.IsOverride
-                   || method.ContainingType.TypeKind is TypeKind.Interface);
+        return !ListLoopGuard.MayRunOtherCode(loop.Statement, model, cancellationToken);
     }
 
     private static bool TryAddElementRead(

@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-12-14T04:44:37Z*
+*Updated: 2026-12-17T18:21:49Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -14,10 +14,34 @@ Read this page before you change or delete the matching check.
 - Reads the comparer of a collection expression from its `with(...)` element. A collection expression with no `with` element uses the default comparer. One argument must be an ordinal comparer, and any other argument list stays silent, including a capacity before the comparer.
 - Accepts a comparer argument only when it sits in the analyzed tree. A field declared in another file of a partial type has its initializer outside the model tree, and GetSymbolInfo throws for that node. As a result, the lookup stays silent.
 
+## BigInteger128BitConversionAnalyzer
+- Gates on `System.Numerics.BigInteger` and at least one of `System.Int128` or `System.UInt128`, because the remedy uses the 128-bit types.
+- Reports `BigInteger.Pow`, `DivRem`, static arithmetic, object creation, and binary arithmetic in an unbounded loop or a conversion helper. A static field initializer stays silent.
+- Treats a method as a conversion helper when its name starts with `To`, `From`, or `Convert`. A signature that mentions a 128-bit, decimal, or GUID type also qualifies. So does a body that names `Int128` or `UInt128`.
+- Reports the outermost `BigInteger` binary expression only, so a nested multiply and add in one conversion reports once.
+
 ## ComplexityCeilingAnalyzer
 - Counts a for-loop counter as an element only when it indexes the collection the inner loop walks. A bound such as j < i still grows with the input. As a result, treating every counter as a non-element would miss real nesting.
 - Treats a loop over a fixed static readonly array as constant-trip. The field must be static, readonly, an array type, and carry an initializer that fixes its length. A mutable static collection or a computed array keeps its varying trip count.
 - Drops the enclosing depth when a loop body claims each element once through a failed set add and exits. The claimed symbol must be the one the inner loop's trip count reads. A guard on an unrelated symbol keeps the depth.
+
+## ConvertChangeTypeInLoopAnalyzer
+- Matches only the static `System.Convert.ChangeType` method. A method with the same name on another type stays silent.
+- Reports only inside a loop body with a non-constant bound. A constant-bound loop is bounded work.
+
+## ConcurrentDictionaryGetOrAddClosureAnalyzer
+- Gates on the three-parameter `GetOrAdd<TArg>` overload, because a target framework without that overload has no remedy.
+- Reports a two-argument `GetOrAdd(key, factory)` call whose lambda captures a local or parameter from the enclosing scope. A static lambda, a field capture, a constant, and a `nameof` argument stay silent.
+- Reads only positional arguments. A named argument or a custom `GetOrAdd` type stays silent.
+
+## DecimalGetBitsAllocationAnalyzer
+- Reports the one-argument `decimal.GetBits` overload only when the `Span<int>` overload exists in the compilation. A target framework without the span overload has no remedy.
+- Matches the bound `System.Decimal` symbol and the static one-parameter method. A user method with the same name stays silent.
+
+## GenericSwitchBoxingAnalyzer
+- Reports a switch over a type parameter only when the parameter is not known to be a reference type. A `class` constraint removes the value-type boxing case.
+- Counts a concrete type pattern other than `object` and a type parameter. That includes nullable, enum, value-type, and reference-type pattern arms, because an unconstrained value must box to test any concrete type.
+- Covers type, declaration, recursive, parenthesized, and binary pattern forms. Catch-all arms and arms that test `T` itself do not report.
 
 ## DllImportToLibraryImportAnalyzer
 - Registers nothing when LibraryImportAttribute is absent. This holds because a target framework before .NET 7 has no remedy. Removing the gate would produce reports a consumer cannot fix.
@@ -34,6 +58,16 @@ Read this page before you change or delete the matching check.
 - Treats Clear as writing default(T), not zero. A zero literal is not default(T) for a nullable element, an object element, or a type reached through a user-defined conversion.
 - Classifies a default literal as clearing, a null literal as clearing only a reference or nullable element, and any other literal as undecided. The caller keeps checking an undecided literal instead of assuming a value.
 
+## ExpressionCompileInGenericCodeAnalyzer
+- Requires the direct `Expression.Lambda(...).Compile()` chain in generic code. The rule does not model a delegate stored and compiled elsewhere, because the tiering loss depends on the one-time compile and generic context.
+- Accepts only the parameterless `Compile()` overload on `Expression<TDelegate>` or `LambdaExpression`. The interpreted `Compile(bool)` overload binds a different method.
+- Requires a generic type, method, or local function in the enclosing syntax. A non-generic context compiles a normal delegate that tiers.
+
+## GenericVirtualMethodCallAnalyzer
+- Collects calls during compilation and reports at compilation end, because a source class has an override only after its derived types are known. A source class with no override stays with E128005.
+- Reports interface calls, metadata receivers, overrides, abstract methods, and calls to a method that another type overrides. A sealed receiver, a sealed override, and a value type receiver stay silent.
+- Requires a hot-path signal: an unbounded loop body, an `AggressiveInlining` method, or a short value-returning helper. An `AggressiveInlining` method qualifies regardless of return type. The short helper has at most eight statements and no loop or switch. This keeps startup code such as options configuration silent.
+
 ## FileStreamWithoutUseAsyncAnalyzer
 - Treats an omitted useAsync argument as synchronous and stays silent on a non-boolean constant, which cannot bind to a bool parameter.
 - Treats FileOptions as asynchronous only when the value carries the Asynchronous bit. Every other constant, including FileOptions.None, keeps synchronous I/O.
@@ -47,10 +81,17 @@ Read this page before you change or delete the matching check.
 ## IndexOfAnyToSearchValuesAnalyzer
 - Registers nothing when SearchValues<T> is absent. This holds because the suggested replacement does not compile before .NET 8.
 
+## InlineInterpolatedThrowAnalyzer
+- Gates on `DoesNotReturnAttribute`, because the remedy emits it and a target framework before .NET 5 has no remedy.
+- Treats a method as a hot path when it carries `MethodImplOptions.AggressiveInlining`. It also treats a short value-returning method with an earlier return as a hot path. A loop, a switch, or more than eight statements removes that second case, which keeps a long parser or search helper out of the report.
+- Skips a throw inside a lambda or local function below the enclosing function, and skips a throw inside a catch or finally clause. Those throws are not the value-returning fast path.
+
 ## LargeStructByValueAnalyzer
-- Uses 24 bytes as the by-value threshold because above that size a copy costs more than an indirection. The threshold is a model, not a measured constant.
+- Uses 16 bytes as the by-value threshold, because a 16-byte value spills two registers on return and a copy costs more than an indirection. The threshold is a model, not a measured constant.
 - Models sizes for a 64-bit process, the only target the repository supports. As a result, a pointer field counts as 8 bytes.
 - Caps struct nesting at 16 levels and treats a deeper chain as too large to measure. The cap also stops a self-referential struct in broken code from recursing without end.
+- Includes known 16-byte metadata structs (`decimal`, `Guid`, `Int128`, `UInt128`) and keeps other metadata structs out. A generic framework struct such as `ValueTask<T>` has no stable field layout to measure.
+- Reports a return only for a known 16-byte metadata struct or for a source struct returned from an expression-bodied or single-statement helper. A long block helper stays silent, because the copy cost is not proven on a hot path.
 
 ## LinearLookupInLoopAnalyzer
 - Leaves an IQueryable receiver to E128180 because a query source costs a database round trip, not an in-memory scan. Two rules reporting the same call would duplicate the diagnostic.
@@ -58,11 +99,21 @@ Read this page before you change or delete the matching check.
 ## ListGetRangeAnalyzer
 - Skips a GetRange call whose converted type must remain List<T>. This holds because the fix returns T[] and would break the assignment.
 - Reports only a receiver that flow analysis proves non-null. GetRange throws on a null receiver while AsSpan(null) returns an empty span. As a result, the rewrite would change behavior.
+- Reports a `foreach` over `List<T>` with a value-type element when the list is a local, parameter, or field. The body must read no list member and run no code that may resize the list. The analyzer and fixer share `TryMatchForEach`.
+
+## ReflectionLookupInLoopAnalyzer
+- Covers the metadata lookup set plus the allocating `Type` queries in the same rule. Each query runs per loop iteration and hoists the same way.
+- Keeps the existing receiver, loop-variable, and constant-bound exclusions. A query on a per-iteration type stays silent.
 
 ## LoggerArgumentGuardAnalyzer
 - Accepts a guard only in the then branch of an if that checks the same logger and level. It also accepts a guard after an earlier if (!guard) return. Any other position does not prove the level is enabled.
 - Rejects a guard that is negated or is one side of ||. In if (verbose || logger.IsEnabled(Information)) the call still runs when logging is off.
 - Follows one level of indirection: a local holding the check, or a helper method or property returning it. Deeper indirection is not modeled.
+
+## NonGenericEnumeratorBoxingAnalyzer
+- Reports a `foreach` whose source type is exactly `System.Collections.IEnumerable` and a `MoveNext` call whose receiver type is exactly `System.Collections.IEnumerator`. A generic interface and a custom type with its own `MoveNext` stay silent.
+- Reports the enumeration source expression for `foreach` and the invocation for `MoveNext`, so each non-generic enumeration reports once.
+- Has no code fix, because changing the interface changes the element type across the call site.
 
 ## ParallelCollectionIndexAnalyzer
 - Caches both subtree scans per compilation because the answer depends only on the declaring lambda or loop and the index name. A body with many element accesses then pays for each walk once.
@@ -143,9 +194,25 @@ Read this page before you change or delete the matching check.
 - Relies on Enumerable owning every ToList binding in the base library, including for IQueryable<T> and ImmutableArray<T> receivers. It also relies on Enumerable having ToArray for the rewrite.
 - Reports only when System.Linq.Enumerable exists. This holds because a type with its own ToList is not a LINQ method.
 
+## ThrowHelperWithoutDoesNotReturnAnalyzer
+- Gates on `DoesNotReturnAttribute`. A target framework before .NET 5 has no attribute to suggest.
+- Requires the final statement to never complete and the body to contain no return or yield statement. The final statement can be a throw, a block, an `if` with two throwing branches, or an expression statement that throws.
+- Skips async methods, because an async method always returns a task. The attribute adds no reachability fact there.
+
 ## Utf8GetBytesLiteralAnalyzer
 - Treats a u8 literal as ReadOnlySpan<byte> only. This holds because a Span<byte> target takes the byte[] shape through the implicit array conversion.
 - Keeps the byte[] shape when the call has a named sibling argument. This holds because the written position is then unreliable.
+
+## StackAllocBitConverterRoundTripAnalyzer
+- Requires a single-declarator local with a stackalloc initializer and a `Span<byte>` or `ReadOnlySpan<byte>` type. An array buffer is heap memory and stays silent.
+- Scans only the enclosing method, accessor, local function, or lambda for a write and a read through the first argument of the same local. A buffer with only one side of the round trip stays silent.
+- Reports only when both a write and a read target the same local. Two buffers where one is written and the other read stay silent.
+
+## StructEqualityWithoutEquatableAnalyzer
+- Reports `==` and `!=` on two operands of the same source struct without `IEquatable<T>`, even when the struct defines the operator. The operator does not remove the boxing that `EqualityComparer<T>.Default` pays.
+- Reports instance `Equals` only when the bound method belongs to `Object` or `ValueType`. A struct with its own typed `Equals` method does not box on that call.
+- Unwraps implicit conversion operations on the arguments of static `Object.Equals`. Roslyn represents the boxing conversion as an operation, and the operand type is the struct.
+- Stays silent for a value tuple, a record struct, and a struct declared outside the compilation. The tuple and record carry generated equality.
 
 ## SmallFixedBufferStackallocAnalyzer
 - A read that passes the buffer to a method escapes when the bound parameter type is not Span, ReadOnlySpan, Memory, or ReadOnlyMemory. A byte-array parameter keeps the heap array alive outside the rewrite, so a stackalloc local would not compile. Verified against a pugworks test that passed a 28 byte buffer into a helper with a byte[] parameter. An AsSpan or AsMemory receiver also escapes because a span local has no such member. An unresolvable invocation argument counts as an escape.

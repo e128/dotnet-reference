@@ -31,7 +31,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task ThreeLongStructParameter_Silent()
+    public Task ThreeLongStructParameter_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
             struct Medium
@@ -43,7 +43,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
             class C
             {
-                void M(Medium value)
+                void M({|E128217:Medium value|})
                 {
                 }
             }
@@ -194,7 +194,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task SmallFixedBuffer_Silent()
+    public Task SmallFixedBuffer_FiresAtSixteenBytes()
     {
         return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
             unsafe struct Small
@@ -204,7 +204,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
             class C
             {
-                unsafe void M(Small value)
+                unsafe void M({|E128217:Small value|})
                 {
                 }
             }
