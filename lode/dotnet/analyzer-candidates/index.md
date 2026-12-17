@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-16T19:10:04Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -39,6 +39,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | E128049 accepts any suppression justification without verifying the claimed arm | `client triage pugworks` | 3/5 | new | Four of five E128049 suppressions in pugworks claim HttpClientFactory or JSON union reflection that the code no longer does. A widening could verify an attributed type against an `AddHttpClient<T>` call or `[JsonPolymorphic]`/`[JsonDerivedType]`, and flag a stale justification. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 | E128093 reports a synchronous helper whose only caller chain ends in a synchronous-only contract | `client triage pugworks` | 3/5 | new | Five pugworks suppressions sit in plain synchronous helpers. The caller chain ends in `BaseExporter<Activity>.Export`, an override with no async sibling. `AsyncContractGuard` exempts the override itself but not its helpers. The helpers cannot become async without changing the contract above them, so the report has no remedy. A widening could walk one level of callers, or accept a documented caller-contract comment. Frequency 1, coverage gap 1, expressibility 0, value 1. |
+| E128157 flags a content hash comparison when one parameter name carries an expected prefix | `session friction` | 3/5 | new | `string.Equals(current.ContentHash, expectedContentHash, StringComparison.Ordinal)` reports because the weak-word check returns `expected` for the prefixed name while the other operand returns `hash`, so the both-hash exemption misses it. The rule remark says a plain content hash stays silent, and this compare is a store key check, not a forgery check. Candidate: skip when both operands resolve to hash words, or treat compound prefixes as hash when the suffix is a hash word. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 
 Two rows closed on 2026-12-14 as widenings of shipped rules. E128340 declines
 its fix when a parameter reference would not compile against a span. E128152
