@@ -28,7 +28,7 @@ internal sealed class ToolOptions
         "  Count analyzer rules enabled at error, per package in Directory.Packages.props." + Environment.NewLine +
         "  --json     Machine-readable output." + Environment.NewLine +
         "  --write    Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
-        "  --check    Exit 1 when the snapshot is stale." + Environment.NewLine +
+        "  --check    Exit 1 when the snapshot is stale or an off-by-default rule has no severity line." + Environment.NewLine +
         "  --release  Print id, category, and severity for every locally built rule.";
 
     internal static ToolOptions Parse(string[] args)

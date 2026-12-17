@@ -122,7 +122,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `analyzer-context.sh`  | Analyzer project context: version, rules, fix providers, and public API surface |
 | `analyzer-stats.sh`    | Analyzer rule and source file statistics                                        |
-| `rule-count.sh`        | Analyzer rule counts per package and effective error severity (--json, --write, --check, --release) |
+| `rule-count.sh`        | Analyzer rule counts per package and effective error severity. `--check` also fails when an off-by-default rule resolves to off (--json, --write, --check, --release) |
 | `catalog-stats.sh`     | Inventory all agents and skills with frontmatter fields, description lengths, and line counts |
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |
@@ -149,6 +149,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/commit.sh`                 | Commit helper: blocks email addresses, Claude Code attribution, and a tree with no green check (`--checked`, `--amend`) |
 | `internal/commit-identity-check.sh`  | Fail when a commit author or committer on `main` or an `origin/*` ref is not an approved identity (`--self-test`)         |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
+| `internal/dogfood-check.sh`          | Fail when self-dogfood reports a finding outside `tools/dogfood-analyzers/baseline.txt` (`--update`) |
 | `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
 | `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |
 | `internal/fixer-await-guard.sh`      | Fail a fixer that inserts `await` without `CanAwaitAt` or `IsAwaitBlockedAt` (`--json`, `--self-test`) |
@@ -167,6 +168,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/precommit.sh`              | Shell lint, PII and secret scan, the analyzer release gate, and the change integrity guard on staged files |
 | `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
+| `internal/renumber-rule.sh`          | Renumber an unshipped E128 rule ID across tracked files and rename a file that carries it (`--dry-run`) |
 | `internal/rule-fixtures.sh`          | Extract C# code fences from a rule document into fixture files                              |
 | `internal/settings-gap.sh`           | Diff catalog commands against settings.json allow-list; classify gaps by safety tier       |
 | `internal/stage.sh`                  | Stage modified + new files, excluding secrets                                              |

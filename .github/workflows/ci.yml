@@ -1,14 +1,11 @@
 name: CI
 
-# CI runs on a pull request, on a push to main, and on a manual run. A pull
-# request run skips the package guidance fixture, which needs the packed
-# package and the full matrix.
+# CI runs on a pull request, on a push to main, and on a manual run. Every run
+# packs the analyzer package and checks its assets and both consumer bands.
 on:
   pull_request:
   push:
     branches: [main]
-  # A weekly run reaches the package guidance fixture, which a pull request
-  # skips. A packaging regression surfaces before the next release.
   schedule:
     - cron: '0 4 * * 1'
   workflow_dispatch:
@@ -191,7 +188,6 @@ jobs:
 
   package:
     name: Analyzer Package Guidance
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -204,6 +200,11 @@ jobs:
         with:
           global-json-file: global.json
 
+      # The roslyn5.9 consumer leg builds under the .NET 10 SDK.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -212,6 +213,32 @@ jobs:
 
       - name: Test analyzer package guidance
         run: scripts/analyzer-package-test.sh
+
+  dogfood:
+    name: Dogfood Analyzers
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install ripgrep and fd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ripgrep fd-find
+          command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build with self-dogfood
+        run: scripts/internal/dogfood-check.sh
 
   # Shell lint, agent mirror, guardrails, and the secret scan share one runner
   # and one full-history checkout instead of three separate spins.
@@ -248,6 +275,13 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+
+      - name: Gate NuGet audit override
+        run: |
+          if env | rg -qi '^NuGetAuditAllowUpdate='; then
+            echo "::error::NuGetAuditAllowUpdate must not be set in the environment. Pass -p:NuGetAuditAllowUpdate=true to one restore instead."
+            exit 1
+          fi
 
       - name: Lint shell scripts
         run: bash scripts/lint-shell.sh

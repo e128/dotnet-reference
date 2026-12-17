@@ -52,8 +52,8 @@ trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
 # and the package tests. --ship asks gate-plan.sh which gates the change set
 # needs, so a docs change runs no build and a script change runs no analyzer
 # gate. CI runs each script directly, so a gate left out of a ship still runs.
-ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release package-tests format build build-release rule-count release-metadata test"
-DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
+ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror analyzer-release package-tests dogfood format build build-release rule-count release-metadata test"
+DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
 
 case "$MODE" in
     all)  GATES=" $ALL_GATES " ;;
@@ -185,6 +185,12 @@ gate_quiet coverage-fixtures "$SCRIPTS/coverage-areas.sh" --self-test
 
 gate_quiet analyzer-metadata-test "$SCRIPTS/internal/analyzer-metadata-check.sh" --self-test
 
+gate_quiet dogfood-test "$SCRIPTS/internal/dogfood-check.sh" --self-test
+
+gate_quiet renumber-test "$SCRIPTS/internal/renumber-rule.sh" --self-test
+
+gate_quiet rule-count-test "$SCRIPTS/rule-count.sh" --self-test
+
 gate_quiet opencode-mirror "$SCRIPTS/internal/opencode-agents.sh" check
 
 gate_loud integrity "$SCRIPTS/internal/integrity-guard.sh" --base "$base"
@@ -201,7 +207,9 @@ gate_quiet build "$SCRIPTS/build.sh"
 
 gate_quiet build-release "$SCRIPTS/build.sh" --configuration Release
 
-gate_quiet rule-count "$SCRIPTS/rule-count.sh" --check
+gate_loud dogfood "$SCRIPTS/internal/dogfood-check.sh"
+
+gate_loud rule-count "$SCRIPTS/rule-count.sh" --check
 
 gate_quiet release-metadata "$SCRIPTS/internal/analyzer-metadata-check.sh"
 

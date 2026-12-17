@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-09T18:47:38Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -100,6 +100,10 @@ selects nothing.
   `Directory.Build.props` adds it to every project as an `AdditionalFiles` item,
   and `Microsoft.CodeAnalysis.BannedApiAnalyzers` reads it. The list is
   repo-local policy. The E128.Analyzers package does not pack it.
+- **Analyzer authoring rules**: `Microsoft.CodeAnalysis.Analyzers` is pinned in
+  `Directory.Packages.props` and referenced with `PrivateAssets="all"`. The RS
+  rule set then follows one explicit version, not the transitive one inside the
+  Roslyn band.
 - **Test parallelism**: every test compiles a project. `xunit.runner.json` caps
   the analyzer test project at four threads to hold peak memory down.
 
@@ -140,6 +144,16 @@ The check runs in three places: `scripts/check.sh --all`, `scripts/ci.sh`, and
 the CI `ci` job. A change to the base pins therefore fails before the push.
 A package pin raised to the current Roslyn band for a feature change is the
 usual cause. Restore the 5.9 pins in `Directory.Packages.props`.
+
+The same script packs the package and asserts its listing. It fails when a
+Roslyn folder loses an analyzer or fixer assembly. It also fails when the union
+assembly lands in `roslyn5.9`, or when `README.md` or the targets file is
+missing. A mis-pathed asset then fails a pull request instead of a release.
+
+The script also builds one consumer on each band. The `net11.0` consumer
+proves the `roslyn5.12` folder loads. A `net10.0` consumer runs under the .NET
+10 SDK and proves the `roslyn5.9` folder loads and fires. The CI package job
+runs on every pull request and installs both SDKs.
 
 ## Transitive Pinning Guidance
 

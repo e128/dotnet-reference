@@ -1,5 +1,5 @@
 # New Analyzer Checklist
-*Updated: 2026-12-10T15:18:00Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 Pre-flight checks and common pitfalls when writing new E128.Analyzers rules.
 Registration steps, analysis API choice, code fixes, the package README, and
@@ -13,6 +13,18 @@ reads the typed `UnionDeclarationSyntax` node or another 5.12-only API goes in
 `src/E128.Analyzers.Union`. The union assembly ships only in the 5.12 package
 folder, so its rules are absent on a .NET 10 host. See
 [package-layout.md](package-layout.md).
+
+## Resolve an ID Collision
+
+Two branches can claim the same ID. Take the next free number, and renumber the
+other branch with `scripts/internal/renumber-rule.sh <old-id> <new-id>`. Run
+`--dry-run` first.
+
+The script rewrites every tracked file that holds the ID and renames a file
+whose name carries it, such as a rule test file. It refuses a shipped ID, an ID
+already in use, a malformed ID, and a no-op. Run the format and build after it.
+A shipped ID stays permanent: the release file is the record, and a later rename
+would break consumers.
 
 ## Decide Before You Write It
 

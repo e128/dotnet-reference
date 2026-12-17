@@ -1,5 +1,5 @@
 # Dependency Policy
-*Updated: 2026-12-16T10:36:27Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 ## Selection Criteria
 
@@ -35,6 +35,26 @@ All versions are managed centrally in `Directory.Packages.props` (CPM). Individu
 The script protects the base analyzer band. The base and fixer projects pin the lowest Roslyn band the package supports, while every other project takes the current pin. `dotnet outdated` raises both lines to the current pin. Before the upgrade, the script records every package whose base-band line names `E128.Analyzers`. After the upgrade, it rewrites those lines back to the recorded version. The current-pin lines still update normally. A base-band change stays a deliberate edit.
 
 The script snapshots `Directory.Packages.props`, then runs `dotnet restore` with `DOTNET_SAFEGUARDS` from `scripts/lib.sh`, so no build server outlives the command. When restore fails, the script copies the snapshot back and exits with a failure. `dotnet outdated` can propose a version whose own dependency does not exist, so the restore gate decides, not the version check. `scripts/update.sh --json` reports one count per unique outdated package.
+
+## Vulnerability Audit
+
+`Directory.Build.props` enables the NuGet audit over direct and transitive
+dependencies at low severity. A low advisory (`NU1901`) stays a warning.
+Moderate, high, and critical advisories (`NU1902`, `NU1903`, `NU1904`) fail the
+restore under `TreatWarningsAsErrors`. The maintainer approved the low-severity
+exception on 2026-12-17.
+
+An advisory with no fixed version must not block its own fix. Run the upgrade
+with `-p:NuGetAuditAllowUpdate=true`, which lifts the three error severities
+for that restore only. The override is command-line only. CI fails when the
+variable is set in the environment. For a transitive package, run
+`dotnet nuget why` and raise the nearest direct reference first. Promote the
+transitive package to a direct reference only when no direct upgrade clears
+the finding.
+
+Never clear a finding with `NoWarn`, `NuGetAuditSuppress`, or a downgrade.
+After the upgrade, run the full build without the override. The strict pass
+then proves the finding is gone.
 
 ## Pruning Unused Dependencies
 

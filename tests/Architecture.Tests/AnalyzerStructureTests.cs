@@ -190,6 +190,75 @@ public sealed class AnalyzerStructureTests
         Assert.True(offenders.Count is 0, string.Join(Environment.NewLine, offenders));
     }
 
+    /// <summary>
+    ///     A new analyzer can ship with no test at all, and the suite still passes.
+    ///     Every analyzer type must be named as a whole identifier by some file in
+    ///     the analyzer test project. The check reads text, so a name that appears
+    ///     only in a comment counts. A type with no mention at all does not.
+    /// </summary>
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task EveryAnalyzerIsNamedByATest()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var source = new StringBuilder();
+        foreach (var file in AnalyzerTestFiles())
+        {
+            _ = source.Append(await File.ReadAllTextAsync(file, cancellationToken));
+        }
+
+        var text = source.ToString();
+        var offenders = new List<string>();
+        foreach (var analyzer in AnalyzerTypes())
+        {
+            var name = analyzer.Name;
+            var arity = name.IndexOf('`', StringComparison.Ordinal);
+            if (arity > 0)
+            {
+                name = name[..arity];
+            }
+
+            if (!ContainsIdentifier(text, name))
+            {
+                offenders.Add(analyzer.FullName ?? name);
+            }
+        }
+
+        Assert.True(
+            offenders.Count is 0,
+            "An analyzer has no test that names it:" + Environment.NewLine + string.Join(Environment.NewLine, offenders));
+    }
+
+    private static string[] AnalyzerTestFiles()
+    {
+        var directory = Path.Combine(RepositoryLayout.Root, "tests", "E128.Analyzers.Tests");
+        return Directory.GetFiles(directory, "*.cs", SearchOption.AllDirectories);
+    }
+
+    private static bool ContainsIdentifier(string text, string identifier)
+    {
+        var index = 0;
+        while ((index = text.IndexOf(identifier, index, StringComparison.Ordinal)) >= 0)
+        {
+            var before = index is 0 ? '\0' : text[index - 1];
+            var end = index + identifier.Length;
+            var after = end >= text.Length ? '\0' : text[end];
+            if (!IsIdentifierChar(before) && !IsIdentifierChar(after))
+            {
+                return true;
+            }
+
+            index = end;
+        }
+
+        return false;
+    }
+
+    private static bool IsIdentifierChar(char value)
+    {
+        return char.IsLetterOrDigit(value) || value is '_';
+    }
+
     private static List<string> InitializeContractViolations()
     {
         var missing = new List<string>();

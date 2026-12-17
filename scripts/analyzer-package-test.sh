@@ -258,4 +258,67 @@ fi
 PASSED=$((PASSED + 1))
 ok 'Packaged analyzer fires in a consumer build'
 
+# A dropped or mis-pathed asset merges green without this listing check. The
+# union assembly needs Roslyn 5.12, so it appears in the newer folder only.
+NUPKG="$E2E_FEED/E128.Analyzers.$E2E_VERSION.nupkg"
+ENTRIES="$(unzip -Z1 "$NUPKG")"
+for entry in \
+    analyzers/dotnet/roslyn5.9/cs/E128.Analyzers.dll \
+    analyzers/dotnet/roslyn5.9/cs/E128.Analyzers.CodeFixers.dll \
+    analyzers/dotnet/roslyn5.12/cs/E128.Analyzers.dll \
+    analyzers/dotnet/roslyn5.12/cs/E128.Analyzers.CodeFixers.dll \
+    analyzers/dotnet/roslyn5.12/cs/E128.Analyzers.Union.dll \
+    build/E128.Analyzers.targets \
+    README.md; do
+    printf '%s\n' "$ENTRIES" | rg -qxF -- "$entry" || { err "The package is missing $entry"; exit 1; }
+done
+if printf '%s\n' "$ENTRIES" | rg -qxF 'analyzers/dotnet/roslyn5.9/cs/E128.Analyzers.Union.dll'; then
+    err 'The union assembly packed into the roslyn5.9 folder'
+    exit 1
+fi
+PASSED=$((PASSED + 1))
+ok 'Package carries every analyzer asset in its Roslyn folders'
+
+# The package holds one folder per host band. Nothing else builds a consumer
+# on the lower band, so a broken 5.9 asset ships silently. The leg needs the
+# .NET 10 SDK. CI installs it. A workstation without it skips the leg.
+if dotnet --list-sdks | rg -q '^10\.'; then
+    E2E_NET10="$FIXTURE/e2e-net10"
+    mkdir -p "$E2E_NET10"
+    cp "$E2E_CONSUMER/Directory.Packages.props" "$E2E_CONSUMER/Violation.cs" "$E2E_NET10/"
+    printf '%s\n' '{"sdk":{"version":"10.0.100","rollForward":"latestFeature","allowPrerelease":false}}' \
+        > "$E2E_NET10/global.json"
+    printf '%s\n' '<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="E128.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+</Project>' > "$E2E_NET10/Consumer.csproj"
+
+    if OUTPUT=$(cd "$E2E_NET10" && dotnet build Consumer.csproj -c Release \
+        -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false \
+        -p:NuGetAudit=false \
+        "-p:RestoreSources=$E2E_FEED" \
+        "-p:RestorePackagesPath=$FIXTURE/e2e-packages" \
+        "-p:RestoreConfigFile=$FIXTURE/e2e.NuGet.Config" 2>&1); then
+        err "The packaged analyzer did not fail the .NET 10 consumer build"
+        printf '%s\n' "$OUTPUT"
+        exit 1
+    fi
+
+    if [[ "$OUTPUT" != *"E128003"* ]]; then
+        err "The .NET 10 consumer build did not report E128003 from the roslyn5.9 folder"
+        printf '%s\n' "$OUTPUT"
+        exit 1
+    fi
+
+    PASSED=$((PASSED + 1))
+    ok 'Packaged roslyn5.9 analyzer fires in a .NET 10 consumer build'
+else
+    printf '%s\n' 'skip: .NET 10 SDK not installed, roslyn5.9 consumer leg'
+fi
+
 ok "$PASSED package guidance tests passed"

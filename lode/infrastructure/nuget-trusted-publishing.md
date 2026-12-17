@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-12-05T18:25:54Z*
+*Updated: 2026-12-17T13:14:54Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -108,6 +108,46 @@ jobs:
 The workflow does NOT use the `NuGet/login` GitHub Action. Instead it performs the OIDC exchange manually via `curl` + `jq`, calling the GitHub OIDC endpoint and then the nuget.org token endpoint directly. This avoids the third-party action dependency.
 
 Output: `NUGET_API_KEY` (short-lived, single-use) written to `$GITHUB_OUTPUT`.
+
+## One Publish at a Time
+
+The version check reads nuget.org and then pushes. Two runs that both read
+"not published" would both push. The publish job sets `concurrency: publish`
+with `cancel-in-progress: false`, so one run holds the slot and the next waits.
+The guard sits on the job, so a skipped run never takes the pending slot. The
+job also sets `timeout-minutes`, so a hung OIDC exchange releases the
+environment.
+
+## Publish Guard
+
+CI runs on a pull request as well as a push. `workflow_run` matches the head
+branch name, not the repository, so the publish job accepts only a run that is
+a push to `main` from this repository. The `release` environment gates the
+nuget.org trusted-publishing policy.
+
+## Release Tag
+
+The publish job holds `contents: read` and `id-token: write`. A separate tag job
+holds `contents: write`, checks out the tested commit, and runs no build logic.
+The tag name is `v` plus the package version, and it points at the commit CI
+tested.
+
+Before publishing, the workflow checks whether the tag exists, and it runs that
+check only when a publish is due. A merge that keeps the version therefore
+leaves the tag at its release commit. An existing tag must name the same commit.
+A tag on another commit fails the run, so a published version always maps to one
+tagged commit.
+
+After a successful push, the tag job creates a lightweight tag and pushes it. A
+lightweight tag carries no tagger identity and no message. A rerun that finds
+the tag at the same commit accepts it. The tag makes the published version
+reproducible: the commit is one `git checkout v<version>` away.
+
+## Failures to Keep Out
+
+- A package version without a matching tag, or a tag on a different commit.
+- A tag that is created before the push succeeds.
+- A publish run that races another publish run.
 
 ## Roslyn Analyzer csproj for Packaging
 

@@ -134,6 +134,7 @@ fi
 [[ "$agent_tools" == true ]] && GATES+=(test-affected-test pr-body-test)
 [[ "$release_build" == true && "$docs_only" == false ]] && GATES+=(build-release)
 [[ "$analyzer" == true ]] && GATES+=(rule-count)
+[[ "$analyzer" == true ]] && GATES+=(dogfood)
 [[ "$analyzer" == true ]] && GATES+=(analyzer-metadata-test release-metadata)
 
 if [[ "$LIST" == true ]]; then
