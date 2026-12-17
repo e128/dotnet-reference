@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-11T15:40:33Z*
+*Updated: 2026-12-17T17:28:51Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -155,21 +155,6 @@ The rule stays silent when the condition calls a method, because a loop such as
 
 No code fix. The signal type is a caller decision.
 
-### E128207: Reflection lookup inside a loop
-
-Flags a `System.Type` member lookup inside a loop body. Methods: `GetProperty`,
-`GetMethod`, `GetField`, `GetMember`, `GetConstructor`, `GetEvent`,
-`GetNestedType`, `GetInterface`.
-
-A lookup that references a loop variable stays silent. So does a lookup with a
-call in its receiver or argument, and a lookup in a body-declared local. The
-value changes per iteration, so a hoist would be wrong. E128090 owns test
-methods.
-
-Exclusions: a `for` loop with a compile-time constant bound.
-
-The fix hoists the lookup into a unique local before the loop and offers no fix-all. It declines a loop body that writes any local the lookup reads.
-
 ### E128208: `ContainsKey` then indexer on a `ConcurrentDictionary`
 
 Flags `map.ContainsKey(key)` as the condition of an `if` that then reads
@@ -208,18 +193,6 @@ per-iteration values.
 The fix hoists the construction into a local before the loop and offers no
 fix-all. It declines a loop body that writes any local the creation reads.
 
-### E128135 and E128084 extensions
-
-E128135 also reports a minimum or maximum loop over a `float` or `double`
-source. The reduction must start at the neutral value: `MinValue` for a maximum
-and `MaxValue` for a minimum. The fix writes the reduction into the accumulator
-declaration and removes the loop.
-
-E128084 also reports `for (int i = 0; i < list.Count; i++)` when the body only
-reads `list[i]`. The rule suppresses a loop that mutates the list, writes
-through the indexer, or uses the loop variable for another purpose. The fix
-enumerates `CollectionsMarshal.AsSpan(list)`.
-
 ### E128255: Element-wise span loop
 
 E128255 reports `for (var i = 0; i < a.Length; i++) { destination[i] = a[i] + b[i]; }`
@@ -243,6 +216,8 @@ Tier 2 rules E128211 to E128217 live in
 [rule-details-performance-tier2.md](rule-details-performance-tier2.md).
 The struct-key equality rule E128253 lives in
 [rule-details-performance-equality.md](rule-details-performance-equality.md).
+The list-loop rules E128084 and E128207 live in
+[rule-details-performance-list-loops.md](rule-details-performance-list-loops.md).
 
 ## Related
 - [rule-details-batch-2.md](rule-details-batch-2.md): the 2026-12-06 batch rules

@@ -29,6 +29,12 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
             return;
         }
 
+        if (node is ForEachStatementSyntax forEach)
+        {
+            await RegisterForeachFixAsync(context, forEach).ConfigureAwait(false);
+            return;
+        }
+
         var invocation = node
             .AncestorsAndSelf()
             .OfType<InvocationExpressionSyntax>()
@@ -40,6 +46,70 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
         }
 
         CodeFixRegistration.Register(context, context.Diagnostics[0], "Use CollectionsMarshal.AsSpan with Slice", ListGetRangeAnalyzer.DiagnosticId, ct => ApplyFixAsync(context.Document, invocation, ct));
+    }
+
+    private static async Task RegisterForeachFixAsync(CodeFixContext context, ForEachStatementSyntax loop)
+    {
+        var model = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        var listType = model?.Compilation.GetTypeByMetadataName("System.Collections.Generic.List`1");
+
+        if (model is null
+            || listType is null
+            || !ListGetRangeAnalyzer.TryMatchForEach(
+                loop,
+                model,
+                [listType],
+                context.CancellationToken,
+                out var list)
+            || list is null)
+        {
+            return;
+        }
+
+        CodeFixRegistration.Register(
+            context,
+            context.Diagnostics[0],
+            "Enumerate CollectionsMarshal.AsSpan",
+            ListGetRangeAnalyzer.DiagnosticId,
+            ct => ApplyForeachFixAsync(context.Document, context.Diagnostics[0].Location.SourceSpan, ct));
+    }
+
+    private static async Task<Document> ApplyForeachFixAsync(
+        Document document,
+        TextSpan span,
+        CancellationToken cancellationToken)
+    {
+        var rootAndModel = await FixSyntax.GetRootAndSemanticModelAsync(document, cancellationToken).ConfigureAwait(false);
+        if (rootAndModel is null)
+        {
+            return document;
+        }
+
+        var (root, model) = rootAndModel.Value;
+        var listType = model.Compilation.GetTypeByMetadataName("System.Collections.Generic.List`1");
+
+        if (listType is null
+            || root.FindNode(span, getInnermostNodeForTie: true) is not ForEachStatementSyntax loop
+            || !ListGetRangeAnalyzer.TryMatchForEach(
+                loop,
+                model,
+                [listType],
+                cancellationToken,
+                out var list)
+            || list is null)
+        {
+            return document;
+        }
+
+        var asSpanCall = SyntaxFactory
+            .ParseExpression("CollectionsMarshal.AsSpan(" + list.WithoutTrivia().ToFullString() + ")")
+            .WithTriviaFrom(loop.Expression);
+        var newLoop = loop.WithExpression(asSpanCall);
+        var replaced = root.ReplaceNode(loop, newLoop.WithTriviaFrom(loop));
+        var alreadyImported = !model.LookupNamespacesAndTypes(loop.SpanStart, name: "CollectionsMarshal").IsEmpty;
+        var newRoot = alreadyImported ? replaced : UsingDirectives.AddIfMissing(replaced, InteropNamespace);
+
+        return document.WithSyntaxRoot(newRoot);
     }
 
     private static async Task RegisterLoopFixAsync(CodeFixContext context, ForStatementSyntax loop)

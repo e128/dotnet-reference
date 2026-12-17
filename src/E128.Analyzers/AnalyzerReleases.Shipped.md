@@ -1,3 +1,30 @@
+## Release 3.34.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128399 | E128-Performance | Warning | Struct equality uses default ValueType.Equals
+E128400 | E128-Performance | Warning | Generic switch boxes nullable and enum values
+E128401 | E128-Performance | Warning | Interpolated exception message built inline in a hot method
+E128402 | E128-Performance | Warning | Throw helper method lacks DoesNotReturn
+E128403 | E128-Performance | Warning | decimal.GetBits allocates an int array
+E128404 | E128-Performance | Warning | Convert.ChangeType inside a loop
+E128405 | E128-Performance | Warning | Expression delegate compiled once in generic code never tiers
+E128406 | E128-Performance | Warning | Stackalloc byte buffer written and read through BitConverter
+E128407 | E128-Performance | Warning | BigInteger arithmetic in a 128-bit conversion
+E128408 | E128-Performance | Warning | ConcurrentDictionary GetOrAdd closure capture
+E128409 | E128-Performance | Warning | Non-generic enumerator boxes value-type elements
+E128410 | E128-Performance | Warning | Generic virtual method call on a hot path
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128084 | E128-Performance | Warning | E128-Performance | Warning | Also reports a value-type `foreach` over `List<T>` and rewrites it to `CollectionsMarshal.AsSpan`.
+E128207 | E128-Performance | Warning | E128-Performance | Warning | Also covers `GetGenericArguments`, `GetInterfaces`, `GetProperties`, `GetMethods`, `GetMembers`, and `GetCustomAttributes`.
+E128217 | E128-Performance | Warning | E128-Performance | Warning | Lowers the size threshold to 16 bytes, includes known 16-byte metadata structs, and covers hot helper returns.
+
 ## Release 3.33.0
 
 ### New Rules

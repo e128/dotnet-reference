@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.33.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.34.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -311,7 +311,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128072 | Prefer `SHA256.HashData()` over `SHA256.Create()` (default: Info)                                                | Yes      |
 | E128081 | Use `StringBuilderPool` instead of `new StringBuilder()` (default: Info)                                         | Yes      |
 | E128083 | Use `ImmutableCollectionsMarshal.AsImmutableArray` instead of `ImmutableArray.Create/CreateRange` with `ToArray` | Yes      |
-| E128084 | Use `CollectionsMarshal.AsSpan` instead of `List.GetRange` or a list indexer loop                                 | Yes      |
+| E128084 | Use `CollectionsMarshal.AsSpan` instead of `List.GetRange`, a list indexer loop, or a value-type `foreach`       | Yes      |
 | E128085 | Use `foreach` + `AddRange` instead of `SelectMany.ToList`                                                        | Yes      |
 | E128098 | Collapse chained or looped `string.Replace` calls into a single pass                                             | Yes      |
 | E128102 | Use `SearchValues<char>` for `IndexOfAny` scans                                                                  | Yes      |
@@ -348,7 +348,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128214 | HTTP handler does not enable automatic decompression                                                            | No       |
 | E128215 | `StringBuilder` created without capacity for a known append count                                               | Yes      |
 | E128216 | Unbounded channel can grow without limit                                                                        | No       |
-| E128217 | Large struct passed by value                                                                                    | Yes      |
+| E128217 | Large struct passed or returned by value                                                                         | Yes      |
 | E128223 | Hand-rolled child-process capture (use `Process.RunAndCaptureText`)                                             | No       |
 | E128224 | Read-only `MemoryStream` over a string or byte array                                                            | No       |
 | E128226 | Comparer set built by constructor and `Add` loop                                                                | Yes      |
@@ -376,6 +376,18 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128372 | Certificate `RawData` allocates a copy (default: Info)                                                            | Yes      |
 | E128373 | gRPC metadata key is not lowercase (default: Info)                                                                | Yes      |
 | E128377 | Type resolution runs for every node                                                                               | No       |
+| E128399 | Struct equality uses default `ValueType.Equals`                                                                   | No       |
+| E128400 | Generic switch boxes nullable and enum values                                                                     | No       |
+| E128401 | Interpolated exception message built inline in a hot method                                                       | Yes      |
+| E128402 | Throw helper method lacks `[DoesNotReturn]`                                                                        | Yes      |
+| E128403 | `decimal.GetBits` allocates an `int` array                                                                         | Yes      |
+| E128404 | `Convert.ChangeType` inside a loop                                                                                | No       |
+| E128405 | `Expression` delegate compiled once in generic code never tiers                                                    | No       |
+| E128406 | `stackalloc` byte buffer round-trip through `BitConverter`                                                        | No       |
+| E128407 | `BigInteger` arithmetic in a 128-bit conversion                                                                   | No       |
+| E128408 | `ConcurrentDictionary.GetOrAdd` factory lambda captures a per-call argument                                       | Yes      |
+| E128409 | Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements                                  | No       |
+| E128410 | Generic virtual method call on a hot path                                                                         | No       |
 
 ### Security
 
@@ -1352,13 +1364,15 @@ var result = ImmutableArray.Create(items.ToArray());
 var result = ImmutableCollectionsMarshal.AsImmutableArray(items.ToArray());
 ```
 
-### E128084 &mdash; List copies and indexer loops
+### E128084 &mdash; List copies, indexer loops, and value-type foreach
 
-Flags two `List<T>` shapes.
+Flags three `List<T>` shapes.
 
 Flags `list.GetRange(start, count)`. `GetRange` allocates an intermediate `List<T>`. Use `CollectionsMarshal.AsSpan(list).Slice(start, count).ToArray()` to copy directly from the internal array without the intermediate allocation. The rule fires only when flow analysis proves the receiver non-null, because `AsSpan(null)` returns an empty span where `GetRange` throws. A bad range throws `ArgumentOutOfRangeException` from `Slice`.
 
 Flags `for (int i = 0; i < list.Count; i++)` when the body only reads `list[i]`. The indexer repeats the bounds check on every element. The rule stays silent when the loop calls any other member on the list, writes through the indexer, or uses the loop variable for another purpose. The loop-variable rewrite enumerates `CollectionsMarshal.AsSpan(list)`, which keeps the old buffer after a resize. The rule therefore stays silent when the body can run other code that may resize the list: a direct mutation, an `await` or `yield`, a delegate call, a call into source code or to an overridable member, or a property accessor with a body. A body that calls only non-overridable framework members and reads auto-properties still reports.
+
+Flags `foreach` over a `List<T>` with a value-type element when the body only reads the list through the element. A `foreach` copies value-type elements through the enumerator. The rule stays silent when the body reads or mutates the list or can run other code that may resize it. The fix rewrites the loop source to `CollectionsMarshal.AsSpan(list)` and adds `System.Runtime.InteropServices` when `CollectionsMarshal` is not in scope.
 
 ```csharp
 // Before (warns)
@@ -3222,7 +3236,9 @@ Flags a `System.Type` member lookup inside a loop body. The lookup walks metadat
 and allocates on every iteration.
 
 The rule reads `GetProperty`, `GetMethod`, `GetField`, `GetMember`,
-`GetConstructor`, `GetEvent`, `GetNestedType`, and `GetInterface`.
+`GetConstructor`, `GetEvent`, `GetNestedType`, `GetInterface`,
+`GetGenericArguments`, `GetInterfaces`, `GetProperties`, `GetMethods`,
+`GetMembers`, and `GetCustomAttributes`.
 
 Exclusions:
 - A lookup that references a loop variable, as in `item.GetType()`. The receiver
@@ -3357,14 +3373,17 @@ Use `Channel.CreateBounded<T>(capacity)` when the producer rate is not bounded.
 
 No code fix. The capacity and full-mode policy are caller decisions.
 
-### E128217: Large struct passed by value
+### E128217: Large struct passed or returned by value
 
-Flags a parameter of a source-declared struct larger than 24 bytes, passed by
-value. Each call copies the whole struct.
+Flags a parameter of a struct of at least 16 bytes passed by value, and a method that returns such a struct by value. Each call copies the whole struct or spills its fields on return.
 
 The size sums instance fields. A reference or pointer field counts as 8 bytes.
-The rule handles fixed buffers, inline arrays, nullable structs, and enums.
-SIMD and `System.Numerics` types stay silent.
+Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
+`UInt128` report. Other framework structs, SIMD types, and `System.Numerics`
+types stay silent. The rule handles fixed buffers, inline arrays, nullable
+structs, and enums. A returned struct reports for a known 16-byte framework
+struct or for a source struct returned from an expression-bodied or
+single-statement helper.
 
 The message reports a lower bound, because the estimate ignores padding. A
 self-referential or deeply nested struct stops at a fixed depth instead of
@@ -3376,14 +3395,14 @@ Exclusions:
   the signature is fixed.
 - An `async` method or an iterator. The `in` modifier is illegal there
   (CS1988, CS1623), so the only remedy does not compile.
-- A struct declared outside the current compilation, such as a framework type.
 - An explicit-layout struct, whose fields overlap.
 
 The code fix adds `in` to the parameter and to every call-site argument that
 can be passed by reference. A local, a parameter, a field, an array element, and
 `this` inside a struct take `in`. An expression, a constant, and a property
 argument keep the by-value call, which stays legal. The fix leaves a
-documentation comment reference alone.
+documentation comment reference alone. A return diagnostic has no code fix,
+because the remedy depends on the caller contract.
 
 The fix declines a method in these cases:
 
@@ -5335,6 +5354,54 @@ Flags `Assembly.GetTypes` without a surrounding handler that catches `Reflection
 Flags a local initialized from `DateTime.Now`, `DateTime.UtcNow`, `DateTimeOffset.Now`, or `DateTimeOffset.UtcNow` and then subtracted from a second read in the same method. A stored, returned, passed, logged, interpolated, or reassigned local stays silent, and so does a local used as the minuend. The default severity is Info.
 
 The code fix replaces the local with a `long` from `Stopwatch.GetTimestamp()` and each subtraction with `Stopwatch.GetElapsedTime(local)`. It declines when the compilation lacks the `Stopwatch.GetElapsedTime` overload.
+
+### E128399: Struct equality uses default ValueType.Equals
+
+Flags a source struct that does not implement `IEquatable<T>` when it is compared by an instance `Equals` call, `object.Equals`, equality operators, `List<T>` search methods, or `Enumerable.Contains`. ValueType.Equals boxes both operands, and padding adds a FieldInfo allocation per call. Record structs, tuples, types that implement `IEquatable<T>`, and types with their own typed `Equals` method stay silent. The rule has no fix, because the remedy adds a type member.
+
+### E128400: Generic switch boxes nullable and enum values
+
+Flags a switch expression or switch statement over a type parameter that is not known to be a reference type when an arm tests a concrete type. A nullable or enum value is boxed to test the pattern. Reference-constrained parameters, object switches, catch-all arms, and arms that test the type parameter itself stay silent. The rule has no fix.
+
+### E128401: Interpolated exception message built inline in a hot method
+
+Flags a `throw` statement with an interpolated exception message in a method marked `MethodImplOptions.AggressiveInlining`, or in a short value-returning method with an earlier return. Throws inside a catch or finally clause, methods without a hot-path signal, and compilations without DoesNotReturnAttribute stay silent. The code fix moves the throw into a private `[DoesNotReturn]` helper and replaces the statement with a return or call. It declines when the message references a local, parameter, or type parameter, or when the throw is not in a statement list.
+
+### E128402: Throw helper method lacks `[DoesNotReturn]`
+
+Flags a non-async method without return or yield statements whose final statement always throws, when the method lacks `[DoesNotReturn]`. The rule is gated on DoesNotReturnAttribute, so a target framework before .NET 5 stays silent. The code fix adds the attribute using the minimal name in scope. It declines overrides, partial methods, and interface implementations.
+
+### E128403: `decimal.GetBits` allocates an `int` array
+
+Flags a call to the one-argument `decimal.GetBits` overload when the `Span<int>` overload exists. The code fix replaces a `var` local with a `System.Span<int>` over `stackalloc int[4]` and calls the span overload. It declines when the local escapes, sits in a loop or async context, has an explicit array type, or carries directives.
+
+### E128404: `Convert.ChangeType` inside a loop
+
+Flags a `Convert.ChangeType` call inside a loop body unless the loop has a compile-time constant bound. The call dispatches through `IConvertible` and boxes the result on every iteration. The rule has no fix, because the typed conversion depends on the target type.
+
+### E128405: `Expression` delegate compiled once in generic code never tiers
+
+Flags `Expression.Lambda(...).Compile()` in a generic type, method, or local function. A delegate compiled once from an expression tree keeps no profile data and never gets a tiered recompile. The rule has no fix, because the remedy moves the code to a generic method.
+
+### E128406: `stackalloc` byte buffer round-trip through `BitConverter`
+
+Flags a `stackalloc` byte buffer stored in a `Span<byte>` or `ReadOnlySpan<byte>` local when the same method writes it with `BitConverter.TryWriteBytes` or `BinaryPrimitives.Write*` and reads it back with `BitConverter.To*` or `BinaryPrimitives.Read*`. The rule has no fix, because the replacement depends on the value layout.
+
+### E128407: `BigInteger` arithmetic in a 128-bit conversion
+
+Flags `BigInteger.Pow`, `DivRem`, static arithmetic, object construction, or binary arithmetic on `BigInteger` inside a loop or a conversion helper. The call allocates on every conversion; `Int128` and `UInt128` avoid the heap. A static field initializer stays silent, and the rule requires `Int128` or `UInt128` in the compilation. No code fix.
+
+### E128408: `ConcurrentDictionary.GetOrAdd` factory lambda captures a per-call argument
+
+Flags the two-argument `ConcurrentDictionary.GetOrAdd` overload when its factory lambda captures a local or parameter from the enclosing scope. Each call allocates a closure and a delegate. The code fix rewrites to `GetOrAdd<TArg>(key, static (key, arg) => ..., captured)` when the factory captures one symbol. It declines multiple captured symbols and named arguments.
+
+### E128409: Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements
+
+Flags a `foreach` over `IEnumerable` and a `MoveNext` call on `IEnumerator`. The non-generic enumerator returns `object`, so a value-type element is boxed on every iteration. Generic `IEnumerable<T>` and `IEnumerator<T>` stay silent. No code fix, because the rewrite changes the type.
+
+### E128410: Generic virtual method call on a hot path
+
+Flags a generic virtual method call in an unbounded loop, a short value-returning helper, or an `AggressiveInlining` method. The runtime performs a helper lookup on every call. The rule reports interface calls and virtual calls when the receiver has an override or comes from metadata. A sealed receiver, a sealed override, a non-generic method, and a non-virtual method stay silent. No code fix.
 
 ## Requirements
 

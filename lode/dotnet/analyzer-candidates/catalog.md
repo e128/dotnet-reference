@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-17T18:02:49Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -172,6 +172,18 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128396 | exception-message-without-exception    | implemented | n/a   | 2026-12-16 |
 | E128397 | assembly-get-types-handler             | implemented | n/a   | 2026-12-16 |
 | E128398 | wall-clock-elapsed                     | implemented | n/a   | 2026-12-16 |
+| E128399 | struct-equality-without-equatable      | implemented | 5/5   | 2026-12-17 |
+| E128400 | generic-switch-boxes-nullable-and-enum | implemented | 4/5   | 2026-12-17 |
+| E128401 | inline-interpolated-throw              | implemented | 4/5   | 2026-12-17 |
+| E128402 | throw-helper-missing-doesnotreturn      | implemented | 3/5   | 2026-12-17 |
+| E128403 | decimal-getbits-allocates-array        | implemented | 4/5   | 2026-12-17 |
+| E128404 | convert-changetype-in-loop             | implemented | 3/5   | 2026-12-17 |
+| E128405 | expression-compile-in-generic-code     | implemented | 3/5   | 2026-12-17 |
+| E128406 | stackalloc-bitconverter-roundtrip      | implemented | 3/5   | 2026-12-17 |
+| E128407 | biginteger-128bit-conversion           | implemented | 3/5   | 2026-12-17 |
+| E128408 | getoradd-factory-captures-argument     | implemented | 4/5   | 2026-12-17 |
+| E128409 | non-generic-enumerator-boxing          | implemented | 3/5   | 2026-12-17 |
+| E128410 | generic-virtual-method-hot-path        | implemented | 3/5   | 2026-12-17 |
 
 ## ID Maps And Owned Shapes
 

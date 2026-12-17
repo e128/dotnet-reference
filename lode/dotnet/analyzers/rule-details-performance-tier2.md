@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-10T23:04:24Z*
+*Updated: 2026-12-17T18:02:49Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -76,11 +76,17 @@ limit when producers outrun consumers.
 
 No code fix. The capacity and full-mode policy are caller decisions.
 
-### E128217: Large struct passed by value
+### E128217: Large struct passed or returned by value
 
-Flags a parameter of a source-declared struct larger than 24 bytes, passed by
-value. The size sums instance fields, counts a reference or pointer field as 8
-bytes, and handles fixed buffers, inline arrays, nullable structs, and enums.
+Flags a parameter of a struct of at least 16 bytes passed by value, and a hot
+helper that returns such a struct by value. The size sums instance fields,
+counts a reference or pointer field as 8 bytes, and handles fixed buffers,
+inline arrays, nullable structs, and enums.
+
+Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
+`UInt128` report. Other framework structs stay silent. A returned struct reports
+for a known 16-byte framework struct or for a source struct returned from an
+expression-bodied or single-statement helper.
 
 The message reports a lower bound, because the estimate ignores padding. A
 self-referential or deeply nested struct stops at a fixed depth instead of
@@ -92,9 +98,8 @@ Exclusions:
   the signature is fixed.
 - An `async` method or an iterator. The `in` modifier is illegal there, and the
   only remedy does not compile.
-- A struct declared outside the current compilation.
-- A SIMD or `System.Numerics` type.
 - An explicit-layout struct, whose fields overlap.
+- A SIMD or `System.Numerics` type.
 
 The code fix adds `in` to the parameter and to each call-site argument that can
 take `in`: a local, a parameter, a field, an array element, or `this` inside a
@@ -103,7 +108,8 @@ the by-value call. The fix declines a mutable struct type, a nullable struct, an
 externally visible method, a `partial`, `virtual`, `abstract`, `override`,
 `extern`, or `new` method, a constructor, an operator, a declaration without a
 body, a parameter the body captures, assigns, increments, or passes as `ref` or
-`out`, and a method any code uses outside an invocation argument. See
+`out`, and a method any code uses outside an invocation argument. A return
+diagnostic has no fix. See
 [code-fixers-performance.md](../../decisions/code-fixers-performance.md).
 
 ## Related

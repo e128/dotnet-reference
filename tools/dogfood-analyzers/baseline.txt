@@ -139,9 +139,9 @@
 1|E128066|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|'Any' on 'ConstructorArguments' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|'Any' on 'NamedArguments' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Reliability/UnboundedTaskWhenAllAnalyzer.cs|'IndexOf' on 'Statements' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
-1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|'Any' on '.Accessors' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|'Contains' on 'before' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|'Exists' on 'definitions' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
+1|E128066|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|'Any' on '.Accessors' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Style/AsyncMethodSuffixAnalyzer.cs|'Any' on 'current.GetMembers(name)' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Style/AsyncMethodSuffixAnalyzer.cs|'Any' on 'iface.GetMembers(name)' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Testing/ForeignTestDisableAnalyzer.cs|'Contains' on 'TestAttributeNames' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
@@ -289,10 +289,10 @@
 1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'IsTempRooted' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Security/RecursiveDeleteRootAnalyzer.cs|Method 'UnwrapGetFullPath' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Method 'LeafName' calls itself. Replace the recursion with iteration.
+1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|Method 'Branches' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'Exits' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'PassedResults' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.Storage.cs|Method 'SameStorage' calls itself. Replace the recursion with iteration.
-1|E128199|src/E128.Analyzers/Security/UnvalidatedJwtIdentityAnalyzer.cs|Method 'Branches' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/StatementExits.cs|Method 'EndsInExit' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Testing/XunitTestHelper.cs|Method 'SimpleName' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers/Unsafe/PaddedStructMarshalCopyAnalyzer.cs|Method 'FieldSize' calls itself. Replace the recursion with iteration.
@@ -316,12 +316,21 @@
 1|E128215|src/E128.Analyzers.CodeFixers/Performance/IndexOfAnyToSearchValuesCodeFixProvider.cs|'sb' is appended in a loop with a known count — pass an initial capacity
 1|E128215|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|'buffer' is appended in a loop with a known count — pass an initial capacity
 1|E128215|src/E128.Analyzers.CodeFixers/Style/NamingStyleCodeFixProvider.cs|'builder' is appended in a loop with a known count — pass an initial capacity
-2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Parameter 'left' passes 'RenameInfo' (at least 32 bytes) by value — use 'in' or a reference type
-2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Parameter 'right' passes 'RenameInfo' (at least 32 bytes) by value — use 'in' or a reference type
-2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Parameter 'left' passes 'RuleTypes' (at least 32 bytes) by value — use 'in' or a reference type
-2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Parameter 'right' passes 'RuleTypes' (at least 32 bytes) by value — use 'in' or a reference type
-2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Parameter 'left' passes 'WriteOp' (at least 32 bytes) by value — use 'in' or a reference type
-2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Parameter 'right' passes 'WriteOp' (at least 32 bytes) by value — use 'in' or a reference type
+1|E128217|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|Large struct 'StringPart' (at least 16 bytes) is passed or returned by value: parameter 'atom' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|Large struct 'StringPart' (at least 16 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers.CodeFixers/Security/ArgumentTokenizer.cs|Large struct 'StringPart' (at least 16 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Large struct 'RenameInfo' (at least 32 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Large struct 'RenameInfo' (at least 32 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Large struct 'RuleTypes' (at least 48 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Large struct 'RuleTypes' (at least 48 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|Large struct 'StringEqualityInfo' (at least 24 bytes) is passed or returned by value: return value — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
+1|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'read' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'WriteOp' (at least 38 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'WriteOp' (at least 38 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Reliability/DiskRoundtripAnalyzer.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'read' — use 'in', a reference type, or a reference return
+2|E128217|src/E128.Analyzers/Security/ReceiverAssignments.cs|Large struct 'Receiver' (at least 16 bytes) is passed or returned by value: parameter 'receiver' — use 'in', a reference type, or a reference return
 1|E128226|src/E128.Analyzers.CodeFixers/Performance/ComplexityCeilingMembershipScanCodeFixProvider.cs|Set 'taken' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
 1|E128226|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Set 'registered' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
 1|E128235|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|Readonly array field 'LifecycleStems' is read once per iteration — hoist it into a local before the loop
