@@ -10,5 +10,9 @@ internal enum SpanOperation
 
     Max = 1,
 
-    Min = 2
+    Min = 2,
+
+    Average = 3,
+
+    StdDev = 4
 }

@@ -225,7 +225,7 @@ public sealed class ManualSpanElementwiseAnalyzerTests
                                {
                                    for (var i = 0; i < a.Length; i++)
                                    {
-                                       destination[i] = a[i] + 1f;
+                                       destination[i] = a[i] + 2f;
                                    }
                                }
                            }
@@ -248,5 +248,126 @@ public sealed class ManualSpanElementwiseAnalyzerTests
                                }
                            }
                            """);
+    }
+
+    private const string WidenedPrimitivesSource =
+        """
+        class C
+        {
+            private float _min = -1f;
+            private float _max = 1f;
+
+            void Divide(float[] a, float[] b, float[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = a[i] / b[i];
+                }|}
+            }
+
+            void Remainder(float[] a, float[] b, float[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = a[i] % b[i];
+                }|}
+            }
+
+            void Increment(float[] a, float[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = a[i] + 1f;
+                }|}
+            }
+
+            void Decrement(double[] a, double[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = a[i] - 1d;
+                }|}
+            }
+
+            void Clamp(float[] a, float[] destination, float min, float max)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = Math.Clamp(a[i], min, max);
+                }|}
+            }
+
+            void FieldClamp(float[] a, float[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = Math.Clamp(a[i], this._min, this._max);
+                }|}
+            }
+
+            void MutatingClampBound(float[] a, float[] destination, float min, float max)
+            {
+                for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = Math.Clamp(a[i], min++, max);
+                }
+            }
+
+            void LeadingZero(uint[] a, uint[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = (uint)System.Numerics.BitOperations.LeadingZeroCount(a[i]);
+                }|}
+            }
+
+            void Convert(int[] destination, float[] a)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = (int)a[i];
+                }|}
+            }
+
+            void IsNaN(float[] a, bool[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = float.IsNaN(a[i]);
+                }|}
+            }
+
+            void IsPow2(int[] a, bool[] destination)
+            {
+                {|E128255:for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = System.Numerics.BitOperations.IsPow2(a[i]);
+                }|}
+            }
+
+            void SoftMax(float[] a, float[] destination, float sum)
+            {
+                for (var i = 0; i < a.Length; i++)
+                {
+                    destination[i] = MathF.Exp(a[i]) / sum;
+                }
+            }
+
+            void DivRem(float[] a, float[] b, float[] q, float[] r)
+            {
+                for (var i = 0; i < a.Length; i++)
+                {
+                    q[i] = a[i] / b[i];
+                    r[i] = a[i] % b[i];
+                }
+            }
+        }
+        """;
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ManualSpanElementwiseAnalyzer_WidenedPrimitives_ReportOrRefuse()
+    {
+        return VerifyAsync(WidenedPrimitivesSource);
     }
 }

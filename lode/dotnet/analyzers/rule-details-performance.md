@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-17T17:28:51Z*
+*Updated: 2026-12-18T22:18:52Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -193,22 +193,8 @@ per-iteration values.
 The fix hoists the construction into a local before the loop and offers no
 fix-all. It declines a loop body that writes any local the creation reads.
 
-### E128255: Element-wise span loop
-
-E128255 reports `for (var i = 0; i < a.Length; i++) { destination[i] = a[i] + b[i]; }`
-when all three values are a `float` or `double` array, `Span<T>`, or
-`ReadOnlySpan<T>`.
-
-The bound must be the length of one of the two sources. The fix passes that
-source first. `TensorPrimitives` requires equal source lengths and a destination
-at least as long as the first source. The fix slices the second source to the length of the first source.
-It applies only when all three values are arrays, because two spans can overlap partially and `TensorPrimitives` then gives undefined results. A span operand keeps the report and offers no fix. A bound on the destination stays silent.
-
-The rule reuses `IndexedForLoop.TryMatch` and the shared `SpanElementType`
-helper. It keeps the element-type gate of E128135, so it reports only when the
-compilation declares a matching three-parameter `Add` or `Multiply` member.
-
-An offset, a second body statement, or an unsupported destination type stays silent.
+The element-wise span loop rule E128255 lives in
+[rule-details-performance-spans.md](rule-details-performance-spans.md).
 
 ASP.NET Core rules E128229 to E128231 live in
 [rule-details-performance-aspnet.md](rule-details-performance-aspnet.md).

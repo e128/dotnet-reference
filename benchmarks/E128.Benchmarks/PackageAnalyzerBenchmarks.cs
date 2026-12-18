@@ -44,6 +44,8 @@ public class PackageAnalyzerBenchmarks
 
         public sealed class OrderReport
         {
+            private const long MaxStatusBytes = 64L * 1024;
+
             private readonly IOrderStore _store;
             private readonly HttpClient _client;
 
@@ -64,8 +66,17 @@ public class PackageAnalyzerBenchmarks
                     builder.AppendLine();
                 }
 
-                var status = await _client.GetStringAsync(new Uri("https://example.com/status"), cancellationToken)
-                    .ConfigureAwait(false);
+                using var response = await _client.GetAsync(
+                    new Uri("https://example.com/status"),
+                    HttpCompletionOption.ResponseHeadersRead,
+                    cancellationToken).ConfigureAwait(false);
+                var length = response.Content.Headers.ContentLength;
+                if (!response.IsSuccessStatusCode || length is null or > MaxStatusBytes)
+                {
+                    return string.Empty;
+                }
+
+                var status = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                 if (status == "down" || status == "maintenance" || status == "degraded")
                 {
                     return string.Empty;

@@ -220,4 +220,22 @@ public sealed class HttpBodyBoundCodeFixTests
                                 }
                                 """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task HttpBodyBoundCodeFix_OffersNoFix_WhenTheReadIsOnHttpClient()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Net.Http;
+                                using System.Threading.Tasks;
+
+                                class C
+                                {
+                                    async Task M(HttpClient client, string url)
+                                    {
+                                        _ = await {|E128227:client.GetStringAsync(url)|};
+                                    }
+                                }
+                                """);
+    }
 }

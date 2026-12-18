@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-18T18:16:05Z*
+*Updated: 2026-12-18T22:18:52Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,28 +36,24 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| Random-key `OrderBy` used as shuffle | `web sweep 2026-12-18` | 4/5 | new | Fix: rewrite `OrderBy` on `Random.Shared.Next` or `Guid.NewGuid` to `Shuffle()`. |
-| Per-element random loop builds an array or string | `web sweep 2026-12-18` | 3/5 | new | Fix: rewrite the loop to `GetItems`. |
-| Loop-invariant interpolation in an enumerable predicate | `web sweep 2026-12-18` | 4/5 | new | Fix: hoist the string into a local before the call. |
-| Collection initializer has no capacity for a known count | `web sweep 2026-12-18` | 4/5 | new | Fix: add the element count as the constructor argument. |
-| Hex string from `Concat` over `ToString("x2")` | `web sweep 2026-12-18` | 3/5 | new | Fix: rewrite to `Convert.ToHexStringLower` or `Convert.ToHexString`. |
-| JSON payload read as a string before deserialize | `web sweep 2026-12-18` | 4/5 | new | Fix: use a stream overload or `GetFromJsonAsync`. E128227 owns the `HttpContent` read. |
-| `JsonElement` parsed through a document or serializer | `web sweep 2026-12-18` | 3/5 | new | Fix: rewrite to `JsonElement.Parse`. |
-| `lock` wraps only a concurrent collection call | `web sweep 2026-12-18` | 4/5 | new | Fix: remove the lock statement. |
-| `PasswordSignInAsync` passes `lockoutOnFailure: false` | `web sweep 2026-12-18` | 4/5 | new | Fix: change the literal to `true`. |
-| `TensorPrimitives` loop for a .NET 10 primitive | `web sweep 2026-12-18` | 4/5 | new | Fix: widen E128135 and E128255 to the new primitives. |
-| `Tensor<T>` arithmetic reassignment inside a loop | `web sweep 2026-12-18` | 3/5 | new | Fix: rewrite to the compound operator. |
-| Pinned `GCHandle` without a typed handle | `web sweep 2026-12-18` | 3/5 | new | Fix: rewrite to `PinnedGCHandle<T>`. |
-| Manual `ConcurrentDictionary` retry loop | `web sweep 2026-12-18` | 3/5 | new | Fix: use `AddOrUpdate` or `GetOrAdd`. |
-| `MemoryPool<byte>` owner disposed without zeroing | `web sweep 2026-12-18` | 3/5 | new | Fix: widen E128110 and insert the zero call. |
-| Parallel body mutates a non-concurrent collection | `web sweep 2026-12-18` | 4/5 | new | No fix. |
-| Chaos strategy added with no guard | `web sweep 2026-12-18` | 4/5 | new | No fix. |
-| Custom type in interpolation lacks `ISpanFormattable` | `web sweep 2026-12-18` | 3/5 | new | No fix. |
-| Unbounded `BlockingCollection<T>` | `web sweep 2026-12-18` | 3/5 | new | No fix. Widen E128216. |
-| `ReadOnlySequence<T>` copied with `ToArray()` | `web sweep 2026-12-18` | 3/5 | new | No fix. |
-| Retry `ShouldHandle` covers a non-transient outcome | `web sweep 2026-12-18` | 3/5 | new | No fix. |
-| `HttpClient.Timeout` is at or below the pipeline timeout | `web sweep 2026-12-18` | 3/5 | new | No fix. |
-| `HttpClient.GetStringAsync` has no size bound | `web sweep 2026-12-18` | 3/5 | new | No fix. Widen E128227. |
+| Random-key `OrderBy` used as shuffle | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite `OrderBy` on `Random.Shared.Next` or `Guid.NewGuid` to `Shuffle()`. Zero local hits. |
+| Per-element random loop builds an array or string | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite the loop to `GetItems`. Zero local hits. |
+| Loop-invariant interpolation in an enumerable predicate | `web sweep 2026-12-18` | 3/5 | candidate | Fix: hoist the string into a local before the call. Zero local hits. |
+| Collection initializer has no capacity for a known count | `web sweep 2026-12-18` | 3/5 | skipped | Four hits, all test fixtures. Collection expressions replace the shape. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
+| Hex string from `Concat` over `ToString("x2")` | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite to `Convert.ToHexStringLower` or `Convert.ToHexString`. Zero local hits. |
+| JSON payload read as a string before deserialize | `web sweep 2026-12-18` | 3/5 | candidate | Fix: use a stream overload or `GetFromJsonAsync`. E128227 owns the `HttpContent` read. Zero local hits. |
+| `lock` wraps only a concurrent collection call | `web sweep 2026-12-18` | 3/5 | candidate | Fix: remove the lock statement. Zero local hits. |
+| `PasswordSignInAsync` passes `lockoutOnFailure: false` | `web sweep 2026-12-18` | 3/5 | skipped | No ASP.NET Identity consumer. Recheck when one appears. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
+| `Tensor<T>` arithmetic reassignment inside a loop | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite to the compound operator. Zero local hits. |
+| Pinned `GCHandle` without a typed handle | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite to `PinnedGCHandle<T>`. Zero local hits. |
+| Manual `ConcurrentDictionary` retry loop | `web sweep 2026-12-18` | 3/5 | candidate | Fix: use `AddOrUpdate` or `GetOrAdd`. Zero local hits. |
+| `MemoryPool<byte>` owner disposed without zeroing | `web sweep 2026-12-18` | 3/5 | candidate | Fix: widen E128110 and insert the zero call. Zero local hits. |
+| Parallel body mutates a non-concurrent collection | `web sweep 2026-12-18` | 3/5 | candidate | No fix. Zero local hits. |
+| Chaos strategy added with no guard | `web sweep 2026-12-18` | 2/5 | skipped | Guard policy is app-owned and the guard check reports false positives. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
+| Custom type in interpolation lacks `ISpanFormattable` | `web sweep 2026-12-18` | 2/5 | skipped | No hot-path evidence, no fix, and message formatting is noise. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
+| Unbounded `BlockingCollection<T>` | `web sweep 2026-12-18` | 3/5 | candidate | No fix. Widen E128216. Zero local hits. |
+| `ReadOnlySequence<T>` copied with `ToArray()` | `web sweep 2026-12-18` | 3/5 | candidate | No fix. Zero local hits. |
+| Retry `ShouldHandle` covers a non-transient outcome | `web sweep 2026-12-18` | 3/5 | skipped | Retry policy depends on the endpoint. HCR041 and HCR043 own unsafe retry. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
 
 The rows sourced from `web sweep 2026-12-18` come from
 [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
@@ -65,8 +61,11 @@ The rows sourced from `web sweep 2026-12-18` come from
 ## Web Article Sweep, 2026-12-18
 
 Twenty articles yielded 22 open candidates and fourteen code fix shapes. The
-sources, detection shapes, widenings, owned shapes, and declined shapes live in
-[web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
+2026-12-18 review planned four rows in `analyzer-web-sweep-2026-12-18`. They
+shipped in release 3.38.0 as E128413, E128414, and the E128227, E128135, and
+E128255 widenings. The review held thirteen as `candidate` and declined five.
+The sources, detection shapes, widenings, owned shapes, and declined shapes
+live in [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
 
 Closed sweep notes from earlier runs moved to
 [catalog-history.md](catalog-history.md).
@@ -74,8 +73,7 @@ Closed sweep notes from earlier runs moved to
 ## Tier 2 Candidates
 
 A Tier 2 shape clears the score bar and waits for a real defect in review. The
-register table marks such a row with the `candidate` status. No row holds that
-status.
+register table marks such a row with the `candidate` status.
 
 ## Skipped Decisions
 
@@ -109,6 +107,8 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [session-fix-prevention.md](session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [skipped-decisions.md](skipped-decisions.md): every declined shape and its reason
 - [skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
+- [skipped-decisions-2026-11.md](skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
+- [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
 - [pooling-sweep-2026-12-02.md](pooling-sweep-2026-12-02.md): 2026-12-02 pool, stack, and span read, with E128270 and E128271 shipped
 - [guidance-reads.md](guidance-reads.md): each read of the two guidance documents
 - [net11-conversion-sweep.md](net11-conversion-sweep.md): closed .NET 11 conversion sweep, five shipped rules
@@ -163,12 +163,12 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Key**: `raise-a-warning-severity-ide-diagnostic-in-editorconfig-to-er`
 > **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
 > **Pattern**: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding
-> **Why**: The repo blanket policy is error for analyzer diagnostics; a warning IDE row silently weakens the gate
+> **Why**: The repo blanket policy is error for analyzer diagnostics. A warning IDE row silently weakens the gate
 > **Source**: `correction 2026-12-14T03:37:08Z`, occurrence 1 of 3
 
 ### Captured: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build (1/3): score pending
 > **Key**: `a-style-option-s-severity-suffix-overrides-the-paired-dotnet-`
 > **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
 > **Pattern**: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build
-> **Why**: A promoted error row beside a suffixed style option is inert: IDE0039 and IDE0071 stayed at suggestion until the option was made unsigned, and removing the suffix surfaced six and one real sites
+> **Why**: A promoted error row beside a suffixed style option is inert. IDE0039 and IDE0071 stayed at suggestion until the option was made unsigned. Removing the suffix surfaced six and one real sites
 > **Source**: `correction 2026-12-13T00:46:23Z`, occurrence 1 of 3

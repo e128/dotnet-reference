@@ -1,5 +1,5 @@
 # Performance Rule Details: List and Reduction Loops
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-18T21:49:00Z*
 
 Detection shapes for the list and reduction loop rules E128084, E128135, and
 E128207. The E128084 and E128207 shapes live in `ListGetRangeAnalyzer` and
@@ -32,8 +32,18 @@ analyzer and the fixer share `ListGetRangeAnalyzer.TryMatchForEach`.
 
 E128135 also reports a minimum or maximum loop over a `float` or `double`
 source. The reduction must start at the neutral value: `MinValue` for a maximum
-and `MaxValue` for a minimum. The fix writes the reduction into the accumulator
+and `MaxValue` for a minimum. The accumulator must not be read or written between
+its declaration and the loop, because the fix writes the reduction into the
 declaration and removes the loop.
+
+An average loop reads `avg += value / source.Length;` with the same source as
+the loop. It starts at numeric zero. The average fix guards an empty source with
+`source.Length is 0 ? 0 : TensorPrimitives.Average(source)`, because
+`TensorPrimitives.Average` throws on an empty span while the loop returns zero.
+The analyzer matches generic overloads such as `Sum<T>`, `Max<T>`, and
+`Average<T>`. A standard deviation reduction stays silent, because it needs a
+mean pass, a squared-deviation pass, and a square root after the loop. A sum loop
+followed by a division keeps the `Sum` report and fix.
 
 ## E128207: Reflection lookup inside a loop
 

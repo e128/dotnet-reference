@@ -1,5 +1,5 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-18T12:41:27Z*
+*Updated: 2026-12-18T21:49:00Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
@@ -19,9 +19,10 @@ and declines a possibly null or reassigned operand.
 
 ### E128227: HTTP body read without a size bound
 
-Flags `HttpContent.ReadAsStringAsync` and `HttpContent.ReadAsByteArrayAsync`.
-Both buffer the whole response body in memory, so an untrusted server can answer
-with a body that exhausts the heap.
+Flags `HttpContent.ReadAsStringAsync`, `HttpContent.ReadAsByteArrayAsync`,
+`HttpClient.GetStringAsync`, and `HttpClient.GetByteArrayAsync`. All four buffer
+the whole response body in memory. An untrusted server can then answer with a
+body that exhausts the heap.
 
 The rule matches the method symbol, so a user type with the same method name
 stays silent. A body bound counts when it sits in the enclosing method body or
@@ -40,12 +41,19 @@ name text:
   guard is false when `null`, so it never bounds the read.
 - A local whose initializer is a `ContentLength` access on the same chain
   counts as the bound variable.
+- For an `HttpClient` read, a `MaxResponseContentBufferSize` write on the same
+  client chain. The write is an assignment statement or an object initializer
+  on a local client, explicit or target-typed. It must precede and dominate the
+  read. A write inside a branch the read can skip does not bound it. A bound that
+  the client reassigns before the read does not count, and a bound inside a `try`
+  block does not dominate the read.
 
 A `MaxResponseContentBufferSize` setting does not bound a direct content read.
 The setting caps the client buffer only, so a read through
-`HttpContent.ReadAsStringAsync` stays unbounded. A bound in a different method or
-type is invisible, so a client configured in a composition root needs a bound in
-the read scope or an analyzer suppression at the read site.
+`HttpContent.ReadAsStringAsync` stays unbounded. For an `HttpClient` read, the
+same setting is the bound. A bound in a different method or type is invisible,
+so a client configured in a composition root needs a bound in the read scope or
+an analyzer suppression at the read site.
 
 An in-memory content type needs no bound: `ByteArrayContent`, its derived
 `StringContent` and `FormUrlEncodedContent`, `ReadOnlyMemoryContent`, and
@@ -55,17 +63,23 @@ their source size is unknown at the read site.
 `TextReader.ReadToEndAsync` stays out of scope. A file or console reader has no
 local cap to detect, and every file read would report. The fix inserts the
 `LoadIntoBufferAsync` bound before the read statement. The cap comes from the
-`e128_http_body_max_bytes` option. A read outside an awaited context, an
-underivable receiver chain, a read that already has a bound, and a read whose
-innermost statement is not in a statement list get no fix. A braceless `if`
-body is the last shape, because the insert needs a list position.
+`e128_http_body_max_bytes` option.
+
+The fix inserts the bound only on `HttpContent` reads. A read outside an awaited
+context gets no fix. So do an underivable receiver chain, an already bounded
+read, and a read outside a statement list. A braceless `if` body is the last
+shape, because the insert needs a list position. The code fix stays on
+`HttpContent` reads, because an `HttpClient` bound needs a response-level
+rewrite.
 
 `tests/.globalconfig` and `benchmarks/.globalconfig` set E128227 to `none`. A
 test reads a fixed response from its own app, and a benchmark must not add a
 check to the measured path.
 
-The rule needs `System.Net.Http.HttpContent`. Without that type it registers no
-action, so a consumer with no HTTP reference gets no report.
+The rule needs `System.Net.Http.HttpContent` for the content shape and
+`System.Net.Http.HttpClient` for the client shape. Without that type it
+registers no action for that shape. A consumer with no HTTP reference gets no
+report.
 
 ### E128228: Token validation flag set to constant false
 

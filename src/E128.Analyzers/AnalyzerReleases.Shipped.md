@@ -1,3 +1,20 @@
+## Release 3.38.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128413 | E128-Reliability | Warning | HttpClient timeout at or below the pipeline timeout
+E128414 | E128-Reliability | Warning | JsonElement parsed through a document or serializer
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128135 | E128-Performance | Warning | E128-Performance | Warning | Also reports the Average reduction shape and matches generic TensorPrimitives reductions.
+E128227 | E128-Security | Warning | E128-Security | Warning | Also reports HttpClient.GetStringAsync and GetByteArrayAsync reads with no size bound.
+E128255 | E128-Performance | Warning | E128-Performance | Warning | Also reports loops for Clamp, LeadingZeroCount, ConvertTruncating, Decrement, Increment, Remainder, Divide, IsNaN, and IsPow2.
+
 ## Release 3.37.0
 
 ### New Rules

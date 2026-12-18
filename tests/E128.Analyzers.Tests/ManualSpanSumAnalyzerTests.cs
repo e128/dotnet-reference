@@ -16,6 +16,30 @@ public sealed class ManualSpanSumAnalyzerTests
         return AnalyzerTestRunner.VerifyAsync<ManualSpanSumAnalyzer>(code);
     }
 
+    private const string GenericReductionTensorPrimitives =
+        """
+        namespace System.Numerics.Tensors
+        {
+            public static class TensorPrimitives
+            {
+                public static T Sum<T>(ReadOnlySpan<T> values)
+                {
+                    return default;
+                }
+
+                public static T Max<T>(ReadOnlySpan<T> values)
+                {
+                    return default;
+                }
+
+                public static T Average<T>(ReadOnlySpan<T> values)
+                {
+                    return default;
+                }
+            }
+        }
+        """;
+
     [Fact]
     [Trait("Category", "CI")]
     public Task Reports_WhenALoopSumsAFloatArray()
@@ -251,5 +275,93 @@ public sealed class ManualSpanSumAnalyzerTests
                                }
                            }
                            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheAccumulatorIsReadBeforeTheLoop()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               double Max(double[] values)
+                               {
+                                   double max = double.MinValue;
+                                   Console.WriteLine(max);
+                                   foreach (var value in values)
+                                   {
+                                       if (value > max)
+                                       {
+                                           max = value;
+                                       }
+                                   }
+                                   return max;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ManualSpanSumAnalyzer_WidenedPrimitives_ReportOrRefuse()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               float Average(float[] values)
+                               {
+                                   float avg = 0;
+                                   {|E128135:foreach (var value in values)
+                                   {
+                                       avg += value / values.Length;
+                                   }|}
+                                   return avg;
+                               }
+
+                               double StdDev(double[] values, double mean)
+                               {
+                                   double squares = 0;
+                                   foreach (var value in values)
+                                   {
+                                       squares += (value - mean) * (value - mean);
+                                   }
+                                   return Math.Sqrt(squares / values.Length);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ManualSpanSumAnalyzer_MatchesGenericReduction_WhenOnlyGenericOverloadsDeclared()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ManualSpanSumAnalyzer>(
+            "using System;\n\n" + GenericReductionTensorPrimitives + "\n\n" + """
+            class C
+            {
+                double Max(double[] values)
+                {
+                    double max = double.MinValue;
+                    {|E128135:foreach (var value in values)
+                    {
+                        if (value > max)
+                        {
+                            max = value;
+                        }
+                    }|}
+                    return max;
+                }
+
+                float Average(float[] values)
+                {
+                    float avg = 0;
+                    {|E128135:foreach (var value in values)
+                    {
+                        avg += value / values.Length;
+                    }|}
+                    return avg;
+                }
+            }
+            """);
     }
 }
