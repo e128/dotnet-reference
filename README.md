@@ -226,7 +226,7 @@ scripts/podman.sh test
 ├── .github/workflows/ci.yml  # GitHub Actions CI
 ├── .github/workflows/publish.yml # NuGet trusted publishing
 ├── .gitleaks.toml            # Secret scan config
-├── .mcp.json                 # Claude Code MCP server config (Roslyn Navigator)
+├── .mcp.json                 # Claude Code MCP server config (Roslynk)
 ├── .opencode/                # opencode mirror of the Claude Code harness
 │   ├── agent-assets/         # Generated agent asset copies
 │   ├── agents/               # Generated agent definitions

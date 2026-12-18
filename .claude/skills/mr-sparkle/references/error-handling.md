@@ -11,7 +11,7 @@
 | No reviewers available     | Warn the user. A vendored reviewer is always present, so this means a setup defect. | 1 |
 | Reviewer timeout           | Record "Agent timed out" in Reviewer Notes.                  | unchanged |
 | Reviewer error             | Record "Agent failed: <error>" in Reviewer Notes.            | unchanged |
-| MCP server unavailable     | Record "Roslyn navigator: MCP server not running, skipped".  | unchanged |
+| MCP server unavailable     | Record "Roslynk: MCP server not running, skipped".           | unchanged |
 
 ## Rules
 

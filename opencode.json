@@ -4,9 +4,9 @@
   "instructions": ["prompts/SystemPrompt.txt", ".claude/rules/*.md"],
   "mcp": {
     "servers": {
-      "cwm-roslyn-navigator": {
+      "roslynk": {
         "type": "local",
-        "command": ["dotnet", "tool", "run", "cwm-roslyn-navigator", "--", "--solution", "."]
+        "command": ["dotnet", "tool", "run", "roslynk", "--", "stdio"]
       }
     }
   },

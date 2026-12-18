@@ -10,7 +10,7 @@ description: >
   tasks without research needs.
   Triggers on: research this, deep dive, investigate, explain architecture, how does this work,
   what does this do, explore this pattern, technical trade-offs, validate assumption.
-tools: Bash, Glob, Grep, Read, Edit, Write, WebFetch, WebSearch
+tools: Bash, Glob, Grep, Read, Edit, Write, WebFetch, WebSearch, mcp__roslynk__open_solution, mcp__roslynk__search_symbols, mcp__roslynk__get_symbol, mcp__roslynk__get_symbol_body, mcp__roslynk__get_members, mcp__roslynk__find_references, mcp__roslynk__get_callers, mcp__roslynk__get_type_hierarchy, mcp__roslynk__get_diagnostics
 maxTurns: 25
 memory: project
 # Write and Edit are intentionally kept: sme-researcher must persist findings to lode/ (Track A).
@@ -40,6 +40,7 @@ Check curated sources in priority order — stop as soon as you have a confident
 
 ### Phase 2: Codebase investigation
 
+- Use Roslynk MCP for symbol, reference, hierarchy, and diagnostic questions. Follow the `roslynk` skill. Use text search for non-code files and broad discovery.
 - Investigate implementations and dependencies in `**/*.cs` — grep patterns, read implementations, trace imports.
 - Check version/package info: `Directory.Packages.props` (centrally managed), `**/*.csproj`, `global.json`.
 - Check git history: `scripts/diff.sh --json` for recent changes, or `scripts/branch.sh --json` for broader history.

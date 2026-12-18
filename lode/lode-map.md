@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-18T12:41:27Z*
+*Updated: 2026-12-18T14:42:38Z*
 
 ## Generated Docs
 
@@ -150,7 +150,7 @@
 - [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts
-- [roslyn-navigator-mcp.md](infrastructure/roslyn-navigator-mcp.md): Local Roslyn Navigator MCP server: tool manifest, harness config, verification
+- [roslynk-mcp.md](infrastructure/roslynk-mcp.md): Local Roslynk MCP server: tool manifest, harness config, skill and agent wiring, verification
 - [rider-solution-analysis.md](infrastructure/rider-solution-analysis.md): Rider solution-wide inspection from the `jb` command line
 - [code-generation-quality.md](infrastructure/code-generation-quality.md): Mechanisms that drive better AI code generation, ranked by impact, plus the review-to-rule loop
 - [podman.md](infrastructure/podman.md): Podman build commands, Dockerfile structure, smoke test patterns

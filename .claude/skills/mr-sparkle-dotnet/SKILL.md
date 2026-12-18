@@ -45,7 +45,7 @@ Report these as findings.
 - A null-forgiving operator that hides CS8600 through CS8604.
 - A repeated manual fix that a new analyzer rule would prevent. Report it in prose only. Never create a plan.
 
-When `cwm-roslyn-navigator` answers, also run `detect_antipatterns` and `detect_circular_dependencies` on the solution. Map a cross-project cycle to High and a namespace cycle to Medium. Skip generated code. When the server does not answer, return `Roslyn navigator: MCP server not running, skipped`.
+When `roslynk` answers, also run `get_diagnostics` on the solution and `find_dead_code` on the solution. Skip generated code. When the server does not answer, return `Roslynk: MCP server not running, skipped`.
 
 ## 3. Supply the Rubrics
 

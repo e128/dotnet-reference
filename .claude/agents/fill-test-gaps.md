@@ -6,7 +6,7 @@ description: >
   fake patterns, and per-namespace strategies. Use after
   test gap analysis identifies gaps, or directly when you know what to test.
   Triggers on: fill test gaps, generate tests for, write tests for, test this class.
-tools: Read, Edit, Write, Bash, Grep, Glob, Agent
+tools: Read, Edit, Write, Bash, Grep, Glob, Agent, mcp__roslynk__open_solution, mcp__roslynk__search_symbols, mcp__roslynk__get_symbol, mcp__roslynk__get_members, mcp__roslynk__find_references, mcp__roslynk__get_callers, mcp__roslynk__get_type_hierarchy, mcp__roslynk__get_diagnostics
 maxTurns: 20
 ---
 
@@ -29,6 +29,8 @@ stop and return the question in your final report. Otherwise proceed immediately
    - Constructor dependencies (what to mock/fake)
    - Error conditions and edge cases
    - Internal logic branches
+
+   Use Roslynk MCP for the API surface when available. Follow the `roslynk` skill.
 2. **Read nearby existing tests** to match the local style:
    - Same namespace tests for naming patterns
    - Similar service tests for mock/fake patterns

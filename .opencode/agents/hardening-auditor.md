@@ -45,7 +45,8 @@ you checked. Skip nothing silently.
 ## Evidence
 
 Read `lode/lode-map.md` first. Use it to reach the owning file before you search
-the tree. Then read the area that the request touches.
+the tree. Then read the area that the request touches. Use Roslynk MCP for symbol,
+reference, dead-code, and diagnostic evidence. Follow the `roslynk` skill.
 
 Existing evidence lives in `plans/agent-hardening/agent-hardening-context.md`,
 `plans/agent-hardening/agent-hardening-plan.md`, and

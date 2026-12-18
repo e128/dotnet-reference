@@ -90,7 +90,7 @@ Use `rg`, `fd`, Roslyn MCP (when available), and `dotnet` CLI tools to find conc
 
 13. **Knowledge concentration (bus factor)** — files where a single developer authored 80%+ of recent commits. Use `tda-vcs-analysis.sh` author concentration output.
 
-14. **Package / assembly coupling metrics** — Robert C. Martin's package metrics: Afferent Coupling (Ca), Efferent Coupling (Ce), Instability (I = Ce/(Ca+Ce)), Abstractness (A = abstract types / total types), Distance from Main Sequence (D = |A + I − 1|). Flag assemblies in the Zone of Pain (I≈0, A≈0) and Zone of Uselessness (I≈1, A≈1). Threshold: D > 0.7. Compute from Roslyn MCP `get_project_graph` + `get_public_api`.
+14. **Package / assembly coupling metrics** — Robert C. Martin's package metrics: Afferent Coupling (Ca), Efferent Coupling (Ce), Instability (I = Ce/(Ca+Ce)), Abstractness (A = abstract types / total types), Distance from Main Sequence (D = |A + I − 1|). Flag assemblies in the Zone of Pain (I≈0, A≈0) and Zone of Uselessness (I≈1, A≈1). Threshold: D > 0.7. Compute from Roslynk MCP `get_solution_status` + `get_type_hierarchy`.
 
 15. **Service contract & API drift** — drift between published API contracts and actual runtime behavior. Missing `PublicApiAnalyzers`. Undocumented breaking changes. Use `tda-detect-dimensions.sh` → `SERVICE_CONTRACT` output.
 
@@ -136,12 +136,13 @@ Write the full audit to `plans/TECH_DEBT_AUDIT.md` with this structure:
 
 All paths are relative to `.claude/skills/tech-debt-audit/`.
 
-### Roslyn MCP (when available)
+### Roslynk MCP (when available)
 
 ```
-mcp__cwm-roslyn-navigator__find_dead_code scope=solution
-mcp__cwm-roslyn-navigator__detect_circular_dependencies scope=projects
-mcp__cwm-roslyn-navigator__get_project_graph
+mcp__roslynk__open_solution solutionPath=<absolute path to E128.Reference.slnx>
+mcp__roslynk__find_dead_code solutionId=<id>
+mcp__roslynk__get_diagnostics solutionId=<id> summaryOnly=true
+mcp__roslynk__get_solution_status
 ```
 
 ### Build warnings

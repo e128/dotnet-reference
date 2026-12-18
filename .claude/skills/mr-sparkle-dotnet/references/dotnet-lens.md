@@ -19,8 +19,8 @@ The core `mr-sparkle` skill owns the report and the plan. This overlay produces 
 - Which new diagnostic lands in a changed file?
 - Which new suppression appears, and did the user approve it?
 - Which null-forgiving operator hides CS8600 through CS8604?
-- Which new anti-pattern does the Roslyn navigator report?
-- Which cross-project cycle does the change add?
+- Which dead code does the change add?
+- Which compiler or analyzer diagnostic lands in a changed file?
 - Which manual fix repeats often enough to become an analyzer rule?
 
 ## Tool to Severity Map
@@ -31,10 +31,9 @@ The core `mr-sparkle` skill owns the report and the plan. This overlay produces 
 | `scripts/diagnostics.sh --group`      | New warning in a changed file                    | High     |
 | `scripts/suppression-scan.sh`         | New `#pragma warning disable`                    | High     |
 | `scripts/suppression-scan.sh`         | New `[SuppressMessage]`                          | High     |
-| Roslyn `detect_circular_dependencies` | Cross-project cycle                              | High     |
-| Roslyn `detect_circular_dependencies` | Namespace cycle                                  | Medium   |
-| Roslyn `detect_antipatterns`          | Antipattern finding                              | Medium   |
-| Roslyn `detect_antipatterns`          | Finding in generated code                        | Skip     |
+| Roslynk `get_diagnostics`             | New diagnostic in a changed file                 | High     |
+| Roslynk `find_dead_code`              | Dead code in a changed file                      | Medium   |
+| Roslynk `find_dead_code`              | Finding in generated code                        | Skip     |
 
 ## Rules the Lens Enforces
 

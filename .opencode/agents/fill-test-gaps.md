@@ -26,6 +26,8 @@ stop and return the question in your final report. Otherwise proceed immediately
    - Constructor dependencies (what to mock/fake)
    - Error conditions and edge cases
    - Internal logic branches
+
+   Use Roslynk MCP for the API surface when available. Follow the `roslynk` skill.
 2. **Read nearby existing tests** to match the local style:
    - Same namespace tests for naming patterns
    - Similar service tests for mock/fake patterns
