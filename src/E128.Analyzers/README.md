@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.36.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.37.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -292,6 +292,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128395 | Unsigned or int arithmetic that wraps before widening to long                          | No       |
 | E128396 | Exception message passed to a log method without the exception                         | No       |
 | E128397 | Assembly.GetTypes without a ReflectionTypeLoadException handler                        | No       |
+| E128412 | Required JSON constructor parameter has no default                                     | Yes      |
 
 ### Performance
 
@@ -5413,6 +5414,18 @@ Flags a generic virtual method call in an unbounded loop, a short value-returnin
 ### E128411: Async method over a synchronously completed ValueTask
 
 Flags an `async` method that returns `Task<T>`, has one `await`, and awaits a non-generic `ValueTask` in a top-level statement after at least one preceding statement. The method builds a state machine even when the `ValueTask` completed synchronously. The fix is a non-async entry method that checks `IsCompletedSuccessfully`, returns `Task.FromResult(...)` on the completed path, and calls an async helper for the pending path. A `ValueTask<T>`, a non-generic `Task` return, an await on another type, multiple awaits, an await inside `try`, and an await with no preceding statement stay silent. No code fix, because the rewrite changes where exceptions surface and needs a helper.
+
+### E128412: Required JSON constructor parameter has no default
+
+Flags a nullable constructor parameter without a default value on a type that System.Text.Json deserializes with `RespectRequiredConstructorParameters` enabled. System.Text.Json treats a parameter without a default as required, so a payload that omits the property fails deserialization. The rule reads a source-generation context whose `JsonSourceGenerationOptions` enables the option and a `JsonSerializer.Deserialize` or `DeserializeAsync` call whose options expression enables the option. The options expression can be a constructed options object or a local or field initializer. A parameter that also has a default value stays silent, and so does a type that has a parameterless constructor beside the parameterized one with no `[JsonConstructor]`. The code fix adds a null default when every following parameter already has a default value or the reported one is last. It declines when a later parameter has no default value.
+
+```csharp
+// Before (warns)
+public sealed record FieldChange(string? OldValue);
+
+// After
+public sealed record FieldChange(string? OldValue = null);
+```
 
 ## Requirements
 
