@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-12-04T19:38:14Z*
+*Updated: 2026-12-18T12:41:27Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -109,7 +109,10 @@ One rule reports two shapes. The first is a DI resolve with no `Add*` or
 compilation.
 
 The named-client shape is silent for an empty name, for the unnamed overload,
-and for a non-constant name. It reports once per name, at the first use.
+and for a non-constant name. It reports once per name, at the first use. A
+named client registration in another compilation needs an `HttpClient:name`
+entry in the `e128_registered_services` option. The prefix is case-insensitive,
+and a simple entry remains a type name.
 
 Two descriptors share the `E128103` id. A test harness then needs
 `MarkupOptions = MarkupOptions.UseFirstDescriptor`, or every markup test throws

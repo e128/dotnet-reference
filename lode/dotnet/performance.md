@@ -1,5 +1,5 @@
 # .NET Performance
-*Updated: 2026-11-25T14:46:23Z*
+*Updated: 2026-12-18T13:22:01Z*
 
 Performance guidance for the app projects. The source is the BlazingFastDotnet
 notes (`github.com/EgorBo/BlazingFastDotnet`). The notes warn that some advice
@@ -202,6 +202,16 @@ A constant `Uri` hoisted out of the POST path showed no measurable win at
 endpoint scale. Treat an allocation below the noise band as no win. That
 decision is recorded in
 [skipped-decisions.md](analyzer-candidates/skipped-decisions.md).
+
+## Service Path
+
+`GreetingService.GreetAsync` returns a completed `Task<GreetingResult>` without
+an async state machine when the repository completes its `ValueTask`
+synchronously. The method awaits through `AwaitSaveAsync` for a pending save.
+`CoreBenchmarks.GreetAndSaveAsync` measured 26.87 ns before and 25.41 to 26.01 ns
+after across two runs on 2026-12-18. It allocated 168 bytes per call in both
+cases. A span copy with `CollectionsMarshal.AsSpan` and `Array.Reverse`
+regressed `GetRecentTenAsync` from 19.40 ns to 24.71 ns, so the ring loop stays.
 
 ## See Also
 

@@ -418,4 +418,68 @@ public sealed class TimingSafeComparisonAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ExpectedContentHashEquality_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           class C
+                           {
+                               bool M(string currentContentHash, string expectedContentHash)
+                               {
+                                   return currentContentHash == expectedContentHash;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ExpectedHashEquality_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           class C
+                           {
+                               bool M(string currentHash, string expectedHash)
+                               {
+                                   return string.Equals(currentHash, expectedHash, System.StringComparison.Ordinal);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task TokenHashAgainstExpectedHash_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           class C
+                           {
+                               bool M(string tokenHash, string expectedHash)
+                               {
+                                   return {|E128157:tokenHash == expectedHash|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task HmacDerivedExpectedContentHash_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TimingSafeComparisonAnalyzer>("""
+                           using System;
+                           using System.Security.Cryptography;
+
+                           class C
+                           {
+                               bool M(byte[] key, byte[] data, string supplied)
+                               {
+                                   var expectedContentHash = Convert.ToHexString(HMACSHA256.HashData(key, data));
+                                   return {|E128157:expectedContentHash == supplied|};
+                               }
+                           }
+                           """);
+    }
 }

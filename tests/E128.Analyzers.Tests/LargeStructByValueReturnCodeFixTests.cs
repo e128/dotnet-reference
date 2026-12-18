@@ -14,7 +14,9 @@ public sealed class LargeStructByValueReturnCodeFixTests
             """
             class C
             {
-                static {|E128217:decimal|} M() => 1m;
+                private static decimal _value = 0m;
+
+                static {|E128217:decimal|} M() => _value;
             }
             """,
             options: CodeFixTestRunner.StrictWarnings);

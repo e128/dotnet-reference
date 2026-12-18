@@ -16,7 +16,7 @@ public sealed class LargeStructByValueBranchCoverageTests
     {
         return new DiagnosticResult("E128217", DiagnosticSeverity.Warning)
             .WithLocation(0)
-            .WithArguments(structName, size, "parameter 'value'");
+            .WithArguments(structName, size, "parameter 'value'", "use 'in', a reference type, or a reference return");
     }
 
     [Theory]

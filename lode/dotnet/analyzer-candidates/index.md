@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-17T18:02:49Z*
+*Updated: 2026-12-18T13:22:01Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,11 +35,12 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
-| E128103 flags a named HttpClient resolve whose registration lives in another compilation | `client triage pugworks` | 3/5 | new | `e128_registered_services` covers DI types across assemblies, but named `IHttpClientFactory.CreateClient(name)` resolves have no cross-compilation escape, so `AddOllamaAiServices` in a sibling assembly forces a suppression. Candidate: extend the option with `HttpClient:name` entries, or count an `AddHttpClient(name, ...)` call in a referenced assembly. Frequency 1, coverage gap 1, expressibility 1, value 0. |
-| E128049 accepts any suppression justification without verifying the claimed arm | `client triage pugworks` | 3/5 | new | Four of five E128049 suppressions in pugworks claim HttpClientFactory or JSON union reflection that the code no longer does. A widening could verify an attributed type against an `AddHttpClient<T>` call or `[JsonPolymorphic]`/`[JsonDerivedType]`, and flag a stale justification. Frequency 1, coverage gap 1, expressibility 1, value 0. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| E128093 reports a synchronous helper whose only caller chain ends in a synchronous-only contract | `client triage pugworks` | 3/5 | new | Five pugworks suppressions sit in plain synchronous helpers. The caller chain ends in `BaseExporter<Activity>.Export`, an override with no async sibling. `AsyncContractGuard` exempts the override itself but not its helpers. The helpers cannot become async without changing the contract above them, so the report has no remedy. A widening could walk one level of callers, or accept a documented caller-contract comment. Frequency 1, coverage gap 1, expressibility 0, value 1. |
-| E128157 flags a content hash comparison when one parameter name carries an expected prefix | `session friction` | 3/5 | new | `string.Equals(current.ContentHash, expectedContentHash, StringComparison.Ordinal)` reports because the weak-word check returns `expected` for the prefixed name while the other operand returns `hash`, so the both-hash exemption misses it. The rule remark says a plain content hash stays silent, and this compare is a store key check, not a forgery check. Candidate: skip when both operands resolve to hash words, or treat compound prefixes as hash when the suffix is a hash word. Frequency 1, coverage gap 1, expressibility 1, value 0. |
+| Async method over a synchronously completed ValueTask | `benchmark improvement` | 2/5 | new | Measured in `CoreBenchmarks.GreetAndSaveAsync`. The mean fell from 26.87 ns to 25.41-26.01 ns after a non-async fast path with `IsCompletedSuccessfully` and `Task.FromResult`. The allocation stayed at 168 bytes. A code-fixer candidate must avoid `ValueTask.Result`, because E128008 and MA0042 flag it. Frequency 1, coverage gap 1, expressibility 0, value 0. |
+
+Five rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
+as rule behavior fixes. E128049 and E128093 are declined, with the reasons in
+[skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md).
 
 Two rows closed on 2026-12-14 as widenings of shipped rules. E128340 declines
 its fix when a parameter reference would not compile against a span. E128152
@@ -157,6 +158,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
 - [session-fix-prevention.md](session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [skipped-decisions.md](skipped-decisions.md): every declined shape and its reason
+- [skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
 - [pooling-sweep-2026-12-02.md](pooling-sweep-2026-12-02.md): 2026-12-02 pool, stack, and span read, with E128270 and E128271 shipped
 - [guidance-reads.md](guidance-reads.md): each read of the two guidance documents
 - [net11-conversion-sweep.md](net11-conversion-sweep.md): closed .NET 11 conversion sweep, five shipped rules

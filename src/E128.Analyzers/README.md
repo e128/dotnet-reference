@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.34.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.35.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -2023,7 +2023,7 @@ var handler = new HttpClientHandler();
 
 ### E128157: Fixed-time comparison of a secret-derived value
 
-Flags `SequenceEqual` over a byte or char sequence (the extension form and the static `Enumerable` and `MemoryExtensions` forms), a string `==`, `!=`, or `Equals`, an instance `Equals` on a framework `StringComparer`, and `string.CompareOrdinal(a, b)` compared with zero, when one side holds a secret. The equality operator on a span or an array compares address and length, not content, in constant time, so the rule does not report that shape. A value counts as a secret in three cases: the name ends with `Mac`, `Hmac`, `Tag`, or `Signature` in any case, the name holds one of those words as a segment, or an HMAC produced the value. An HMAC type call (including `ComputeHash` on an HMAC instance), the `Hash` property of an HMAC, an `IncrementalHash.CreateHMAC` result, and a hex or base64 encoding of such a value all count. A char sequence usually views a string, so the bare word `Tag` does not mark it secret; a compound such as `computedTag` still does. Two string names that each hold `token`, `digest`, `expected`, `computed`, or `hash` also count, unless both hold only `hash`. A string comparison with a constant is not reported. A content hash comparison is not reported, because it is not a forgery check. The code fix handles `SequenceEqual` only and declines when an operand may be null, or when a local operand is assigned after its initializer or passed by reference.
+Flags `SequenceEqual` over a byte or char sequence (the extension form and the static `Enumerable` and `MemoryExtensions` forms), a string `==`, `!=`, or `Equals`, an instance `Equals` on a framework `StringComparer`, and `string.CompareOrdinal(a, b)` compared with zero, when one side holds a secret. The equality operator on a span or an array compares address and length, not content, in constant time, so the rule does not report that shape. A value counts as a secret in three cases: the name ends with `Mac`, `Hmac`, `Tag`, or `Signature` in any case, the name holds one of those words as a segment, or an HMAC produced the value. An HMAC type call (including `ComputeHash` on an HMAC instance), the `Hash` property of an HMAC, an `IncrementalHash.CreateHMAC` result, and a hex or base64 encoding of such a value all count. A char sequence usually views a string, so the bare word `Tag` does not mark it secret; a compound such as `computedTag` still does. Two string names that each hold `token`, `digest`, `expected`, `computed`, or `hash` also count, unless both name a hash. A name that ends in `Hash` treats the qualifiers `computed`, `expected`, `received`, `provided`, `actual`, `auth`, `calculated`, `supplied`, `stored`, and `given` as hash. Therefore `expectedContentHash` against `ContentHash` stays silent. A string comparison with a constant is not reported. A content hash comparison is not reported, because it is not a forgery check. The code fix handles `SequenceEqual` only and declines when an operand may be null, or when a local operand is assigned after its initializer or passed by reference.
 
 ```csharp
 // Before (warns)
@@ -2834,9 +2834,9 @@ var report = File.ReadAllText(outputFile);
 
 Flags `GetRequiredService<T>()` and constructor parameters of registered types when no `Add*` or `TryAdd*` call in the same compilation registers the type. The rule reports at compilation end. `GetService<T>()` is not flagged, because it returns null on a miss.
 
-Registration in another assembly needs an entry in the `e128_registered_services` option. The option holds comma-separated simple type names. Framework services such as `ILogger`, `IHttpClientFactory`, and `IConfiguration` need no entry. An open-generic registration matches by name.
+Registration in another assembly needs an entry in the `e128_registered_services` option. The option holds comma-separated entries. A simple entry is a type name. An `HttpClient:name` entry is a named `HttpClient` client, such as `HttpClient:billing`. The `HttpClient:` prefix is case-insensitive. Framework services such as `ILogger`, `IHttpClientFactory`, and `IConfiguration` need no entry. An open-generic registration matches by name.
 
-The rule also flags `IHttpClientFactory.CreateClient(name)` when no `AddHttpClient(name, ...)` call in the compilation registers that name. An empty name and the unnamed overload are skipped, because both select the default client. A non-constant name is skipped. The rule reports one diagnostic per name, at the first use. No code fix.
+The rule also flags `IHttpClientFactory.CreateClient(name)` when no `AddHttpClient(name, ...)` call in the compilation registers that name. An empty name and the unnamed overload are skipped, because both select the default client. A non-constant name is skipped. A named client registration in another assembly needs an `HttpClient:name` option entry. The rule reports one diagnostic per name, at the first use. No code fix.
 
 ```csharp
 // Before (warns)
@@ -3383,7 +3383,11 @@ Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
 types stay silent. The rule handles fixed buffers, inline arrays, nullable
 structs, and enums. A returned struct reports for a known 16-byte framework
 struct or for a source struct returned from an expression-bodied or
-single-statement helper.
+single-statement helper. The return must yield existing storage, such as a
+field, an array element, a ref-returning member, or a ref parameter. A fresh
+value, such as a constructor call, a `with` expression, a literal, a `default`,
+or a value-returning call, stays silent because a reference return cannot
+produce it. A helper that only throws also stays silent.
 
 The message reports a lower bound, because the estimate ignores padding. A
 self-referential or deeply nested struct stops at a fixed depth instead of

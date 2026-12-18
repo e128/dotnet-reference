@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-17T18:02:49Z*
+*Updated: 2026-12-18T12:41:27Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -86,7 +86,12 @@ inline arrays, nullable structs, and enums.
 Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
 `UInt128` report. Other framework structs stay silent. A returned struct reports
 for a known 16-byte framework struct or for a source struct returned from an
-expression-bodied or single-statement helper.
+expression-bodied or single-statement helper. The return must yield existing
+storage, such as a field, an array element, a ref-returning member, or a ref
+parameter. A fresh value stays silent, including a constructor call, a `with`
+expression, a literal, a `default`, and a value-returning call. A helper that
+only throws also stays silent. The return diagnostic message asks for a
+reference type or a reference return, not `in`.
 
 The message reports a lower bound, because the estimate ignores padding. A
 self-referential or deeply nested struct stops at a fixed depth instead of

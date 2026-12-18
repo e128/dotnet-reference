@@ -1,11 +1,21 @@
 # Security Rule Detail Notes
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-18T12:41:27Z*
 
 Detection shape and exclusions for the E128 security rules that the main rule
 table cannot show. The severity and the code-fix status live in
 `src/E128.Analyzers/README.md`. The shared rule notes live in
 [rule-details.md](rule-details.md). The analyzer strategy lives in
 [analyzers.md](../analyzers.md).
+
+### E128157: Fixed-time comparison of a secret-derived value
+
+Flags a variable-time equality test whose operand name or producer marks a
+secret. The weak-name path treats a name that ends in `Hash` as a hash when any
+other weak word is a compound qualifier such as `expected`. As a result, a
+plain content hash comparison stays silent. A weak word such as `token` or
+`digest` still reports, and a secret-name or HMAC producer check runs first.
+The code fix replaces `SequenceEqual` with `CryptographicOperations.FixedTimeEquals`
+and declines a possibly null or reassigned operand.
 
 ### E128227: HTTP body read without a size bound
 

@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace E128.Analyzers.Performance;
 
@@ -17,7 +20,7 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Large struct passed or returned by value",
-        "Large struct '{0}' (at least {1} bytes) is passed or returned by value: {2} — use 'in', a reference type, or a reference return",
+        "Large struct '{0}' (at least {1} bytes) is passed or returned by value: {2} — {3}",
         "E128-Performance",
         DiagnosticSeverity.Warning,
         true,
@@ -77,7 +80,8 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
             parameter.GetLocation(),
             named.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
             size,
-            $"parameter '{parameter.Identifier.ValueText}'"));
+            $"parameter '{parameter.Identifier.ValueText}'",
+            "use 'in', a reference type, or a reference return"));
     }
 
     private static void AnalyzeReturn(
@@ -101,7 +105,8 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
 
         var size = LargeStructSize.GetSize(named, inlineArray);
         if (size < MinByValueSize
-            || (!LargeStructSize.IsKnownMetadataType(named) && !IsHotReturnHelper(method)))
+            || (!LargeStructSize.IsKnownMetadataType(named) && !IsHotReturnHelper(method))
+            || !ReturnsExistingStorage(method, context))
         {
             return;
         }
@@ -111,7 +116,161 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
             method.ReturnType.GetLocation(),
             named.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
             size,
-            "return value"));
+            "return value",
+            "use a reference type or a reference return"));
+    }
+
+    private static bool ReturnsExistingStorage(MethodDeclarationSyntax method, SyntaxNodeAnalysisContext context)
+    {
+        if (method.ExpressionBody is { } expressionBody)
+        {
+            return ClassifyReturnExpression(expressionBody.Expression, context) is ReturnKind.Storage;
+        }
+
+        if (method.Body is not { Statements.Count: 1 } body)
+        {
+            return false;
+        }
+
+        var statement = body.Statements[0];
+        if (statement is ReturnStatementSyntax { Expression: { } returned })
+        {
+            return ClassifyReturnExpression(returned, context) is ReturnKind.Storage;
+        }
+
+        var returnExpressions = statement
+            .DescendantNodes(static node => node is not (LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax))
+            .OfType<ReturnStatementSyntax>();
+        var hasReturnValue = false;
+
+        foreach (var returnStatement in returnExpressions)
+        {
+            if (returnStatement.Expression is not { } expression
+                || ClassifyReturnExpression(expression, context) is not ReturnKind.Storage)
+            {
+                return false;
+            }
+
+            hasReturnValue = true;
+        }
+
+        return hasReturnValue;
+    }
+
+    private static ReturnKind ClassifyReturnExpression(ExpressionSyntax expression, SyntaxNodeAnalysisContext context)
+    {
+        return ClassifyReturnOperation(context.SemanticModel.GetOperation(expression, context.CancellationToken));
+    }
+
+    private static ReturnKind ClassifyReturnOperation(IOperation? operation)
+    {
+        if (operation is null)
+        {
+            return ReturnKind.Fresh;
+        }
+
+        var pending = new Stack<IOperation>();
+        pending.Push(operation);
+        var result = ReturnKind.NoValue;
+
+        while (pending.Count > 0)
+        {
+            result = CombineReturnKinds(result, ClassifyOperation(pending, pending.Pop()));
+
+            if (result is ReturnKind.Fresh)
+            {
+                return ReturnKind.Fresh;
+            }
+        }
+
+        return result;
+    }
+
+    private static ReturnKind ClassifyOperation(Stack<IOperation> pending, IOperation operation)
+    {
+        switch (operation)
+        {
+            case IConversionOperation { IsImplicit: true } conversion:
+                if (conversion.Operand is { } operand)
+                {
+                    pending.Push(operand);
+                    return ReturnKind.NoValue;
+                }
+
+                return ReturnKind.Fresh;
+            case IThrowOperation:
+                return ReturnKind.NoValue;
+            case IConditionalOperation conditional:
+                if (conditional.WhenTrue is { } whenTrue && conditional.WhenFalse is { } whenFalse)
+                {
+                    pending.Push(whenTrue);
+                    pending.Push(whenFalse);
+                    return ReturnKind.NoValue;
+                }
+
+                return ReturnKind.Fresh;
+            case ICoalesceOperation coalesce:
+                if (coalesce.Value is { } value && coalesce.WhenNull is { } whenNull)
+                {
+                    pending.Push(value);
+                    pending.Push(whenNull);
+                    return ReturnKind.NoValue;
+                }
+
+                return ReturnKind.Fresh;
+            case ISwitchExpressionOperation switchExpression:
+                foreach (var arm in switchExpression.Arms)
+                {
+                    if (arm.Value is not { } armValue)
+                    {
+                        return ReturnKind.Fresh;
+                    }
+
+                    pending.Push(armValue);
+                }
+
+                return ReturnKind.NoValue;
+            default:
+                return ClassifyReferenceOperation(operation);
+        }
+    }
+
+    private static ReturnKind ClassifyReferenceOperation(IOperation operation)
+    {
+        return operation switch
+        {
+            IFieldReferenceOperation { Field.IsConst: false } => ReturnKind.Storage,
+            IArrayElementReferenceOperation => ReturnKind.Storage,
+            IPropertyReferenceOperation property when IsRefReturn(property.Property) => ReturnKind.Storage,
+            IInvocationOperation invocation when IsRefReturn(invocation.TargetMethod) => ReturnKind.Storage,
+            IParameterReferenceOperation { Parameter.RefKind: not RefKind.None } => ReturnKind.Storage,
+            _ => ReturnKind.Fresh,
+        };
+    }
+
+    private static bool IsRefReturn(IPropertySymbol property)
+    {
+        return property.ReturnsByRef || property.ReturnsByRefReadonly;
+    }
+
+    private static bool IsRefReturn(IMethodSymbol method)
+    {
+        return method.ReturnsByRef || method.ReturnsByRefReadonly;
+    }
+
+    private static ReturnKind CombineReturnKinds(ReturnKind first, ReturnKind second)
+    {
+        if (first is ReturnKind.Fresh || second is ReturnKind.Fresh)
+        {
+            return ReturnKind.Fresh;
+        }
+
+        if (first is ReturnKind.Storage || second is ReturnKind.Storage)
+        {
+            return ReturnKind.Storage;
+        }
+
+        return ReturnKind.NoValue;
     }
 
     private static bool IsHotReturnHelper(MethodDeclarationSyntax method)
@@ -180,5 +339,12 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
+    }
+
+    private enum ReturnKind
+    {
+        NoValue = 0,
+        Storage = 1,
+        Fresh = 2,
     }
 }
