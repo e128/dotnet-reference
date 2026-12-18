@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-18T12:41:27Z*
+*Updated: 2026-12-18T14:58:07Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -81,7 +81,7 @@ No code fix. The capacity and full-mode policy are caller decisions.
 Flags a parameter of a struct of at least 16 bytes passed by value, and a hot
 helper that returns such a struct by value. The size sums instance fields,
 counts a reference or pointer field as 8 bytes, and handles fixed buffers,
-inline arrays, nullable structs, and enums.
+inline arrays, nullable returns, and enums.
 
 Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
 `UInt128` report. Other framework structs stay silent. A returned struct reports
@@ -99,6 +99,8 @@ recursing without end.
 
 Exclusions:
 - An `in`, `ref`, `out`, `params`, or `this` parameter.
+- A nullable parameter such as `decimal?`. `Nullable<T>` is a mutable struct,
+  so E128020 rejects `in T?` and the parameter has no legal fix.
 - An override, an interface declaration, or an interface implementation, where
   the signature is fixed.
 - An `async` method or an iterator. The `in` modifier is illegal there, and the

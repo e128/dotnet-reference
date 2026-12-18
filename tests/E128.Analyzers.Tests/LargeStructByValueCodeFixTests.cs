@@ -298,13 +298,13 @@ public sealed class LargeStructByValueCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NoFix_ForANullableStruct()
+    public Task NoFix_ForANullableStructReturn()
     {
         return VerifyNoFixAsync(
             """
             class C
             {
-                static void Use({|E128217:Big? value|}) { }
+                static Big? _value = default; static {|E128217:Big?|} Get() => _value;
             }
             """ + Struct);
     }

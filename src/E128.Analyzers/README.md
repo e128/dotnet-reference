@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.35.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.36.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -388,6 +388,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128408 | `ConcurrentDictionary.GetOrAdd` factory lambda captures a per-call argument                                       | Yes      |
 | E128409 | Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements                                  | No       |
 | E128410 | Generic virtual method call on a hot path                                                                         | No       |
+| E128411 | Async method awaits a ValueTask after synchronous work (default: Info)                                            | No       |
 
 ### Security
 
@@ -3381,7 +3382,7 @@ The size sums instance fields. A reference or pointer field counts as 8 bytes.
 Known 16-byte framework structs such as `decimal`, `Guid`, `Int128`, and
 `UInt128` report. Other framework structs, SIMD types, and `System.Numerics`
 types stay silent. The rule handles fixed buffers, inline arrays, nullable
-structs, and enums. A returned struct reports for a known 16-byte framework
+returns, and enums. A returned struct reports for a known 16-byte framework
 struct or for a source struct returned from an expression-bodied or
 single-statement helper. The return must yield existing storage, such as a
 field, an array element, a ref-returning member, or a ref parameter. A fresh
@@ -3395,6 +3396,8 @@ recursing without end.
 
 Exclusions:
 - An `in`, `ref`, `out`, `params`, or `this` parameter.
+- A nullable parameter such as `decimal?`. `Nullable<T>` is a mutable struct, so
+  E128020 reports `in T?`, and the suggested remedy does not compile.
 - An override, an interface declaration, or an interface implementation, where
   the signature is fixed.
 - An `async` method or an iterator. The `in` modifier is illegal there
@@ -5406,6 +5409,10 @@ Flags a `foreach` over `IEnumerable` and a `MoveNext` call on `IEnumerator`. The
 ### E128410: Generic virtual method call on a hot path
 
 Flags a generic virtual method call in an unbounded loop, a short value-returning helper, or an `AggressiveInlining` method. The runtime performs a helper lookup on every call. The rule reports interface calls and virtual calls when the receiver has an override or comes from metadata. A sealed receiver, a sealed override, a non-generic method, and a non-virtual method stay silent. No code fix.
+
+### E128411: Async method over a synchronously completed ValueTask
+
+Flags an `async` method that returns `Task<T>`, has one `await`, and awaits a non-generic `ValueTask` in a top-level statement after at least one preceding statement. The method builds a state machine even when the `ValueTask` completed synchronously. The fix is a non-async entry method that checks `IsCompletedSuccessfully`, returns `Task.FromResult(...)` on the completed path, and calls an async helper for the pending path. A `ValueTask<T>`, a non-generic `Task` return, an await on another type, multiple awaits, an await inside `try`, and an await with no preceding statement stay silent. No code fix, because the rewrite changes where exceptions surface and needs a helper.
 
 ## Requirements
 

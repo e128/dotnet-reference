@@ -172,7 +172,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NullableBigStructParameter_Fires()
+    public Task NullableBigStructParameter_Silent()
     {
         return AnalyzerTestRunner.VerifyAsync<LargeStructByValueAnalyzer>("""
             struct Big
@@ -185,7 +185,7 @@ public sealed class LargeStructByValueAnalyzerTests
 
             class C
             {
-                void M({|E128217:Big? value|})
+                void M(Big? value)
                 {
                 }
             }

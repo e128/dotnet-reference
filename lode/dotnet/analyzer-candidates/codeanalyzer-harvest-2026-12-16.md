@@ -1,6 +1,6 @@
 # CodeAnalyzer Harvest, 2026-12-16
 
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-18T16:00:00Z*
 
 This read compared the CodeAnalyzer analyzer suite with the E128 rule set. The
 source repository stayed read-only. The read produced twenty new rules and two
@@ -34,18 +34,6 @@ The new rules are E128379 to E128398. Detailed shapes live in
   E128008 owns `GetAwaiter().GetResult()`.
 - **E128385 and E128386 test wording.** A lambda with an async sibling must
   return a value to compile, and a property getter must use a block body.
-
-## Open Widenings
-
-These CodeAnalyzer shapes are wider than the current E128 owner. They stay
-open until a consumer defect or review evidence justifies them.
-
-| CodeAnalyzer shape | Current E128 owner | Open difference |
-| --- | --- | --- |
-| DELINEA0202 | E128156 | Custom validator verdict and Cosmos handler shapes |
-| DELINEA0203 | E128228 | Extra token flags and validator exemptions |
-| DELINEA0204 | E128268 | More text-derived key sinks and HMAC text names |
-| DELINEA0616 | E128115 | `bool` against wider unmanaged and reference reinterpretation |
 
 ## Repository Follow-ups
 

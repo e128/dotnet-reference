@@ -1,7 +1,7 @@
 # Performance Rule Details: Hot Path
-*Updated: 2026-12-17T18:21:49Z*
+*Updated: 2026-12-18T14:58:07Z*
 
-Detection shape for the hot-path performance rules E128399 to E128410. The
+Detection shape for the hot-path performance rules E128399 to E128411. The
 source series lives in
 [giorgi-performance-sweep-2026-12-17.md](../analyzer-candidates/giorgi-performance-sweep-2026-12-17.md).
 
@@ -173,6 +173,27 @@ A call is on a hot path when it sits in an unbounded loop body, an
 statements and no loop or switch. An `AggressiveInlining` method qualifies
 regardless of its return type. The rule has no code fix.
 
+## E128411: Async method over a synchronously completed ValueTask
+
+The analyzer reads operation blocks for an `async` ordinary method that returns
+`Task<T>`. The method must hold one `await` over a non-generic
+`System.Threading.Tasks.ValueTask`, with an optional `ConfigureAwait` call. The
+await must be a top-level expression statement after at least one earlier
+statement in the method block.
+
+The method builds a state machine on every call even when the `ValueTask`
+completed synchronously. Check `IsCompletedSuccessfully` in a non-async entry
+method, return `Task.FromResult` when it is true, and await in a helper
+otherwise. The rule has no code fix, because the rewrite changes where
+exceptions surface and the helper shape is a design choice.
+
+Exclusions:
+
+- A non-generic `Task` return, a `ValueTask<T>`, or another awaited type.
+- A second await, including `await foreach` and `await using`.
+- An await inside `try`, a loop, a lambda, or a local function.
+- An await with no preceding statement, such as the helper of a fast path.
+
 ## Tests
 
 - `StructEqualityWithoutEquatableAnalyzerTests`
@@ -199,6 +220,7 @@ regardless of its return type. The rule has no code fix.
 - `ReflectionLookupWideningCodeFixTests`
 - `LargeStructByValueWideningTests`
 - `LargeStructByValueReturnCodeFixTests`
+- `AsyncValueTaskMethodAnalyzerTests`
 
 ## Related
 
