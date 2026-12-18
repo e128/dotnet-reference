@@ -1,3 +1,13 @@
+## Release 3.35.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128103 | E128-Reliability | Warning | E128-Reliability | Warning | Accepts `HttpClient:name` entries in `e128_registered_services` for named client registrations in another compilation.
+E128157 | E128-Security | Warning | E128-Security | Warning | Treats a compound qualifier before a `Hash` suffix as hash, so a plain content hash comparison stays silent.
+E128217 | E128-Performance | Warning | E128-Performance | Warning | Reports a return only when the method returns existing storage. A return diagnostic asks for a reference return instead of `in`. A helper that only throws stays silent.
+
 ## Release 3.34.0
 
 ### New Rules

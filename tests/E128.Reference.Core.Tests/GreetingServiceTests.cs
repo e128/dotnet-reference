@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using E128.Reference.Core.Models;
 using E128.Reference.Core.Repositories;
@@ -140,6 +142,23 @@ public sealed class GreetingServiceTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public async Task GreetAsync_AwaitsPendingSave_BeforeReturningGreeting()
+    {
+        var repository = new PendingSaveRepository();
+        var service = new GreetingService(new Greeter(), repository, new FixedTimeProvider(FixedTime));
+        var pending = service.GreetAsync(new GreetingRequest("Ada"), TestContext.Current.CancellationToken);
+
+        Assert.False(pending.IsCompleted);
+        Assert.NotNull(repository.SavedGreeting);
+
+        repository.Complete();
+
+        var result = await pending;
+        Assert.Equal("Hello, Ada!", GreetingOf(result).Message);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public void Constructor_Throws_WhenOptionsIsNull()
     {
         _ = Assert.Throws<ArgumentNullException>(() => CreateService(null!));
@@ -200,6 +219,32 @@ public sealed class GreetingServiceTests
         public override DateTimeOffset GetUtcNow()
         {
             return utcNow;
+        }
+    }
+
+    private sealed class PendingSaveRepository : IGreetingRepository
+    {
+        private readonly TaskCompletionSource<bool> _saved = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        internal Greeting? SavedGreeting { get; private set; }
+
+        public ValueTask SaveAsync(Greeting greeting, CancellationToken cancellationToken)
+        {
+            SavedGreeting = greeting;
+            return new ValueTask(_saved.Task);
+        }
+
+        public ValueTask<IReadOnlyList<Greeting>> GetRecentAsync(int count, CancellationToken cancellationToken)
+        {
+            IReadOnlyList<Greeting> recent = count > 0 && SavedGreeting is { } greeting
+                ? [greeting]
+                : [];
+            return ValueTask.FromResult(recent);
+        }
+
+        internal void Complete()
+        {
+            _ = _saved.TrySetResult(true);
         }
     }
 }

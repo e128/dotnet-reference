@@ -1,5 +1,5 @@
 # Analyzer Decisions: Security
-*Updated: 2026-12-07T00:27:48Z*
+*Updated: 2026-12-18T12:41:27Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -207,5 +207,10 @@ Read this page before you change or delete the matching check.
 ## StaticIvOrNonceAnalyzer
 - Reads a literal or static readonly IV and a literal or static nonce. Cross-call reuse through a counter or random source is out of scope.
 - Skips a test compilation, because a test sets an IV on purpose.
+
+## TimingSafeComparisonAnalyzer
+- Treats a weak word as hash when the symbol name ends in `Hash` and every other weak word is a compound qualifier. As a result, `expectedContentHash` against `ContentHash` stays silent.
+- Keeps a non-qualifier weak word such as `token` or `digest`, so `tokenHash` against `expectedHash` still reports.
+- Runs the secret-name and HMAC-producer checks first, so a hash name from an HMAC producer still reports.
 
 Related: [Decision Records](summary.md) explains how to use this page.

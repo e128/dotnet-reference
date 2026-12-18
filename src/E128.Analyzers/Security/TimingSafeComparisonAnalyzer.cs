@@ -380,11 +380,19 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
+        var words = WordSplitter.Split(symbol.Name, "_.");
+        var endsWithHash = words.Count > 0
+                           && string.Equals(words[words.Count - 1], "hash", StringComparison.OrdinalIgnoreCase);
         string? hashOnly = null;
 
-        foreach (var word in WordSplitter.Split(symbol.Name, "_."))
+        foreach (var word in words)
         {
             if (!WeakNameWords.Contains(word))
+            {
+                continue;
+            }
+
+            if (endsWithHash && CompoundPrefixes.Contains(word))
             {
                 continue;
             }

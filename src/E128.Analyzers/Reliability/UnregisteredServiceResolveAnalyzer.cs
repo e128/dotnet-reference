@@ -20,9 +20,10 @@ namespace E128.Analyzers.Reliability;
 ///     <c lang="csharp">AddHttpClient("name", ...)</c> call registers that name.
 /// </summary>
 /// <remarks>
-///     The option <c lang="csharp">e128_registered_services</c> holds comma-separated simple type names. A name in
-///     the option counts as registered, so a service whose <c lang="csharp">Add*</c> registration lives in another
-///     assembly does not report. Framework types that only a non-generic extension registers, such as
+///     The option <c lang="csharp">e128_registered_services</c> holds comma-separated entries. A simple type name
+///     counts as a registered service. An <c lang="csharp">HttpClient:name</c> entry counts as a registered named
+///     client. A name in the option counts as registered, so a registration that lives in another assembly does not
+///     report. Framework types that only a non-generic extension registers, such as
 ///     <c lang="csharp">HttpClient</c> and <c lang="csharp">HybridCache</c>, need no option entry. A named client
 ///     registration is matched on the <c lang="csharp">AddHttpClient</c> extension type, so an unrelated method
 ///     with the same name never counts. The empty name and the unnamed overload count as the default client.
@@ -33,6 +34,8 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
     internal const string DiagnosticId = "E128103";
 
     private const string RegisteredServicesOptionKey = "e128_registered_services";
+
+    private const string HttpClientOptionPrefix = "HttpClient:";
 
     private const string HttpClientFactoryTypeName = "System.Net.Http.IHttpClientFactory";
 
@@ -103,7 +106,9 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
-        var state = new ResolveState(ReadConfiguredServices(context.Options.AnalyzerConfigOptionsProvider));
+        var (configuredServices, configuredClientNames) =
+            ReadConfiguredRegistrations(context.Options.AnalyzerConfigOptionsProvider);
+        var state = new ResolveState(configuredServices, configuredClientNames);
 
         var httpClientFactoryType = context.Compilation.GetTypeByMetadataName(HttpClientFactoryTypeName);
         var httpClientExtensionsType = context.Compilation.GetTypeByMetadataName(HttpClientExtensionsTypeName);
@@ -361,7 +366,9 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        var registeredClientNameSet = ImmutableHashSet.CreateRange(StringComparer.Ordinal, registeredClientNames);
+        var registeredClientNameSet = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
+        registeredClientNameSet.UnionWith(registeredClientNames);
+        registeredClientNameSet.UnionWith(state.ConfiguredClientNames);
 
         var unregisteredClientNames = clientResolveCandidates
             .Where(candidate => !registeredClientNameSet.Contains(candidate.Name))
@@ -391,22 +398,44 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
                && !FrameworkProvidedServices.Contains(serviceType.Name);
     }
 
-    private static ImmutableHashSet<string> ReadConfiguredServices(AnalyzerConfigOptionsProvider provider)
+    private static (ImmutableHashSet<string> Services, ImmutableHashSet<string> ClientNames) ReadConfiguredRegistrations(
+        AnalyzerConfigOptionsProvider provider)
     {
+        var empty = ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
         var options = provider.GlobalOptions;
 
         if (!options.TryGetValue(RegisteredServicesOptionKey, out var rawValue)
             || string.IsNullOrWhiteSpace(rawValue))
         {
-            return ImmutableHashSet<string>.Empty.WithComparer(StringComparer.Ordinal);
+            return (empty, empty);
         }
 
-        var entries = rawValue
-            .Split(',')
-            .Select(static entry => entry.Trim())
-            .Where(static entry => entry.Length > 0);
+        var services = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
+        var clientNames = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
 
-        return ImmutableHashSet.CreateRange(StringComparer.Ordinal, entries);
+        foreach (var entry in rawValue.Split(','))
+        {
+            var trimmed = entry.Trim();
+            if (trimmed.Length is 0)
+            {
+                continue;
+            }
+
+            if (trimmed.StartsWith(HttpClientOptionPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                var clientName = trimmed.Substring(HttpClientOptionPrefix.Length).Trim();
+                if (clientName.Length > 0)
+                {
+                    _ = clientNames.Add(clientName);
+                }
+
+                continue;
+            }
+
+            _ = services.Add(trimmed);
+        }
+
+        return (services.ToImmutable(), clientNames.ToImmutable());
     }
 
     private static bool IsInsideRegistrationFactory(SyntaxNode node)
@@ -427,9 +456,10 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
 
     private sealed class ResolveState
     {
-        internal ResolveState(ImmutableHashSet<string> configuredServices)
+        internal ResolveState(ImmutableHashSet<string> configuredServices, ImmutableHashSet<string> configuredClientNames)
         {
             ConfiguredServices = configuredServices;
+            ConfiguredClientNames = configuredClientNames;
         }
 
         internal ConcurrentBag<INamedTypeSymbol> RegisteredServices { get; } = [];
@@ -445,5 +475,7 @@ public sealed class UnregisteredServiceResolveAnalyzer : DiagnosticAnalyzer
         internal ConcurrentBag<(Location Location, string Name)> ClientResolveCandidates { get; } = [];
 
         internal ImmutableHashSet<string> ConfiguredServices { get; }
+
+        internal ImmutableHashSet<string> ConfiguredClientNames { get; }
     }
 }

@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-15T15:01:05Z*
+*Updated: 2026-12-18T13:00:23Z*
 
 ## Overview
 
@@ -34,6 +34,14 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 Run the project in Release. The `EntryPoint` doc comment holds the command line. Prefer a Linux container, because production runs on Linux. Treat a macOS run as a reference only. Build the project alone with `scripts/build.sh --project E128.Benchmarks`.
 
 The local gate uses the podman SDK container and the committed baseline. See [performance-gate.md](../infrastructure/performance-gate.md) for the gate contract.
+
+## Candidate Capture
+
+The session policy in `AGENTS.md` treats every code change that improves a
+benchmark as an analyzer and code-fixer candidate. Record the changed shape, the
+benchmark evidence, the score, and the existing owner in
+[analyzer-candidates/index.md](analyzer-candidates/index.md). A mechanical
+rewrite carries a code-fixer candidate beside its analyzer row.
 
 ## Profile Findings
 

@@ -377,6 +377,85 @@ public sealed class UnregisteredServiceResolveAnalyzerTests
                            """, options: Options);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientIsListedInTheOption()
+    {
+        return VerifyWithRegisteredServicesAsync(
+            "HttpClient:api",
+            """
+            using System.Net.Http;
+            class Consumer
+            {
+                void Resolve(IHttpClientFactory factory)
+                {
+                    var client = factory.CreateClient("api");
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionEntryIsMixedWithTypeEntries()
+    {
+        return VerifyWithRegisteredServicesAsync(
+            "IShape, HttpClient:api, HttpClient:billing",
+            """
+            using System;
+            using System.Net.Http;
+            using Microsoft.Extensions.DependencyInjection;
+            interface IShape { }
+            class Consumer
+            {
+                void Resolve(IServiceProvider provider, IHttpClientFactory factory)
+                {
+                    var shape = provider.GetRequiredService<IShape>();
+                    var api = factory.CreateClient("api");
+                    var billing = factory.CreateClient("billing");
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UnregisteredServiceResolveAnalyzer_ReportsResolve_WhenOnlyClientNameOptionEntryMatchesServiceName()
+    {
+        return VerifyWithRegisteredServicesAsync(
+            "HttpClient:IShape",
+            """
+            using System;
+            using Microsoft.Extensions.DependencyInjection;
+            interface IShape { }
+            class Consumer
+            {
+                void Resolve(IServiceProvider provider)
+                {
+                    var shape = {|E128103:provider.GetRequiredService<IShape>()|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionPrefixDiffersInCase()
+    {
+        return VerifyWithRegisteredServicesAsync(
+            "httpclient:api",
+            """
+            using System.Net.Http;
+            class Consumer
+            {
+                void Resolve(IHttpClientFactory factory)
+                {
+                    var client = factory.CreateClient("api");
+                }
+            }
+            """);
+    }
+
     #endregion Named HttpClient
 
     #region Acceptance Contract

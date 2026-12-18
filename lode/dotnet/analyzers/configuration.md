@@ -1,6 +1,6 @@
 # Analyzer Configuration
 
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-18T12:41:27Z*
 
 How a rule reads a configuration value. The project-level file split lives in
 [Analyzers](../analyzers.md) § Configuration Split. This file covers the
@@ -22,7 +22,9 @@ A project-wide switch belongs on `GlobalOptions`. A per-directory or
 per-file-name switch belongs on `GetOptions(tree)`.
 
 `UnregisteredServiceResolveAnalyzer` reads `e128_registered_services` from
-`GlobalOptions`, because a service list applies to the whole project.
+`GlobalOptions`, because a service list applies to the whole project. A simple
+entry is a service type name. An `HttpClient:name` entry is a registered named
+client, and the prefix is case-insensitive.
 `StaleReferenceAssembliesAnalyzer` reads `e128_minimum_framework_version` from
 `GetOptions(tree)`, so a path-scoped `.editorconfig` can override the project
 value. The repo sets the project value in `tests/.globalconfig`.

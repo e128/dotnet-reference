@@ -302,7 +302,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1562,7 +1562,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -5214,6 +5214,12 @@
       "verified_baseline": false,
       "registered_at": "2026-12-17T18:18:08Z",
       "registered_commit": "2afdda676b0d84685574f51b4b274055ef27376d"
+    },
+    "tests/Architecture.Tests/FileLengthTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-18T13:17:42Z",
+      "registered_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405"
     }
   },
   "tests": {
@@ -76246,6 +76252,256 @@
       "verified_baseline": true,
       "first_green_commit": "2afdda676b0d84685574f51b4b274055ef27376d",
       "first_green_at": "2026-12-17T18:20:22Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CharSpanTagNames_DoNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CharSpanTagNames_DoNotFire",
+      "method_name": "CharSpanTagNames_DoNotFire",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.StringComparerEquals_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.StringComparerEquals_Fires",
+      "method_name": "StringComparerEquals_Fires",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.TokenHashAgainstExpectedHash_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.TokenHashAgainstExpectedHash_Fires",
+      "method_name": "TokenHashAgainstExpectedHash_Fires",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.ExpectedContentHashEquality_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.ExpectedContentHashEquality_DoesNotFire",
+      "method_name": "ExpectedContentHashEquality_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CharSpanSequenceEqual_FiresForSecretNames": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CharSpanSequenceEqual_FiresForSecretNames",
+      "method_name": "CharSpanSequenceEqual_FiresForSecretNames",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.HmacDerivedExpectedContentHash_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.HmacDerivedExpectedContentHash_Fires",
+      "method_name": "HmacDerivedExpectedContentHash_Fires",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs::E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionPrefixDiffersInCase": {
+      "test_file": "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionPrefixDiffersInCase",
+      "method_name": "UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionPrefixDiffersInCase",
+      "class_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CompareOrdinalAgainstZero_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.CompareOrdinalAgainstZero_Fires",
+      "method_name": "CompareOrdinalAgainstZero_Fires",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs::E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsResolve_WhenOnlyClientNameOptionEntryMatchesServiceName": {
+      "test_file": "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsResolve_WhenOnlyClientNameOptionEntryMatchesServiceName",
+      "method_name": "UnregisteredServiceResolveAnalyzer_ReportsResolve_WhenOnlyClientNameOptionEntryMatchesServiceName",
+      "class_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs::E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.ExpectedHashEquality_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/TimingSafeComparisonAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests.ExpectedHashEquality_DoesNotFire",
+      "method_name": "ExpectedHashEquality_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.TimingSafeComparisonAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs::E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionEntryIsMixedWithTypeEntries": {
+      "test_file": "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionEntryIsMixedWithTypeEntries",
+      "method_name": "UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientOptionEntryIsMixedWithTypeEntries",
+      "class_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs::E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientIsListedInTheOption": {
+      "test_file": "tests/E128.Analyzers.Tests/UnregisteredServiceResolveAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests.UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientIsListedInTheOption",
+      "method_name": "UnregisteredServiceResolveAnalyzer_ReportsNothing_WhenNamedClientIsListedInTheOption",
+      "class_name": "E128.Analyzers.Tests.UnregisteredServiceResolveAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.BlockReturnFromFactory_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.BlockReturnFromFactory_Silent",
+      "method_name": "BlockReturnFromFactory_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.BlockReturnFromField_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.BlockReturnFromField_Fires",
+      "method_name": "BlockReturnFromField_Fires",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromWithExpression_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromWithExpression_Silent",
+      "method_name": "SixteenByteSourceStructReturnFromWithExpression_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:38:43Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromFactory_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromFactory_Silent",
+      "method_name": "SixteenByteSourceStructReturnFromFactory_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.DecimalLiteralReturn_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.DecimalLiteralReturn_Silent",
+      "method_name": "DecimalLiteralReturn_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromConditionalField_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromConditionalField_Fires",
+      "method_name": "SixteenByteSourceStructReturnFromConditionalField_Fires",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.ThrowExpressionReturn_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.ThrowExpressionReturn_Silent",
+      "method_name": "ThrowExpressionReturn_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromTargetTypedFactory_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromTargetTypedFactory_Silent",
+      "method_name": "SixteenByteSourceStructReturnFromTargetTypedFactory_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromCall_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromCall_Silent",
+      "method_name": "SixteenByteSourceStructReturnFromCall_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:38:43Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromConditionalFactory_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.SixteenByteSourceStructReturnFromConditionalFactory_Silent",
+      "method_name": "SixteenByteSourceStructReturnFromConditionalFactory_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.ThrowStatementReturn_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.ThrowStatementReturn_Silent",
+      "method_name": "ThrowStatementReturn_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.GuidFactoryReturn_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.GuidFactoryReturn_Silent",
+      "method_name": "GuidFactoryReturn_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
+    },
+    "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs::E128.Analyzers.Tests.LargeStructByValueWideningTests.ConditionalBlockReturnFromFactory_Silent": {
+      "test_file": "tests/E128.Analyzers.Tests/LargeStructByValueWideningTests.cs",
+      "test_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests.ConditionalBlockReturnFromFactory_Silent",
+      "method_name": "ConditionalBlockReturnFromFactory_Silent",
+      "class_name": "E128.Analyzers.Tests.LargeStructByValueWideningTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "5acef6a2b33596f0c42e8b7cbe4897d666d6e405",
+      "first_green_at": "2026-12-18T12:36:28Z"
     }
   }
 }

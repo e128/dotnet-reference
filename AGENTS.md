@@ -47,7 +47,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 - Verify each finding against the code before you apply a fix.
 - Fix confirmed defects in the requested scope without a separate approval prompt.
 - Add regression tests before implementation. Run the affected checks after the final edit.
-- Check each repeated defect for an analyzer opportunity. Record its evidence, score, and existing owners in the candidate register.
+- Check each repeated defect and every benchmark improvement code change for an analyzer and code-fixer opportunity. Record its shape, benchmark evidence, score, and existing owners in the candidate register.
 - New analyzers and detection widenings are preapproved when verified defects justify them and no installed rule already owns the shape.
 - Prefer a safe code fix with each analyzer. Offer no fix when legal states, policy, or semantics require a human decision.
 - Keep public-contract changes, suppressions, permission changes, destructive operations, and external actions under their existing approval rules.
