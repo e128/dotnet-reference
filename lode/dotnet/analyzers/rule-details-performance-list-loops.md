@@ -1,5 +1,5 @@
 # Performance Rule Details: List and Reduction Loops
-*Updated: 2026-12-17T18:02:49Z*
+*Updated: 2026-12-18T14:58:07Z*
 
 Detection shapes for the list and reduction loop rules E128084, E128135, and
 E128207. The E128084 and E128207 shapes live in `ListGetRangeAnalyzer` and
@@ -66,6 +66,6 @@ fix-all. It declines a loop body that writes any local the lookup reads.
 ## Related
 
 - [rule-details-performance.md](rule-details-performance.md): performance rules E128203 to E128210
-- [rule-details-performance-hot-path.md](rule-details-performance-hot-path.md): hot-path performance rules E128399 to E128410
+- [rule-details-performance-hot-path.md](rule-details-performance-hot-path.md): hot-path performance rules E128399 to E128411
 - [analyzer-performance.md](../../decisions/analyzer-performance.md): analyzer decision rationale
 - [code-fixers-performance.md](../../decisions/code-fixers-performance.md): fixer decision rationale

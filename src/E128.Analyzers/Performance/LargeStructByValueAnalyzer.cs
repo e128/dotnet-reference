@@ -64,7 +64,7 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
         }
 
         var type = context.SemanticModel.GetTypeInfo(parameter.Type, context.CancellationToken).Type;
-        if (type is null || LargeStructSize.GetMeasurableStruct(type) is not { } named)
+        if (type is null || IsNullable(type) || LargeStructSize.GetMeasurableStruct(type) is not { } named)
         {
             return;
         }
@@ -82,6 +82,11 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
             size,
             $"parameter '{parameter.Identifier.ValueText}'",
             "use 'in', a reference type, or a reference return"));
+    }
+
+    private static bool IsNullable(ITypeSymbol type)
+    {
+        return type.OriginalDefinition.SpecialType is SpecialType.System_Nullable_T;
     }
 
     private static void AnalyzeReturn(

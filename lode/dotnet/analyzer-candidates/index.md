@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-18T14:42:38Z*
+*Updated: 2026-12-18T14:58:07Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -36,10 +36,10 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
-| Async method over a synchronously completed ValueTask | `benchmark improvement` | 2/5 | new | Measured in `CoreBenchmarks.GreetAndSaveAsync`. The mean fell from 26.87 ns to 25.41-26.01 ns after a non-async fast path with `IsCompletedSuccessfully` and `Task.FromResult`. The allocation stayed at 168 bytes. A code-fixer candidate must avoid `ValueTask.Result`, because E128008 and MA0042 flag it. Frequency 1, coverage gap 1, expressibility 0, value 0. |
 
-Five rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
-as rule behavior fixes. E128049 and E128093 are declined, with the reasons in
+Seven rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
+as rule behavior fixes. The ValueTask benchmark candidate ships as E128411.
+E128049 and E128093 are declined, with the reasons in
 [skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md).
 
 Two rows closed on 2026-12-14 as widenings of shipped rules. E128340 declines
@@ -112,7 +112,7 @@ edit, an unsynchronized singleton collection, and a capturing cache factory.
 ## CodeAnalyzer Harvest, 2026-12-16
 
 A read of the CodeAnalyzer suite shipped E128379 to E128398 and two fixers.
-Two shapes stay skipped or owned, and four widenings stay open. See
+Two shapes stay skipped or owned. See
 [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md).
 
 ## Giorgi .NET Performance Sweep, 2026-12-17
@@ -153,7 +153,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 ## Related
 
 - [catalog.md](catalog.md): settled rules and the shipped release table
-- [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, skipped shapes, and open widenings
+- [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, twelve shipped rules, three widenings, and the owned-shape map
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
 - [session-fix-prevention.md](session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269

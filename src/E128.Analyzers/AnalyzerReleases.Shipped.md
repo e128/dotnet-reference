@@ -1,3 +1,11 @@
+## Release 3.36.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128411 | E128-Performance | Info | Async method over a synchronously completed ValueTask
+
 ## Release 3.35.0
 
 ### Changed Rules

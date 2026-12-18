@@ -119,4 +119,4 @@ shape. The lode keeps the rationale.
 
 - [rule-details.md](rule-details.md): the main per-rule detection index
 - [rule-details-harvest-2026-12-15.md](rule-details-harvest-2026-12-15.md): the prior harvest batch
-- [../analyzer-candidates/codeanalyzer-harvest-2026-12-16.md](../analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): source read and open widenings
+- [../analyzer-candidates/codeanalyzer-harvest-2026-12-16.md](../analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): source read and skipped shapes
