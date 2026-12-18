@@ -2,12 +2,12 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "cwm.roslynnavigator": {
-      "version": "0.15.0",
+    "roslynk": {
+      "version": "3.0.0",
       "commands": [
-        "cwm-roslyn-navigator"
+        "roslynk"
       ],
-      "rollForward": true
+      "rollForward": false
     }
   }
 }

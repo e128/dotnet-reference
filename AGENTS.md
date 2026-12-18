@@ -95,7 +95,7 @@ An audit must lead to verified repairs, not only findings and repeated review pa
 Read a reference when its condition applies. These files sit outside the always-loaded rule directory.
 
 - Design or architecture review: `lode/practices.md` (Design Principles).
-- C# edits or reviews: `lode/dotnet/csharp-conventions.md`.
+- C# edits or reviews: `lode/dotnet/csharp-conventions.md`. Semantic C# inspection or edits: `lode/infrastructure/roslynk-mcp.md` and the `roslynk` skill.
 - .NET 11 language, TFM, or SDK-band work: `lode/dotnet/net11-upgrade.md`.
 - Build properties, targets, or solution structure: `lode/dotnet/project-structure.md`.
 - Test authoring or investigation: `lode/dotnet/testing.md`.

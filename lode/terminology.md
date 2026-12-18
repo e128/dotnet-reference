@@ -1,5 +1,5 @@
 # Terminology
-*Updated: 2026-12-12T14:49:41Z*
+*Updated: 2026-12-18T14:37:27Z*
 
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
 - **Package Train**: The .NET packages that one servicing build publishes at the same patch version. Membership lives in `CorePackageTrain`. See [Package Version Alignment](infrastructure/package-version-alignment.md).
@@ -19,8 +19,8 @@
 - **Regression Ledger**: The append-only JSONL file `.tdd/regression-catches.jsonl`. It records `caught` and `resolved` events.
 - **STE**: Simplified Technical English (after ASD-STE100). The repo's writing standard for docs, READMEs, PR bodies, error messages, comments, and lode files. Rules live in `.claude/rules/writing-style.md`.
 - **Roslyn Analyzer**: A .NET compiler extension that provides real-time code analysis and diagnostics. This project ships `E128.Analyzers`, a custom analyzer package. Its rules span several categories, such as design, performance, reliability, security, and style.
-- **MCP**: Model Context Protocol. An open protocol that exposes tools, prompts, and resources to an AI client. This repository connects the Roslyn Navigator server over stdio. See `lode/infrastructure/roslyn-navigator-mcp.md`.
-- **Roslyn Navigator**: The `cwm-roslyn-navigator` .NET tool. It loads the solution with Roslyn and answers structural code questions over MCP. See `lode/infrastructure/roslyn-navigator-mcp.md`.
+- **MCP**: Model Context Protocol. An open protocol that exposes tools, prompts, and resources to an AI client. This repository connects the Roslynk server over stdio. See `lode/infrastructure/roslynk-mcp.md`.
+- **Roslynk**: The repository-local Roslyn MCP server. It loads the solution with Roslyn and answers semantic code questions over stdio. See `lode/infrastructure/roslynk-mcp.md`.
 - **ArchUnitNET**: Architecture testing library for .NET. Used in `tests/Architecture.Tests/` to enforce project boundaries, layer dependencies, naming conventions, and sealed-class policies.
 - **Trusted Publishing**: OIDC-based NuGet publishing. The `publish.yml` workflow authenticates to NuGet via OIDC rather than long-lived API keys.
 - **OIDC**: OpenID Connect. The token protocol behind Trusted Publishing. It exchanges a short-lived token for a publish credential instead of a stored API key.

@@ -11,7 +11,7 @@ description: >
   Triggers on: hardening audit, make it harder for agents, defect prevention audit,
   codebase hardening, agent mistake audit, reliability audit, where can agents go wrong,
   audit the eight areas, hardening review.
-tools: Bash, Glob, Grep, Read, Write, Agent
+tools: Bash, Glob, Grep, Read, Write, Agent, mcp__roslynk__open_solution, mcp__roslynk__get_solution_status, mcp__roslynk__get_diagnostics, mcp__roslynk__find_dead_code, mcp__roslynk__find_dead_conditionals, mcp__roslynk__find_references, mcp__roslynk__get_callers, mcp__roslynk__get_type_hierarchy
 maxTurns: 60
 memory: project
 ---
@@ -49,7 +49,8 @@ you checked. Skip nothing silently.
 ## Evidence
 
 Read `lode/lode-map.md` first. Use it to reach the owning file before you search
-the tree. Then read the area that the request touches.
+the tree. Then read the area that the request touches. Use Roslynk MCP for symbol,
+reference, dead-code, and diagnostic evidence. Follow the `roslynk` skill.
 
 Existing evidence lives in `plans/agent-hardening/agent-hardening-context.md`,
 `plans/agent-hardening/agent-hardening-plan.md`, and

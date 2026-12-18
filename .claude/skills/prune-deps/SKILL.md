@@ -27,7 +27,7 @@ Three targets:
 ```
 /prune-deps                  # Full audit; remove approved findings; verify build
 /prune-deps --report-only    # Read-only — produce findings, never edit
-/prune-deps --no-mcp         # Skip roslyn MCP; grep-only usage analysis
+/prune-deps --no-mcp         # Skip Roslynk MCP; grep-only usage analysis
 /prune-deps --project Core   # Scope code-usage analysis to one project
 ```
 
@@ -91,7 +91,7 @@ For each candidate, classify before flagging (see `references/false-positives.md
 
 ## Phase 3: Unused References (per project)
 
-For each src/test project, determine real usage. Prefer the roslyn MCP. Fall back to
+For each src/test project, determine real usage. Prefer Roslynk MCP. Fall back to
 grep when `--no-mcp` or the MCP is unavailable.
 
 ### 3a. Unused PackageReference
@@ -104,7 +104,7 @@ block: those are solution-wide and judged separately):
    runtime-only/DI-glue packages do not surface as `using` directives. See
    `references/false-positives.md` for the skip list. Flagging these is almost always wrong.
 2. **For the rest**, resolve the package's root namespace(s) and check usage:
-   - **MCP**: `find_symbol` / `find_references` for the package's public types in the project.
+   - **Roslynk MCP**: `search_symbols` / `find_references` for the package's public types in the project.
    - **grep fallback**: `rg "using <RootNamespace>" <projectDir>` plus fully-qualified usage.
 3. Zero usage across the project → `[MEDIUM]` unused PackageReference (downgrade to `[LOW]`
    if uncertain: namespace inference is heuristic).
@@ -113,7 +113,7 @@ block: those are solution-wide and judged separately):
 
 For each `ProjectReference` edge A→B:
 
-1. **MCP**: `get_project_graph` to confirm the edge, then `find_references` on B's public
+1. **Roslynk MCP**: `get_solution_status` to confirm the edge, then `find_references` on B's public
    types scoped to A. No A-side reference to any B type → unused.
 2. **grep fallback**: collect B's root namespace and public type names, `rg` them in A's
    source. No hit → unused.

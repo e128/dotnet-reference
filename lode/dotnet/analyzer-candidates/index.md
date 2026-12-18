@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-18T13:22:01Z*
+*Updated: 2026-12-18T14:42:38Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -76,7 +76,7 @@ there that `build` does not. The divergence lives in each consumer's
 
 ## IDE Error Sweep, 2026-12-07
 
-`jb inspectcode --swea` and the Roslyn Navigator `get_diagnostics` read report
+`jb inspectcode --swea` and the Roslynk `get_diagnostics` read report
 error-level findings on a clean `dotnet build`. None of them is an analyzer
 candidate, because the compiler or a shipped rule already owns each shape.
 
@@ -87,7 +87,7 @@ candidate, because the compiler or a shipped rule already owns each shape.
   `MetadataTypes.cs` report a generic-constraint error. The analyzer project
   builds with zero errors at the 5.9 base pin and at a 5.12 pin, so the
   finding is a tool inference defect.
-- `WebAppTests` reports `CS0051` in the navigator. `Program` is internal and
+- `WebAppTests` reports `CS0051` in the MCP read. `Program` is internal and
   the Web project grants `InternalsVisibleTo` to the test assembly. A rule for
   this shape would fire on every test class that takes an internal fixture.
 - A union switch that ends in a discard or `var` arm is E128220. The compiler

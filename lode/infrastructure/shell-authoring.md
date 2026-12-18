@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-12-06T00:45:09Z*
+*Updated: 2026-12-18T14:37:27Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -34,9 +34,9 @@ Install these CLI tools:
 ## Repository-Local Tools
 
 `dotnet-tools.json` pins the tools this repository owns. Run
-`dotnet tool restore` after a clone or a manifest change. The Roslyn Navigator
-MCP server depends on it. See
-[roslyn-navigator-mcp.md](roslyn-navigator-mcp.md).
+`dotnet tool restore` after a clone or a manifest change. The Roslynk MCP
+server depends on it. See
+[roslynk-mcp.md](roslynk-mcp.md).
 
 ## Shell Lint Gate
 

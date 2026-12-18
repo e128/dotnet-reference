@@ -1,5 +1,5 @@
 # Rider Solution Analysis
-*Updated: 2026-12-07T18:02:01Z*
+*Updated: 2026-12-18T14:37:27Z*
 
 The Claude IDE channel returns the diagnostics of the open file only. A
 solution-wide check needs the Rider engine on the command line. The `jb` tool
@@ -60,5 +60,5 @@ add a suppression, or lower a gate to clear one. Recheck after a Rider update.
 
 ## Related
 
-- [Roslyn Navigator MCP](roslyn-navigator-mcp.md): the semantic server
+- [Roslynk MCP](roslynk-mcp.md): the semantic server
 - [Claude Code Maintenance](claude-code-maintenance.md): harness capability map

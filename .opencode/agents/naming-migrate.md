@@ -15,13 +15,16 @@ is clean of IDE1006, you report that and stop. Rule changes are the `/naming --r
 For IDE1006 / naming-related analyzer detail, consult the repo's analyzer fix guidance.
 
 **MCP tools available (invoke directly, no ToolSearch needed):**
-- `mcp__cwm-roslyn-navigator__find_references` — all reference sites of a symbol (semantic)
-- `mcp__cwm-roslyn-navigator__find_callers` — call sites of a method/constructor
+- `mcp__roslynk__open_solution`: load `E128.Reference.slnx` and return the `solutionId`
+- `mcp__roslynk__find_references`: all reference sites of a symbol (semantic)
+- `mcp__roslynk__get_callers`: call sites of a method/constructor
+- `mcp__roslynk__rename_symbol`: apply a semantic rename across the solution
 
 **Prefer semantic lookup over text search.** `find_references` resolves the *actual* symbol —
 it won't rename a same-named symbol in a different scope, and won't miss a reference that a
 word-boundary regex fumbles. Text-based rename is the classic source of broken renames; only
-fall back to `rg --word-regexp` if MCP returns empty or the solution isn't loaded.
+fall back to `rg --word-regexp` if MCP returns empty or the solution isn't loaded. Follow the
+`roslynk` skill.
 
 ## Re-read After Format (mandatory)
 
@@ -75,11 +78,11 @@ For any other rule, derive from the message text. **If ambiguous, stop and repor
 ### 2b. Find all reference sites (semantic first)
 
 ```
-mcp__cwm-roslyn-navigator__find_references(symbolName: "OldName")
+mcp__roslynk__find_references(solutionId: "...", symbolName: "OldName")
 ```
 
-For methods/constructors also confirm call sites with `find_callers`. Fall back to text only
-if MCP is unavailable:
+For methods/constructors also confirm call sites with `get_callers`. Use `rename_symbol` when
+it can apply the edit without conflicts. Fall back to text only if MCP is unavailable:
 
 ```bash
 rg --word-regexp "OldName" src/ tests/ benchmarks/ -g "*.cs" -l

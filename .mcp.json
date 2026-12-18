@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "cwm-roslyn-navigator": {
+    "roslynk": {
       "command": "dotnet",
-      "args": ["tool", "run", "cwm-roslyn-navigator", "--", "--solution", "."]
+      "args": ["tool", "run", "roslynk", "--", "stdio"]
     }
   }
 }

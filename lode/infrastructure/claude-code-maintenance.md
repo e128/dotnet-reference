@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-11T14:15:22Z*
+*Updated: 2026-12-18T14:37:27Z*
 
 ## Instruction Loads
 
@@ -173,6 +173,6 @@ Use [Instruction File Maintenance](instruction-file-maintenance.md) for evidence
 - [Shell Authoring](shell-authoring.md): prerequisites, shell lint, and script discovery.
 - [Script Performance](script-performance.md): Bash contracts and verification techniques.
 - [Shipping](shipping.md): branch and history safety in the shipping script.
-- [Roslyn Navigator MCP](roslyn-navigator-mcp.md): repository-local tool configuration.
+- [Roslynk MCP](roslynk-mcp.md): repository-local tool configuration and agent wiring.
 - [Podman](podman.md): container runners and smoke checks.
 - [Project Structure](../dotnet/project-structure.md): SDK, package, and build configuration.

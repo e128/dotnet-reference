@@ -34,6 +34,7 @@ Check curated sources in priority order — stop as soon as you have a confident
 
 ### Phase 2: Codebase investigation
 
+- Use Roslynk MCP for symbol, reference, hierarchy, and diagnostic questions. Follow the `roslynk` skill. Use text search for non-code files and broad discovery.
 - Investigate implementations and dependencies in `**/*.cs` — grep patterns, read implementations, trace imports.
 - Check version/package info: `Directory.Packages.props` (centrally managed), `**/*.csproj`, `global.json`.
 - Check git history: `scripts/diff.sh --json` for recent changes, or `scripts/branch.sh --json` for broader history.
