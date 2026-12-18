@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-12-09T02:00:38Z*
+*Updated: 2026-12-18T23:02:02Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -100,7 +100,7 @@ The gate fails in five cases:
 4. Any expected module is absent from the reports.
 5. The reports hold no line data.
 
-The branch floor is 85, measured at 85.99 on the whole solution. Raise it when the measured value holds above the new floor for two runs. `--min-line 0`, `--min-branch 0`, and `--min-assembly 0` disable the three floors. `--namespace`
+The branch floor is 85, measured at 85.14 on the whole solution as of 2026-12-18. Raise it when the measured value holds above the new floor for two runs. `--min-line 0`, `--min-branch 0`, and `--min-assembly 0` disable the three floors. `--namespace`
 checks one namespace for any line or branch gap. `--source-file` checks one
 source file and exits 1 when no class matches or the file is below the floor.
 `--self-test` proves the gate against its fixtures.
