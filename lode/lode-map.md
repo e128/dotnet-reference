@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-18T17:26:12Z*
+*Updated: 2026-12-18T18:16:05Z*
 
 ## Generated Docs
 
@@ -93,6 +93,7 @@
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [codeanalyzer-harvest-2026-12-16.md](dotnet/analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](dotnet/analyzer-candidates/giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, five shipped candidates, ten open ones, and the owned-shape map
+- [web-article-sweep-2026-12-18.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-18.md): 2026-12-18 web article read, 22 open candidates, fourteen code fix shapes, and the owned-shape map
 
 ### dotnet/analyzers/
 
