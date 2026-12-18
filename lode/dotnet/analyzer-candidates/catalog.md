@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-18T17:26:12Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -185,6 +185,7 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128409 | non-generic-enumerator-boxing          | implemented | 3/5   | 2026-12-17 |
 | E128410 | generic-virtual-method-hot-path        | implemented | 3/5   | 2026-12-17 |
 | E128411 | async-valuetask-after-sync-work        | implemented | 2/5   | 2026-12-18 |
+| E128412 | required-json-constructor-parameter    | implemented | 3/5   | 2026-12-18 |
 
 ## ID Maps And Owned Shapes
 

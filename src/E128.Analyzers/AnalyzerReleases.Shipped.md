@@ -1,3 +1,11 @@
+## Release 3.37.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128412 | E128-Reliability | Warning | Required JSON constructor parameter has no default
+
 ## Release 3.36.0
 
 ### New Rules

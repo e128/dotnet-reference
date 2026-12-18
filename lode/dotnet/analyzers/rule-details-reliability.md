@@ -1,5 +1,5 @@
 # Reliability Rule Details
-*Updated: 2026-12-07T00:27:43Z*
+*Updated: 2026-12-18T17:26:12Z*
 
 Behavior notes for the reliability rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -7,6 +7,8 @@ async and concurrent rules live in
 [rule-details-reliability-concurrency.md](rule-details-reliability-concurrency.md).
 The resource and lifetime rules live in
 [rule-details-reliability-resources.md](rule-details-reliability-resources.md).
+The JSON reliability rules live in
+[rule-details-reliability-json.md](rule-details-reliability-json.md).
 The remaining rules live in [rule-details.md](rule-details.md).
 
 ### E128177: Record member with a mutable collection type
@@ -29,23 +31,6 @@ immutable collection are never in the mutable set.
 
 No code fix. The repair changes a public member type, and the right replacement
 depends on how the caller mutates the collection.
-
-### E128178: Duplicate `JsonPropertyName` value
-
-Severity: **Error**. Flags two members of one type that map to one JSON name.
-System.Text.Json throws `InvalidOperationException` at the first serialize or
-deserialize call.
-
-An ignored member, an indexer, a static member, and an explicit interface
-implementation are skipped. A member that is not public is skipped unless it
-carries `[JsonInclude]`. A `[JsonIgnore]` with a condition other than `Always`
-keeps the member in the contract. A derived member that overrides or hides the
-base member it would collide with is skipped, because it replaces the base member
-in the contract. The comparison uses `StringComparer.Ordinal`, so a name pair that
-differs only by case does not report. The rule registers a named-type symbol
-action, so a partial type is read once.
-
-No code fix. The rename choice belongs to the caller.
 
 ### E128188: Exception filter reads the message text
 
@@ -246,6 +231,7 @@ Overlap evidence lives in
 
 ## Related
 - [rule-details-batch-2.md](rule-details-batch-2.md): the 2026-12-06 batch rules
+- [rule-details-reliability-json.md](rule-details-reliability-json.md): the JSON reliability rules
 - [rule-details-reliability-concurrency.md](rule-details-reliability-concurrency.md):
   the async and concurrent rules
 - [rule-details-reliability-resources.md](rule-details-reliability-resources.md):

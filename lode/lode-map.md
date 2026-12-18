@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-18T17:26:12Z*
 
 ## Generated Docs
 
@@ -123,6 +123,7 @@
 - [rule-details-reliability.md](dotnet/analyzers/rule-details-reliability.md): Detection shape for the reliability rules
 - [rule-details-reliability-concurrency.md](dotnet/analyzers/rule-details-reliability-concurrency.md): Detection shape for the async and concurrent reliability rules
 - [rule-details-reliability-resources.md](dotnet/analyzers/rule-details-reliability-resources.md): Detection shape for the resource lifetime and shared state rules
+- [rule-details-reliability-json.md](dotnet/analyzers/rule-details-reliability-json.md): Detection shape for the JSON reliability rules
 - [rule-details-security.md](dotnet/analyzers/rule-details-security.md): Detection shape for the security rules
 - [rule-details-union.md](dotnet/analyzers/rule-details-union.md): Detection shape for the union rule family E128219 to E128221
 - [rule-details-conversion.md](dotnet/analyzers/rule-details-conversion.md): Detection shape for the .NET 11 conversion rules E128223 to E128226

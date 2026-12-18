@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-18T17:26:12Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -37,8 +37,9 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 |---------|--------|-------|--------|-------|
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 
-Seven rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
+Eight rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
 as rule behavior fixes. The ValueTask benchmark candidate ships as E128411.
+The required JSON constructor parameter candidate ships as E128412.
 E128049 and E128093 are declined, with the reasons in
 [skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md).
 
