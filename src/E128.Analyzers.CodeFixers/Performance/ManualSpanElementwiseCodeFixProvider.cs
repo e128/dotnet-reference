@@ -79,18 +79,61 @@ public sealed class ManualSpanElementwiseCodeFixProvider : E128CodeFixProviderBa
         ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
         CancellationToken cancellationToken)
     {
-        return semanticModel.GetTypeInfo(match.First, cancellationToken).Type is IArrayTypeSymbol
-               && semanticModel.GetTypeInfo(match.Second, cancellationToken).Type is IArrayTypeSymbol
-               && semanticModel.GetTypeInfo(match.Destination, cancellationToken).Type is IArrayTypeSymbol;
+        if (semanticModel.GetTypeInfo(match.Destination, cancellationToken).Type is not IArrayTypeSymbol)
+        {
+            return false;
+        }
+
+        foreach (var source in match.Sources)
+        {
+            if (semanticModel.GetTypeInfo(source, cancellationToken).Type is not IArrayTypeSymbol)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static string BuildStatement(ManualSpanElementwiseAnalyzer.ElementwiseMatch match)
     {
-        var first = match.First.ToString();
-        var second = match.Second.ToString();
         var destination = match.Destination.ToString();
-        var slice = second + ".AsSpan(0, " + first + ".Length)";
 
-        return "TensorPrimitives." + match.Operation + "(" + first + ", " + slice + ", " + destination + ");";
+        return match.Shape switch
+        {
+            ManualSpanElementwiseAnalyzer.ElementwiseShape.Binary => BuildBinaryStatement(match, destination),
+            ManualSpanElementwiseAnalyzer.ElementwiseShape.Clamp => BuildClampStatement(match, destination),
+            ManualSpanElementwiseAnalyzer.ElementwiseShape.Unary => BuildUnaryStatement(match, destination),
+            _ => BuildUnaryStatement(match, destination)
+        };
+    }
+
+    private static string BuildBinaryStatement(
+        ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
+        string destination)
+    {
+        var first = match.Sources[0].ToString();
+        var second = match.Sources[1].ToString();
+        return "TensorPrimitives." + match.Operation + "(" + first + ", " + second
+            + ".AsSpan(0, " + first + ".Length), " + destination + ");";
+    }
+
+    private static string BuildUnaryStatement(
+        ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
+        string destination)
+    {
+        var source = match.Sources[0].ToString();
+        return "TensorPrimitives." + match.Operation + "(" + source + ", " + destination + ");";
+    }
+
+    private static string BuildClampStatement(
+        ManualSpanElementwiseAnalyzer.ElementwiseMatch match,
+        string destination)
+    {
+        var source = match.Sources[0].ToString();
+        var minimum = match.Scalars[0].ToString();
+        var maximum = match.Scalars[1].ToString();
+        return "TensorPrimitives." + match.Operation + "(" + source + ", " + minimum
+            + ", " + maximum + ", " + destination + ");";
     }
 }

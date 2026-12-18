@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-12-18T12:41:27Z*
+*Updated: 2026-12-18T21:49:00Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -166,6 +166,38 @@ One assignment action covers an object initializer, a plain property assignment,
 and a lambda body.
 
 No code fix. A safe timeout value is a policy choice.
+
+### E128413: `HttpClient.Timeout` at or below the pipeline timeout
+
+Severity: **Warning**. Flags an `HttpClient.Timeout` assignment inside an
+`AddHttpClient` configure lambda when the same chain applies
+`AddStandardResilienceHandler` and the client timeout is at or below the pipeline
+total timeout. The client timeout caps the whole request, including every retry
+and attempt that the pipeline runs.
+
+The rule finds the nearest enclosing anonymous function and requires it to be an
+argument of an `AddHttpClient` call. It then walks the chained invocations for
+`AddStandardResilienceHandler`. A handler with no configure lambda uses the 30
+second Polly default. A handler with a lambda reads the last write to
+`TotalRequestTimeout` or `TotalRequestTimeout.Timeout` in that lambda. Only a
+simple assignment to `TotalRequestTimeout.Timeout` sets the total. An
+unrecognized write, such as replacing `TotalRequestTimeout` or a compound
+assignment, keeps the chain silent. The client timeout and the total timeout must
+each be an inline `TimeSpan.From*` factory call with a constant argument.
+
+**Exclusions**:
+
+- A computed timeout, such as a field, a local, an arithmetic expression, or a
+  `TimeSpan` constructor.
+- A write to `TotalRequestTimeout` that is not a simple `Timeout` property
+  assignment.
+- A handler argument that is not a lambda, including a method group.
+- A chain that contains an `AddTimeout` call.
+- A chain with no `AddStandardResilienceHandler` call.
+- A client timeout greater than the pipeline total timeout.
+- A `Timeout` property on a type other than `System.Net.Http.HttpClient`.
+
+No code fix. The safe values depend on the endpoint and the retry policy.
 
 ### E128189: `GCHandle` with no `Free` call
 

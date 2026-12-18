@@ -11,22 +11,28 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace E128.Analyzers.Security;
 
 /// <summary>
-///     E128227: Reports an <c lang="csharp">HttpContent</c> body read with no size bound.
-///     <c lang="csharp">ReadAsStringAsync</c> and <c lang="csharp">ReadAsByteArrayAsync</c> buffer
-///     the whole body in memory, so an untrusted server can exhaust the heap.
+///     E128227: Reports an <c lang="csharp">HttpContent</c> or <c lang="csharp">HttpClient</c>
+///     body read with no size bound. <c lang="csharp">ReadAsStringAsync</c>,
+///     <c lang="csharp">ReadAsByteArrayAsync</c>, <c lang="csharp">GetStringAsync</c>, and
+///     <c lang="csharp">GetByteArrayAsync</c> buffer the whole body in memory, so an untrusted
+///     server can exhaust the heap.
 /// </summary>
 /// <remarks>
 ///     The rule resolves symbols instead of matching names. A bound must precede the read and
-///     dominate it. A bound is a resolved <c lang="csharp">HttpContent.LoadIntoBufferAsync</c>
-///     cap overload, with or without a trailing <c lang="csharp">CancellationToken</c>, or a null-safe
+///     dominate it. For an <c lang="csharp">HttpContent</c> read, a bound is a resolved
+///     <c lang="csharp">HttpContent.LoadIntoBufferAsync</c> cap overload, with or without a
+///     trailing <c lang="csharp">CancellationToken</c>, or a null-safe
 ///     <c lang="csharp">ContentLength</c> comparison on the same content chain. A plain
 ///     greater-than guard does not bound the read, because <c lang="csharp">ContentLength</c> is
 ///     <c lang="csharp">null</c> for a chunked response and the guard passes through. A
 ///     <c lang="csharp">MaxResponseContentBufferSize</c> setting does not bound a direct content
-///     read, because it caps client buffering only. An in-memory content type needs no bound,
-///     because its size is already known. The fix inserts the bound the rule names: the cap comes
-///     from the e128_http_body_max_bytes option, so an oversized body throws instead of
-///     exhausting the heap.
+///     read, because it caps client buffering only. For an <c lang="csharp">HttpClient</c> read,
+///     a bound is a <c lang="csharp">MaxResponseContentBufferSize</c> write on the same client
+///     chain in the read scope, as a statement or as an object initializer on a local client. An
+///     in-memory content type needs no bound, because its size is already known. The fix inserts
+///     the bound the rule names: the cap comes from the e128_http_body_max_bytes option, so an
+///     oversized body throws instead of exhausting the heap. The fix covers
+///     <c lang="csharp">HttpContent</c> reads only.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
@@ -34,6 +40,10 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
     internal const string DiagnosticId = "E128227";
 
     private const string HttpContentTypeName = "System.Net.Http.HttpContent";
+
+    private const string HttpClientTypeName = "System.Net.Http.HttpClient";
+
+    private const string ClientCapPropertyName = "MaxResponseContentBufferSize";
 
     private const string HttpContentHeadersTypeName = "System.Net.Http.Headers.HttpContentHeaders";
 
@@ -56,16 +66,30 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         "ReadAsStringAsync",
         "ReadAsByteArrayAsync");
 
+    private static readonly ImmutableHashSet<string> ClientReadMethodNames = ImmutableHashSet.Create(
+        StringComparer.Ordinal,
+        "GetStringAsync",
+        "GetByteArrayAsync");
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "HTTP body read without a size bound",
-        "'{0}' buffers the whole body with no size bound. Call LoadIntoBufferAsync with a cap or add a null-safe ContentLength check before the read.",
+        "'{0}' buffers the whole body with no size bound. Cap the body before the read with LoadIntoBufferAsync, a null-safe ContentLength check, or MaxResponseContentBufferSize.",
         "E128-Security",
         DiagnosticSeverity.Warning,
         true);
 
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
+
+    /// <summary>
+    ///     True when <paramref name="name" /> is an <c lang="csharp">HttpContent</c> read the rule
+    ///     reports and the code fix can bound.
+    /// </summary>
+    internal static bool IsContentReadName(string name)
+    {
+        return ReadMethodNames.Contains(name);
+    }
 
     /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
@@ -80,37 +104,70 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static startContext =>
         {
-            if (startContext.Compilation.GetTypeByMetadataName(HttpContentTypeName) is not { } httpContent)
+            var httpContent = startContext.Compilation.GetTypeByMetadataName(HttpContentTypeName);
+            var httpClient = startContext.Compilation.GetTypeByMetadataName(HttpClientTypeName);
+            if (httpContent is null && httpClient is null)
             {
                 return;
             }
 
-            INamedTypeSymbol?[] inMemoryContents =
-            [
-                startContext.Compilation.GetTypeByMetadataName(ByteArrayContentTypeName),
-                startContext.Compilation.GetTypeByMetadataName(ReadOnlyMemoryContentTypeName),
-                startContext.Compilation.GetTypeByMetadataName(JsonContentTypeName)
-            ];
+            var cancellationTokenType = startContext.Compilation.GetTypeByMetadataName(CancellationTokenTypeName);
+            if (httpContent is not null)
+            {
+                RegisterContentReads(startContext, httpContent, cancellationTokenType);
+            }
 
-            var httpContentHeaders = startContext.Compilation.GetTypeByMetadataName(HttpContentHeadersTypeName);
-            var cancellationToken = startContext.Compilation.GetTypeByMetadataName(CancellationTokenTypeName);
+            if (httpClient is null)
+            {
+                return;
+            }
 
-            startContext.RegisterSyntaxNodeAction(
-                nodeContext => AnalyzeRead(nodeContext, httpContent, httpContentHeaders, cancellationToken, inMemoryContents),
-                SyntaxKind.InvocationExpression);
+            RegisterClientReads(startContext, httpClient);
         });
+    }
+
+    private static void RegisterContentReads(
+        CompilationStartAnalysisContext startContext,
+        INamedTypeSymbol httpContent,
+        INamedTypeSymbol? cancellationTokenType)
+    {
+        INamedTypeSymbol?[] inMemoryContents =
+        [
+            startContext.Compilation.GetTypeByMetadataName(ByteArrayContentTypeName),
+            startContext.Compilation.GetTypeByMetadataName(ReadOnlyMemoryContentTypeName),
+            startContext.Compilation.GetTypeByMetadataName(JsonContentTypeName)
+        ];
+
+        var httpContentHeaders = startContext.Compilation.GetTypeByMetadataName(HttpContentHeadersTypeName);
+        var contentLength = GetContentLengthProperty(httpContentHeaders);
+        startContext.RegisterSyntaxNodeAction(
+            nodeContext => AnalyzeRead(
+                nodeContext,
+                httpContent,
+                contentLength,
+                cancellationTokenType,
+                inMemoryContents),
+            SyntaxKind.InvocationExpression);
+    }
+
+    private static void RegisterClientReads(CompilationStartAnalysisContext startContext, INamedTypeSymbol httpClient)
+    {
+        var clientCap = GetClientCapProperty(httpClient);
+        startContext.RegisterSyntaxNodeAction(
+            nodeContext => AnalyzeClientRead(nodeContext, httpClient, clientCap),
+            SyntaxKind.InvocationExpression);
     }
 
     private static void AnalyzeRead(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol httpContent,
-        INamedTypeSymbol? httpContentHeaders,
+        IPropertySymbol? contentLength,
         INamedTypeSymbol? cancellationTokenType,
         INamedTypeSymbol?[] inMemoryContents)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
         if (invocation.Expression is not MemberAccessExpressionSyntax access
-            || !ReadMethodNames.Contains(access.Name.Identifier.ValueText))
+            || !IsContentReadName(access.Name.Identifier.ValueText))
         {
             return;
         }
@@ -126,7 +183,32 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
 
         var receiverType = model.GetTypeInfo(access.Expression, cancellationToken).Type;
         if (IsInMemoryContent(receiverType, inMemoryContents)
-            || HasSizeBound(invocation, model, httpContent, httpContentHeaders, cancellationTokenType, cancellationToken))
+            || HasSizeBound(invocation, model, httpContent, contentLength, cancellationTokenType, cancellationToken))
+        {
+            return;
+        }
+
+        context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation(), method.Name));
+    }
+
+    private static void AnalyzeClientRead(
+        SyntaxNodeAnalysisContext context,
+        INamedTypeSymbol httpClient,
+        IPropertySymbol? clientCap)
+    {
+        var invocation = (InvocationExpressionSyntax)context.Node;
+        if (invocation.Expression is not MemberAccessExpressionSyntax access
+            || !ClientReadMethodNames.Contains(access.Name.Identifier.ValueText))
+        {
+            return;
+        }
+
+        var model = context.SemanticModel;
+        var cancellationToken = context.CancellationToken;
+
+        if (model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method
+            || !TypeSymbols.DerivesFrom(method.ContainingType, httpClient)
+            || HasClientSizeBound(invocation, model, httpClient, clientCap, cancellationToken))
         {
             return;
         }
@@ -148,6 +230,122 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
+    ///     True when a <c lang="csharp">MaxResponseContentBufferSize</c> write on the same client
+    ///     chain precedes the read and dominates it. The write is either an assignment statement
+    ///     or an object initializer on a local client declared in the read scope.
+    /// </summary>
+    private static bool HasClientSizeBound(
+        InvocationExpressionSyntax read,
+        SemanticModel model,
+        INamedTypeSymbol httpClient,
+        IPropertySymbol? clientCap,
+        CancellationToken cancellationToken)
+    {
+        if (clientCap is null)
+        {
+            return false;
+        }
+
+        var scope = BlockScope.GetScope(read);
+        var readRoot = HttpContentChain.ReadReceiver(read.Expression);
+        if (scope is null || readRoot.Length is 0)
+        {
+            return false;
+        }
+
+        return HasClientCapAssignment(scope, read, readRoot, model, clientCap, cancellationToken)
+               || HasClientCapInitializer(scope, read, readRoot, model, httpClient, clientCap, cancellationToken);
+    }
+
+    private static bool HasClientCapAssignment(
+        SyntaxNode scope,
+        InvocationExpressionSyntax read,
+        string readRoot,
+        SemanticModel model,
+        IPropertySymbol clientCap,
+        CancellationToken cancellationToken)
+    {
+        foreach (var assignment in scope.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                && assignment.Left is MemberAccessExpressionSyntax access
+                && SameRoot(access, readRoot)
+                && IsResolvedProperty(access, model, clientCap, cancellationToken)
+                && Dominates(assignment, read, scope)
+                && !IsReassignedBetween(scope, assignment, read, readRoot))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HasClientCapInitializer(
+        SyntaxNode scope,
+        InvocationExpressionSyntax read,
+        string readRoot,
+        SemanticModel model,
+        INamedTypeSymbol httpClient,
+        IPropertySymbol clientCap,
+        CancellationToken cancellationToken)
+    {
+        foreach (var declarator in scope.DescendantNodes().OfType<VariableDeclaratorSyntax>())
+        {
+            if (declarator.Initializer?.Value is BaseObjectCreationExpressionSyntax { Initializer: { } initializer } creation
+                && string.Equals(declarator.Identifier.ValueText, readRoot, StringComparison.Ordinal)
+                && TypeSymbols.DerivesFrom(model.GetTypeInfo(creation, cancellationToken).Type, httpClient)
+                && ContainsClientCapInitializer(initializer, model, clientCap, cancellationToken)
+                && Dominates(declarator, read, scope)
+                && !IsReassignedBetween(scope, declarator, read, readRoot))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool ContainsClientCapInitializer(
+        InitializerExpressionSyntax initializer,
+        SemanticModel model,
+        IPropertySymbol clientCap,
+        CancellationToken cancellationToken)
+    {
+        foreach (var expression in initializer.Expressions)
+        {
+            if (expression is AssignmentExpressionSyntax assignment
+                && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                && IsResolvedProperty(assignment.Left, model, clientCap, cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsResolvedProperty(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        IPropertySymbol? expected,
+        CancellationToken cancellationToken)
+    {
+        return expected is not null
+               && model.GetSymbolInfo(expression, cancellationToken).Symbol is IPropertySymbol property
+               && SymbolEqualityComparer.Default.Equals(property, expected);
+    }
+
+    private static IPropertySymbol? GetClientCapProperty(INamedTypeSymbol httpClient)
+    {
+        return httpClient.GetMembers()
+            .OfType<IPropertySymbol>()
+            .FirstOrDefault(static property
+                => string.Equals(property.Name, ClientCapPropertyName, StringComparison.Ordinal)
+                   && property.Parameters.Length is 0);
+    }
+
+    /// <summary>
     ///     True when a bound precedes the read and dominates it. A bound is resolved by symbol.
     ///     A bound in another method or in another type cannot be proven to apply to this read,
     ///     so the rule accepts only a bound in the read's own scope.
@@ -156,7 +354,7 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         InvocationExpressionSyntax read,
         SemanticModel model,
         INamedTypeSymbol httpContent,
-        INamedTypeSymbol? httpContentHeaders,
+        IPropertySymbol? contentLength,
         INamedTypeSymbol? cancellationTokenType,
         CancellationToken cancellationToken)
     {
@@ -166,13 +364,12 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var readRoot = RootName(read.Expression);
+        var readRoot = HttpContentChain.ReadReceiver(read.Expression);
         if (readRoot.Length is 0)
         {
             return false;
         }
 
-        var contentLength = GetContentLengthProperty(httpContentHeaders);
         var boundVariables = CollectBoundVariables(scope, model, contentLength, readRoot, cancellationToken);
         return HasCappedBufferLoad(scope, read, readRoot, model, httpContent, cancellationTokenType, cancellationToken)
                || HasContentLengthBound(scope, read, readRoot, model, contentLength, boundVariables, cancellationToken);
@@ -308,9 +505,10 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         {
             IfStatementSyntax ifStatement => ifStatement.Statement == node || ifStatement.Else == node,
             ElseClauseSyntax elseClause => elseClause.Statement == node,
-            SwitchSectionSyntax section => SectionContains(section, node),
+            SwitchSectionSyntax section => section.Statements.Any(statement => ReferenceEquals(statement, node)),
             CatchClauseSyntax catchClause => catchClause.Block == node,
             FinallyClauseSyntax finallyClause => finallyClause.Block == node,
+            TryStatementSyntax tryStatement => tryStatement.Block == node,
             _ => IsLoopBody(node)
         };
     }
@@ -325,19 +523,6 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
             DoStatementSyntax doStatement => doStatement.Statement == node,
             _ => false
         };
-    }
-
-    private static bool SectionContains(SwitchSectionSyntax section, SyntaxNode node)
-    {
-        foreach (var statement in section.Statements)
-        {
-            if (ReferenceEquals(statement, node))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -374,7 +559,7 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         {
             if (node is MemberAccessExpressionSyntax access
                 && SameRoot(access, readRoot)
-                && IsContentLengthProperty(access, model, contentLength, cancellationToken))
+                && IsResolvedProperty(access, model, contentLength, cancellationToken))
             {
                 return true;
             }
@@ -420,24 +605,13 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
     {
         if (StripParentheses(declarator.Initializer?.Value) is not MemberAccessExpressionSyntax access
             || !SameRoot(access, readRoot)
-            || !IsContentLengthProperty(access, model, contentLength, cancellationToken)
+            || !IsResolvedProperty(access, model, contentLength, cancellationToken)
             || model.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local)
         {
             return null;
         }
 
         return local;
-    }
-
-    private static bool IsContentLengthProperty(
-        MemberAccessExpressionSyntax access,
-        SemanticModel model,
-        IPropertySymbol? contentLength,
-        CancellationToken cancellationToken)
-    {
-        return contentLength is not null
-               && model.GetSymbolInfo(access, cancellationToken).Symbol is IPropertySymbol property
-               && SymbolEqualityComparer.Default.Equals(property, contentLength);
     }
 
     private static IPropertySymbol? GetContentLengthProperty(INamedTypeSymbol? httpContentHeaders)
@@ -582,22 +756,35 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     Returns true when the leftmost receiver of an expression matches the read root, so a
-    ///     bound and a read are tied to the same content chain.
+    ///     True when the expression sits on the read receiver chain, so a bound and a read are tied
+    ///     to the same instance. The chain is the member path with a leading <c lang="csharp">this</c>
+    ///     removed, so a bound on one field does not match a read on another field.
     /// </summary>
     private static bool SameRoot(ExpressionSyntax expression, string readRoot)
     {
-        return string.Equals(RootName(expression), readRoot, StringComparison.Ordinal);
+        var path = HttpContentChain.MemberPath(expression);
+        return string.Equals(path, readRoot, StringComparison.Ordinal)
+               || (readRoot.Length > 0 && path.StartsWith(readRoot + ".", StringComparison.Ordinal));
     }
 
-    /// <summary>
-    ///     Returns the identifier text of the leftmost receiver of an expression, so a bound and a
-    ///     read can be tied to the same content chain. An expression without a plain receiver root,
-    ///     such as a method call chain, returns the empty string and matches nothing.
-    /// </summary>
-    private static string RootName(ExpressionSyntax? expression)
+    private static bool IsReassignedBetween(
+        SyntaxNode scope,
+        SyntaxNode bound,
+        InvocationExpressionSyntax read,
+        string readRoot)
     {
-        return HttpContentChain.RootName(expression);
+        foreach (var assignment in scope.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            if (assignment.SpanStart > bound.Span.End
+                && assignment.Span.End < read.SpanStart
+                && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+                && string.Equals(HttpContentChain.MemberPath(assignment.Left), readRoot, StringComparison.Ordinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static ExpressionSyntax? StripParentheses(ExpressionSyntax? expression)

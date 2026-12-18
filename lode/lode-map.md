@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-18T18:16:05Z*
+*Updated: 2026-12-18T22:18:52Z*
 
 ## Generated Docs
 
@@ -73,6 +73,8 @@
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
 - [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
 - [skipped-decisions-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
+- [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
+- [skipped-decisions-web-sweep-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
 - [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
@@ -121,6 +123,7 @@
 - [rule-details-performance-tier2.md](dotnet/analyzers/rule-details-performance-tier2.md): Detection shape for performance rules E128211 to E128217
 - [rule-details-performance-equality.md](dotnet/analyzers/rule-details-performance-equality.md): Detection shape for the struct-key equality rule E128253
 - [rule-details-performance-aspnet.md](dotnet/analyzers/rule-details-performance-aspnet.md): Detection shape for ASP.NET Core performance rules E128229 to E128231
+- [rule-details-performance-spans.md](dotnet/analyzers/rule-details-performance-spans.md): Detection shape for element-wise span loop rule E128255
 - [rule-details-reliability.md](dotnet/analyzers/rule-details-reliability.md): Detection shape for the reliability rules
 - [rule-details-reliability-concurrency.md](dotnet/analyzers/rule-details-reliability-concurrency.md): Detection shape for the async and concurrent reliability rules
 - [rule-details-reliability-resources.md](dotnet/analyzers/rule-details-reliability-resources.md): Detection shape for the resource lifetime and shared state rules

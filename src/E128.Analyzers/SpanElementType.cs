@@ -1,4 +1,6 @@
+using System.Threading;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace E128.Analyzers;
 
@@ -44,5 +46,22 @@ internal static class SpanElementType
             default:
                 return false;
         }
+    }
+
+    internal static ITypeSymbol? GetElementType(
+        SemanticModel model,
+        ExpressionSyntax expression,
+        INamedTypeSymbol spanType,
+        INamedTypeSymbol readOnlySpanType,
+        CancellationToken cancellationToken)
+    {
+        return TryGet(
+            model.GetTypeInfo(expression, cancellationToken).Type,
+            spanType,
+            readOnlySpanType,
+            out var element,
+            out _)
+            ? element
+            : null;
     }
 }

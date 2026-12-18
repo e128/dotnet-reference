@@ -46,9 +46,10 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
         if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax invocation
             || invocation.Expression is not MemberAccessExpressionSyntax access
             || access.Expression is MemberBindingExpressionSyntax
+            || !HttpBodyReadWithoutSizeBoundAnalyzer.IsContentReadName(access.Name.Identifier.ValueText)
             || !IsAwaited(invocation)
             || EnclosingStatement(invocation) is not { } statement
-            || HttpContentChain.RootName(access.Expression).Length is 0)
+            || HttpContentChain.MemberPath(access.Expression).Length is 0)
         {
             return Task.CompletedTask;
         }

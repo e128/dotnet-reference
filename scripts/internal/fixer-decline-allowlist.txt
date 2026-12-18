@@ -81,3 +81,4 @@ FixedBufferField  # defensive guard. The analyzer reports only where the guard p
 MemoryMarshalNonBlittable  # defensive guard. The analyzer reports only where the guard passes.
 UnsafeAddArrayDataReference  # defensive guard. The analyzer reports only where the guard passes.
 UnsafeReadWriteAlignment  # defensive guard. The analyzer reports only where the guard passes.
+JsonElementParse  # no decline branch. The fixer offers an action for every reported diagnostic.

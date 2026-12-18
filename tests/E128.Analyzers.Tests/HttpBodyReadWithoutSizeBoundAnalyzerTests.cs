@@ -365,4 +365,108 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task HttpBodyReadWithoutSizeBoundAnalyzer_ReportsHttpClientReads_WhenNoBound()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpBodyReadWithoutSizeBoundAnalyzer>("""
+                           using System.Net.Http;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               async Task M(HttpClient client, HttpClient bounded, string url)
+                               {
+                                   _ = await {|E128227:client.GetStringAsync(url)|};
+                                   _ = await {|E128227:client.GetByteArrayAsync(url)|};
+
+                                   bounded.MaxResponseContentBufferSize = 1 << 20;
+                                   _ = await bounded.GetStringAsync(url);
+                                   _ = await bounded.GetByteArrayAsync(url);
+
+                                   var initialized = new HttpClient { MaxResponseContentBufferSize = 1 << 20 };
+                                   _ = await initialized.GetStringAsync(url);
+
+                                   HttpClient targetTyped = new() { MaxResponseContentBufferSize = 1 << 20 };
+                                   _ = await targetTyped.GetStringAsync(url);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task HttpBodyReadWithoutSizeBoundAnalyzer_ReportsClientReads_WhenBoundIsSiblingLostOrGuarded()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpBodyReadWithoutSizeBoundAnalyzer>("""
+                           using System;
+                           using System.Net.Http;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               private readonly HttpClient _api = new();
+                               private readonly HttpClient _other = new();
+
+                               async Task M(HttpClient reassigned, string url)
+                               {
+                                   this._other.MaxResponseContentBufferSize = 1 << 20;
+                                   _ = await {|E128227:this._api.GetStringAsync(url)|};
+                                   _ = await this._other.GetStringAsync(url);
+
+                                   var replaced = new HttpClient { MaxResponseContentBufferSize = 1 << 20 };
+                                   replaced = new HttpClient();
+                                   _ = await {|E128227:replaced.GetStringAsync(url)|};
+
+                                   reassigned.MaxResponseContentBufferSize = 1 << 20;
+                                   reassigned = new HttpClient();
+                                   _ = await {|E128227:reassigned.GetStringAsync(url)|};
+
+                                   try
+                                   {
+                                       reassigned.MaxResponseContentBufferSize = 1 << 20;
+                                   }
+                                   catch (InvalidOperationException)
+                                   {
+                                   }
+
+                                   _ = await {|E128227:reassigned.GetStringAsync(url)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task HttpBodyReadWithoutSizeBoundAnalyzer_ExistingHttpContentCases_Unchanged()
+    {
+        return AnalyzerTestRunner.VerifyAsync<HttpBodyReadWithoutSizeBoundAnalyzer>("""
+                           using System;
+                           using System.Net.Http;
+                           using System.Threading.Tasks;
+
+                           class C
+                           {
+                               private readonly HttpClient _client = new() { MaxResponseContentBufferSize = 1 << 20 };
+
+                               async Task M(HttpResponseMessage response, HttpResponseMessage guarded, HttpClient client)
+                               {
+                                   _ = await {|E128227:_client.GetStringAsync("https://example.test")|};
+                                   _ = await {|E128227:client.GetStringAsync("https://example.test")|};
+                                   _ = await {|E128227:response.Content.ReadAsStringAsync()|};
+
+                                   if (guarded.Content.Headers.ContentLength is not > 4096)
+                                   {
+                                       throw new InvalidOperationException();
+                                   }
+
+                                   _ = await guarded.Content.ReadAsStringAsync();
+
+                                   var memory = new StringContent("{}");
+                                   _ = await memory.ReadAsStringAsync();
+                               }
+                           }
+                           """);
+    }
 }

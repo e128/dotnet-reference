@@ -13,12 +13,12 @@ namespace E128.Analyzers.Performance;
 ///     <c lang="csharp">TensorPrimitives</c> uses the vector path.
 /// </summary>
 /// <remarks>
-///     The rule covers a sum loop and a min or max loop that keeps a neutral initial value.
-///     A minimum or maximum loop whose accumulator starts at any other value keeps a value that
-///     <c lang="csharp">TensorPrimitives</c> would replace, so the rule stays silent there.
+///     The rule covers a sum loop, an average loop, and a min or max loop that keeps a neutral
+///     initial value. A minimum or maximum loop whose accumulator starts at any other value keeps a
+///     value that <c lang="csharp">TensorPrimitives</c> would replace, so the rule stays silent there.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
+public sealed partial class ManualSpanSumAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128135";
 
@@ -31,6 +31,14 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
         true,
         "A TensorPrimitives reduction reads the span in vector-width blocks. The loop reduces one " +
         "element per iteration and carries a loop overhead on every step.");
+
+    private static readonly ImmutableArray<SpanOperation> ReductionOperations =
+    [
+        SpanOperation.Sum,
+        SpanOperation.Max,
+        SpanOperation.Min,
+        SpanOperation.Average
+    ];
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
@@ -63,16 +71,14 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            var supported = new ITypeSymbol[] { floatType, doubleType }
-                .Where(type => HasReduction(tensors, readOnlySpan.Construct(type), "Sum"))
-                .ToImmutableArray();
+            var supported = CollectSupportedReductions(tensors, floatType, doubleType, readOnlySpan);
 
             if (supported.IsEmpty)
             {
                 return;
             }
 
-            var context2 = new SumContext(supported, tensors, readOnlySpan, span);
+            var context2 = new SumContext(supported, readOnlySpan, span);
 
             start.RegisterSyntaxNodeAction(
                 node => Analyze(node, context2),
@@ -80,29 +86,52 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
         });
     }
 
+    private static ImmutableArray<(ITypeSymbol Element, SpanOperation Operation)> CollectSupportedReductions(
+        INamedTypeSymbol tensors,
+        ITypeSymbol floatType,
+        ITypeSymbol doubleType,
+        INamedTypeSymbol readOnlySpan)
+    {
+        var supported = ImmutableArray.CreateBuilder<(ITypeSymbol Element, SpanOperation Operation)>();
+
+        foreach (var element in new[] { floatType, doubleType })
+        {
+            foreach (var operation in ReductionOperations)
+            {
+                if (HasReduction(tensors, element, readOnlySpan, SpanOperationNames.TensorPrimitivesMember(operation)))
+                {
+                    supported.Add((element, operation));
+                }
+            }
+        }
+
+        return supported.ToImmutable();
+    }
+
     private static void Analyze(SyntaxNodeAnalysisContext context, SumContext sumContext)
     {
         if (context.Node is not ForEachStatementSyntax loop
-            || !TryMatchLoop(loop, out var operation, out var accumulatorName, out _))
+            || !TryMatchLoop(loop, out var operation, out var accumulatorName))
         {
             return;
         }
 
         var model = context.SemanticModel;
 
-        if (FindAccumulatorType(model, loop, accumulatorName, sumContext, context.CancellationToken) is not { } accumulatorType)
+        if (FindAccumulatorType(model, loop, accumulatorName, sumContext, context.CancellationToken) is not { } accumulatorType
+            || !sumContext.Supports(accumulatorType, operation))
         {
             return;
         }
 
         if (operation is not SpanOperation.Sum
-            && (!HasReduction(sumContext.Tensors, sumContext.ReadOnlySpan.Construct(accumulatorType), OperationName(operation))
-                || !HasNeutralInitializer(loop, accumulatorName, accumulatorType, operation, model, context.CancellationToken)))
+            && !HasNeutralInitializer(loop, accumulatorName, accumulatorType, operation, model, context.CancellationToken))
         {
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, loop.GetLocation(), OperationName(operation)));
+        context.ReportDiagnostic(
+            Diagnostic.Create(Rule, loop.GetLocation(), SpanOperationNames.TensorPrimitivesMember(operation)));
     }
 
     private static ITypeSymbol? FindAccumulatorType(
@@ -122,175 +151,15 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        if (!sumContext.SupportedTypes.Contains(accumulatorType, SymbolEqualityComparer.Default))
-        {
-            return null;
-        }
-
-        return GetElementType(model, loop.Expression, sumContext, cancellationToken) is { } elementType
+        return SpanElementType.GetElementType(
+                model,
+                loop.Expression,
+                sumContext.Span,
+                sumContext.ReadOnlySpan,
+                cancellationToken) is { } elementType
                && SymbolEqualityComparer.Default.Equals(elementType, accumulatorType)
             ? accumulatorType
             : null;
-    }
-
-    /// <summary>
-    ///     Matches a foreach loop whose whole body reduces the element into a local. The analyzer and
-    ///     the fix provider call this one helper.
-    /// </summary>
-    internal static bool TryMatchLoop(
-        ForEachStatementSyntax loop,
-        out SpanOperation operation,
-        out string accumulatorName,
-        out string valueName)
-    {
-        operation = SpanOperation.Sum;
-        accumulatorName = string.Empty;
-        valueName = loop.Identifier.ValueText;
-
-        if (TryMatchSum(loop.Statement, valueName, out accumulatorName))
-        {
-            return true;
-        }
-
-        if (TryMatchMinOrMax(loop.Statement, valueName, out operation, out accumulatorName))
-        {
-            return true;
-        }
-
-        operation = SpanOperation.Sum;
-        return false;
-    }
-
-    private static bool TryMatchSum(StatementSyntax statement, string valueName, out string accumulatorName)
-    {
-        accumulatorName = string.Empty;
-        statement = UnwrapSingleStatement(statement);
-
-        if (statement is not ExpressionStatementSyntax expression)
-        {
-            return false;
-        }
-
-        if (expression.Expression is not AssignmentExpressionSyntax add
-            || !add.IsKind(SyntaxKind.AddAssignmentExpression))
-        {
-            return false;
-        }
-
-        if (add.Left is not IdentifierNameSyntax accumulator || add.Right is not IdentifierNameSyntax value)
-        {
-            return false;
-        }
-
-        if (!string.Equals(value.Identifier.ValueText, valueName, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        accumulatorName = accumulator.Identifier.ValueText;
-        return true;
-    }
-
-    private static bool TryMatchMinOrMax(
-        StatementSyntax statement,
-        string valueName,
-        out SpanOperation operation,
-        out string accumulatorName)
-    {
-        operation = SpanOperation.Sum;
-        accumulatorName = string.Empty;
-        statement = UnwrapSingleStatement(statement);
-
-        if (statement is not IfStatementSyntax { Else: null } conditional)
-        {
-            return false;
-        }
-
-        if (conditional.Condition is not BinaryExpressionSyntax comparison
-            || comparison.Right is not IdentifierNameSyntax comparedAccumulator)
-        {
-            return false;
-        }
-
-        if (!IsValueOperand(comparison.Left, valueName) || !TryGetOperation(comparison, out operation))
-        {
-            return false;
-        }
-
-        if (!TryGetAssignment(conditional.Statement, out var writtenAccumulator, out var writtenValue))
-        {
-            return false;
-        }
-
-        if (!string.Equals(writtenAccumulator, comparedAccumulator.Identifier.ValueText, StringComparison.Ordinal)
-            || !string.Equals(writtenValue, valueName, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        accumulatorName = comparedAccumulator.Identifier.ValueText;
-        return true;
-    }
-
-    private static StatementSyntax UnwrapSingleStatement(StatementSyntax statement)
-    {
-        return statement is BlockSyntax { Statements.Count: 1 } block ? block.Statements[0] : statement;
-    }
-
-    private static bool IsValueOperand(ExpressionSyntax expression, string valueName)
-    {
-        return expression is IdentifierNameSyntax identifier
-               && string.Equals(identifier.Identifier.ValueText, valueName, StringComparison.Ordinal);
-    }
-
-    private static bool TryGetOperation(BinaryExpressionSyntax comparison, out SpanOperation operation)
-    {
-        if (comparison.IsKind(SyntaxKind.GreaterThanExpression))
-        {
-            operation = SpanOperation.Max;
-            return true;
-        }
-
-        if (comparison.IsKind(SyntaxKind.LessThanExpression))
-        {
-            operation = SpanOperation.Min;
-            return true;
-        }
-
-        operation = SpanOperation.Sum;
-        return false;
-    }
-
-    private static bool TryGetAssignment(StatementSyntax statement, out string accumulatorName, out string valueName)
-    {
-        accumulatorName = string.Empty;
-        valueName = string.Empty;
-        statement = UnwrapSingleStatement(statement);
-
-        if (statement is not ExpressionStatementSyntax expression
-            || expression.Expression is not AssignmentExpressionSyntax write)
-        {
-            return false;
-        }
-
-        if (write.Left is not IdentifierNameSyntax accumulator || write.Right is not IdentifierNameSyntax value)
-        {
-            return false;
-        }
-
-        accumulatorName = accumulator.Identifier.ValueText;
-        valueName = value.Identifier.ValueText;
-        return true;
-    }
-
-    private static string OperationName(SpanOperation operation)
-    {
-        if (operation is SpanOperation.Max)
-        {
-            return "Max";
-        }
-
-        return operation is SpanOperation.Min ? "Min" : "Sum";
     }
 
     /// <summary>
@@ -305,24 +174,63 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken)
     {
+        return FindAccumulatorDeclaration(loop, accumulatorName, model, cancellationToken) is { } declarator
+               && IsNeutralValue(declarator, accumulatorType, operation, model, cancellationToken);
+    }
+
+    internal static VariableDeclaratorSyntax? FindAccumulatorDeclaration(
+        ForEachStatementSyntax loop,
+        string accumulatorName,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
         if (loop.Parent is not BlockSyntax block)
         {
-            return false;
+            return null;
         }
 
-        for (var i = block.Statements.IndexOf(loop) - 1; i >= 0; i--)
-        {
-            var statement = block.Statements[i];
+        var loopIndex = block.Statements.IndexOf(loop);
 
-            if (statement is LocalDeclarationStatementSyntax declaration
-                && FindDeclarator(declaration, accumulatorName) is { } declarator)
+        for (var i = loopIndex - 1; i >= 0; i--)
+        {
+            if (block.Statements[i] is not LocalDeclarationStatementSyntax declaration
+                || FindDeclarator(declaration, accumulatorName) is not { } declarator)
             {
-                return IsNeutralValue(declarator, accumulatorType, operation, model, cancellationToken);
+                continue;
             }
 
-            if (WritesTo(statement, accumulatorName))
+            if (model.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol accumulator)
             {
-                return false;
+                return null;
+            }
+
+            for (var j = i + 1; j < loopIndex; j++)
+            {
+                if (UsesLocal(block.Statements[j], accumulator, model, cancellationToken))
+                {
+                    return null;
+                }
+            }
+
+            return declarator;
+        }
+
+        return null;
+    }
+
+    private static bool UsesLocal(
+        StatementSyntax statement,
+        ILocalSymbol accumulator,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        foreach (var identifier in statement.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+        {
+            if (SymbolEqualityComparer.Default.Equals(
+                    model.GetSymbolInfo(identifier, cancellationToken).Symbol,
+                    accumulator))
+            {
+                return true;
             }
         }
 
@@ -341,6 +249,11 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
+        if (operation is SpanOperation.Average)
+        {
+            return IsZeroNumber(initializer);
+        }
+
         var expectedField = operation is SpanOperation.Max ? "MinValue" : "MaxValue";
 
         return model.GetSymbolInfo(initializer, cancellationToken).Symbol is IFieldSymbol field
@@ -356,68 +269,52 @@ public sealed class ManualSpanSumAnalyzer : DiagnosticAnalyzer
             .FirstOrDefault(variable => string.Equals(variable.Identifier.ValueText, name, StringComparison.Ordinal));
     }
 
-    private static bool WritesTo(StatementSyntax statement, string name)
+    private static bool HasReduction(
+        INamedTypeSymbol tensors,
+        ITypeSymbol element,
+        INamedTypeSymbol readOnlySpanDefinition,
+        string name)
     {
-        foreach (var identifier in statement.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
-        {
-            if (!string.Equals(identifier.Identifier.ValueText, name, StringComparison.Ordinal))
-            {
-                continue;
-            }
+        var readOnlySpan = readOnlySpanDefinition.Construct(element);
 
-            if (SyntaxWriteChecks.IsWriteTarget(identifier))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    internal static ITypeSymbol? GetElementType(
-        SemanticModel model,
-        ExpressionSyntax expression,
-        SumContext sumContext,
-        System.Threading.CancellationToken cancellationToken)
-    {
-        return SpanElementType.TryGet(
-            model.GetTypeInfo(expression, cancellationToken).Type,
-            sumContext.Span,
-            sumContext.ReadOnlySpan,
-            out var element,
-            out _)
-            ? element
-            : null;
-    }
-
-    private static bool HasReduction(INamedTypeSymbol tensors, INamedTypeSymbol spanType, string name)
-    {
         return tensors.GetMembers(name)
             .OfType<IMethodSymbol>()
+            .Where(static method => method.TypeParameters.Length <= 1)
+            .Select(method => method.TypeParameters.Length is 1 ? method.Construct(element) : method)
             .Any(method => method.Parameters.Length is 1
-                && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type, spanType));
+                && SymbolEqualityComparer.Default.Equals(method.Parameters[0].Type, readOnlySpan));
     }
 
     internal sealed class SumContext
     {
+        private readonly ImmutableArray<(ITypeSymbol Element, SpanOperation Operation)> _supported;
+
         public SumContext(
-            ImmutableArray<ITypeSymbol> supportedTypes,
-            INamedTypeSymbol tensors,
+            ImmutableArray<(ITypeSymbol Element, SpanOperation Operation)> supported,
             INamedTypeSymbol readOnlySpan,
             INamedTypeSymbol span)
         {
-            SupportedTypes = supportedTypes;
-            Tensors = tensors;
+            _supported = supported;
             ReadOnlySpan = readOnlySpan;
             Span = span;
         }
 
-        public ImmutableArray<ITypeSymbol> SupportedTypes { get; }
-
-        public INamedTypeSymbol Tensors { get; }
-
         public INamedTypeSymbol ReadOnlySpan { get; }
 
         public INamedTypeSymbol Span { get; }
+
+        internal bool Supports(ITypeSymbol element, SpanOperation operation)
+        {
+            foreach (var (candidate, candidateOperation) in _supported)
+            {
+                if (candidateOperation == operation
+                    && SymbolEqualityComparer.Default.Equals(candidate, element))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

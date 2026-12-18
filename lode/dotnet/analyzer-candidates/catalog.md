@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-18T17:26:12Z*
+*Updated: 2026-12-18T21:49:00Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -50,7 +50,7 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128224 | read-only-memory-stream                | implemented | 4/5   | 2026-11-13 |
 | E128225 | abstract-base-with-members-is-closed   | implemented | 4/5   | 2026-11-13 |
 | E128226 | comparer-set-by-loop                   | implemented | 3.5/5 | 2026-11-13 |
-| E128227 | http-body-read-without-size-bound      | implemented | 3.5/5 | 2026-11-13 |
+| E128227 | http-body-read-without-size-bound      | implemented | 3.5/5 | 2026-12-18 |
 | E128228 | token-validation-flag-false            | implemented | n/a   | 2026-11-17 |
 | E128229 | middleware-func-task-next-delegate     | implemented | 4/5   | 2026-11-17 |
 | E128230 | static-files-runtime-pipeline          | implemented | 4/5   | 2026-11-17 |
@@ -77,7 +77,8 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128251 | loop-with-no-exit-path                 | implemented | n/a   | 2026-11-19 |
 | E128253 | struct-key-without-equatable           | implemented | 3/5   | 2026-11-25 |
 | E128254 | static-readonly-reflection-write       | implemented | 3/5   | 2026-11-25 |
-| E128255 | elementwise-span-loop                  | implemented | n/a   | 2026-11-25 |
+| E128135 | span-reduction-loop                   | implemented | n/a   | 2026-12-18 |
+| E128255 | elementwise-span-loop                  | implemented | n/a   | 2026-12-18 |
 | E128256 | log-argument-carries-local-path        | implemented | 4/5   | 2026-11-27 |
 | E128257 | bound-options-property-not-public      | implemented | 4/5   | 2026-11-27 |
 | E128258 | service-lookup-throws-generic-exception | implemented | 3/5  | 2026-11-27 |
@@ -186,6 +187,8 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128410 | generic-virtual-method-hot-path        | implemented | 3/5   | 2026-12-17 |
 | E128411 | async-valuetask-after-sync-work        | implemented | 2/5   | 2026-12-18 |
 | E128412 | required-json-constructor-parameter    | implemented | 3/5   | 2026-12-18 |
+| E128413 | httpclient-timeout-vs-pipeline-timeout | implemented | 4/5   | 2026-12-18 |
+| E128414 | jsonelement-parse                      | implemented | 4/5   | 2026-12-18 |
 
 ## ID Maps And Owned Shapes
 

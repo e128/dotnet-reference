@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.37.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.38.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -293,6 +293,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128396 | Exception message passed to a log method without the exception                         | No       |
 | E128397 | Assembly.GetTypes without a ReflectionTypeLoadException handler                        | No       |
 | E128412 | Required JSON constructor parameter has no default                                     | Yes      |
+| E128413 | HttpClient timeout at or below the pipeline timeout                                    | No       |
+| E128414 | JsonElement parsed through a document or serializer                                    | Yes      |
 
 ### Performance
 
@@ -327,7 +329,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128132 | Do not use a culture-aware comparer for a collection key                                                         | Yes      |
 | E128133 | Use an alternate lookup instead of a temporary string key                                                        | Yes      |
 | E128134 | Use `BitOperations.PopCount` instead of a shift loop                                                             | Yes      |
-| E128135 | Use `TensorPrimitives` instead of a sum, min, or max loop                                                       | Yes      |
+| E128135 | Use `TensorPrimitives` instead of a reduction loop                                                           | Yes      |
 | E128140 | Use `Span.Fill`/`Clear`/`CopyTo` instead of an element loop                                                      | Yes      |
 | E128141 | Use a `u8` literal instead of `Encoding.UTF8.GetBytes`                                                           | Yes      |
 | E128152 | Complexity past the `e128_max_complexity` ceiling (nested loops, recursion)                                      | Yes      |
@@ -362,7 +364,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128247 | A readonly field copies its mutable struct on every call                                                        | No       |
 | E128249 | `Array.Resize` or `Concat` regrows an array inside a loop                                                       | No       |
 | E128253 | Struct dictionary or set key without `IEquatable<T>`                                                            | No       |
-| E128255 | Use `TensorPrimitives.Add`/`Multiply` instead of an element-wise loop                                            | Yes      |
+| E128255 | Use `TensorPrimitives` instead of an element-wise loop                                                           | Yes      |
 | E128276 | Use `EventArgs.Empty` instead of a new `EventArgs`                                                              | Yes      |
 | E128298 | Redundant `QuerySelectorAll` materialization before an enumerate-and-remove loop                                | No       |
 | E128331 | Enumerate the concurrent dictionary instead of its `Keys` or `Values`                                            | Yes      |
@@ -1793,13 +1795,15 @@ The fix replaces the loop with `count += BitOperations.PopCount(value);` and cas
 
 The analyzer skips a loop whose counter is unsigned (`uint` or `ulong`) by design. The counter must be `int` or `long`. The test `Silent_WhenTheCountIsUnsigned` pins this behavior.
 
-### E128135: Use `TensorPrimitives.Sum` instead of a sum loop
+### E128135: Use `TensorPrimitives` instead of a reduction loop
 
-Flags a `foreach` loop whose body reduces the elements of a `float` or `double` source one at a time, where the source is an array, `Span<T>`, or `ReadOnlySpan<T>`.
+Flags a `foreach` loop that reduces a `float` or `double` source one element at a time. The source is an array, `Span<T>`, or `ReadOnlySpan<T>`.
 
-A sum loop adds the element. A maximum loop reads `if (value > max) { max = value; }`, and a minimum loop reads `if (value < min) { min = value; }`. The min and max shapes report only when the accumulator starts at the neutral value: `MinValue` for a maximum and `MaxValue` for a minimum. Any other start value would survive the reduction.
+A sum loop adds the element. A maximum loop reads `if (value > max) { max = value; }`. A minimum loop reads `if (value < min) { min = value; }`. An average loop reads `avg += value / source.Length;` with the same source as the loop. The min and max shapes report only at a neutral start: `MinValue` for a maximum and `MaxValue` for a minimum. The average shape reports only when the accumulator starts at numeric zero.
 
-The fix replaces the loop with `sum += TensorPrimitives.Sum(source);` or with `TensorPrimitives.Max/Min(source)` in the accumulator declaration. The analyzer reports only when the referenced `System.Numerics.Tensors` assembly declares every matching member.
+The analyzer matches non-generic overloads and generic overloads such as `Sum<T>`, `Max<T>`, and `Average<T>`. The fix replaces the loop with `sum += TensorPrimitives.Sum(source);` or with `TensorPrimitives.Max/Min/Average(source)` in the accumulator declaration. An average fix guards an empty source with `source.Length is 0 ? 0 : TensorPrimitives.Average(source)`, because `TensorPrimitives.Average` throws on an empty span. The accumulator must not be read or written between its declaration and the loop, because the fix hoists the reduction to the declaration. The analyzer reports only when `System.Numerics.Tensors` declares the matching reduction member.
+
+A standard deviation reduction stays silent. A manual standard deviation needs a mean pass, a squared-deviation pass, and a square root after the loop. No single-statement `foreach` body fits that shape. A sum loop followed by a division keeps the `Sum` report and fix. Only the per-element division body maps to `Average`.
 
 ### E128136: Do not pair a pointer parameter with a separate length parameter
 
@@ -3724,11 +3728,13 @@ HashSet<string> set = [with(StringComparer.OrdinalIgnoreCase), .. items];
 
 ### E128227: HTTP body read without a size bound
 
-Flags an `HttpContent.ReadAsStringAsync` or `HttpContent.ReadAsByteArrayAsync` call that buffers the whole body with no cap. An untrusted server can answer with a body large enough to exhaust the heap.
+Flags four body reads that buffer the whole body with no cap: `HttpContent.ReadAsStringAsync`, `HttpContent.ReadAsByteArrayAsync`, `HttpClient.GetStringAsync`, and `HttpClient.GetByteArrayAsync`. An untrusted server can answer with a body large enough to exhaust the heap.
 
-The rule resolves the read and the bound by symbol, not by name. A bound must precede the read. A bound is a resolved `HttpContent.LoadIntoBufferAsync` call with the `long` cap overload, with or without a trailing `CancellationToken`, or a null-safe `ContentLength` comparison on the same content chain. A plain greater-than guard does not bound the read, because `ContentLength` is `null` for a chunked response and the guard passes through. A `MaxResponseContentBufferSize` setting does not bound a direct content read, because it caps the client buffer only. An in-memory content type (`StringContent`, `ByteArrayContent`, `ReadOnlyMemoryContent`, `JsonContent`) needs no bound, because its size is already known.
+The rule resolves the read and the bound by symbol, not by name. A bound must precede the read. For an `HttpContent` read, a bound is a resolved `HttpContent.LoadIntoBufferAsync` call with the `long` cap overload, with or without a trailing `CancellationToken`, or a null-safe `ContentLength` comparison on the same content chain. A plain greater-than guard does not bound the read, because `ContentLength` is `null` for a chunked response and the guard passes through. A `MaxResponseContentBufferSize` setting does not bound a direct content read, because it caps the client buffer only. An in-memory content type (`StringContent`, `ByteArrayContent`, `ReadOnlyMemoryContent`, `JsonContent`) needs no bound, because its size is already known.
 
-The code fix inserts `await content.LoadIntoBufferAsync(cap);` before the statement that reads the body. The cap comes from the `e128_http_body_max_bytes` option, which defaults to 134,217,728. An oversized body then throws instead of exhausting the heap. The fix declines a read outside an awaited context, an underivable receiver chain, a field initializer, and a read that already has a bound. It offers no fix-all.
+For an `HttpClient` read, a bound is a `MaxResponseContentBufferSize` write on the same client chain in the read scope. The write is an assignment or an object initializer on a local client, explicit or target-typed. The write must precede and dominate the read. A bound that the client reassigns before the read does not count, and a bound inside a `try` block does not dominate the read. A client configured in a composition root needs a bound in the read scope. A suppression at the read site also silences the rule. The code fix covers `HttpContent` reads only, so the `HttpClient` shape carries no fix.
+
+The code fix inserts `await content.LoadIntoBufferAsync(cap);` before the statement that reads the body. The cap comes from the `e128_http_body_max_bytes` option, which defaults to 134,217,728. An oversized body then throws instead of exhausting the heap. The fix declines several shapes. It skips a read outside an awaited context, an underivable receiver chain, a field initializer, and an already bounded read. An `HttpClient` read gets no fix. It offers no fix-all.
 
 ```csharp
 // Before (warns)
@@ -3745,6 +3751,21 @@ if (response.Content.Headers.ContentLength is not > MaxBodyBytes)
 }
 
 var json = await response.Content.ReadAsStringAsync(cancellationToken);
+```
+
+```csharp
+// Before (warns)
+var status = await client.GetStringAsync(statusUri, cancellationToken);
+
+// After
+using var response = await client.GetAsync(statusUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+var length = response.Content.Headers.ContentLength;
+if (!response.IsSuccessStatusCode || length is null or > MaxStatusBytes)
+{
+    throw new InvalidOperationException("Response body is too large.");
+}
+
+var status = await response.Content.ReadAsStringAsync(cancellationToken);
 ```
 
 ### E128228: Token validation flag set to constant false
@@ -4203,17 +4224,23 @@ The runtime inlines a static readonly field into every reader. A reflective writ
 
 No code fix. Make the field a mutable static, or pass the value to each reader.
 
-### E128255: Use `TensorPrimitives.Add`/`Multiply` instead of an element-wise loop
+### E128255: Use `TensorPrimitives` instead of an element-wise loop
 
-Flags an indexed `for` loop whose body writes `destination[i] = a[i] + b[i]` or `destination[i] = a[i] * b[i]`, where all three values are a `float` or `double` array, `Span<T>`, or `ReadOnlySpan<T>`.
+Flags an indexed `for` loop whose single assignment writes `destination[i] = <expr>`. Each operand is a `float` or `double` array, `Span<T>`, or `ReadOnlySpan<T>` with a plain `name[i]` access. The loop must count from zero with `i++` and stop at `< source.Length`, where the bound is a source and never the destination.
 
-The loop bound must be the length of one of the two sources. `TensorPrimitives` requires the two sources to have equal length and reads the first source for its length, so the fix passes the bound owner first and assumes equal-length sources. The destination must be at least as long as the first source. A bound on the destination stays silent, because the rule cannot prove that the destination is at least as long as both sources.
+The binary span shape covers `a[i] + b[i]`, `a[i] * b[i]`, `a[i] / b[i]`, and `a[i] % b[i]`. All three element types must be equal and must be `float` or `double`. The loop bound must be the length of one of the two sources. `TensorPrimitives` reads the first source for its length and requires equal source lengths, so the fix passes the bound owner first. It slices the second source to the length of the first source, so a longer second source does not throw. A bound on the destination stays silent, because the rule cannot prove that the destination is at least as long as both sources.
 
-The rule stays silent when the body holds a second statement, when an index carries an offset, when an operand is not an element access, and when the element type is not `float` or `double`. It also stays silent when the compilation has no `System.Numerics.Tensors` assembly that declares the matching three-parameter member.
+The unary shapes map one source to one destination. `destination[i] = source[i] + 1` and `destination[i] = source[i] - 1` map to `Increment` and `Decrement` when the numeric one sits on the right. The element must be `float` or `double` and the source and destination element types must be equal. `destination[i] = Math.Clamp(source[i], min, max)` and its `MathF` form map to `Clamp` when `min` and `max` are scalar expressions. Each scalar bound reads only literals, locals, parameters, and fields, with no loop index reference and no increment or decrement expression. `destination[i] = float.IsNaN(source[i])` and its `double` form map to `IsNaN`, with a `bool` destination.
 
-The `double` element type matches the generic `Add<T>` and `Multiply<T>` overloads, because the package declares non-generic members for `float` only.
+`destination[i] = (TTo)source[i]` maps to `ConvertTruncating` for a `float` or `double` source and an integral destination. The integral set is `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, and `ulong`. `destination[i] = BitOperations.LeadingZeroCount(...)` maps to `LeadingZeroCount` for an `int`, `uint`, `long`, or `ulong` source and an equal destination element type. A signed source casts the element to `uint` or `ulong` inside the call, and the assignment may cast the result back to the destination type. `destination[i] = BitOperations.IsPow2(source[i])` maps to `IsPow2` for those integer sources and a `bool` destination.
 
-The fix replaces the loop with `TensorPrimitives.Add(a, b.AsSpan(0, a.Length), destination);` and adds the `System` and `System.Numerics.Tensors` using directives. It slices the second source to the length of the first source, so a longer second source does not throw. The fix applies only when all three operands are arrays, because two arrays cannot overlap partially. A span operand keeps the diagnostic and offers no fix.
+The rule stays silent when the body holds more than one statement, when an index carries an offset, and when an operand is not an element access. It also stays silent when the loop bound belongs to the destination. The compilation must have `System.Numerics.Tensors` with a matching `TensorPrimitives` member. A non-generic overload matches directly, and a generic overload matches after construction with the operation type arguments.
+
+The fix emits `TensorPrimitives.Add(a, b.AsSpan(0, a.Length), destination);` for two sources. For one source it emits `TensorPrimitives.Increment(source, destination);` or the matching member. For `Clamp` it emits `TensorPrimitives.Clamp(source, min, max, destination);`. The `Clamp` fix assumes `min <= max`: `Math.Clamp` throws for an inverted range, while `TensorPrimitives.Clamp` on `float` or `double` computes `Min(Max(x, min), max)`. It adds the `System` and `System.Numerics.Tensors` using directives.
+
+The fix applies only when every span operand, every source and the destination, is an array. Two arrays cannot overlap partially, while spans can, and `TensorPrimitives` then gives undefined results. A span operand keeps the diagnostic and offers no fix.
+
+`SoftMax` stays silent. A softmax loop needs a maximum pass, an exponential pass with a running sum, and a normalization pass. A single-assignment `destination[i] = MathF.Exp(source[i]) / sum` loop is equivalent only when `sum` already holds the shifted exponential sum, and the matcher cannot prove that. `DivRem` also stays silent. The manual shape writes two destinations per iteration, for example `q[i] = a[i] / b[i]` and `r[i] = a[i] % b[i]`. This rule requires one assignment per body and its fix emits one call.
 
 ### E128256 &mdash; Local filesystem path passed to a logger call
 
@@ -5425,6 +5452,37 @@ public sealed record FieldChange(string? OldValue);
 
 // After
 public sealed record FieldChange(string? OldValue = null);
+```
+
+### E128413: `HttpClient.Timeout` at or below the pipeline timeout
+
+Flags an `HttpClient.Timeout` assignment inside an `AddHttpClient` configure lambda when the same chain applies `AddStandardResilienceHandler` and the client timeout is at or below the pipeline total timeout. The client timeout caps the whole request, so the pipeline never gets its full retry and attempt budget. The rule reads an inline `TimeSpan.From*` constant for the client timeout. It reads an inline `TotalRequestTimeout.Timeout` constant from the standard handler configure lambda, and falls back to the 30 second Polly default when the chain passes no lambda. An unrecognized write to `TotalRequestTimeout`, such as replacing the object or a compound assignment, keeps the chain silent instead of comparing against the default. A computed timeout, a method-group configuration, a custom `AddTimeout` chain, and a chain without `AddStandardResilienceHandler` stay silent. No code fix, because the safe values depend on the endpoint and the retry policy.
+
+```csharp
+// Before (warns)
+services.AddHttpClient("api", client => client.Timeout = TimeSpan.FromSeconds(30))
+    .AddStandardResilienceHandler();
+
+// After
+services.AddHttpClient("api", client => client.Timeout = TimeSpan.FromSeconds(45))
+    .AddStandardResilienceHandler();
+```
+
+### E128414: `JsonElement` parsed through a document or serializer
+
+Flags `JsonSerializer.Deserialize<JsonElement>` and a `JsonDocument.Parse` local that returns `RootElement.Clone()` when default options apply. `JsonElement.Parse` builds the same detached element without the wrapper. The rule accepts the input types that `JsonElement.Parse` takes: `string`, `ReadOnlySpan<char>`, and `ReadOnlySpan<byte>` for `Deserialize`, and `string`, `ReadOnlyMemory<char>`, and `ReadOnlyMemory<byte>` for `JsonDocument.Parse`. A null, default, or empty options construction counts as default. A behavior-changing options argument, a `JsonTypeInfo` overload, and a document whose root element escapes stay silent. The document shape requires the return to be the statement right after the local declaration.
+
+The code fix rewrites both shapes to `JsonElement.Parse` and adds the `System.Text.Json` using when it is missing. A `ReadOnlyMemory` document input rewrites with `.Span` so the `ReadOnlySpan` overload compiles. A shape that fails the match, such as one with behavior-changing options, gets no fix.
+
+```csharp
+// Before (warns)
+var element = JsonSerializer.Deserialize<JsonElement>(json);
+using var doc = JsonDocument.Parse(json);
+return doc.RootElement.Clone();
+
+// After
+var element = JsonElement.Parse(json);
+return JsonElement.Parse(json);
 ```
 
 ## Requirements

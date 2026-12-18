@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
@@ -36,7 +35,7 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             .FirstOrDefault();
 
         if (loop is null
-            || !ManualSpanSumAnalyzer.TryMatchLoop(loop, out var operation, out var accumulatorName, out _))
+            || !ManualSpanSumAnalyzer.TryMatchLoop(loop, out var operation, out var accumulatorName))
         {
             return Task.CompletedTask;
         }
@@ -59,21 +58,26 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
         var loop = root?.FindNode(span, getInnermostNodeForTie: true)
             .AncestorsAndSelf()
             .OfType<ForEachStatementSyntax>()
             .FirstOrDefault();
 
-        if (root is null || loop is null)
+        if (root is null || semanticModel is null || loop is null)
         {
             return document;
         }
 
-        var call = "TensorPrimitives." + MemberName(operation) + "(" + loop.Expression.WithoutTrivia().ToFullString() + ")";
+        var call = BuildCall(operation, loop.Expression);
 
         if (operation is not SpanOperation.Sum
             && loop.Parent is BlockSyntax block
-            && FindDeclaration(block, loop, accumulatorName) is { } declarator
+            && ManualSpanSumAnalyzer.FindAccumulatorDeclaration(
+                loop,
+                accumulatorName,
+                semanticModel,
+                cancellationToken) is { } declarator
             && ReplaceInitializer(root, block, loop, declarator, call) is { } replacedRoot)
         {
             return document.WithSyntaxRoot(replacedRoot);
@@ -88,6 +92,15 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             replacement,
             TensorsNamespace,
             cancellationToken).ConfigureAwait(false);
+    }
+
+    private static string BuildCall(SpanOperation operation, ExpressionSyntax source)
+    {
+        var sourceText = source.WithoutTrivia().ToFullString();
+        var call = "TensorPrimitives." + SpanOperationNames.TensorPrimitivesMember(operation) + "(" + sourceText + ")";
+        return operation is SpanOperation.Average
+            ? sourceText + ".Length is 0 ? 0 : " + call
+            : call;
     }
 
     private static SyntaxNode? ReplaceInitializer(
@@ -126,55 +139,5 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         var newRoot = root.ReplaceNode(block, newBlock);
 
         return UsingDirectives.AddIfMissing(newRoot, TensorsNamespace);
-    }
-
-    private static VariableDeclaratorSyntax? FindAccumulator(
-        LocalDeclarationStatementSyntax declaration,
-        string accumulatorName)
-    {
-        foreach (var variable in declaration.Declaration.Variables)
-        {
-            if (string.Equals(variable.Identifier.ValueText, accumulatorName, StringComparison.Ordinal))
-            {
-                return variable;
-            }
-        }
-
-        return null;
-    }
-
-    private static VariableDeclaratorSyntax? FindDeclaration(
-        BlockSyntax block,
-        ForEachStatementSyntax loop,
-        string accumulatorName)
-    {
-        foreach (var statement in block.Statements)
-        {
-            if (statement.SpanStart >= loop.SpanStart)
-            {
-                break;
-            }
-
-            if (statement is LocalDeclarationStatementSyntax declaration)
-            {
-                var declarator = FindAccumulator(declaration, accumulatorName);
-                if (declarator is not null)
-                {
-                    return declarator;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    private static string MemberName(SpanOperation operation)
-    {
-        if (operation is SpanOperation.Max)
-        {
-            return "Max";
-        }
-
-        return operation is SpanOperation.Min ? "Min" : "Sum";
     }
 }

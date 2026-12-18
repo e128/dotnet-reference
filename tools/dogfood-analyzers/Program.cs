@@ -175,7 +175,17 @@ internal static class Program
 
     private static async Task<string?> LatestVersionAsync(HttpClient client)
     {
-        var json = await client.GetStringAsync(VersionIndex, CancellationToken.None);
+        using var response = await client.GetAsync(
+            VersionIndex,
+            HttpCompletionOption.ResponseHeadersRead,
+            CancellationToken.None);
+        var length = response.Content.Headers.ContentLength;
+        if (!response.IsSuccessStatusCode || length is null or > MaxPackageDownload)
+        {
+            return null;
+        }
+
+        var json = await response.Content.ReadAsStringAsync(CancellationToken.None);
         using var document = JsonDocument.Parse(json);
         if (!document.RootElement.TryGetProperty("versions", out var versions))
         {

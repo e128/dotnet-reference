@@ -151,4 +151,35 @@ public sealed class ManualSpanSumCodeFixTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ManualSpanSumCodeFix_RewritesWidenedPrimitives_WhenMatched()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                float Average(float[] values)
+                {
+                    float avg = 0;
+                    {|E128135:foreach (var value in values)
+                    {
+                        avg += value / values.Length;
+                    }|}
+                    return avg;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                float Average(float[] values)
+                {
+                    float avg = values.Length is 0 ? 0 : TensorPrimitives.Average(values);
+                    return avg;
+                }
+            }
+            """);
+    }
 }

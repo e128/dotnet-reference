@@ -1,5 +1,5 @@
 # Reliability Rule Details: JSON
-*Updated: 2026-12-18T17:26:12Z*
+*Updated: 2026-12-18T21:49:00Z*
 
 Detection shape and repair notes for the JSON deserialization reliability rules.
 
@@ -39,6 +39,26 @@ with a parameterless constructor and a parameterized constructor stays silent.
 The code fix adds `= null` when the reported parameter is last or every
 following parameter already has a default value. It declines when a later
 parameter has no default value.
+
+## E128414: JsonElement parsed through a document or serializer
+
+Severity: **Warning**. Flags `JsonSerializer.Deserialize<JsonElement>` and a
+`JsonDocument.Parse` local whose next statement returns `RootElement.Clone()` when default
+options apply. `JsonElement.Parse` produces the same detached element without the document
+or serializer wrapper.
+
+The rule accepts the input types that `JsonElement.Parse` takes: `string`,
+`ReadOnlySpan<char>`, and `ReadOnlySpan<byte>` for `Deserialize`, and `string`,
+`ReadOnlyMemory<char>`, and `ReadOnlyMemory<byte>` for `JsonDocument.Parse`. A null,
+default, or empty options construction counts as default. A behavior-changing options
+argument, a `JsonTypeInfo` overload, a stream or document input, and a document whose
+root element escapes stay silent. A document local that has any other statement before
+the return also stays silent, because the fix removes the local declaration.
+
+The code fix rewrites both shapes to `JsonElement.Parse` and adds the `System.Text.Json`
+using when it is missing. A `ReadOnlyMemory` document input rewrites with `.Span` so the
+`ReadOnlySpan` overload compiles. It declines when the invocation no longer matches the
+two default shapes.
 
 ## Related
 

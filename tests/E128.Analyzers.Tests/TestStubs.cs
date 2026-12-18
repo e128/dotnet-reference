@@ -84,6 +84,114 @@ internal static class TestStubs
                     Span<double> destination)
                 {
                 }
+
+                public static float Average(ReadOnlySpan<float> values)
+                {
+                    return 0f;
+                }
+
+                public static double Average(ReadOnlySpan<double> values)
+                {
+                    return 0d;
+                }
+
+                public static void Divide(
+                    ReadOnlySpan<float> x,
+                    ReadOnlySpan<float> y,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Divide(
+                    ReadOnlySpan<double> x,
+                    ReadOnlySpan<double> y,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Remainder(
+                    ReadOnlySpan<float> x,
+                    ReadOnlySpan<float> y,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Remainder(
+                    ReadOnlySpan<double> x,
+                    ReadOnlySpan<double> y,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Increment(
+                    ReadOnlySpan<float> x,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Increment(
+                    ReadOnlySpan<double> x,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Decrement(
+                    ReadOnlySpan<float> x,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Decrement(
+                    ReadOnlySpan<double> x,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Clamp(
+                    ReadOnlySpan<float> x,
+                    float min,
+                    float max,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Clamp(
+                    ReadOnlySpan<double> x,
+                    double min,
+                    double max,
+                    Span<double> destination)
+                {
+                }
+
+                public static void IsNaN(
+                    ReadOnlySpan<float> x,
+                    Span<bool> destination)
+                {
+                }
+
+                public static void IsNaN(
+                    ReadOnlySpan<double> x,
+                    Span<bool> destination)
+                {
+                }
+
+                public static void IsPow2(
+                    ReadOnlySpan<int> x,
+                    Span<bool> destination)
+                {
+                }
+
+                public static void LeadingZeroCount(
+                    ReadOnlySpan<uint> x,
+                    Span<uint> destination)
+                {
+                }
+
+                public static void ConvertTruncating(
+                    ReadOnlySpan<float> x,
+                    Span<int> destination)
+                {
+                }
             }
         }
         """;

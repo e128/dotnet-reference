@@ -22,6 +22,7 @@ internal sealed class PackageInspector
 {
     private const string AnalyzerFolder = "analyzers";
     private const string FlatContainerRoot = "https://api.nuget.org/v3-flatcontainer";
+    private const long MaxPackageDownload = 64L * 1024 * 1024;
 
     private const int BandMultiplier = 100;
 
@@ -91,11 +92,33 @@ internal sealed class PackageInspector
         return SelectAnalyzerFiles(scratch);
     }
 
+    private static string DownloadFailure(PackagePin pin, HttpResponseMessage response, long? length)
+    {
+        var status = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture);
+        var lengthText = length?.ToString(CultureInfo.InvariantCulture) ?? "unknown";
+        return $"Package download failed for {pin.Id} {pin.Version}: status {status}, content length {lengthText}.";
+    }
+
+    private static bool IsAnalyzerEntry(ZipArchiveEntry entry)
+    {
+        return entry.FullName.StartsWith($"{AnalyzerFolder}/", StringComparison.Ordinal)
+               && entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+               && !entry.FullName.Contains("/vb/", StringComparison.Ordinal)
+               && !entry.FullName.Contains("..", StringComparison.Ordinal);
+    }
+
     private static async Task DownloadAsync(PackagePin pin, string scratch, CancellationToken cancellationToken)
     {
         var lower = pin.Id.ToLowerInvariant();
         var url = new Uri($"{FlatContainerRoot}/{lower}/{pin.Version}/{lower}.{pin.Version}.nupkg");
-        var bytes = await Client.GetByteArrayAsync(url, cancellationToken).ConfigureAwait(false);
+        using var response = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+        var length = response.Content.Headers.ContentLength;
+        if (!response.IsSuccessStatusCode || length is null or > MaxPackageDownload)
+        {
+            throw new InvalidOperationException(DownloadFailure(pin, response, length));
+        }
+
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
 
         Directory.CreateDirectory(scratch);
         var nupkg = Path.Combine(scratch, "package.nupkg");
@@ -106,10 +129,7 @@ internal sealed class PackageInspector
         foreach (var entry in archive.Entries)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (!entry.FullName.StartsWith($"{AnalyzerFolder}/", StringComparison.Ordinal)
-                || !entry.FullName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
-                || entry.FullName.Contains("/vb/", StringComparison.Ordinal)
-                || entry.FullName.Contains("..", StringComparison.Ordinal))
+            if (!IsAnalyzerEntry(entry))
             {
                 continue;
             }
