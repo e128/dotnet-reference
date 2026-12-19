@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-18T14:37:27Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 ## Instruction Loads
 
@@ -43,7 +43,8 @@ Keep that subset consistent with the core rules. Do not remove it merely as dupl
 ## Task Reference Ownership
 
 The `AGENTS.md` task pointers select these references.
-Its Automatic Defect Repair section preapproves verified repairs, analyzer additions, and detection widenings.
+Its Automatic Defect Repair section owns the improvement loop for every task.
+It governs in-scope analyzer repairs, code fixes, and candidate capture.
 Public-contract changes, suppressions, permission changes, destructive operations, and external actions keep their existing approval rules.
 The review-to-rule method lives in [Code Generation Quality](code-generation-quality.md).
 Its Codebase Gardening section owns the recurring weed sweep.

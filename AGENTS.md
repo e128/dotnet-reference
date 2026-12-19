@@ -42,17 +42,17 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 ## Automatic Defect Repair
 
-An audit must lead to verified repairs, not only findings and repeated review passes.
+Run the analyzer and code fix improvement loop during every task. Keep the primary task first.
 
-- Verify each finding against the code before you apply a fix.
-- Fix confirmed defects in the requested scope without a separate approval prompt.
-- Add regression tests before implementation. Run the affected checks after the final edit.
-- Check each repeated defect and every benchmark improvement code change for an analyzer and code-fixer opportunity. Record its shape, benchmark evidence, score, and existing owners in the candidate register.
-- New analyzers and detection widenings are preapproved when verified defects justify them and no installed rule already owns the shape.
-- Prefer a safe code fix with each analyzer. Offer no fix when legal states, policy, or semantics require a human decision.
-- Keep public-contract changes, suppressions, permission changes, destructive operations, and external actions under their existing approval rules.
-- An explicit review-only request stays read-only. Apply findings afterward only when the request also authorizes repairs.
-- Report fixed, deferred, and rejected findings separately. Do not claim completion before the affected checks pass.
+1. Look for analyzer false positives, missed diagnostics, incorrect code fixes, and diagnostics without a safe code fix.
+2. Verify each finding against the code. Repair confirmed defects within scope without a separate approval prompt.
+3. Add safe, in-scope code fixes to existing rules. Decline when policy or behavior requires a human decision.
+4. Check repeated defects and benchmark improvements for reusable rules. Check installed rules first.
+5. Record actionable gaps in the [candidate register](lode/dotnet/analyzer-candidates/index.md). Include evidence, score, existing owners, and code fix feasibility. Attach benchmark results when relevant.
+6. Test repairs and report fixed, deferred, and rejected findings separately.
+
+New analyzers and detection widenings remain preapproved for verified defects with no installed rule owner. Public-contract changes, suppressions, permission changes, destructive operations, and external actions keep their existing approval rules.
+An explicit review-only request stays read-only. Report candidate gaps without editing the register.
 
 ## .NET Constraints
 

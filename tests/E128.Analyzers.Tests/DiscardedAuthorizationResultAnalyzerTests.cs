@@ -180,4 +180,82 @@ public sealed class DiscardedAuthorizationResultAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheDiscardedCallIsParenthesizedAndNullSuppressed()
+    {
+        return VerifyAsync("""
+                           #nullable enable
+                           using System.Threading.Tasks;
+                           using Microsoft.AspNetCore.Authorization;
+
+                           class C
+                           {
+                               async Task M(IAuthorizationService service, object user, object resource)
+                               {
+                                   await ({|E128275:service.AuthorizeAsync(user, resource, "CanRead")|}!);
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnUnderscoreAssignmentStoresTheResult()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+                           using Microsoft.AspNetCore.Authorization;
+
+                           class FieldStore
+                           {
+                               private AuthorizationResult _;
+
+                               async Task<bool> M(IAuthorizationService service, object user, object resource)
+                               {
+                                   _ = await service.AuthorizeAsync(user, resource, "CanRead");
+                                   return _.Succeeded;
+                               }
+                           }
+
+                           class PropertyStore
+                           {
+                               private AuthorizationResult _ { get; set; }
+
+                               async Task<bool> M(IAuthorizationService service, object user, object resource)
+                               {
+                                   _ = await service.AuthorizeAsync(user, resource, "CanRead");
+                                   return _.Succeeded;
+                               }
+                           }
+
+                           class ParameterStore
+                           {
+                               async Task<bool> M(IAuthorizationService service, object user, object resource, AuthorizationResult _)
+                               {
+                                   _ = await service.AuthorizeAsync(user, resource, "CanRead");
+                                   return _.Succeeded;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheResultIsTestedDirectly()
+    {
+        return VerifyAsync("""
+                           using System.Threading.Tasks;
+                           using Microsoft.AspNetCore.Authorization;
+
+                           class C
+                           {
+                               async Task<bool> M(IAuthorizationService service, object user, object resource)
+                               {
+                                   return (await service.AuthorizeAsync(user, resource, "CanRead")).Succeeded;
+                               }
+                           }
+                           """);
+    }
 }

@@ -65,11 +65,11 @@ public sealed class StringBuilderMoveChunksCodeFixProvider : E128CodeFixProvider
             : match.Declaration.Declaration.Type.ToString();
         var source = match.Source.ToString();
         var moveCall = SyntaxFactory.ParseExpression(typeName + ".MoveChunks(" + source + ")");
-        var newDeclarator = declarator.WithInitializer(
-            SyntaxFactory.EqualsValueClause(moveCall.WithTriviaFrom(originalValue)));
+        var newDeclarator = declarator.ReplaceNode(originalValue, moveCall.WithTriviaFrom(originalValue));
         var newDeclaration = match.Declaration.WithDeclaration(
             match.Declaration.Declaration.ReplaceNode(declarator, newDeclarator));
-        var statements = block.Statements.Remove(match.ClearStatement).Replace(match.Declaration, newDeclaration);
+        var clearIndex = block.Statements.IndexOf(match.ClearStatement);
+        var statements = block.Statements.Replace(match.Declaration, newDeclaration).RemoveAt(clearIndex);
         return document.WithSyntaxRoot(root.ReplaceNode(block, block.WithStatements(statements)));
     }
 }

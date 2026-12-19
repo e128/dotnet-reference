@@ -219,7 +219,8 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
         low = null;
         high = null;
         return TryGetRangeSide(and.Left, index, true, out receiver, out low)
-               && TryGetRangeSide(and.Right, index, false, out _, out high);
+               && TryGetRangeSide(and.Right, index, false, out var upperReceiver, out high)
+               && SyntaxFactory.AreEquivalent(receiver, upperReceiver);
     }
 
     private static bool TryGetRangeSide(
@@ -259,16 +260,14 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return TryGetRelational(binary.Left, SyntaxKind.GreaterThanOrEqualExpression, out low)
-               && TryGetRelational(binary.Right, SyntaxKind.LessThanOrEqualExpression, out high);
+        return TryGetRelational(binary.Left, SyntaxKind.GreaterThanEqualsToken, out low)
+               && TryGetRelational(binary.Right, SyntaxKind.LessThanEqualsToken, out high);
     }
 
     private static bool TryGetRelational(PatternSyntax pattern, SyntaxKind kind, out ExpressionSyntax? bound)
     {
-        bound = pattern is UnaryPatternSyntax unary
-                && unary.IsKind(kind)
-                && unary.Pattern is ConstantPatternSyntax constant
-            ? constant.Expression
+        bound = pattern is RelationalPatternSyntax relational && relational.OperatorToken.IsKind(kind)
+            ? relational.Expression
             : null;
         return bound is not null;
     }

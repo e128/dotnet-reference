@@ -1,5 +1,5 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-12T17:13:01Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
@@ -63,6 +63,11 @@ enclosing list, or add braces as part of the fix.
 
 Test: one braceless body shape asserts no fix, or asserts the braced rewrite. A
 loop under a braceless body counts as one of these shapes.
+
+A `SyntaxList` edit creates new node instances. When a fix edits the same list
+twice, an original node might no longer identify an item in the new list.
+`StringBuilderMoveChunksCodeFixProvider` replaces the declaration in the original
+list, then removes the clear statement at its saved index.
 
 A statement inside a conditional directive carries the directive in its trivia.
 The weak TLS, chain verification, and certificate bypass fixers removed such a

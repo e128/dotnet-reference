@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-19T17:39:42Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,6 +35,7 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
+| Code fix misses invocation at shared span | E128015 and E128419 regression tests | 4/5 | new | No rule owns this pattern. When the fix expects an invocation, set `getInnermostNodeForTie: true`. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 | Random-key `OrderBy` used as shuffle | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite `OrderBy` on `Random.Shared.Next` or `Guid.NewGuid` to `Shuffle()`. Zero local hits. |
 | Per-element random loop builds an array or string | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite the loop to `GetItems`. Zero local hits. |

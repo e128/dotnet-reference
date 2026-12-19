@@ -212,8 +212,9 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
             && !model.LookupNamespacesAndTypes(invocation.SpanStart, name: "CollectionsMarshal").IsEmpty;
 
         var receiver = memberAccess.Expression;
-        var startArg = invocation.ArgumentList.Arguments[0].Expression;
-        var countArg = invocation.ArgumentList.Arguments[1].Expression;
+        var sliceArguments = invocation.ArgumentList.ReplaceNodes(
+            invocation.ArgumentList.Arguments.Select(static argument => argument.NameColon).OfType<NameColonSyntax>(),
+            static (original, _) => RenameSliceArgument(original));
 
         var asSpanCall = SyntaxFactory.InvocationExpression(
             SyntaxFactory.MemberAccessExpression(
@@ -229,12 +230,7 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
                 SyntaxKind.SimpleMemberAccessExpression,
                 asSpanCall,
                 SyntaxFactory.IdentifierName("Slice")),
-            SyntaxFactory.ArgumentList(
-                SyntaxFactory.SeparatedList(new[]
-                {
-                    SyntaxFactory.Argument(startArg),
-                    SyntaxFactory.Argument(countArg)
-                })));
+            sliceArguments);
 
         var toArrayCall = SyntaxFactory.InvocationExpression(
             SyntaxFactory.MemberAccessExpression(
@@ -245,5 +241,13 @@ public sealed class ListGetRangeCodeFixProvider : E128CodeFixProviderBase
         var replaced = root.ReplaceNode(invocation, toArrayCall.WithTriviaFrom(invocation));
         var newRoot = alreadyImported ? replaced : UsingDirectives.AddIfMissing(replaced, InteropNamespace);
         return document.WithSyntaxRoot(newRoot);
+    }
+
+    private static NameColonSyntax RenameSliceArgument(NameColonSyntax argument)
+    {
+        var name = string.Equals(argument.Name.Identifier.ValueText, "index", System.StringComparison.Ordinal)
+            ? "start"
+            : "length";
+        return argument.WithName(SyntaxFactory.IdentifierName(name).WithTriviaFrom(argument.Name));
     }
 }

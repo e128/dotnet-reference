@@ -1,6 +1,6 @@
 # Rule Details: Web Sweep E128415 to E128420
 
-*Updated: 2026-12-19T17:39:42Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Detection shapes and repairs for the six rules added from the 2026-12-19 web
 article sweep. The source list and the declined shapes live in
@@ -30,13 +30,12 @@ Reports `IPAddress.TryParse` and `IPAddress.TryParseUtf8` when the second
 argument is an out discard and the result is consumed as a boolean. The boolean
 contexts are an `if`, `while`, or conditional condition, a return, an arrow
 expression body, an expression statement, a unary expression, or a binary
-expression. A `TryParse` call whose out value is used stays silent. The rule
+expression. A variable named `_` is not a discard and stays silent. The rule
 registers only when `IPAddress` declares `IsValid`.
 
-The fix rewrites the call to `IPAddress.IsValid` or `IPAddress.IsValidUtf8` and
-forwards the first argument. The fix applies only when the compilation declares
-the matching `IsValid` member. The net10 test references lack
-`TryParseUtf8`, so the tests cover the `TryParse` form.
+The fix forwards the input to `IPAddress.IsValid` for text or
+`IPAddress.IsValidUtf8` for a byte span. The fix applies only when the
+compilation declares the matching method.
 
 Tests: `IpAddressIsValidAnalyzerTests` and `IpAddressIsValidCodeFixTests`.
 
@@ -61,10 +60,13 @@ Tests: `CommonPrefixLengthLoopAnalyzerTests` and
 Reports an indexed `for` loop over a string, a `char` array, a `Span<char>`, or
 a `ReadOnlySpan<char>` when the statement right after the loop is `return -1`
 and the loop body is one `if` without `else` that returns the index. The
-condition is one of two shapes:
+condition has one of these shapes:
 
 - `!char.IsWhiteSpace(receiver[i])`.
 - `receiver[i] >= low && receiver[i] <= high`.
+- `receiver[i] is >= low and <= high`.
+
+Both comparisons in a range check must read the same receiver.
 
 The fix replaces the loop and the `-1` return with a direct `return` of
 `IndexOfAnyExceptWhiteSpace()` or `IndexOfAnyInRange(low, high)`. A string or

@@ -32,7 +32,7 @@ public sealed class StringFormatToInterpolationCodeFixProvider : E128CodeFixProv
         var semanticModel = rootAndModel.Value.SemanticModel;
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax invocation
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax invocation
             || BuildFromInvocation(invocation, semanticModel, context.CancellationToken) is not { } interpolated)
         {
             return;

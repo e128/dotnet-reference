@@ -1,5 +1,5 @@
 # Code Fix Patterns
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Implementation patterns and gotchas for Roslyn code fix providers in E128.Analyzers.
 The emitted text rules live in [code-fix-output.md](code-fix-output.md). The
@@ -98,8 +98,10 @@ if (root.FindNode(context.Span, getInnermostNodeForTie: true)
 }
 ```
 
-`root.FindNode(span, getInnermostNodeForTie: true)` is the repo idiom. A token
-walk with `FindToken(span.Start)` reaches the same node and costs more.
+`root.FindNode(span, getInnermostNodeForTie: true)` is the repo idiom. An
+invocation passed as an argument can share its span with the argument node.
+Without the tie break, `FindNode` returns the argument instead of the invocation.
+A token walk with `FindToken(span.Start)` reaches the same node and costs more.
 
 ## A Fix Without a Rewritable Receiver
 

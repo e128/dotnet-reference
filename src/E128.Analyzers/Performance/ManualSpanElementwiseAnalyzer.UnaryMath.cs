@@ -84,7 +84,9 @@ public sealed partial class ManualSpanElementwiseAnalyzer
         ExpressionSyntax source,
         MatchScope scope)
     {
-        if (!IsScalarExpression(arguments[RoundDigitsArgumentIndex].Expression, scope)
+        var digits = arguments[RoundDigitsArgumentIndex].Expression;
+        if (scope.Model.GetTypeInfo(digits, scope.CancellationToken).ConvertedType?.SpecialType is not SpecialType.System_Int32
+            || !IsScalarExpression(digits, scope)
             || (arguments.Count is RoundMaxArguments && !IsScalarExpression(arguments[RoundModeArgumentIndex].Expression, scope))
             || !scope.Context.SupportsRound(element))
         {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -16,8 +15,9 @@ namespace E128.Analyzers.Reliability;
 ///     The rule follows a local declared from an integral search call. It reports an element
 ///     access, a range, or a slice argument that reads the local before a comparison guards
 ///     the miss value. A comparison or an <c lang="csharp">is</c> pattern anywhere earlier in
-///     the same block clears the report. A constant pattern with the miss value or 0, and a
-///     relational pattern with a non-negative constant, count as guards.
+///     the same block clears the report. A constant pattern with the miss value or 0 counts
+///     as a guard. An upward relational pattern with a non-negative bound or a strict lower
+///     bound of -1 also counts as a guard.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
@@ -240,14 +240,9 @@ public sealed class SearchResultIndexGuardAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var boundLiteral = relational.DescendantNodes().OfType<LiteralExpressionSyntax>().FirstOrDefault();
-        if (boundLiteral is null)
-        {
-            return false;
-        }
-
-        var bound = context.SemanticModel.GetConstantValue(boundLiteral, context.CancellationToken);
-        return bound.HasValue && bound.Value is int value && value >= 0;
+        var bound = context.SemanticModel.GetConstantValue(relational.Expression, context.CancellationToken);
+        return bound.HasValue && bound.Value is int value
+            && (value >= 0 || (value == -1 && relational.OperatorToken.IsKind(SyntaxKind.GreaterThanToken)));
     }
 
     private static bool ExcludesMissValue(
