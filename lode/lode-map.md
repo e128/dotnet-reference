@@ -75,6 +75,7 @@
 - [skipped-decisions-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
 - [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
 - [skipped-decisions-web-sweep-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
+- [web-article-sweep-2026-12-19.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
 - [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
@@ -143,6 +144,7 @@
 - [rule-details-harvest-2026-12-16.md](dotnet/analyzers/rule-details-harvest-2026-12-16.md): Detection shapes for E128379 to E128398, shared helpers, and batch lessons
 - [rule-details-performance-hot-path.md](dotnet/analyzers/rule-details-performance-hot-path.md): Detection shapes for hot-path performance rules E128399 to E128411
 - [rule-details-performance-list-loops.md](dotnet/analyzers/rule-details-performance-list-loops.md): Detection shapes for list and reduction loop rules E128084, E128135, and E128207
+- [rule-details-web-sweep-2026-12-19.md](dotnet/analyzers/rule-details-web-sweep-2026-12-19.md): Detection shapes for E128415 to E128420, the 2026-12-19 web sweep rules
 
 ## dotnet-reference/
 

@@ -82,3 +82,5 @@ MemoryMarshalNonBlittable  # defensive guard. The analyzer reports only where th
 UnsafeAddArrayDataReference  # defensive guard. The analyzer reports only where the guard passes.
 UnsafeReadWriteAlignment  # defensive guard. The analyzer reports only where the guard passes.
 JsonElementParse  # no decline branch. The fixer offers an action for every reported diagnostic.
+IpAddressIsValid  # defensive guard. The analyzer registers only where IsValid exists, so the fix guard always passes.
+CommonPrefixLengthLoop  # defensive guard. The analyzer reports only where the fix guard passes, and the net10 test references declare CommonPrefixLength.

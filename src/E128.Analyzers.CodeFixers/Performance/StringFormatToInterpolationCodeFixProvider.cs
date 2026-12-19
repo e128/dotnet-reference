@@ -49,7 +49,7 @@ public sealed class StringFormatToInterpolationCodeFixProvider : E128CodeFixProv
     private static async Task<Document> ApplyFixAsync(
         Document document,
         InvocationExpressionSyntax invocation,
-        InterpolatedStringExpressionSyntax interpolated,
+        ExpressionSyntax interpolated,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -62,7 +62,7 @@ public sealed class StringFormatToInterpolationCodeFixProvider : E128CodeFixProv
         return document.WithSyntaxRoot(newRoot);
     }
 
-    private static InterpolatedStringExpressionSyntax? BuildFromInvocation(
+    private static ExpressionSyntax? BuildFromInvocation(
         InvocationExpressionSyntax invocation,
         SemanticModel semanticModel,
         CancellationToken cancellationToken)
@@ -98,7 +98,24 @@ public sealed class StringFormatToInterpolationCodeFixProvider : E128CodeFixProv
             argExpressions[i - formatArgIndex - 1] = arguments[i].Expression;
         }
 
-        return BuildInterpolatedString(formatString, argExpressions);
+        if (BuildInterpolatedString(formatString, argExpressions) is not { } interpolated)
+        {
+            return null;
+        }
+
+        return formatArgIndex is 1
+            ? WrapInStringCreate(arguments[0].Expression, interpolated)
+            : interpolated;
+    }
+
+    private static InvocationExpressionSyntax WrapInStringCreate(
+        ExpressionSyntax provider,
+        InterpolatedStringExpressionSyntax interpolated)
+    {
+        var providerText = provider.ToString();
+        var interpolatedText = interpolated.ToString();
+        return (InvocationExpressionSyntax)SyntaxFactory.ParseExpression(
+            "string.Create(" + providerText + ", " + interpolatedText + ")");
     }
 
     internal static InterpolatedStringExpressionSyntax? BuildInterpolatedString(

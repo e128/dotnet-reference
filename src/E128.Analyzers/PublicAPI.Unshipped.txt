@@ -343,3 +343,15 @@ E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer
 E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer.GuidNewGuidTempPathAnalyzer() -> void
 E128.Analyzers.Style.NonXmlDocCommentAnalyzer
 E128.Analyzers.Style.NonXmlDocCommentAnalyzer.NonXmlDocCommentAnalyzer() -> void
+E128.Analyzers.Performance.CommonPrefixLengthLoopAnalyzer
+E128.Analyzers.Performance.CommonPrefixLengthLoopAnalyzer.CommonPrefixLengthLoopAnalyzer() -> void
+E128.Analyzers.Performance.IndexOfAnyLoopAnalyzer
+E128.Analyzers.Performance.IndexOfAnyLoopAnalyzer.IndexOfAnyLoopAnalyzer() -> void
+E128.Analyzers.Performance.IpAddressIsValidAnalyzer
+E128.Analyzers.Performance.IpAddressIsValidAnalyzer.IpAddressIsValidAnalyzer() -> void
+E128.Analyzers.Performance.StringBuilderMoveChunksAnalyzer
+E128.Analyzers.Performance.StringBuilderMoveChunksAnalyzer.StringBuilderMoveChunksAnalyzer() -> void
+E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer
+E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer.HybridCacheOptionsAnalyzer() -> void
+E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer
+E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer.InferClosedTypePolymorphismAnalyzer() -> void

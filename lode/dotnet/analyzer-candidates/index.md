@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-18T22:18:52Z*
+*Updated: 2026-12-19T17:39:42Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -58,6 +58,14 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 The rows sourced from `web sweep 2026-12-18` come from
 [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
 
+## Web Article Sweep, 2026-12-19
+
+Fifteen articles from 2025-01-28 to 2026-11-24 yielded eight shapes. All eight
+are implemented in source: E128415 to E128420, the E128015 fix correction, and
+the E128255 widening. The package version is 3.39.0. The sources, detection
+shapes, and declined shapes live in
+[web-article-sweep-2026-12-19.md](web-article-sweep-2026-12-19.md).
+
 ## Web Article Sweep, 2026-12-18
 
 Twenty articles yielded 22 open candidates and fourteen code fix shapes. The
@@ -101,6 +109,7 @@ declined on 2026-11-13 alongside the earlier decisions.
 
 - [catalog.md](catalog.md): settled rules and the shipped release table
 - [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md): 2026-12-18 web article read, 22 open candidates and fourteen code fix shapes
+- [web-article-sweep-2026-12-19.md](web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
 - [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, twelve shipped rules, three widenings, and the owned-shape map
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268

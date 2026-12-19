@@ -1,5 +1,5 @@
 # Performance Rule Details: Span Loops
-*Updated: 2026-12-18T22:18:52Z*
+*Updated: 2026-12-19T17:39:42Z*
 
 Detection shapes for the element-wise span loop rule E128255. The complete rule
 table, the severity, and the code-fix status live in
@@ -30,6 +30,17 @@ element type equals the source. A signed source casts the element to `uint` or
 `ulong` inside the call, and the outer cast to the destination type is allowed.
 `ConvertTruncating` matches a cast of a `float` or `double` element to an
 integral destination.
+
+The unary `Math` and `MathF` shapes map one source to one destination for
+`Abs`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Sinh`, `Cosh`, `Tanh`,
+`Exp`, `Log`, `Log2`, `Log10`, `Sqrt`, `Ceiling`, `Floor`, and `Truncate` when
+the compilation declares the matching `TensorPrimitives` span overload and the
+return type equals the element type. `Round` maps a one-argument call to the two
+argument `Round`. A two-argument call emits
+`Round(source, digits, MidpointRounding.ToEven, destination)`. A three-argument
+call keeps its explicit mode argument. The scalars must read only literals,
+locals, parameters, and fields, with no loop index reference and no increment or
+decrement expression.
 
 The rule reuses `IndexedForLoop.TryMatch` and the shared `SpanElementType`
 helper. The compilation must declare a matching `TensorPrimitives` member,

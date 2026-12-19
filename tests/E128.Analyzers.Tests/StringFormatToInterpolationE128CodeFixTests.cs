@@ -158,6 +158,37 @@ public sealed class StringFormatToInterpolationE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task StringFormat_WithProvider_PreservesProviderThroughStringCreate()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using System.Globalization;
+            class C
+            {
+                void M()
+                {
+                    var n = 42;
+                    var s = {|E128015:string.Format(CultureInfo.InvariantCulture, "Value: {0}", n)|};
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Globalization;
+            class C
+            {
+                void M()
+                {
+                    var n = 42;
+                    var s = string.Create(CultureInfo.InvariantCulture, $"Value: {n}");
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task StringFormat_UnmatchedBrace_NoFixOffered()
     {
         // An unmatched brace cannot be reproduced in an interpolated string, so the fix declines

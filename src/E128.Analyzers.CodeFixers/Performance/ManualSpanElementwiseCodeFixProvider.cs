@@ -103,6 +103,7 @@ public sealed class ManualSpanElementwiseCodeFixProvider : E128CodeFixProviderBa
         {
             ManualSpanElementwiseAnalyzer.ElementwiseShape.Binary => BuildBinaryStatement(match, destination),
             ManualSpanElementwiseAnalyzer.ElementwiseShape.Clamp => BuildClampStatement(match, destination),
+            ManualSpanElementwiseAnalyzer.ElementwiseShape.Round => BuildClampStatement(match, destination),
             ManualSpanElementwiseAnalyzer.ElementwiseShape.Unary => BuildUnaryStatement(match, destination),
             _ => BuildUnaryStatement(match, destination)
         };

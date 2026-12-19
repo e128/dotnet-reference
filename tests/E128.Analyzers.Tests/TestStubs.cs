@@ -192,6 +192,58 @@ internal static class TestStubs
                     Span<int> destination)
                 {
                 }
+
+                public static void Asin(
+                    ReadOnlySpan<float> x,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Asin(
+                    ReadOnlySpan<double> x,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Sin(
+                    ReadOnlySpan<float> x,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Sin(
+                    ReadOnlySpan<double> x,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Round(
+                    ReadOnlySpan<float> x,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Round(
+                    ReadOnlySpan<double> x,
+                    Span<double> destination)
+                {
+                }
+
+                public static void Round(
+                    ReadOnlySpan<float> x,
+                    int digits,
+                    System.MidpointRounding mode,
+                    Span<float> destination)
+                {
+                }
+
+                public static void Round(
+                    ReadOnlySpan<double> x,
+                    int digits,
+                    System.MidpointRounding mode,
+                    Span<double> destination)
+                {
+                }
             }
         }
         """;

@@ -155,9 +155,15 @@ public sealed partial class ManualSpanElementwiseAnalyzer
             return null;
         }
 
+        if (IsUnaryMathName(method.Name) && IsMathType(method.ContainingType))
+        {
+            return TryMatchUnaryMath(invocation, method, scope);
+        }
+
         return method.Name switch
         {
             ClampOperation when IsMathType(method.ContainingType) => TryMatchClamp(invocation, scope),
+            RoundOperation when IsMathType(method.ContainingType) => TryMatchRound(invocation, scope),
             IsNaNOperation when IsFloatingElement(method.ContainingType) => TryMatchIsNaN(invocation, method, scope),
             LeadingZeroCountOperation when IsBitOperationsType(method.ContainingType) =>
                 TryMatchLeadingZeroCount(invocation, null, scope),
