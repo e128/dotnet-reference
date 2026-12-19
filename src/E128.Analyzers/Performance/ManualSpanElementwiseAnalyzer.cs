@@ -27,6 +27,7 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
     internal const string DivideOperation = "Divide";
     internal const string IsNaNOperation = "IsNaN";
     internal const string IsPow2Operation = "IsPow2";
+    internal const string RoundOperation = "Round";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -79,7 +80,8 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
             tensors,
             readOnlySpan,
             span,
-            compilation.GetSpecialType(SpecialType.System_Boolean));
+            compilation.GetSpecialType(SpecialType.System_Boolean),
+            compilation.GetTypeByMetadataName("System.MidpointRounding"));
     }
 
     private static void Analyze(SyntaxNodeAnalysisContext context, ElementwiseContext elementwise)
@@ -99,12 +101,14 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
             INamedTypeSymbol tensors,
             INamedTypeSymbol readOnlySpan,
             INamedTypeSymbol span,
-            ITypeSymbol boolean)
+            ITypeSymbol boolean,
+            INamedTypeSymbol? midpointRounding)
         {
             Tensors = tensors;
             ReadOnlySpan = readOnlySpan;
             Span = span;
             Boolean = boolean;
+            MidpointRounding = midpointRounding;
         }
 
         public INamedTypeSymbol Tensors { get; }
@@ -114,6 +118,8 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
         public INamedTypeSymbol Span { get; }
 
         public ITypeSymbol Boolean { get; }
+
+        public INamedTypeSymbol? MidpointRounding { get; }
 
         internal bool SupportsBinary(string operation, ITypeSymbol element)
         {
@@ -163,6 +169,24 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
         internal bool SupportsIsPow2(ITypeSymbol element)
         {
             return DeclaresIsBoolean(IsPow2Operation, element);
+        }
+
+        internal bool SupportsRound(ITypeSymbol element)
+        {
+            if (MidpointRounding is null)
+            {
+                return false;
+            }
+
+            var readOnlySpan = ReadOnlySpan.Construct(element);
+            var span = Span.Construct(element);
+            var int32 = Boolean.ContainingAssembly?.GetTypeByMetadataName("System.Int32");
+
+            return int32 is not null
+                   && Declares(
+                       RoundOperation,
+                       [element],
+                       [readOnlySpan, int32, MidpointRounding, span]);
         }
 
         private bool DeclaresIsBoolean(string operation, ITypeSymbol element)
@@ -229,7 +253,9 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
 
         Unary = 1,
 
-        Clamp = 2
+        Clamp = 2,
+
+        Round = 3
     }
 
     /// <summary>

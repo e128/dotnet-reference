@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.38.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.39.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -295,6 +295,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128412 | Required JSON constructor parameter has no default                                     | Yes      |
 | E128413 | HttpClient timeout at or below the pipeline timeout                                    | No       |
 | E128414 | JsonElement parsed through a document or serializer                                    | Yes      |
+| E128419 | Closed type serialized without InferClosedTypePolymorphism                             | Yes      |
+| E128420 | HybridCache entry created without explicit options                                     | No       |
 
 ### Performance
 
@@ -392,6 +394,10 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128409 | Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements                                  | No       |
 | E128410 | Generic virtual method call on a hot path                                                                         | No       |
 | E128411 | Async method awaits a ValueTask after synchronous work (default: Info)                                            | No       |
+| E128415 | `StringBuilder` snapshot through `ToString` plus `Clear`                                                          | Yes      |
+| E128416 | `IPAddress.TryParse` with a discarded result                                                                    | Yes      |
+| E128417 | Prefix-count loop reimplements `CommonPrefixLength`                                                             | Yes      |
+| E128418 | First-match loop reimplements a `MemoryExtensions` search                                                       | Yes      |
 
 ### Security
 
@@ -650,7 +656,7 @@ var response = await client.GetAsync("/large-file", HttpCompletionOption.Respons
 
 ### E128015 &mdash; String interpolation over string.Format
 
-Flags `string.Format(...)` calls that can be replaced with string interpolation (`$"..."`). Interpolation is faster (avoids boxing and parsing) and more readable.
+Flags `string.Format(...)` calls that can be replaced with string interpolation (`$"..."`). Interpolation is faster (avoids boxing and parsing) and more readable. The provider overload keeps its culture: the fix emits `string.Create(provider, $"...")` so the provider argument survives the rewrite.
 
 ```csharp
 // Before (warns)
@@ -4230,7 +4236,7 @@ Flags an indexed `for` loop whose single assignment writes `destination[i] = <ex
 
 The binary span shape covers `a[i] + b[i]`, `a[i] * b[i]`, `a[i] / b[i]`, and `a[i] % b[i]`. All three element types must be equal and must be `float` or `double`. The loop bound must be the length of one of the two sources. `TensorPrimitives` reads the first source for its length and requires equal source lengths, so the fix passes the bound owner first. It slices the second source to the length of the first source, so a longer second source does not throw. A bound on the destination stays silent, because the rule cannot prove that the destination is at least as long as both sources.
 
-The unary shapes map one source to one destination. `destination[i] = source[i] + 1` and `destination[i] = source[i] - 1` map to `Increment` and `Decrement` when the numeric one sits on the right. The element must be `float` or `double` and the source and destination element types must be equal. `destination[i] = Math.Clamp(source[i], min, max)` and its `MathF` form map to `Clamp` when `min` and `max` are scalar expressions. Each scalar bound reads only literals, locals, parameters, and fields, with no loop index reference and no increment or decrement expression. `destination[i] = float.IsNaN(source[i])` and its `double` form map to `IsNaN`, with a `bool` destination.
+The unary shapes map one source to one destination. `destination[i] = source[i] + 1` and `destination[i] = source[i] - 1` map to `Increment` and `Decrement` when the numeric one sits on the right. A one-argument `Math` or `MathF` call such as `MathF.Asin(source[i])`, `Math.Sin(source[i])`, or `Math.Abs(source[i])` maps to the matching `TensorPrimitives` member when the compilation declares it. `Math.Round(source[i])` maps to the two-argument `Round`; `Math.Round(source[i], digits)` maps to `Round(source, digits, MidpointRounding.ToEven, destination)`; and the three-argument form keeps its mode argument. The element must be `float` or `double` and the source and destination element types must be equal. `destination[i] = Math.Clamp(source[i], min, max)` and its `MathF` form map to `Clamp` when `min` and `max` are scalar expressions. Each scalar bound reads only literals, locals, parameters, and fields, with no loop index reference and no increment or decrement expression. `destination[i] = float.IsNaN(source[i])` and its `double` form map to `IsNaN`, with a `bool` destination.
 
 `destination[i] = (TTo)source[i]` maps to `ConvertTruncating` for a `float` or `double` source and an integral destination. The integral set is `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, and `ulong`. `destination[i] = BitOperations.LeadingZeroCount(...)` maps to `LeadingZeroCount` for an `int`, `uint`, `long`, or `ulong` source and an equal destination element type. A signed source casts the element to `uint` or `ulong` inside the call, and the assignment may cast the result back to the destination type. `destination[i] = BitOperations.IsPow2(source[i])` maps to `IsPow2` for those integer sources and a `bool` destination.
 
@@ -5484,6 +5490,47 @@ return doc.RootElement.Clone();
 var element = JsonElement.Parse(json);
 return JsonElement.Parse(json);
 ```
+
+### E128415: `StringBuilder` snapshot through `ToString` plus `Clear`
+
+Flags a local snapshot built as `new StringBuilder(source.ToString())` when a later `source.Clear()` call empties the source and no statement between them reads the source. The fix rewrites the pair to `StringBuilder.MoveChunks(source)`, which transfers the chunks to the snapshot and clears the source without a throwaway string. The fix applies only when the compilation declares `MoveChunks`.
+
+```csharp
+// Before (warns)
+var snapshot = new StringBuilder(source.ToString());
+source.Clear();
+
+// After
+var snapshot = StringBuilder.MoveChunks(source);
+```
+
+### E128416: `IPAddress.TryParse` with a discarded result
+
+Flags an `IPAddress.TryParse` or `TryParseUtf8` call whose out argument is a discard and whose result is consumed as a boolean, returned, or discarded. `IPAddress.IsValid` and `IPAddress.IsValidUtf8` validate the input without constructing an address instance. A call whose out value is used stays silent. The fix applies only when the compilation declares the matching `IsValid` member.
+
+```csharp
+// Before (warns)
+if (IPAddress.TryParse(text, out _)) { ... }
+
+// After
+if (IPAddress.IsValid(text)) { ... }
+```
+
+### E128417: Prefix-count loop reimplements `CommonPrefixLength`
+
+Flags a `while` loop whose condition bounds an index by both input lengths and compares both elements, with a body that only increments the index. `MemoryExtensions.CommonPrefixLength` computes the same count on the vector path. The fix replaces the loop with an assignment of the `CommonPrefixLength` result to the index variable. The fix applies only when the compilation declares `CommonPrefixLength`.
+
+### E128418: First-match loop reimplements a `MemoryExtensions` search
+
+Flags a `for` loop that returns the first non whitespace index and then returns `-1`, or returns the first index inside a character range and then returns `-1`. `MemoryExtensions.IndexOfAnyExceptWhiteSpace` and `IndexOfAnyInRange` scan the span on the vector path. The fix replaces the loop and the `-1` return with the matching search call. The fix applies only when the compilation declares the matching search method.
+
+### E128419: Closed type serialized without `InferClosedTypePolymorphism`
+
+Flags a generic `JsonSerializer.Serialize` or `Deserialize` call whose type argument is a `closed` type and whose options do not set `InferClosedTypePolymorphism` to `true`. Derived members then leave the payload with no error. The fix inserts a `JsonSerializerOptions` with the property set, adds the assignment to an options initializer, or flips a `false` literal to `true`. A variable options argument keeps the report and offers no fix. The fix applies only when the compilation declares the property.
+
+### E128420: `HybridCache` entry created without explicit options
+
+Flags a `HybridCache.GetOrCreateAsync` call with no `HybridCacheEntryOptions` argument. The entry then follows the cache default expiration instead of a per entry policy. No code fix applies, because the expiration value is a caller decision.
 
 ## Requirements
 

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-18T21:49:00Z*
+*Updated: 2026-12-19T17:39:42Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -189,6 +189,12 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128412 | required-json-constructor-parameter    | implemented | 3/5   | 2026-12-18 |
 | E128413 | httpclient-timeout-vs-pipeline-timeout | implemented | 4/5   | 2026-12-18 |
 | E128414 | jsonelement-parse                      | implemented | 4/5   | 2026-12-18 |
+| E128415 | stringbuilder-movechunks-snapshot      | implemented | 4/5   | 2026-12-19 |
+| E128416 | ipaddress-isvalid-discarded            | implemented | 4/5   | 2026-12-19 |
+| E128417 | common-prefix-length-loop              | implemented | 4/5   | 2026-12-19 |
+| E128418 | indexofany-search-loop                 | implemented | 4/5   | 2026-12-19 |
+| E128419 | closed-type-json-inference             | implemented | 3/5   | 2026-12-19 |
+| E128420 | hybridcache-missing-options            | implemented | 3/5   | 2026-12-19 |
 
 ## ID Maps And Owned Shapes
 

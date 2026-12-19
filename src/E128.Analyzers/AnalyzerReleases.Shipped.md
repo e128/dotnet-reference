@@ -1,3 +1,16 @@
+## Release 3.39.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128415 | E128-Performance | Warning | StringBuilder snapshot through ToString plus Clear
+E128416 | E128-Performance | Warning | IPAddress.TryParse with a discarded result
+E128417 | E128-Performance | Warning | Prefix-count loop reimplements CommonPrefixLength
+E128418 | E128-Performance | Warning | First-match loop reimplements a MemoryExtensions search
+E128419 | E128-Reliability | Warning | Closed type serialized without InferClosedTypePolymorphism
+E128420 | E128-Reliability | Warning | HybridCache entry created without explicit options
+
 ## Release 3.38.0
 
 ### New Rules
