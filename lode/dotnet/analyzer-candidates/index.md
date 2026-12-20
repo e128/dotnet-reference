@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-20T11:58:48Z*
+*Updated: 2026-12-20T22:00:16Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -61,11 +61,29 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Authorization policy checks `scope` with `RequireClaim` | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only literal claim type and value. Zero local hits. |
 | `IFormFile` metadata decides upload validation | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only when no content inspection exists. Zero local hits. |
 | `IFormFile.FileName` used as a storage path segment | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Use an app-generated name. Zero local hits. |
+| Configuration-bound option property type lacks a configuration TypeConverter | `session fix 2026-12-20` | 4/5 | new | Flag options property types the binder cannot convert, such as `ByteSize`. Use a bindable primitive and map to the domain type. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Timeout `CancellationTokenSource` not linked to the caller token | `session fix 2026-12-20` | 3/5 | new | Report an unlinked timeout source token reaching an awaited call. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Unfiltered cancellation catch outside a loop returns a fallback | `session fix 2026-12-20` | 4/5 | new | Widen E128368 past loop scope. Report when a method takes a token and the catch neither rethrows nor checks the caller token. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Benchmark body constructs a target with side-effecting setup | `session fix 2026-12-20` | 3/5 | new | Report `new T(...)` in a `[Benchmark]` method. Report when `T` is source-declared and the constructor runs process or file setup. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Benchmark shares mutable fixture state across operations without reset | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Static detection cannot separate intentional stateful benchmarks from a leaked cache. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Independent network awaits run serially when no result dependency exists | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Start both tasks before awaiting and await both. Static independence is noisy because ordering and rate limits can be intentional. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
+| Async fast path ignores a canceled token | `session fix 2026-12-20` | 3/5 | new | Report a token-taking path with an early free-slot return. Fixer inserts `ThrowIfCancellationRequested`. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Shared cache file written in place instead of temp and atomic commit | `session fix 2026-12-20` | 4/5 | new | Report an in-place write. Require a temp file and `AtomicFile.Commit`. Fixer rewrites the create and serialize pair. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Faulted single-flight entry stays in the map | `session fix 2026-12-20` | 3/5 | new | Report a `ConcurrentDictionary` task entry completed with an exception and not removed. Fixer inserts `TryRemove` before `TrySetException`. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Linear `LinkedList<T>.Remove(value)` on an unbounded waiter list | `session fix 2026-12-20` | 3/5 | new | Report `Remove(value)` on an unbounded field-backed list whose `AddLast` result is discarded. Fixer stores the node handle. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Negated cancellation catch filter conflicts with the RCS1236 filter | `session friction 2026-12-20` | 3/5 | new | E128100 forbids `when (!token.IsCancellationRequested)`, and RCS1236 rejects the body guard. Fixer calls a shared `ThrowIfCallerCanceled` helper. See [telemetry-hotpath-friction-fixes-2026-12-20.md](telemetry-hotpath-friction-fixes-2026-12-20.md). |
+| Cache decorator persists a fallback verdict after a judge failure | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Static detection cannot tell a deliberate fallback verdict from a transient failure result. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Shared resilience rejection charged to per-host failure state | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Proving the resilience breaker is shared needs cross-configuration dataflow. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
+| Custom async gate accepts a non-positive capacity or threshold | `session fix 2026-12-20` | 2/5 | new | Cataloged only. E128040 owns framework limits. Widen it to user-defined gate constructors on a second site. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
 
 The rows sourced from `web sweep 2026-12-18` come from
 [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
 The six rows sourced from `web sweep 2026-12-20` come from
 [web-article-sweep-2026-12-20.md](web-article-sweep-2026-12-20.md).
+The rows sourced from `session fix 2026-12-20` and `session friction 2026-12-20` come from
+[telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md),
+[telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md),
+and [telemetry-hotpath-friction-fixes-2026-12-20.md](telemetry-hotpath-friction-fixes-2026-12-20.md).
 
 ## Web Article Sweep, 2026-12-20
 
@@ -129,6 +147,9 @@ declined on 2026-11-13 alongside the earlier decisions.
 - [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md): 2026-12-18 web article read, 22 open candidates and fourteen code fix shapes
 - [web-article-sweep-2026-12-19.md](web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
 - [web-article-sweep-2026-12-20.md](web-article-sweep-2026-12-20.md): 2026-12-20 web article read, six open candidates and the probe evidence
+- [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path perf candidates 1 to 6, with four detailed shapes and two cataloged shapes
+- [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path hardening candidates 7 to 10, 12, 13, and 14
+- [telemetry-hotpath-friction-fixes-2026-12-20.md](telemetry-hotpath-friction-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path friction candidate 11
 - [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, twelve shipped rules, three widenings, and the owned-shape map
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268
@@ -200,3 +221,24 @@ declined on 2026-11-13 alongside the earlier decisions.
 > **Pattern**: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build
 > **Why**: A promoted error row beside a suffixed style option is inert. IDE0039 and IDE0071 stayed at suggestion until the option was made unsigned. Removing the suffix surfaced six and one real sites
 > **Source**: `correction 2026-12-13T00:46:23Z`, occurrence 1 of 3
+
+### Captured: Record each plan fix pattern that an E128 analyzer can detect in the shared analyzer-candidates register in the same turn (1/3): score pending
+> **Key**: `record-each-plan-fix-pattern-that-an-e128-analyzer-can-detect`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Record each plan fix pattern that an E128 analyzer can detect in the shared analyzer-candidates register in the same turn
+> **Why**: AGENTS.md Analyzer Feedback and Mechanize Repetition make candidate capture continuous, so deferring loses the shape and repeats hand fixes
+> **Source**: `correction 2026-12-20T18:54:40Z`, occurrence 1 of 3
+
+### Captured: Cache only a real successful result, and write shared cache files through a temp file with an atomic commit (1/3): score pending
+> **Key**: `cache-only-a-real-successful-result-and-write-shared-cache-fi`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Cache only a real successful result, and write shared cache files through a temp file with an atomic commit
+> **Why**: A degraded fallback value cached as a real verdict makes a transient failure permanent. Truncating a shared cache before serialization lets cancellation or a concurrent writer destroy every entry
+> **Source**: `correction 2026-12-20T21:01:57Z`, occurrence 1 of 3
+
+### Captured: Give one config option one limit and one owner (1/3): score pending
+> **Key**: `give-one-config-option-one-limit-and-one-owner`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Give one config option one limit and one owner
+> **Why**: A dual-purpose cap silently couples unrelated tuning axes and makes the option name hide one role
+> **Source**: `correction 2026-12-20T21:15:16Z`, occurrence 1 of 3
