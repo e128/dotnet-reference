@@ -1,5 +1,5 @@
 # .NET 11 Testing
-*Updated: 2026-12-09T02:46:55Z*
+*Updated: 2026-12-20T22:16:46Z*
 
 ## Microsoft Testing Platform (MTP)
 
@@ -153,6 +153,11 @@ Every test project except `Architecture.Tests` adds `Microsoft.Testing.Extension
 The authoring and execution order lives in [AGENTS.md](../../AGENTS.md) Workflow.
 The placeholder assertion rules, nonzero test-count check, and disabled-test policy live in
 [Quality Gates](../../.claude/rules/quality-gates.md).
+
+The `test-consolidation` skill reorganizes tests into behavior-level component
+integration tests. It merges or removes simple tests with a mapped replacement,
+and it keeps line and branch coverage at or above the baseline.
+The edit boundary covers test-related files only.
 
 ## Target Changes
 
