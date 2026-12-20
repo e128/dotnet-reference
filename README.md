@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/e128/dotnet-reference/actions/workflows/ci.yml/badge.svg)](https://github.com/e128/dotnet-reference/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/E128.Analyzers?logo=nuget&label=E128.Analyzers)](https://www.nuget.org/packages/E128.Analyzers/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MITNC](https://img.shields.io/badge/License-MITNC-blue.svg)](./LICENSE)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4)](https://dotnet.microsoft.com/)
 
 ## E128.Analyzers
@@ -403,4 +403,4 @@ public rule documentation and tests. They use their own IDs and messages.
 
 ## License
 
-[MIT](./LICENSE)
+[MITNC-1.0](./LICENSE)
