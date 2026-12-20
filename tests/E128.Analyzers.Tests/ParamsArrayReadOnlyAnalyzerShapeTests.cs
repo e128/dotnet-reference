@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
 using Xunit;
@@ -42,5 +43,14 @@ public sealed class ParamsArrayReadOnlyAnalyzerShapeTests
     public Task Reports_WhenTheParameterIsOnlyTheRightSideOfAnAssignment()
     {
         return AnalyzerTestRunner.VerifyAsync<ParamsArrayReadOnlyAnalyzer>(ParameterOnTheRight);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_NullContext_Throws()
+    {
+        var analyzer = new ParamsArrayReadOnlyAnalyzer();
+
+        _ = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(null!));
     }
 }

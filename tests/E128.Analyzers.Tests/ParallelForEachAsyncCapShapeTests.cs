@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
 using Xunit;
@@ -151,5 +152,14 @@ public sealed class ParallelForEachAsyncCapShapeTests
     public Task Fires_WhenTheCapComesAfterTheCall()
     {
         return VerifyAsync(CapAfterCall);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_NullContext_Throws()
+    {
+        var analyzer = new ParallelForEachAsyncCapAnalyzer();
+
+        _ = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(null!));
     }
 }

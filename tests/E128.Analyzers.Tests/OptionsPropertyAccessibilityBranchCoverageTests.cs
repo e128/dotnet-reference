@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Design;
 using Xunit;
@@ -209,5 +210,12 @@ public sealed class OptionsPropertyAccessibilityBranchCoverageTests
             }
 
             """ + MixedMembersOptions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_RejectsNullContext()
+    {
+        _ = Assert.Throws<ArgumentNullException>(static () => new OptionsPropertyAccessibilityAnalyzer().Initialize(null!));
     }
 }

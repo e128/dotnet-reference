@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Reliability;
 using Xunit;
@@ -212,5 +213,12 @@ public sealed class MixedOwnershipMemberBranchCoverageTests
                                }
                            }
                            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_RejectsNullContext()
+    {
+        _ = Assert.Throws<ArgumentNullException>(static () => new MixedOwnershipMemberAnalyzer().Initialize(null!));
     }
 }
