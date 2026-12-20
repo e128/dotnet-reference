@@ -287,7 +287,7 @@ public sealed class ConcurrentDictionaryGetOrAddClosureCodeFixProvider : E128Cod
 
         var arguments = invocation.ArgumentList.Arguments;
         var capturedName = EscapeIdentifier(captured.Name);
-        var stateArgument = SyntaxFactory.Argument(SyntaxFactory.IdentifierName(capturedName));
+        var stateArgument = SyntaxFactory.Argument(SyntaxFactory.IdentifierName(SyntaxFactory.ParseToken(capturedName)));
         var newArguments = SyntaxFactory.SeparatedList<ArgumentSyntax>(
             new SyntaxNodeOrToken[]
             {

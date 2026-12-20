@@ -140,8 +140,13 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
             optionsType.ToMinimalDisplayString(semanticModel, expression.SpanStart));
         var asynchronous = SyntaxFactory.ParseExpression(
             typeName.ToFullString() + ".Asynchronous");
-        var text = expression.WithoutTrivia().ToFullString() + " | " + asynchronous.ToFullString();
+        var operand = expression.WithoutTrivia();
+        if (operand is ConditionalExpressionSyntax)
+        {
+            operand = SyntaxFactory.ParenthesizedExpression(operand);
+        }
 
+        var text = operand.ToFullString() + " | " + asynchronous.ToFullString();
         return SyntaxFactory.ParseExpression(text).WithTriviaFrom(expression);
     }
 

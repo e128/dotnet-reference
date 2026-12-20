@@ -27,6 +27,7 @@ public sealed class SensitiveDiagnosticsEnabledAnalyzerTests
         class HostEnvironment
         {
             public bool IsDevelopment() => true;
+            public bool IsEnvironment(string environment) => environment == "Development";
         }
         """;
 
@@ -74,5 +75,52 @@ public sealed class SensitiveDiagnosticsEnabledAnalyzerTests
     public Task DisabledSwitch_IsSilent()
     {
         return VerifyAsync("        options.EnableSensitiveDataLogging(false);");
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheEnvironmentGuardUsesADevelopmentConstant()
+    {
+        return VerifyAsync("""
+                    const string environment = "Development";
+                    if (env.IsEnvironment(environment))
+                    {
+                        options.EnableSensitiveDataLogging(true);
+                    }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheEnvironmentGuardDoesNotProveDevelopment()
+    {
+        return VerifyAsync("""
+                    if (env.IsEnvironment("Production"))
+                    {
+                        {|E128348:options.EnableSensitiveDataLogging(true)|};
+                    }
+
+                    var environment = string.Concat("Devel", "opment");
+                    if (env.IsEnvironment(environment))
+                    {
+                        {|E128348:options.EnableSensitiveDataLogging(true)|};
+                    }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheSwitchIsInTheGuardElseBranch()
+    {
+        return VerifyAsync("""
+                    if (env.IsDevelopment())
+                    {
+                        options.EnableSensitiveDataLogging(true);
+                    }
+                    else
+                    {
+                        {|E128348:options.EnableSensitiveDataLogging(true)|};
+                    }
+            """);
     }
 }

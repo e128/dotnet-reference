@@ -1,5 +1,5 @@
 # Rule Details: Meridian and ZeroAlloc Ports
-*Updated: 2026-12-14T04:44:37Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Detection shapes for E128327 to E128345 and the E128192 widening. Each detector
 is narrower than its source where the source has a policy or a whole program
@@ -13,6 +13,8 @@ decision. The sweep file records the score and the owner check for each rule:
   earlier in the block clears it. An upward comparison also clears it when the
   other side is a non-negative constant, a `Length` member, or a `Count`
   member. A downward comparison such as `index < 5` does not clear it.
+  For relational patterns, the rule evaluates the full constant bound.
+  `index is > -1` clears the diagnostic, but `index is >= -1` does not.
 - E128328 reads `Message` or `ToString` on an exception in a condition, switch
   governing expression, or catch filter. A log argument stays silent. The
   receiver type must expose an instance property or field below `Exception`;

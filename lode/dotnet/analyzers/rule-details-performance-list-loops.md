@@ -1,5 +1,5 @@
 # Performance Rule Details: List and Reduction Loops
-*Updated: 2026-12-18T21:49:00Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Detection shapes for the list and reduction loop rules E128084, E128135, and
 E128207. The E128084 and E128207 shapes live in `ListGetRangeAnalyzer` and
@@ -12,7 +12,8 @@ Flags three `List<T>` shapes.
 Flags `list.GetRange(start, count)`. The call allocates an intermediate
 `List<T>`. The fix rewrites to
 `CollectionsMarshal.AsSpan(list).Slice(start, count).ToArray()` and fires only
-when flow analysis proves the receiver non-null.
+when flow analysis proves the receiver non-null. The fix renames `index:` to
+`start:` and `count:` to `length:` without moving either argument.
 
 Flags `for (int i = 0; i < list.Count; i++)` when the body only reads `list[i]`.
 The fix enumerates `CollectionsMarshal.AsSpan(list)`. The rule stays silent when

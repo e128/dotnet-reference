@@ -1,5 +1,5 @@
 # Performance Rule Details: Span Loops
-*Updated: 2026-12-19T17:39:42Z*
+*Updated: 2026-12-19T20:06:29Z*
 
 Detection shapes for the element-wise span loop rule E128255. The complete rule
 table, the severity, and the code-fix status live in
@@ -36,11 +36,11 @@ The unary `Math` and `MathF` shapes map one source to one destination for
 `Exp`, `Log`, `Log2`, `Log10`, `Sqrt`, `Ceiling`, `Floor`, and `Truncate` when
 the compilation declares the matching `TensorPrimitives` span overload and the
 return type equals the element type. `Round` maps a one-argument call to the two
-argument `Round`. A two-argument call emits
-`Round(source, digits, MidpointRounding.ToEven, destination)`. A three-argument
-call keeps its explicit mode argument. The scalars must read only literals,
-locals, parameters, and fields, with no loop index reference and no increment or
-decrement expression.
+argument `Round`. A call with a digits argument and no mode emits
+`Round(source, digits, MidpointRounding.ToEven, destination)`. A call with both
+digits and a mode keeps both. A call with a mode but no digits stays silent.
+The scalars must read only literals, locals, parameters, and fields. They cannot
+reference the loop index or use an increment or decrement expression.
 
 The rule reuses `IndexedForLoop.TryMatch` and the shared `SpanElementType`
 helper. The compilation must declare a matching `TensorPrimitives` member,

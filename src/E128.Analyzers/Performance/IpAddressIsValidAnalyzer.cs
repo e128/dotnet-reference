@@ -93,13 +93,24 @@ public sealed class IpAddressIsValidAnalyzer : DiagnosticAnalyzer
             || !MetadataTypes.Contains(types, method.ContainingType)
             || invocation.ArgumentList.Arguments.Count is not ArgumentCount
             || GetInput(invocation) is not { } input
-            || !IsDiscardOut(invocation.ArgumentList.Arguments[OutArgumentIndex])
+            || !IsDiscardOut(invocation.ArgumentList.Arguments[OutArgumentIndex], semanticModel, cancellationToken)
             || !IsBooleanContext(invocation))
         {
             return null;
         }
 
-        return new IpMatch(input, remedyName);
+        return new IpMatch(input, GetRemedyName(method, remedyName));
+    }
+
+    private static string GetRemedyName(IMethodSymbol method, string fallback)
+    {
+        return method.Parameters.Length is ArgumentCount
+               && method.Parameters[0].Type is INamedTypeSymbol span
+               && TypeSymbols.IsNamed(span, "ReadOnlySpan", "System")
+               && span.TypeArguments.Length is 1
+               && span.TypeArguments[0].SpecialType is SpecialType.System_Byte
+            ? IsValidUtf8Name
+            : fallback;
     }
 
     internal static bool HasRemedy(Compilation compilation, string remedyName)
@@ -148,7 +159,10 @@ public sealed class IpAddressIsValidAnalyzer : DiagnosticAnalyzer
         return argument.RefKindKeyword.IsKind(SyntaxKind.None) ? argument.Expression : null;
     }
 
-    private static bool IsDiscardOut(ArgumentSyntax argument)
+    private static bool IsDiscardOut(
+        ArgumentSyntax argument,
+        SemanticModel semanticModel,
+        System.Threading.CancellationToken cancellationToken)
     {
         if (!argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword))
         {
@@ -157,9 +171,9 @@ public sealed class IpAddressIsValidAnalyzer : DiagnosticAnalyzer
 
         return argument.Expression switch
         {
-            IdentifierNameSyntax identifier => string.Equals(identifier.Identifier.ValueText, "_", StringComparison.Ordinal),
-            DeclarationExpressionSyntax declaration => declaration.Designation is SingleVariableDesignationSyntax single
-                && string.Equals(single.Identifier.ValueText, "_", StringComparison.Ordinal),
+            IdentifierNameSyntax identifier => string.Equals(identifier.Identifier.ValueText, "_", StringComparison.Ordinal)
+                && semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol is IDiscardSymbol,
+            DeclarationExpressionSyntax { Designation: DiscardDesignationSyntax } => true,
             _ => false
         };
     }

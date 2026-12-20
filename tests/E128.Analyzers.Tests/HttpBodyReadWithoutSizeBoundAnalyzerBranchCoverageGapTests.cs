@@ -174,4 +174,78 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzerBranchCoverageGapTests
             """,
             options: new AnalyzerTestOptions { References = ReferenceAssemblies.NetStandard.NetStandard10 });
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenEveryNestedBranchRejectsAnUnknownOrLargeLength()
+    {
+        return VerifyAsync("""
+                async Task<string> ReadBody(HttpContent content, bool failWithException)
+                {
+                    if (content.Headers.ContentLength is null or > 100)
+                    {
+                        if (failWithException)
+                        {
+                            throw new InvalidOperationException();
+                        }
+                        else
+                        {
+                            return string.Empty;
+                        }
+                    }
+
+                    return await content.ReadAsStringAsync();
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenANestedElseBranchDoesNotExit()
+    {
+        return VerifyAsync("""
+                async Task<string> ReadBody(HttpContent content, bool preserveResult)
+                {
+                    if (content.Headers.ContentLength is null or > 100)
+                    {
+                        if (!preserveResult)
+                        {
+                            return string.Empty;
+                        }
+                        else
+                        {
+                            content.Headers.Clear();
+                        }
+                    }
+
+                    return await {|E128227:content.ReadAsStringAsync()|};
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheClientInitializerConfiguresAnUnrelatedProperty()
+    {
+        return VerifyAsync("""
+                Task<string> ReadBody(string uri)
+                {
+                    var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                    return {|E128227:client.GetStringAsync(uri)|};
+                }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheClientCapIsInAnotherFunction()
+    {
+        return VerifyAsync("""
+                (Action Configure, Task<string> Body) ReadBody(HttpClient client, string uri)
+                {
+                    Action configure = () => client.MaxResponseContentBufferSize = 100;
+                    return (configure, {|E128227:client.GetStringAsync(uri)|});
+                }
+            """);
+    }
 }

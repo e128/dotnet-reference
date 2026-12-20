@@ -219,12 +219,11 @@ public sealed class BlockingTaskWaitAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken)
     {
         var arguments = invocation.ArgumentList.Arguments;
-        return arguments.Count > 0
-               && arguments.All(argument => IsExpressionProvenComplete(
-                   ExpressionUnwrapper.Parentheses(argument.Expression),
-                   invocation,
-                   model,
-                   cancellationToken));
+        return arguments.All(argument => IsExpressionProvenComplete(
+            ExpressionUnwrapper.Parentheses(argument.Expression),
+            invocation,
+            model,
+            cancellationToken));
     }
 
     private static bool IsExpressionProvenComplete(

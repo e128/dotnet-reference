@@ -101,4 +101,38 @@ public sealed class DatabaseTransportSecurityAnalyzerTests
                     var npgsql = new Npgsql.NpgsqlConnectionStringBuilder { SslMode = Npgsql.SslMode.VerifyFull };
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheBuilderUsesStrictEncryptionAndCertificateValidation()
+    {
+        return VerifyAsync("""
+                    var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder();
+                    builder.Encrypt = Microsoft.Data.SqlClient.SqlConnectionEncryptOption.Strict;
+                    builder.TrustServerCertificate = true;
+                    builder.TrustServerCertificate = false;
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheConnectionStringUsesTheEncryptionAlias()
+    {
+        return VerifyAsync("""
+                    var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder();
+                    builder.ConnectionString = {|E128347:"Use Encryption for Data=No;Trust Server Certificate=No"|};
+                    builder.ConnectionString = "Encrypt=Strict;Trust Server Certificate=Yes";
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTransportSettingsAreNotConstant()
+    {
+        return VerifyAsync("""
+                    var builder = new Npgsql.NpgsqlConnectionStringBuilder();
+                    builder.SslMode = System.Enum.Parse<Npgsql.SslMode>("VerifyFull");
+                    builder.ConnectionString = new string(System.Array.Empty<char>());
+            """);
+    }
 }

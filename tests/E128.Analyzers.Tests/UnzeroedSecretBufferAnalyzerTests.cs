@@ -252,6 +252,56 @@ public sealed class UnzeroedSecretBufferAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenBufferInspectionDoesNotTransferOwnership()
+    {
+        return VerifyAsync("""
+            using System;
+            using System.Security.Cryptography;
+
+            class C
+            {
+                byte[] M(byte[] data)
+                {
+                    var {|E128381:key|} = RandomNumberGenerator.GetBytes(32);
+                    if (key.LongLength == 0 || key[0] == byte.MaxValue)
+                    {
+                        return Array.Empty<byte>();
+                    }
+
+                    foreach (var value in key)
+                    {
+                        if (value == 0)
+                        {
+                            break;
+                        }
+                    }
+
+                    return HMACSHA256.HashData((ReadOnlySpan<byte>)key, data);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenBufferInspectionNeverReachesACryptographySink()
+    {
+        return VerifyAsync("""
+            using System.Security.Cryptography;
+
+            class C
+            {
+                int M()
+                {
+                    var sample = RandomNumberGenerator.GetBytes(32);
+                    return sample.Length;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public void Descriptor_IsInformationalInTheSecurityCategory()
     {
         var descriptor = new UnzeroedSecretBufferAnalyzer().SupportedDiagnostics.Single();

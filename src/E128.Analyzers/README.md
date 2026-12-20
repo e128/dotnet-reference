@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.39.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.39.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -5522,7 +5522,7 @@ Flags a `while` loop whose condition bounds an index by both input lengths and c
 
 ### E128418: First-match loop reimplements a `MemoryExtensions` search
 
-Flags a `for` loop that returns the first non whitespace index and then returns `-1`, or returns the first index inside a character range and then returns `-1`. `MemoryExtensions.IndexOfAnyExceptWhiteSpace` and `IndexOfAnyInRange` scan the span on the vector path. The fix replaces the loop and the `-1` return with the matching search call. The fix applies only when the compilation declares the matching search method.
+Flags a `for` loop that returns the first non-whitespace index or the first index inside a character range. The loop must be followed by `return -1`. A range check can use `text[i] >= low && text[i] <= high` or `text[i] is >= low and <= high`. The fix replaces the loop and the `-1` return with the matching search call. The fix applies only when the compilation declares the matching search method.
 
 ### E128419: Closed type serialized without `InferClosedTypePolymorphism`
 

@@ -328,4 +328,64 @@ public sealed class CertificateChainBypassAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAWhileConditionChecksTheChainStatus()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               bool Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   chain.Build(certificate);
+                                   while (chain.ChainStatus.Length > 0)
+                                   {
+                                       return false;
+                                   }
+
+                                   return true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyALocalFunctionChecksTheChainStatus()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               void Run(X509Chain chain, X509Certificate2 certificate)
+                               {
+                                   {|E128266:chain.Build(certificate)|};
+                                   bool HasNoErrors() => chain.ChainStatus.Length == 0;
+                                   _ = HasNoErrors();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenChainPolicyValuesAreNotConstant()
+    {
+        return AnalyzerTestRunner.VerifyAsync<CertificateChainBypassAnalyzer>("""
+                           using System.Security.Cryptography.X509Certificates;
+
+                           class C
+                           {
+                               void Run(X509ChainPolicy policy, X509RevocationMode mode)
+                               {
+                                   policy.RevocationMode = mode;
+                                   policy.UrlRetrievalTimeout = System.TimeSpan.FromSeconds(2);
+                               }
+                           }
+                           """);
+    }
 }
