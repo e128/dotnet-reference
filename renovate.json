@@ -46,13 +46,20 @@
       "automerge": true
     },
     {
-      "description": "The base analyzer and fixer builds hold the lowest Roslyn band. Bump the 5.9.0 pins by hand with the package layout.",
+      "description": "The base analyzer and fixer builds hold the lowest Roslyn band, and the union build holds the SDK compiler band. Bump the 5.9.0 and 5.12.0 pins by hand with the package layout.",
       "matchPackageNames": [
         "Microsoft.CodeAnalysis.CSharp",
         "Microsoft.CodeAnalysis.CSharp.Workspaces"
       ],
-      "matchCurrentVersion": "5.9.0",
+      "matchCurrentVersion": "/^5\\.(9|12)\\.0$/",
       "enabled": false
+    },
+    {
+      "description": "CodeStyle loads as an analyzer into the SDK compiler, which hosts Roslyn 5.12. A 5.13 build fails with CS9057. Raise the cap with the SDK band.",
+      "matchPackageNames": [
+        "Microsoft.CodeAnalysis.CSharp.CodeStyle"
+      ],
+      "allowedVersions": "<5.13.0"
     }
   ]
 }

@@ -1,5 +1,5 @@
 # .NET 11 Upgrade Practices
-*Updated: 2026-12-09T13:52:00Z*
+*Updated: 2026-12-20T10:01:35Z*
 
 Rules this repository follows on the `net11.0` band. Each rule came from a probe
 on the GA SDK. See [project-structure.md](project-structure.md)
@@ -40,10 +40,15 @@ Four rules hold that shape:
    union build references 5.12.0.0. Roslyn loads an assembly built on an older
    band into a host on that band or above. It never loads one into an older
    host.
-2. `Directory.Packages.props` keeps the 5.12.0 pin and gives the base and fixer
-   projects a conditional 5.9.0 pin. NuGet publishes the pin behind the SDK
-   compiler and not with it, so the pin can lag the SDK band. Check the package
-   index before a bump. See [dependency-policy.md](../dependency-policy.md).
+2. `Directory.Packages.props` gives the base and fixer projects a conditional
+   5.9.0 pin and the union project a 5.12.0 pin. The SDK compiler loads both as
+   analyzers. Any other project takes the current pin. NuGet publishes the pin
+   behind the SDK compiler and not with it, so the pin can lag the SDK band.
+   Check the package index before a bump. See
+   [dependency-policy.md](../dependency-policy.md).
+   `Microsoft.CodeAnalysis.CSharp.CodeStyle` also loads into the SDK compiler,
+   so it stays on the SDK band. A build from the next band fails every project with CS9057.
+   `renovate.json` caps it below the next band.
 3. The analyzer projects pin `LangVersion` to `14.0`. The reason is the
    formatter, not an older compiler. On `latest` it rewrites a collection
    initializer with a constructor argument into the C# 15 collection
