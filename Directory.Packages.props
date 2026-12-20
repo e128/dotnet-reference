@@ -30,12 +30,14 @@
     <PackageVersion Include="ZeroAlloc.Analyzers" Version="1.13.2" />
     <!-- Roslyn (analyzer authoring + code style) -->
     <!-- The shipped base build stays on the lowest Roslyn band the package supports.
-         The union build and the test harness take the current pin. -->
+         The union build holds the SDK compiler band, because the SDK loads it as an analyzer.
+         The test harness takes the current pin. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" Condition="'$(MSBuildProjectName)' == 'E128.Analyzers' or '$(MSBuildProjectName)' == 'E128.Analyzers.CodeFixers'" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" Condition="'$(MSBuildProjectName)' != 'E128.Analyzers' and '$(MSBuildProjectName)' != 'E128.Analyzers.CodeFixers'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" Condition="'$(MSBuildProjectName)' == 'E128.Analyzers.Union'" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" Condition="'$(MSBuildProjectName)' != 'E128.Analyzers' and '$(MSBuildProjectName)' != 'E128.Analyzers.CodeFixers' and '$(MSBuildProjectName)' != 'E128.Analyzers.Union'" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.13.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.CodeStyle" Version="5.12.0" />
     <PackageVersion Include="PolySharp" Version="1.17.1" />
     <!-- Architecture Testing -->
     <PackageVersion Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />

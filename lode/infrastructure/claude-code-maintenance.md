@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-20T10:21:28Z*
 
 ## Instruction Loads
 
@@ -146,6 +146,10 @@ The C# verification gate still runs after namespace and naming changes.
 `fix-false-positives` builds locally packed `E128.Analyzers` against client
 repositories. It tests confirmed false positives in E128 and restores temporary
 client changes.
+
+`research-analyzer-candidates` surveys public C# and .NET articles for gaps in
+analyzer coverage. It records verified gaps in the [open candidate register](../dotnet/analyzer-candidates/index.md).
+The survey does not implement analyzers or code fixes.
 
 ## Shared Prompt and Launchers
 
