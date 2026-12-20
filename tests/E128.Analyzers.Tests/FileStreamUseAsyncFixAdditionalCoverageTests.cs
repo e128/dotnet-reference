@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
+using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -125,5 +126,39 @@ public sealed class FileStreamUseAsyncFixAdditionalCoverageTests
             }
             """,
             options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("a ?? b")]
+    [InlineData("a && b")]
+    [InlineData("a || b")]
+    [InlineData("a ? b : c")]
+    [InlineData("a = b")]
+    [InlineData("() => a")]
+    [InlineData("value switch { _ => a }")]
+    [InlineData("value with { P = 1 }")]
+    [InlineData("from item in items select item")]
+    [InlineData("throw new Exception()")]
+    public void NeedsParentheses_ReturnsTrueForLowPrecedenceExpressions(string text)
+    {
+        var expression = SyntaxFactory.ParseExpression(text);
+
+        Assert.True(FileStreamUseAsyncCodeFixProvider.NeedsParentheses(expression), text);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("FileOptions.None")]
+    [InlineData("GetOptions()")]
+    [InlineData("values[0]")]
+    [InlineData("(FileOptions.None)")]
+    [InlineData("'x'")]
+    [InlineData("new Holder()")]
+    public void NeedsParentheses_ReturnsFalseForPrimaryExpressions(string text)
+    {
+        var expression = SyntaxFactory.ParseExpression(text);
+
+        Assert.False(FileStreamUseAsyncCodeFixProvider.NeedsParentheses(expression), text);
     }
 }

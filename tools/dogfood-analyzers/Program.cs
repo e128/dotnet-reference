@@ -1,4 +1,6 @@
+#!/usr/bin/env dotnet
 #:property PublishAot=false
+#:include ../shared/BoundedHttpContentReader.cs
 
 using System;
 using System.Collections.Generic;
@@ -12,6 +14,7 @@ using System.Text.Json;
 using System.Xml.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using E128.Tools;
 
 namespace DogfoodAnalyzers;
 
@@ -54,33 +57,45 @@ internal static class Program
             return await StageLocalAsync(root);
         }
 
-        var version = args.Length is 2 && string.Equals(args[0], "--version", StringComparison.Ordinal) ? args[1] : null;
-        var client = Client;
-        version ??= await LatestVersionAsync(client);
-        if (version is null)
+        return await StagePublishedAsync(root, args);
+    }
+
+    private static async Task<int> StagePublishedAsync(string root, string[] args)
+    {
+        try
         {
-            await Console.Error.WriteLineAsync("dogfood-analyzers: no published version found", CancellationToken.None);
+            var version = args.Length is 2 && string.Equals(args[0], "--version", StringComparison.Ordinal) ? args[1] : null;
+            version ??= await LatestVersionAsync(Client);
+            if (version is null)
+            {
+                await Console.Error.WriteLineAsync("dogfood-analyzers: no published version found", CancellationToken.None);
+                return 1;
+            }
+
+            var stage = ResetStage(root);
+            var package = await DownloadAsync(Client, version);
+            if (package is null)
+            {
+                await Console.Error.WriteLineAsync($"dogfood-analyzers: package {version} not found", CancellationToken.None);
+                return 1;
+            }
+
+            var copied = Extract(package, stage);
+            if (copied is 0)
+            {
+                await Console.Error.WriteLineAsync($"dogfood-analyzers: no analyzer assemblies in {version}", CancellationToken.None);
+                return 1;
+            }
+
+            await File.WriteAllTextAsync(Path.Combine(stage, "version.txt"), version, CancellationToken.None);
+            await Console.Out.WriteLineAsync($"dogfood-analyzers: staged {copied.ToString(CultureInfo.InvariantCulture)} assemblies from {version}", CancellationToken.None);
+            return 0;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or IOException or InvalidOperationException)
+        {
+            await Console.Error.WriteLineAsync($"dogfood-analyzers: {exception.Message}".AsMemory(), CancellationToken.None);
             return 1;
         }
-
-        var stage = ResetStage(root);
-        var package = await DownloadAsync(client, version);
-        if (package is null)
-        {
-            await Console.Error.WriteLineAsync($"dogfood-analyzers: package {version} not found", CancellationToken.None);
-            return 1;
-        }
-
-        var copied = Extract(package, stage);
-        if (copied is 0)
-        {
-            await Console.Error.WriteLineAsync($"dogfood-analyzers: no analyzer assemblies in {version}", CancellationToken.None);
-            return 1;
-        }
-
-        await File.WriteAllTextAsync(Path.Combine(stage, "version.txt"), version, CancellationToken.None);
-        await Console.Out.WriteLineAsync($"dogfood-analyzers: staged {copied.ToString(CultureInfo.InvariantCulture)} assemblies from {version}", CancellationToken.None);
-        return 0;
     }
 
     /// <summary>
@@ -179,14 +194,16 @@ internal static class Program
             VersionIndex,
             HttpCompletionOption.ResponseHeadersRead,
             CancellationToken.None);
-        var length = response.Content.Headers.ContentLength;
-        if (!response.IsSuccessStatusCode || length is null or > MaxPackageDownload)
+        if (!response.IsSuccessStatusCode)
         {
-            return null;
+            throw RequestFailure("version index", response);
         }
 
-        var json = await response.Content.ReadAsStringAsync(CancellationToken.None);
-        using var document = JsonDocument.Parse(json);
+        var json = await BoundedHttpContentReader.ReadAsync(
+            response.Content,
+            MaxPackageDownload,
+            CancellationToken.None);
+        using var document = JsonDocument.Parse(json.AsMemory());
         if (!document.RootElement.TryGetProperty("versions", out var versions))
         {
             return null;
@@ -211,13 +228,26 @@ internal static class Program
             new Uri($"{FlatContainerRoot}/e128.analyzers/{version}/e128.analyzers.{version}.nupkg"),
             HttpCompletionOption.ResponseHeadersRead,
             CancellationToken.None);
-        var length = response.Content.Headers.ContentLength;
-        if (!response.IsSuccessStatusCode || length is null or > MaxPackageDownload)
+        if (response.StatusCode is HttpStatusCode.NotFound)
         {
             return null;
         }
 
-        return await response.Content.ReadAsByteArrayAsync(CancellationToken.None);
+        if (!response.IsSuccessStatusCode)
+        {
+            throw RequestFailure("package download", response);
+        }
+
+        return await BoundedHttpContentReader.ReadAsync(
+            response.Content,
+            MaxPackageDownload,
+            CancellationToken.None);
+    }
+
+    private static InvalidOperationException RequestFailure(string operation, HttpResponseMessage response)
+    {
+        var status = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture);
+        return new InvalidOperationException($"{operation} failed with status {status}");
     }
 
     private static int Extract(byte[] package, string stage)

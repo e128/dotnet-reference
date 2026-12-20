@@ -134,11 +134,7 @@ run_gate() {
     fi
 }
 
-FORMAT_ARGS=(--changed)
-if [[ "${E128_NO_JB:-0}" == "1" ]]; then
-    FORMAT_ARGS+=(--no-jb)
-fi
-run_gate "Formatting changed files" "$ROOT/scripts/format.sh" "${FORMAT_ARGS[@]}"
+run_gate "Formatting changed files" "$ROOT/scripts/format.sh" --changed
 
 if [[ "$VERSION_BUMP" == true && "$(plan_field version_bump)" == true ]]; then
     run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE"

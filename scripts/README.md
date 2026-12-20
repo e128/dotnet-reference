@@ -39,7 +39,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track.sh`                   | Classify test failures and keep the regression ledger                                                | `register`, `analyze`, `report`, `close`, `--trx`, `--dry-run`      |
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
-| `format.sh`                      | Run jb cleanupcode then dotnet format                                                                | `--check`, `--changed`, `--no-jb`, env `E128_NO_JB=1`                |
+| `format.sh`                      | Run dotnet format                                                                                    | `--check`, `--changed`                                               |
 | `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
@@ -122,7 +122,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `analyzer-context.sh`  | Analyzer project context: version, rules, fix providers, and public API surface |
 | `analyzer-stats.sh`    | Analyzer rule and source file statistics                                        |
-| `rule-count.sh`        | Analyzer rule counts per package and effective error severity. `--check` also fails when an off-by-default rule resolves to off (--json, --write, --check, --release) |
+| `rule-count.sh`        | Analyzer rule counts per package and effective error severity. `--check` also fails when an off-by-default rule resolves to off (--json, --write, --check, --release, --self-test) |
 | `catalog-stats.sh`     | Inventory all agents and skills with frontmatter fields, description lengths, and line counts |
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |

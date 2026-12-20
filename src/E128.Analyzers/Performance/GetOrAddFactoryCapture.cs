@@ -166,7 +166,7 @@ internal static class GetOrAddFactoryCapture
         return false;
     }
 
-    private static bool IsInsideNameOf(SyntaxNode node, SyntaxNode boundary)
+    internal static bool IsInsideNameOf(SyntaxNode node, SyntaxNode boundary)
     {
         for (var current = node.Parent; current is not null && current != boundary; current = current.Parent)
         {

@@ -1,5 +1,5 @@
 # Reliability Rule Details: JSON
-*Updated: 2026-12-18T21:49:00Z*
+*Updated: 2026-12-20T13:13:01Z*
 
 Detection shape and repair notes for the JSON deserialization reliability rules.
 
@@ -28,8 +28,8 @@ value on a type deserialized with `RespectRequiredConstructorParameters`.
 The rule collects types from a source-generation context with
 `JsonSourceGenerationOptions` enabled and from a `JsonSerializer.Deserialize` or
 `DeserializeAsync` call whose options expression enables the option. It reads a
-constructed options object and a local or field initializer. It does not follow
-an assignment in a method body.
+constructed options object and a local or field initializer in the same syntax
+tree. It does not follow an assignment in a method body.
 
 The parameter is reported when it is nullable, is not `ref`, `out`, `in`, or
 `params`, and has no explicit default value. The rule reads a `[JsonConstructor]`

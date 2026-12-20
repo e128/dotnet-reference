@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -76,7 +75,8 @@ public sealed partial class ManualSpanElementwiseAnalyzer
             return null;
         }
 
-        if (!IsLengthDriver(scope.Bound, left) && !IsLengthDriver(scope.Bound, right))
+        var leftDrivesLength = IsLengthDriver(scope.Bound, left);
+        if (!leftDrivesLength && !IsLengthDriver(scope.Bound, right))
         {
             return null;
         }
@@ -87,11 +87,13 @@ public sealed partial class ManualSpanElementwiseAnalyzer
             return null;
         }
 
-        ImmutableArray<ExpressionSyntax> sources = IsLengthDriver(scope.Bound, left)
-            ? [left, right]
-            : [right, left];
-
-        return new ElementwiseMatch(ElementwiseShape.Binary, operation, scope.Destination, sources, []);
+        return new ElementwiseMatch(
+            ElementwiseShape.Binary,
+            operation,
+            scope.Destination,
+            [left, right],
+            [],
+            leftDrivesLength ? 0 : 1);
     }
 
     private static ITypeSymbol? BinarySpanElement(

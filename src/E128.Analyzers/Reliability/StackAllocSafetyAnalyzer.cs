@@ -25,6 +25,8 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
     private const string InlineArrayAttributeName = "System.Runtime.CompilerServices.InlineArrayAttribute";
     private const string StructLayoutAttributeName = "System.Runtime.InteropServices.StructLayoutAttribute";
     private const int MathMinArity = 2;
+    private const int MathClampArity = 3;
+    private const int ClampMaximumIndex = 2;
 
     private static readonly Dictionary<SpecialType, int> PrimitiveSizes = new()
     {
@@ -178,8 +180,8 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
 
         if (size is InvocationExpressionSyntax invocation)
         {
-            return TryGetCappedMin(invocation, model, cancellationToken, out var minCount)
-                   && Fits(minCount, elementSize);
+            return TryGetCappedInvocation(invocation, model, cancellationToken, out var cap)
+                   && Fits(cap, elementSize);
         }
 
         if (!MentionsAnyIdentifier(size))
@@ -229,7 +231,7 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool TryGetCappedMin(
+    private static bool TryGetCappedInvocation(
         InvocationExpressionSyntax invocation,
         SemanticModel model,
         System.Threading.CancellationToken cancellationToken,
@@ -237,16 +239,23 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
     {
         count = 0;
 
-        if (invocation.ArgumentList.Arguments.Count is not MathMinArity
-            || model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method
-            || !string.Equals(method.Name, "Min", StringComparison.Ordinal)
+        if (model.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method
             || !string.Equals(method.ContainingType?.ToDisplayString(), "System.Math", StringComparison.Ordinal))
         {
             return false;
         }
 
-        return TryGetConstant(invocation.ArgumentList.Arguments[0].Expression, model, cancellationToken, out count)
-               || TryGetConstant(invocation.ArgumentList.Arguments[1].Expression, model, cancellationToken, out count);
+        var arguments = invocation.ArgumentList.Arguments;
+        if (string.Equals(method.Name, "Min", StringComparison.Ordinal))
+        {
+            return arguments.Count is MathMinArity
+                   && (TryGetConstant(arguments[0].Expression, model, cancellationToken, out count)
+                       || TryGetConstant(arguments[1].Expression, model, cancellationToken, out count));
+        }
+
+        return string.Equals(method.Name, "Clamp", StringComparison.Ordinal)
+               && arguments.Count is MathClampArity
+               && TryGetConstant(arguments[ClampMaximumIndex].Expression, model, cancellationToken, out count);
     }
 
     private static bool TryGetConstant(
@@ -411,8 +420,10 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
     {
         capped = expression;
         count = limit;
-        inclusive = kind is SyntaxKind.LessThanOrEqualExpression;
-        return kind is SyntaxKind.LessThanExpression or SyntaxKind.LessThanOrEqualExpression;
+        inclusive = kind is SyntaxKind.LessThanOrEqualExpression or SyntaxKind.EqualsExpression;
+        return kind is SyntaxKind.LessThanExpression
+            or SyntaxKind.LessThanOrEqualExpression
+            or SyntaxKind.EqualsExpression;
     }
 
     private static bool TryReadLeftBound(
@@ -425,8 +436,10 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
     {
         capped = expression;
         count = limit;
-        inclusive = kind is SyntaxKind.GreaterThanOrEqualExpression;
-        return kind is SyntaxKind.GreaterThanExpression or SyntaxKind.GreaterThanOrEqualExpression;
+        inclusive = kind is SyntaxKind.GreaterThanOrEqualExpression or SyntaxKind.EqualsExpression;
+        return kind is SyntaxKind.GreaterThanExpression
+            or SyntaxKind.GreaterThanOrEqualExpression
+            or SyntaxKind.EqualsExpression;
     }
 
     private static bool TryGetSize(ITypeSymbol type, out int size)

@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# Run jb cleanupcode then dotnet format on the solution or specific files.
-# Usage: format.sh [--check] [--changed] [--no-jb] [FILE...]
+# Run dotnet format on the solution or specific files.
+# Usage: format.sh [--check] [--changed] [FILE...]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-CHECK=false; CHANGED=false; NO_JB=false
+CHECK=false; CHANGED=false
 INCLUDES=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --check)   CHECK=true ;;
         --changed) CHANGED=true ;;
-        --no-jb)   NO_JB=true ;;
         -*)        err "Unknown flag: $1"; exit 1 ;;
         *)         INCLUDES+=("$1") ;;
     esac
@@ -21,7 +20,7 @@ SOLUTION="$(find_solution)"
 ARGS=(dotnet format "$SOLUTION")
 
 # Snapshot the set of .cs files already dirty before formatting, so we can report
-# only what formatting actually changed (not what jb merely scanned).
+# only what formatting actually changed.
 CS_BEFORE="$(changed_cs_files)"
 
 if [[ "$CHECK" == true ]]; then
@@ -38,33 +37,6 @@ if [[ "$CHANGED" == true ]]; then
     fi
 elif [[ ${#INCLUDES[@]} -gt 0 ]]; then
     FILES=("${INCLUDES[@]}")
-fi
-
-# jb cleanupcode — runs first (semantic cleanup: naming, arrangement, null patterns)
-# Skipped in --check mode: jb has no verify-only equivalent, so format --check only
-# validates dotnet format compliance. --no-jb bypasses jb when it is not installed.
-# E128_NO_JB=1 does the same for a caller that cannot pass a flag, such as the ship script.
-if [[ "$CHECK" == false && "$NO_JB" == false && "${E128_NO_JB:-0}" != "1" ]]; then
-    if ! command -v jb &>/dev/null; then
-        echo "Format: jb not found — skipping ReSharper cleanup (install JetBrains.ReSharper.GlobalTools)"
-    else
-        JB_ARGS=(jb cleanupcode "$SOLUTION" "--profile=Built-in: Full Cleanup")
-        if [[ ${#FILES[@]} -gt 0 ]]; then
-            for f in "${FILES[@]}"; do
-                JB_ARGS+=("--include=$f")
-            done
-        else
-            JB_ARGS+=("--include=**/*.cs")
-        fi
-        # Capture jb's per-file scan progress instead of streaming it — that list
-        # enumerates every file inspected, not files changed, and reads as mass churn.
-        if ! jb_output="$("${JB_ARGS[@]}" 2>&1)"; then
-            err "jb cleanup failed"
-            echo "$jb_output"
-            exit 1
-        fi
-        ok "Format: jb cleanup applied"
-    fi
 fi
 
 if [[ ${#FILES[@]} -gt 0 ]]; then

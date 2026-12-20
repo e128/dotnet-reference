@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-18T22:18:52Z*
+*Updated: 2026-12-20T13:58:31Z*
 
 ## Generated Docs
 
@@ -68,6 +68,7 @@
 
 - [index.md](dotnet/analyzer-candidates/index.md): Open register for every analyzer candidate, with schema, scores, and the capture ledger
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
+- [reviewed-sources.md](dotnet/analyzer-candidates/reviewed-sources.md): Git-tracked pages reviewed by web article sweeps, with host, status, and review date
 - [catalog-history.md](dotnet/analyzer-candidates/catalog-history.md): Release, sweep, and narrowing notes that the catalog outgrew
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
@@ -76,6 +77,7 @@
 - [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
 - [skipped-decisions-web-sweep-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
 - [web-article-sweep-2026-12-19.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
+- [web-article-sweep-2026-12-20.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-20.md): 2026-12-20 web article read, six open candidates and probe evidence
 - [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
@@ -158,7 +160,6 @@
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts
 - [roslynk-mcp.md](infrastructure/roslynk-mcp.md): Local Roslynk MCP server: tool manifest, harness config, skill and agent wiring, verification
-- [rider-solution-analysis.md](infrastructure/rider-solution-analysis.md): Rider solution-wide inspection from the `jb` command line
 - [code-generation-quality.md](infrastructure/code-generation-quality.md): Mechanisms that drive better AI code generation, ranked by impact, plus the review-to-rule loop
 - [podman.md](infrastructure/podman.md): Podman build commands, Dockerfile structure, smoke test patterns
 - [nuget-trusted-publishing.md](infrastructure/nuget-trusted-publishing.md): OIDC publishing to nuget.org from GitHub Actions, Roslyn analyzer packaging

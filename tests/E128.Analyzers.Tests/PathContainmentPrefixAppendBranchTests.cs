@@ -120,14 +120,16 @@ public sealed class PathContainmentPrefixAppendBranchTests
         return VerifyAsync("""
                            class C
                            {
-                               void Run(FileInfo file, string a, string b, string d, string e)
+                               void Run(FileInfo file, string a, string b, string c, string d, string e)
                                {
                                    if (Path.EndsInDirectorySeparator(a)) { } else { a += Path.DirectorySeparatorChar; }
                                    if (!Path.EndsInDirectorySeparator(b)) { b += Path.DirectorySeparatorChar; } else ;
+                                   if (!Path.EndsInDirectorySeparator(c)) { c += Path.DirectorySeparatorChar; } else { Console.WriteLine(c); }
                                    if (!d.EndsWith(Path.DirectorySeparatorChar)) { d += Path.DirectorySeparatorChar; }
                                    if (!Path.EndsInDirectorySeparator(e)) { e += Path.DirectorySeparatorChar; } else { }
                                    if (file.FullName.StartsWith(a)) { }
                                    if (file.FullName.StartsWith(b)) { }
+                                   if (file.FullName.StartsWith(c)) { }
                                    if (file.FullName.StartsWith(d)) { }
                                    if (file.FullName.StartsWith(e)) { }
                                }
@@ -144,7 +146,7 @@ public sealed class PathContainmentPrefixAppendBranchTests
                            {
                                void Run(FileInfo file, string c, string e, string f, string g, string h, string other, bool flag)
                                {
-                                   if (!Path.EndsInDirectorySeparator(c)) { c += Path.DirectorySeparatorChar; } else { Console.WriteLine(c); }
+                                   if (!Path.EndsInDirectorySeparator(c)) { c += Path.DirectorySeparatorChar; } else { c = "/absolute"; }
                                    if (flag) { e += Path.DirectorySeparatorChar; }
                                    if (!flag) { f += Path.DirectorySeparatorChar; }
                                    if (!other.EndsWith('/')) { g += '/'; }
@@ -164,6 +166,11 @@ public sealed class PathContainmentPrefixAppendBranchTests
     public Task Silent_WhenTheAppendedValueIsASeparator()
     {
         return VerifyAsync("""
+                           static class Sep
+                           {
+                               public static readonly char DirectorySeparatorChar = '/';
+                           }
+
                            class C
                            {
                                void Run(FileInfo file, string a, string b, string c, string d, string e)
@@ -172,7 +179,7 @@ public sealed class PathContainmentPrefixAppendBranchTests
                                    b += '\\';
                                    c += "\\";
                                    d += "/";
-                                   e += Path.AltDirectorySeparatorChar;
+                                   e += Sep.DirectorySeparatorChar;
                                    if (file.FullName.StartsWith(a)) { }
                                    if (file.FullName.StartsWith(b)) { }
                                    if (file.FullName.StartsWith(c)) { }
@@ -188,9 +195,9 @@ public sealed class PathContainmentPrefixAppendBranchTests
     public Task Reports_WhenTheAppendedValueIsNotASeparator()
     {
         return VerifyAsync("""
-                           static class Sep
+                           static class BadSep
                            {
-                               public static readonly char DirectorySeparatorChar = '/';
+                               public static readonly char DirectorySeparatorChar = 'x';
                            }
 
                            class C
@@ -201,7 +208,7 @@ public sealed class PathContainmentPrefixAppendBranchTests
                                    b += "x";
                                    c += 5;
                                    d += Path.PathSeparator;
-                                   e += Sep.DirectorySeparatorChar;
+                                   e += BadSep.DirectorySeparatorChar;
                                    if ([|file.FullName.StartsWith(a)|]) { }
                                    if ([|file.FullName.StartsWith(b)|]) { }
                                    if ([|file.FullName.StartsWith(c)|]) { }

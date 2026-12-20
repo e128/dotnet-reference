@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-20T10:21:28Z*
+*Updated: 2026-12-20T11:58:48Z*
 
 ## Instruction Loads
 
@@ -148,8 +148,9 @@ repositories. It tests confirmed false positives in E128 and restores temporary
 client changes.
 
 `research-analyzer-candidates` surveys public C# and .NET articles for gaps in
-analyzer coverage. It records verified gaps in the [open candidate register](../dotnet/analyzer-candidates/index.md).
-The survey does not implement analyzers or code fixes.
+analyzer coverage. It records verified gaps in the [open candidate register](../dotnet/analyzer-candidates/index.md)
+and records every reviewed page in the [reviewed sources ledger](../dotnet/analyzer-candidates/reviewed-sources.md).
+Each sweep prefers hosts that the ledger does not list. The survey does not implement analyzers or code fixes.
 
 ## Shared Prompt and Launchers
 

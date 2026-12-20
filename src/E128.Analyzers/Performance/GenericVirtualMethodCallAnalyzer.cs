@@ -149,8 +149,7 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
 
     private static bool IsHotFunctionShape(SyntaxNode function)
     {
-        return HasExpressionBody(function)
-               || (!ContainsLoopOrSwitch(function) && CountStatements(function) <= MaxHotPathStatements);
+        return !ContainsLoopOrSwitch(function) && CountStatements(function) <= MaxHotPathStatements;
     }
 
     private static IMethodSymbol? GetFunctionSymbol(
@@ -176,15 +175,7 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
 
         foreach (var attribute in method.GetAttributes())
         {
-            if (attribute.AttributeClass is null
-                || !SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, methodImplType)
-                || attribute.ConstructorArguments.Length is not 1
-                || attribute.ConstructorArguments[0].Value is not int flags)
-            {
-                continue;
-            }
-
-            if ((flags & AggressiveInliningFlag) is AggressiveInliningFlag)
+            if (IsAggressiveInliningAttribute(attribute, methodImplType))
             {
                 return true;
             }
@@ -193,15 +184,31 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool HasExpressionBody(SyntaxNode function)
+    private static bool IsAggressiveInliningAttribute(AttributeData attribute, INamedTypeSymbol methodImplType)
     {
-        return function switch
+        return attribute.AttributeClass is { } attributeClass
+               && SymbolEqualityComparer.Default.Equals(attributeClass, methodImplType)
+               && attribute.ConstructorArguments.Length is 1
+               && TryGetFlags(attribute.ConstructorArguments[0].Value, out var flags)
+               && (flags & AggressiveInliningFlag) is AggressiveInliningFlag;
+    }
+
+    private static bool TryGetFlags(object? value, out int flags)
+    {
+        if (value is int intValue)
         {
-            MethodDeclarationSyntax method => method.ExpressionBody is not null,
-            AccessorDeclarationSyntax accessor => accessor.ExpressionBody is not null,
-            LocalFunctionStatementSyntax localFunction => localFunction.ExpressionBody is not null,
-            _ => false
-        };
+            flags = intValue;
+            return true;
+        }
+
+        if (value is short shortValue)
+        {
+            flags = shortValue;
+            return true;
+        }
+
+        flags = 0;
+        return false;
     }
 
     private static bool ContainsLoopOrSwitch(SyntaxNode function)

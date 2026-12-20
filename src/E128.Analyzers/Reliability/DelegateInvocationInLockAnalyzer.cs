@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Immutable;
+using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -90,21 +91,44 @@ public sealed class DelegateInvocationInLockAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        if (invocation.Expression is not MemberAccessExpressionSyntax access
-            || !string.Equals(access.Name.Identifier.ValueText, "Invoke", StringComparison.Ordinal))
+        if (!IsNamedInvokeCall(invocation, method)
+            || invocation.Expression is not MemberAccessExpressionSyntax access)
         {
             return false;
         }
 
-        var symbol = context.SemanticModel.GetSymbolInfo(access.Expression, context.CancellationToken).Symbol;
+        return IsDelegateOrEventReceiver(context.SemanticModel, access.Expression, context.CancellationToken);
+    }
+
+    private static bool IsNamedInvokeCall(InvocationExpressionSyntax invocation, IMethodSymbol method)
+    {
+        return !method.IsExtensionMethod
+               && method.ReducedFrom is null
+               && method.MethodKind is MethodKind.Ordinary
+               && invocation.Expression is MemberAccessExpressionSyntax access
+               && string.Equals(access.Name.Identifier.ValueText, "Invoke", StringComparison.Ordinal);
+    }
+
+    private static bool IsDelegateOrEventReceiver(
+        SemanticModel semanticModel,
+        ExpressionSyntax receiver,
+        CancellationToken cancellationToken)
+    {
+        var symbol = semanticModel.GetSymbolInfo(receiver, cancellationToken).Symbol;
+        return symbol is IEventSymbol
+               || symbol is ILocalSymbol or IParameterSymbol or IFieldSymbol or IPropertySymbol
+               && ReceiverType(symbol)?.TypeKind is TypeKind.Delegate;
+    }
+
+    private static ITypeSymbol? ReceiverType(ISymbol symbol)
+    {
         return symbol switch
         {
-            IEventSymbol => true,
-            ILocalSymbol local => local.Type.TypeKind is TypeKind.Delegate,
-            IParameterSymbol parameter => parameter.Type.TypeKind is TypeKind.Delegate,
-            IFieldSymbol field => field.Type.TypeKind is TypeKind.Delegate,
-            IPropertySymbol property => property.Type.TypeKind is TypeKind.Delegate,
-            _ => false
+            ILocalSymbol local => local.Type,
+            IParameterSymbol parameter => parameter.Type,
+            IFieldSymbol field => field.Type,
+            IPropertySymbol property => property.Type,
+            _ => null
         };
     }
 }

@@ -113,12 +113,17 @@ internal sealed class PackageInspector
         var url = new Uri($"{FlatContainerRoot}/{lower}/{pin.Version}/{lower}.{pin.Version}.nupkg");
         using var response = await Client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
         var length = response.Content.Headers.ContentLength;
-        if (!response.IsSuccessStatusCode || length is null or > MaxPackageDownload)
+        if (!response.IsSuccessStatusCode)
         {
             throw new InvalidOperationException(DownloadFailure(pin, response, length));
         }
 
-        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        if (length > MaxPackageDownload)
+        {
+            throw new InvalidOperationException(DownloadFailure(pin, response, length));
+        }
+
+        var bytes = await BoundedHttpContentReader.ReadAsync(response.Content, MaxPackageDownload, cancellationToken).ConfigureAwait(false);
 
         Directory.CreateDirectory(scratch);
         var nupkg = Path.Combine(scratch, "package.nupkg");

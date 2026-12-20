@@ -50,6 +50,7 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
 
     private const string NestedFunctionsSource = """
         using System;
+        using System.Collections.Generic;
         using System.Runtime.CompilerServices;
 
         class C
@@ -59,9 +60,19 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
             {
                 Func<int> f = () => value;
                 int Local() { return value; }
+                IEnumerable<int> Sequence()
+                {
+                    yield return value;
+                }
+
                 if (value > 0)
                 {
                     return f() + Local();
+                }
+
+                foreach (var item in Sequence())
+                {
+                    return item;
                 }
 
                 {|E128401:throw new InvalidCastException($"Bad value {int.MaxValue}");|}
@@ -71,6 +82,7 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
 
     private const string NestedFunctionsFixed = """
         using System;
+        using System.Collections.Generic;
         using System.Runtime.CompilerServices;
 
         class C
@@ -80,9 +92,19 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
             {
                 Func<int> f = () => value;
                 int Local() { return value; }
+                IEnumerable<int> Sequence()
+                {
+                    yield return value;
+                }
+
                 if (value > 0)
                 {
                     return f() + Local();
+                }
+
+                foreach (var item in Sequence())
+                {
+                    return item;
                 }
 
                 return ThrowInvalidCastException();
@@ -128,6 +150,32 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
                 }
 
                 {|E128401:throw new InvalidCastException($"Bad {new StringBuilder().Length}");|}
+            }
+        }
+        """;
+
+    private const string StaticInstanceFixed = """
+        using System;
+        using System.Runtime.CompilerServices;
+        using System.Text;
+
+        class C
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            static int M(int value)
+            {
+                if (value > 0)
+                {
+                    return value;
+                }
+
+                return ThrowInvalidCastException();
+            }
+
+            [System.Diagnostics.CodeAnalysis.DoesNotReturn]
+            private static int ThrowInvalidCastException()
+            {
+                throw new InvalidCastException($"Bad {new StringBuilder().Length}");
             }
         }
         """;
@@ -222,9 +270,9 @@ public sealed class InlineInterpolatedThrowCodeFixShapeTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NoFix_WhenAStaticMethodNeedsAnInstanceMember()
+    public Task Fix_UsesStaticHelperWhenMessageUsesASelfContainedInstanceMember()
     {
-        return VerifyNoFixAsync(StaticInstanceSource);
+        return VerifyFixAsync(StaticInstanceSource, StaticInstanceFixed);
     }
 
     [Fact]

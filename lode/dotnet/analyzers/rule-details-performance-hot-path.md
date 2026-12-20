@@ -1,5 +1,5 @@
 # Performance Rule Details: Hot Path
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-20T13:13:01Z*
 
 Detection shape for the hot-path performance rules E128399 to E128411. The
 source series lives in
@@ -151,7 +151,8 @@ captures only a field or constant, and a `nameof` argument stay silent.
 The code fix rewrites to
 `GetOrAdd(key, static (key, arg) => ..., captured)`. It requires one captured
 symbol and chooses a unique state parameter name. The fix declines multiple
-captured symbols, named arguments, and a lambda with directives.
+captured symbols, named arguments, lambda directives, instance-state reads, and
+writes to the captured symbol.
 
 ## E128409: Non-generic enumerator boxes value-type elements
 

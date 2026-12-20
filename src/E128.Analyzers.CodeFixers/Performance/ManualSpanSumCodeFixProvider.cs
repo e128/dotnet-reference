@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -69,7 +71,8 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             return document;
         }
 
-        var call = BuildCall(operation, loop.Expression);
+        var sourceBinding = operation is SpanOperation.Average ? UniqueName(root, "__source") : null;
+        var call = BuildCall(operation, loop.Expression, sourceBinding);
 
         if (operation is not SpanOperation.Sum
             && loop.Parent is BlockSyntax block
@@ -78,13 +81,19 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
                 accumulatorName,
                 semanticModel,
                 cancellationToken) is { } declarator
-            && ReplaceInitializer(root, block, loop, declarator, call) is { } replacedRoot)
+            && ReplaceInitializer(
+                root,
+                block,
+                loop,
+                declarator,
+                call,
+                sourceBinding,
+                loop.Expression) is { } replacedRoot)
         {
             return document.WithSyntaxRoot(replacedRoot);
         }
 
-        var replacement = SyntaxFactory.ParseStatement(
-            accumulatorName + (operation is SpanOperation.Sum ? " += " : " = ") + call + ";");
+        var replacement = BuildReplacement(operation, accumulatorName, call, loop, sourceBinding);
 
         return await FixSyntax.ReplaceLoopAsync(
             document,
@@ -94,13 +103,60 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             cancellationToken).ConfigureAwait(false);
     }
 
-    private static string BuildCall(SpanOperation operation, ExpressionSyntax source)
+    private static string BuildCall(SpanOperation operation, ExpressionSyntax source, string? sourceBinding)
     {
         var sourceText = source.WithoutTrivia().ToFullString();
-        var call = "TensorPrimitives." + SpanOperationNames.TensorPrimitivesMember(operation) + "(" + sourceText + ")";
-        return operation is SpanOperation.Average
-            ? sourceText + ".Length is 0 ? 0 : " + call
-            : call;
+        if (operation is not SpanOperation.Average)
+        {
+            return "TensorPrimitives." + SpanOperationNames.TensorPrimitivesMember(operation) + "(" + sourceText + ")";
+        }
+
+        var binding = sourceBinding ?? "__source";
+        return binding + ".Length is 0 ? 0 : TensorPrimitives.Average(" + binding + ")";
+    }
+
+    private static StatementSyntax BuildReplacement(
+        SpanOperation operation,
+        string accumulatorName,
+        string call,
+        ForEachStatementSyntax loop,
+        string? sourceBinding)
+    {
+        if (operation is SpanOperation.Average && sourceBinding is not null)
+        {
+            var declaration = SyntaxFactory.ParseStatement(
+                "var " + sourceBinding + " = " + loop.Expression.WithoutTrivia().ToFullString() + ";");
+            var assignment = SyntaxFactory.ParseStatement(accumulatorName + " = " + call + ";");
+            return SyntaxFactory.Block(declaration, assignment);
+        }
+
+        return SyntaxFactory.ParseStatement(
+            accumulatorName + (operation is SpanOperation.Sum ? " += " : " = ") + call + ";");
+    }
+
+    private static string UniqueName(SyntaxNode root, string baseName)
+    {
+        var taken = new HashSet<string>(
+            root.DescendantTokens()
+                .Where(static token => token.IsKind(SyntaxKind.IdentifierToken))
+                .Select(static token => token.ValueText),
+            StringComparer.Ordinal);
+
+        var name = baseName;
+        if (!taken.Contains(name))
+        {
+            return name;
+        }
+
+        var suffix = 2;
+        do
+        {
+            name = baseName + suffix.ToString(CultureInfo.InvariantCulture);
+            suffix++;
+        }
+        while (taken.Contains(name));
+
+        return name;
     }
 
     private static SyntaxNode? ReplaceInitializer(
@@ -108,7 +164,9 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         BlockSyntax block,
         ForEachStatementSyntax loop,
         VariableDeclaratorSyntax declarator,
-        string call)
+        string call,
+        string? sourceBinding,
+        ExpressionSyntax source)
     {
         if (declarator.Initializer is null
             || declarator.Parent?.Parent is not LocalDeclarationStatementSyntax declarationStatement)
@@ -120,17 +178,32 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         var updatedStatement = declarationStatement.ReplaceNode(declarator.Initializer.Value, initializer);
 
         var statements = new List<StatementSyntax>(block.Statements.Count);
+        var loopRemoved = false;
+        var declarationUpdated = false;
         foreach (var statement in block.Statements)
         {
             if (statement.Span == loop.Span)
             {
+                loopRemoved = true;
                 continue;
             }
 
-            statements.Add(statement.Span == declarationStatement.Span ? updatedStatement : statement);
+            if (statement.Span == declarationStatement.Span)
+            {
+                if (sourceBinding is not null)
+                {
+                    statements.Add(BuildSourceDeclaration(declarationStatement, sourceBinding, source));
+                }
+
+                statements.Add(updatedStatement);
+                declarationUpdated = true;
+                continue;
+            }
+
+            statements.Add(statement);
         }
 
-        if (statements.Count == block.Statements.Count)
+        if (!loopRemoved || !declarationUpdated)
         {
             return null;
         }
@@ -139,5 +212,16 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
         var newRoot = root.ReplaceNode(block, newBlock);
 
         return UsingDirectives.AddIfMissing(newRoot, TensorsNamespace);
+    }
+
+    private static StatementSyntax BuildSourceDeclaration(
+        LocalDeclarationStatementSyntax anchor,
+        string bindingName,
+        ExpressionSyntax source)
+    {
+        return SyntaxFactory.ParseStatement(
+                "var " + bindingName + " = " + source.WithoutTrivia().ToFullString() + ";")
+            .WithLeadingTrivia(anchor.GetLeadingTrivia())
+            .WithTrailingTrivia(anchor.GetTrailingTrivia());
     }
 }

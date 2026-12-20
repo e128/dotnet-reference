@@ -438,6 +438,16 @@ public sealed class LargeStructByValueWideningTests
             {
                 decimal Get();
             }
+
+            sealed class Value : IValue
+            {
+                private decimal _value;
+
+                public decimal Get()
+                {
+                    return _value;
+                }
+            }
             """);
     }
 }

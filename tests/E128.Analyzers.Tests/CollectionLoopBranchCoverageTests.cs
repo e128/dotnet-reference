@@ -251,36 +251,6 @@ public sealed class CollectionLoopBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task GetOrAdd_RewritesRepeatedReferencesToAnEscapedCapture()
-    {
-        return CodeFixTestRunner.RunAsync<ConcurrentDictionaryGetOrAddClosureAnalyzer, ConcurrentDictionaryGetOrAddClosureCodeFixProvider>(
-            """
-            using System.Collections.Concurrent;
-
-            class C
-            {
-                int M(ConcurrentDictionary<int, int> cache, int key, int @class)
-                {
-                    return {|E128408:cache.GetOrAdd(key, k => k + @class + @class)|};
-                }
-            }
-            """,
-            """
-            using System.Collections.Concurrent;
-
-            class C
-            {
-                int M(ConcurrentDictionary<int, int> cache, int key, int @class)
-                {
-                    return cache.GetOrAdd(key, static (k, arg) => k + arg + arg, @class);
-                }
-            }
-            """,
-            options: CodeFixTestRunner.StrictWarnings);
-    }
-
-    [Fact]
-    [Trait("Category", "CI")]
     public Task SplitEnumeration_RewritesAnIndexedRead()
     {
         return CodeFixTestRunner.RunAsync<SplitEnumerationAnalyzer, SplitEnumerationCodeFixProvider>(

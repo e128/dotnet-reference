@@ -275,16 +275,12 @@ public sealed class JsonElementParseAnalyzer : DiagnosticAnalyzer
     {
         input = null;
         ExpressionSyntax? options = null;
-        var positional = 0;
+        var arguments = invocation.ArgumentList.Arguments;
 
-        foreach (var argument in invocation.ArgumentList.Arguments)
+        for (var index = 0; index < arguments.Count; index++)
         {
-            var parameterIndex = GetParameterIndex(argument, method, positional);
-            if (argument.NameColon is null)
-            {
-                positional++;
-            }
-
+            var argument = arguments[index];
+            var parameterIndex = GetParameterIndex(argument, method, index);
             if (!TryAssignArgument(argument, parameterIndex, method.Parameters.Length, ref input, ref options))
             {
                 return false;
@@ -294,10 +290,10 @@ public sealed class JsonElementParseAnalyzer : DiagnosticAnalyzer
         return input is not null && (options is null || IsDefaultOptionsArgument(options));
     }
 
-    private static int GetParameterIndex(ArgumentSyntax argument, IMethodSymbol method, int positional)
+    private static int GetParameterIndex(ArgumentSyntax argument, IMethodSymbol method, int argumentIndex)
     {
         return argument.NameColon is null
-            ? positional
+            ? argumentIndex
             : FindParameterIndex(method, argument.NameColon.Name.Identifier.ValueText);
     }
 

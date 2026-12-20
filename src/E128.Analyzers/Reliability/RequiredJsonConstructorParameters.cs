@@ -28,9 +28,9 @@ internal static class RequiredJsonConstructorParameters
         InvocationExpressionSyntax invocation,
         IMethodSymbol method)
     {
-        var position = 0;
-        foreach (var argument in invocation.ArgumentList.Arguments)
+        for (var index = 0; index < invocation.ArgumentList.Arguments.Count; index++)
         {
+            var argument = invocation.ArgumentList.Arguments[index];
             if (argument.NameColon is { } nameColon)
             {
                 if (string.Equals(nameColon.Name.Identifier.ValueText, "options", StringComparison.Ordinal))
@@ -41,10 +41,8 @@ internal static class RequiredJsonConstructorParameters
                 continue;
             }
 
-            var parameterIndex = position;
-            position++;
-            if (parameterIndex < method.Parameters.Length
-                && string.Equals(method.Parameters[parameterIndex].Name, "options", StringComparison.Ordinal))
+            if (index < method.Parameters.Length
+                && string.Equals(method.Parameters[index].Name, "options", StringComparison.Ordinal))
             {
                 return argument;
             }
@@ -191,7 +189,7 @@ internal static class RequiredJsonConstructorParameters
             return false;
         }
 
-        return GetInitializer(symbol, cancellationToken) is { } initializer
+        return GetInitializer(symbol, model, cancellationToken) is { } initializer
                && OptionsRequireRequiredConstructorParameters(
                    initializer,
                    model,
@@ -251,9 +249,13 @@ internal static class RequiredJsonConstructorParameters
         return false;
     }
 
-    private static ExpressionSyntax? GetInitializer(ISymbol symbol, CancellationToken cancellationToken)
+    private static ExpressionSyntax? GetInitializer(
+        ISymbol symbol,
+        SemanticModel model,
+        CancellationToken cancellationToken)
     {
-        var reference = symbol.DeclaringSyntaxReferences.FirstOrDefault();
+        var reference = symbol.DeclaringSyntaxReferences
+            .FirstOrDefault(candidate => candidate.SyntaxTree == model.SyntaxTree);
         if (reference?.GetSyntax(cancellationToken) is not VariableDeclaratorSyntax declarator)
         {
             return null;

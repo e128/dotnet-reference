@@ -25,6 +25,7 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
     internal const string IndexOfAnyExceptWhiteSpaceName = "IndexOfAnyExceptWhiteSpace";
 
     private const string CharMetadataName = "System.Char";
+    private const int MaxCharCode = char.MaxValue;
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -66,27 +67,24 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         System.Threading.CancellationToken cancellationToken)
     {
-        if (!IndexedForLoop.TryMatch(forStatement, out var index, out var boundOwner, out var body)
-            || boundOwner is null
-            || forStatement.Parent is not BlockSyntax block)
+        if (forStatement.Parent is not BlockSyntax block
+            || !TryGetLoopShape(forStatement, semanticModel, cancellationToken, out var shape)
+            || !TryGetFollowingReturn(forStatement, block, out var at)
+            || GetSingleIf(shape.Body) is not { Else: null } ifStatement
+            || !ReturnsIndex(ifStatement.Statement, shape.Index))
         {
             return null;
         }
 
-        var at = block.Statements.IndexOf(forStatement);
-        if (at < 0 || at + 1 >= block.Statements.Count || !IsReturnMinusOne(block.Statements[at + 1]))
-        {
-            return null;
-        }
-
-        if (GetSingleIf(body) is not { } ifStatement
-            || ifStatement.Else is not null
-            || !ReturnsIndex(ifStatement.Statement, index))
-        {
-            return null;
-        }
-
-        return TryMatchCondition(ifStatement.Condition, index, boundOwner, block, at, semanticModel, cancellationToken);
+        var context = new SearchContext(
+            shape.Index,
+            shape.BoundOwner,
+            block,
+            at,
+            semanticModel,
+            shape.LoopVariable,
+            cancellationToken);
+        return TryMatchCondition(ifStatement.Condition, context);
     }
 
     internal static bool HasRemedy(Compilation compilation, string remedyName)
@@ -105,40 +103,70 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static SearchMatch? TryMatchCondition(
-        ExpressionSyntax condition,
-        string index,
-        ExpressionSyntax boundOwner,
-        BlockSyntax block,
-        int at,
+    private static bool TryGetLoopShape(
+        ForStatementSyntax forStatement,
         SemanticModel semanticModel,
-        System.Threading.CancellationToken cancellationToken)
+        System.Threading.CancellationToken cancellationToken,
+        [NotNullWhen(true)] out LoopShape? shape)
     {
-        if (TryGetElementAccess(condition, index, out var receiver)
-            && IsNegatedIsWhiteSpace(condition, semanticModel, cancellationToken)
-            && SyntaxFactory.AreEquivalent(receiver, boundOwner)
-            && IsCharSequence(receiver, semanticModel, cancellationToken))
+        shape = null;
+        if (!IndexedForLoop.TryMatch(forStatement, out var index, out var boundOwner, out var body)
+            || boundOwner is null
+            || forStatement.Declaration is not { Variables.Count: 1 } declaration
+            || semanticModel.GetDeclaredSymbol(declaration.Variables[0], cancellationToken) is not ILocalSymbol loopVariable)
         {
-            return new SearchMatch(SearchKind.WhiteSpace, boundOwner, null, null, block, at);
+            return false;
         }
 
-        return TryMatchRangeArm(condition, index, boundOwner, block, at, semanticModel, cancellationToken);
+        shape = new LoopShape(index, boundOwner, body, loopVariable);
+        return true;
     }
 
-    private static SearchMatch? TryMatchRangeArm(
-        ExpressionSyntax condition,
-        string index,
-        ExpressionSyntax boundOwner,
+    private static bool TryGetFollowingReturn(
+        ForStatementSyntax forStatement,
         BlockSyntax block,
-        int at,
-        SemanticModel semanticModel,
-        System.Threading.CancellationToken cancellationToken)
+        out int at)
     {
-        return TryMatchRangeCondition(condition, index, out var rangeReceiver, out var low, out var high)
+        at = block.Statements.IndexOf(forStatement);
+        return at >= 0
+               && at + 1 < block.Statements.Count
+               && IsReturnMinusOne(block.Statements[at + 1]);
+    }
+
+    private static SearchMatch? TryMatchCondition(ExpressionSyntax condition, SearchContext context)
+    {
+        if (TryGetWhiteSpaceReceiver(
+                condition,
+                context.Index,
+                context.SemanticModel,
+                context.CancellationToken,
+                out var receiver)
+            && SyntaxFactory.AreEquivalent(receiver, context.BoundOwner)
+            && IsCharSequence(receiver, context.SemanticModel, context.CancellationToken))
+        {
+            return new SearchMatch(
+                SearchKind.WhiteSpace,
+                context.BoundOwner,
+                null,
+                null,
+                context.Block,
+                context.At);
+        }
+
+        return TryMatchRangeArm(condition, context);
+    }
+
+    private static SearchMatch? TryMatchRangeArm(ExpressionSyntax condition, SearchContext context)
+    {
+        return TryMatchRangeCondition(condition, context.Index, out var rangeReceiver, out var low, out var high)
                && rangeReceiver is not null
-               && SyntaxFactory.AreEquivalent(rangeReceiver, boundOwner)
-               && IsCharSequence(rangeReceiver, semanticModel, cancellationToken)
-            ? new SearchMatch(SearchKind.Range, boundOwner, low, high, block, at)
+               && low is not null
+               && high is not null
+               && SyntaxFactory.AreEquivalent(rangeReceiver, context.BoundOwner)
+               && IsCharSequence(rangeReceiver, context.SemanticModel, context.CancellationToken)
+               && IsSafeRangeBound(low, context.SemanticModel, context.LoopVariable, context.CancellationToken)
+               && IsSafeRangeBound(high, context.SemanticModel, context.LoopVariable, context.CancellationToken)
+            ? new SearchMatch(SearchKind.Range, context.BoundOwner, low, high, context.Block, context.At)
             : null;
     }
 
@@ -170,19 +198,125 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
                && named.TypeArguments[0].SpecialType is SpecialType.System_Char;
     }
 
-    private static bool IsNegatedIsWhiteSpace(
+    private static bool TryGetWhiteSpaceReceiver(
         ExpressionSyntax condition,
+        string index,
         SemanticModel semanticModel,
+        System.Threading.CancellationToken cancellationToken,
+        [NotNullWhen(true)] out ExpressionSyntax? receiver)
+    {
+        receiver = null;
+        if (ExpressionUnwrapper.Parentheses(condition) is not PrefixUnaryExpressionSyntax negation
+            || !negation.IsKind(SyntaxKind.LogicalNotExpression)
+            || ExpressionUnwrapper.Parentheses(negation.Operand) is not InvocationExpressionSyntax invocation
+            || invocation.ArgumentList.Arguments.Count is not 1
+            || semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol is not IMethodSymbol method
+            || !method.IsStatic
+            || !string.Equals(method.Name, "IsWhiteSpace", StringComparison.Ordinal)
+            || !MetadataTypes.Contains(
+                MetadataTypes.Find(semanticModel.Compilation, CharMetadataName),
+                method.ContainingType))
+        {
+            return false;
+        }
+
+        return TryGetElement(
+            ExpressionUnwrapper.Parentheses(invocation.ArgumentList.Arguments[0].Expression),
+            index,
+            out receiver);
+    }
+
+    private static bool IsSafeRangeBound(
+        ExpressionSyntax bound,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
         System.Threading.CancellationToken cancellationToken)
     {
-        return condition is PrefixUnaryExpressionSyntax negation
-               && negation.IsKind(SyntaxKind.LogicalNotExpression)
-               && negation.Operand is InvocationExpressionSyntax invocation
-               && semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol method
-               && string.Equals(method.Name, "IsWhiteSpace", StringComparison.Ordinal)
-               && MetadataTypes.Contains(
-                   MetadataTypes.Find(semanticModel.Compilation, CharMetadataName),
-                   method.ContainingType);
+        var type = semanticModel.GetTypeInfo(bound, cancellationToken).Type;
+        if (type?.SpecialType is SpecialType.System_Char)
+        {
+            return IsMovableBoundExpression(bound, semanticModel, loopVariable, cancellationToken);
+        }
+
+        return type?.SpecialType is SpecialType.System_Int32
+               && semanticModel.GetConstantValue(bound, cancellationToken) is { HasValue: true, Value: int value }
+               && value is >= 0 and <= MaxCharCode;
+    }
+
+    private static bool IsMovableBoundExpression(
+        ExpressionSyntax expression,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        var value = ExpressionUnwrapper.Parentheses(expression);
+        return value switch
+        {
+            LiteralExpressionSyntax => true,
+            ThisExpressionSyntax or BaseExpressionSyntax => true,
+            IdentifierNameSyntax identifier => IsMovableBoundIdentifier(
+                identifier,
+                semanticModel,
+                loopVariable,
+                cancellationToken),
+            MemberAccessExpressionSyntax access => IsMovableBoundAccess(
+                access,
+                semanticModel,
+                loopVariable,
+                cancellationToken),
+            CastExpressionSyntax cast => IsMovableBoundCast(cast, semanticModel, loopVariable, cancellationToken),
+            _ => false
+        };
+    }
+
+    private static bool IsMovableBoundIdentifier(
+        IdentifierNameSyntax identifier,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        return IsMovableBoundSymbol(
+            semanticModel.GetSymbolInfo(identifier, cancellationToken).Symbol,
+            loopVariable);
+    }
+
+    private static bool IsMovableBoundAccess(
+        MemberAccessExpressionSyntax access,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        return access.IsKind(SyntaxKind.SimpleMemberAccessExpression)
+               && IsMovableBoundSymbol(
+                   semanticModel.GetSymbolInfo(access, cancellationToken).Symbol,
+                   loopVariable)
+               && IsMovableBoundExpression(access.Expression, semanticModel, loopVariable, cancellationToken);
+    }
+
+    private static bool IsMovableBoundCast(
+        CastExpressionSyntax cast,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        return IsCharCast(cast)
+               && IsMovableBoundExpression(cast.Expression, semanticModel, loopVariable, cancellationToken);
+    }
+
+    private static bool IsCharCast(CastExpressionSyntax cast)
+    {
+        return cast.Type is PredefinedTypeSyntax predefined
+               && predefined.Keyword.IsKind(SyntaxKind.CharKeyword);
+    }
+
+    private static bool IsMovableBoundSymbol(ISymbol? symbol, ILocalSymbol loopVariable)
+    {
+        if (symbol is null || SymbolEqualityComparer.Default.Equals(symbol, loopVariable))
+        {
+            return false;
+        }
+
+        return symbol is ILocalSymbol or IParameterSymbol or IFieldSymbol or INamedTypeSymbol;
     }
 
     private static bool TryMatchRangeCondition(
@@ -272,24 +406,6 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
         return bound is not null;
     }
 
-    private static bool TryGetElementAccess(
-        ExpressionSyntax condition,
-        string index,
-        [NotNullWhen(true)] out ExpressionSyntax? receiver)
-    {
-        receiver = null;
-        foreach (var node in condition.DescendantNodesAndSelf())
-        {
-            if (node is ElementAccessExpressionSyntax elementAccess
-                && TryGetElement(elementAccess, index, out receiver))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static bool TryGetElement(
         ExpressionSyntax expression,
         string index,
@@ -357,5 +473,44 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
         public int StatementIndex { get; } = statementIndex;
 
         public string RemedyName => Kind is SearchKind.WhiteSpace ? IndexOfAnyExceptWhiteSpaceName : IndexOfAnyInRangeName;
+    }
+
+    private sealed class LoopShape(
+        string index,
+        ExpressionSyntax boundOwner,
+        StatementSyntax body,
+        ILocalSymbol loopVariable)
+    {
+        public string Index { get; } = index;
+
+        public ExpressionSyntax BoundOwner { get; } = boundOwner;
+
+        public StatementSyntax Body { get; } = body;
+
+        public ILocalSymbol LoopVariable { get; } = loopVariable;
+    }
+
+    private sealed class SearchContext(
+        string index,
+        ExpressionSyntax boundOwner,
+        BlockSyntax block,
+        int at,
+        SemanticModel semanticModel,
+        ILocalSymbol loopVariable,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        public string Index { get; } = index;
+
+        public ExpressionSyntax BoundOwner { get; } = boundOwner;
+
+        public BlockSyntax Block { get; } = block;
+
+        public int At { get; } = at;
+
+        public SemanticModel SemanticModel { get; } = semanticModel;
+
+        public System.Threading.CancellationToken CancellationToken { get; } = cancellationToken;
+
+        public ILocalSymbol LoopVariable { get; } = loopVariable;
     }
 }

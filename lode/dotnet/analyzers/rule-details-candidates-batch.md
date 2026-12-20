@@ -1,5 +1,5 @@
 # Rule Details: Candidates Batch
-*Updated: 2026-12-09T18:01:36Z*
+*Updated: 2026-12-20T13:13:13Z*
 
 The 2026-11-27 batch ships eight rules from the analyzer candidate register and
 closes one detection gap in E128033. The package README carries the rule text.
@@ -121,9 +121,9 @@ silent in seven cases:
 
 - the argument is a `+` expression with `Path.DirectorySeparatorChar` or
   `Path.AltDirectorySeparatorChar`
-- the argument is a constant that ends with `/` or `\`
+- the argument is a constant or a static readonly field with a constant initializer that ends with `/` or `\`
 - a local root was declared or assigned earlier with a separator append
-- a `+=` assignment guarded by a separator test appends one
+- a `+=` assignment guarded by a separator test appends one, including an else branch that does not write the root
 - a guarded conditional selects the bare root or the appended root
 - a parameter of a private method receives a safe root at every caller in the same syntax tree.
   The caller check stops when another part of the type, in another tree, mentions the method name
@@ -134,8 +134,8 @@ The guarded conditional accepts `Path.EndsInDirectorySeparator(root)` or
 argument back to its initializer and stops at the configured depth.
 
 The fix wraps the root with `Path.TrimEndingDirectorySeparator(root) +
-Path.DirectorySeparatorChar` and adds `using System.IO;`. It is absent when the
-target framework has no `Path.TrimEndingDirectorySeparator`.
+Path.DirectorySeparatorChar` and adds the `System.IO` using. It is absent when
+the target framework has no `Path.TrimEndingDirectorySeparator`.
 
 ## E128033 Gap Closed
 

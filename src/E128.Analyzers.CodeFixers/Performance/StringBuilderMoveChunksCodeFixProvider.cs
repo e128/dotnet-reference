@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -43,13 +44,15 @@ public sealed class StringBuilderMoveChunksCodeFixProvider : E128CodeFixProvider
             diagnostic,
             "Use StringBuilder.MoveChunks",
             nameof(StringBuilderMoveChunksCodeFixProvider),
-            _ => Task.FromResult(ApplyFix(context.Document, root, match)));
+            _ => Task.FromResult(ApplyFix(context.Document, root, match, semanticModel, context.CancellationToken)));
     }
 
     private static Document ApplyFix(
         Document document,
         SyntaxNode root,
-        StringBuilderMoveChunksAnalyzer.MoveChunksMatch match)
+        StringBuilderMoveChunksAnalyzer.MoveChunksMatch match,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
     {
         if (match.Declaration.Parent is not BlockSyntax block
             || match.Declaration.Declaration.Variables.Count is not 1
@@ -59,10 +62,19 @@ public sealed class StringBuilderMoveChunksCodeFixProvider : E128CodeFixProvider
         }
 
         var declarator = match.Declaration.Declaration.Variables[0];
-        var typeName = match.Declaration.Declaration.Type is IdentifierNameSyntax identifier
-                       && string.Equals(identifier.Identifier.ValueText, "var", System.StringComparison.Ordinal)
-            ? "StringBuilder"
-            : match.Declaration.Declaration.Type.ToString();
+        if (semanticModel.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local)
+        {
+            return document;
+        }
+
+        var typeName = local.Type
+            .WithNullableAnnotation(NullableAnnotation.None)
+            .ToMinimalDisplayString(semanticModel, declarator.SpanStart);
+        if (typeName.Length is 0)
+        {
+            return document;
+        }
+
         var source = match.Source.ToString();
         var moveCall = SyntaxFactory.ParseExpression(typeName + ".MoveChunks(" + source + ")");
         var newDeclarator = declarator.ReplaceNode(originalValue, moveCall.WithTriviaFrom(originalValue));

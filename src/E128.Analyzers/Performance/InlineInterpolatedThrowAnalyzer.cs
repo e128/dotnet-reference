@@ -170,20 +170,39 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
 
         foreach (var attribute in method.GetAttributes())
         {
-            if (attribute.AttributeClass is null
-                || !SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, methodImplType)
-                || attribute.ConstructorArguments.Length is not 1
-                || attribute.ConstructorArguments[0].Value is not int flags)
-            {
-                continue;
-            }
-
-            if ((flags & AggressiveInliningFlag) is AggressiveInliningFlag)
+            if (IsAggressiveInliningAttribute(attribute, methodImplType))
             {
                 return true;
             }
         }
 
+        return false;
+    }
+
+    private static bool IsAggressiveInliningAttribute(AttributeData attribute, INamedTypeSymbol methodImplType)
+    {
+        return attribute.AttributeClass is { } attributeClass
+               && SymbolEqualityComparer.Default.Equals(attributeClass, methodImplType)
+               && attribute.ConstructorArguments.Length is 1
+               && TryGetFlags(attribute.ConstructorArguments[0].Value, out var flags)
+               && (flags & AggressiveInliningFlag) is AggressiveInliningFlag;
+    }
+
+    private static bool TryGetFlags(object? value, out int flags)
+    {
+        if (value is int intValue)
+        {
+            flags = intValue;
+            return true;
+        }
+
+        if (value is short shortValue)
+        {
+            flags = shortValue;
+            return true;
+        }
+
+        flags = 0;
         return false;
     }
 

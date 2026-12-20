@@ -297,6 +297,34 @@ public sealed class IndexOfAnyLoopBranchCoverageTests
             {
                 static bool IsWhiteSpace(char value) => value is ' ';
 
+                static char Mirror(char value) => value;
+
+                int NestedArgument(string text)
+                {
+                    for (var i = 0; i < text.Length; i++)
+                    {
+                        if (!char.IsWhiteSpace(Mirror(text[i])))
+                        {
+                            return i;
+                        }
+                    }
+
+                    return -1;
+                }
+
+                int NestedIndex(string text)
+                {
+                    for (var i = 0; i < text.Length; i++)
+                    {
+                        if (!char.IsWhiteSpace(text[text[i]]))
+                        {
+                            return i;
+                        }
+                    }
+
+                    return -1;
+                }
+
                 int UnindexedCall(string text)
                 {
                     for (var i = 0; i < text.Length; i++)
@@ -621,12 +649,12 @@ public sealed class IndexOfAnyLoopBranchCoverageTests
         return AnalyzerTestRunner.VerifyAsync<IndexOfAnyLoopAnalyzer>("using System;\n\n" + code);
     }
 
-    private static Task VerifyFixAsync(string source, string fixedCode)
+    private static Task VerifyFixAsync(string source, string fixedCode, CodeFixTestOptions? options = null)
     {
         return CodeFixTestRunner.RunAsync<IndexOfAnyLoopAnalyzer, IndexOfAnyLoopCodeFixProvider>(
             "using System;\n\n" + source,
             "using System;\n\n" + fixedCode,
-            options: CodeFixTestRunner.StrictWarnings);
+            options: options ?? CodeFixTestRunner.StrictWarnings);
     }
 
     [Fact]
@@ -890,7 +918,8 @@ public sealed class IndexOfAnyLoopBranchCoverageTests
                     return text.IndexOfAnyExceptWhiteSpace();
                 }
             }
-            """);
+            """,
+            CodeFixTestRunner.StrictWarnings with { SuppressedDiagnosticIds = ["CS0436"] });
     }
 
     [Fact]
@@ -924,6 +953,6 @@ public sealed class IndexOfAnyLoopBranchCoverageTests
                 }
             }
             """,
-            CodeFixTestRunner.StrictWarnings);
+            CodeFixTestRunner.StrictWarnings with { SuppressedDiagnosticIds = ["CS0436"] });
     }
 }

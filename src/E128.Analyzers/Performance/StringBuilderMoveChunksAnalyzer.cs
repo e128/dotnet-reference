@@ -109,22 +109,40 @@ public sealed class StringBuilderMoveChunksAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> types,
         System.Threading.CancellationToken cancellationToken)
     {
-        return GetSingleArgument(declarator.Initializer?.Value) is { } argument
+        return GetSingleArgument(declarator.Initializer?.Value, semanticModel, types, cancellationToken) is { } argument
                && argument.Expression is InvocationExpressionSyntax invocation
                && GetToStringReceiver(invocation, semanticModel, types, cancellationToken) is { } receiver
             ? receiver
             : null;
     }
 
-    private static ArgumentSyntax? GetSingleArgument(ExpressionSyntax? initializer)
+    private static ArgumentSyntax? GetSingleArgument(
+        ExpressionSyntax? initializer,
+        SemanticModel semanticModel,
+        ImmutableArray<INamedTypeSymbol> types,
+        System.Threading.CancellationToken cancellationToken)
     {
-        var arguments = initializer switch
+        ExpressionSyntax creation;
+        ArgumentListSyntax? argumentList;
+        switch (initializer)
         {
-            ObjectCreationExpressionSyntax creation => creation.ArgumentList?.Arguments ?? default,
-            ImplicitObjectCreationExpressionSyntax creation => creation.ArgumentList?.Arguments ?? default,
-            _ => default
-        };
-        return arguments.Count is 1 ? arguments[0] : null;
+            case ObjectCreationExpressionSyntax objectCreation:
+                creation = objectCreation;
+                argumentList = objectCreation.ArgumentList;
+                break;
+            case ImplicitObjectCreationExpressionSyntax implicitCreation:
+                creation = implicitCreation;
+                argumentList = implicitCreation.ArgumentList;
+                break;
+            default:
+                return null;
+        }
+
+        return argumentList?.Arguments.Count is 1
+               && semanticModel.GetTypeInfo(creation, cancellationToken).Type is INamedTypeSymbol createdType
+               && MetadataTypes.Contains(types, createdType)
+            ? argumentList.Arguments[0]
+            : null;
     }
 
     private static ExpressionSyntax? GetToStringReceiver(

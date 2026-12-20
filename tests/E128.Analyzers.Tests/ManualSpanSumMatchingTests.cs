@@ -59,6 +59,8 @@ public sealed class ManualSpanSumMatchingTests
     [InlineData("{ if (value > max) { max = Some(value); } }")]
     [InlineData("{ if (value > max) { other = value; } }")]
     [InlineData("{ if (value > max) { max = other; } }")]
+    [InlineData("{ if (value > max) max += value; }")]
+    [InlineData("{ if (value < min) min -= value; }")]
     [InlineData("{ sum += value; sum += value; }")]
     [InlineData("{ }")]
     public void TryMatchLoop_RejectsOtherLoopBodies(string body)

@@ -50,12 +50,22 @@ public sealed class CommonPrefixLengthLoopCodeFixProvider : E128CodeFixProviderB
         WhileStatementSyntax whileStatement,
         CommonPrefixLengthLoopAnalyzer.PrefixMatch match)
     {
-        var left = match.Left.ToString();
-        var right = match.Right.ToString();
+        var left = OperandText(match.Left, match.LeftIsString);
+        var right = OperandText(match.Right, match.RightIsString);
         var text = match.IndexName + " = MemoryExtensions.CommonPrefixLength("
                    + left + ", " + right + ");";
         var replacement = SyntaxFactory.ParseStatement(text).WithTriviaFrom(whileStatement);
         var newRoot = root.ReplaceNode(whileStatement, replacement);
         return document.WithSyntaxRoot(UsingDirectives.AddIfMissing(newRoot, "System"));
+    }
+
+    private static string OperandText(ExpressionSyntax operand, bool isString)
+    {
+        if (!isString)
+        {
+            return operand.ToString();
+        }
+
+        return FixSyntax.ParenthesizeIfNeeded(operand).ToFullString() + ".AsSpan()";
     }
 }

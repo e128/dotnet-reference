@@ -757,8 +757,9 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
 
     /// <summary>
     ///     True when the expression sits on the read receiver chain, so a bound and a read are tied
-    ///     to the same instance. The chain is the member path with a leading <c lang="csharp">this</c>
-    ///     removed, so a bound on one field does not match a read on another field.
+    ///     to the same instance. The chain is the member path that
+    ///     <see cref="HttpContentChain.MemberPath" /> returns, which keeps a leading
+    ///     <c lang="csharp">this</c>, so a bound on one field does not match a read on another field.
     /// </summary>
     private static bool SameRoot(ExpressionSyntax expression, string readRoot)
     {

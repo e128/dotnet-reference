@@ -34,6 +34,50 @@ public sealed class CommonPrefixLengthLoopAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task SkipsLoopWhenElementTypesDiffer()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               int Arrays(int[] left, long[] right)
+                               {
+                                   var i = 0;
+                                   while (i < left.Length && i < right.Length && left[i] == right[i]) i++;
+                                   return i;
+                               }
+
+                               int Spans(Span<int> left, ReadOnlySpan<long> right)
+                               {
+                                   var i = 0;
+                                   while (i < left.Length && i < right.Length && left[i] == right[i]) i++;
+                                   return i;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task SkipsLoopWhenIndexStartsAtNonZero()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               int M(ReadOnlySpan<char> left, ReadOnlySpan<char> right)
+                               {
+                                   var i = 1;
+                                   while (i < left.Length && i < right.Length && left[i] == right[i])
+                                   {
+                                       i++;
+                                   }
+                                   return i;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task SkipsWhileLoopWithABreakBody()
     {
         return VerifyAsync("""
