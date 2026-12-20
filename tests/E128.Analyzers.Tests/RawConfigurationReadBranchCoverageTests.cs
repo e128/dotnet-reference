@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Design;
 using Xunit;
@@ -164,5 +165,12 @@ public sealed class RawConfigurationReadBranchCoverageTests
             }
 
             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_RejectsNullContext()
+    {
+        _ = Assert.Throws<ArgumentNullException>(static () => new RawConfigurationReadAnalyzer().Initialize(null!));
     }
 }

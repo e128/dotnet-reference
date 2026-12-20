@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using E128.Analyzers.Reliability;
 using Xunit;
@@ -145,5 +146,12 @@ public sealed class ReturnTypeIndicatesDisposalBranchCoverageTests
     public Task Silent_WhenInvocationIsNotAFileFactory()
     {
         return VerifyAsync(NonFactorySource);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_RejectsNullContext()
+    {
+        _ = Assert.Throws<ArgumentNullException>(static () => new ReturnTypeIndicatesDisposalAnalyzer().Initialize(null!));
     }
 }

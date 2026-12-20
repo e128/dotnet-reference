@@ -218,4 +218,13 @@ public sealed class InlineInterpolatedThrowAnalyzerShapeTests
     {
         return VerifyAsync(Accessor);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_NullContext_Throws()
+    {
+        var analyzer = new InlineInterpolatedThrowAnalyzer();
+
+        _ = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(null!));
+    }
 }

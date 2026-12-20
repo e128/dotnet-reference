@@ -87,4 +87,18 @@ public sealed class JsonElementParseBranchCoverageTests
         return VerifyAsync(SwappedNamedSource);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenPositionalOptionsFollowNamedInput()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               JsonElement M(string json)
+                               {
+                                   return JsonSerializer.Deserialize<JsonElement>(json: json, new JsonSerializerOptions());
+                               }
+                           }
+                           """);
+    }
 }

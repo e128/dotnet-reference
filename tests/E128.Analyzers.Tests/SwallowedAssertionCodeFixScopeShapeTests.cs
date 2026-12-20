@@ -245,4 +245,51 @@ public sealed class SwallowedAssertionCodeFixScopeShapeTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_UnwrapsATryThatEndsWithAThrow()
+    {
+        return VerifyFixAsync(
+            """
+            using System;
+            using Xunit;
+            internal class T
+            {
+                [Fact]
+                public void A(bool flag)
+                {
+                    if (flag)
+                    {
+                        try
+                        {
+                            Assert.True(true);
+                            throw new InvalidOperationException();
+                        }
+                        {|E128172:catch|} (Exception)
+                        {
+                        }
+                    }
+                    Assert.True(true);
+                }
+            }
+            """,
+            """
+            using System;
+            using Xunit;
+            internal class T
+            {
+                [Fact]
+                public void A(bool flag)
+                {
+                    if (flag)
+                    {
+                        Assert.True(true);
+                        throw new InvalidOperationException();
+                    }
+                    Assert.True(true);
+                }
+            }
+            """);
+    }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Text;
 using System.Threading.Tasks;
@@ -201,5 +202,14 @@ public sealed class ReadonlyFieldLoopHoistAnalyzerShapeTests
     public Task Silent_WhenEveryCandidateLocalNameIsTaken()
     {
         return AnalyzerTestRunner.VerifyAsync<ReadonlyFieldLoopHoistAnalyzer>(ExhaustedNamesSource());
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void Initialize_NullContext_Throws()
+    {
+        var analyzer = new ReadonlyFieldLoopHoistAnalyzer();
+
+        _ = Assert.Throws<ArgumentNullException>(() => analyzer.Initialize(null!));
     }
 }
