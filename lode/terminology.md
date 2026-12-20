@@ -1,6 +1,7 @@
 # Terminology
-*Updated: 2026-12-18T14:37:27Z*
+*Updated: 2026-12-20T17:41:56Z*
 
+- **Harness**: A coding agent runtime that the repository supports. The three harnesses are Claude Code, Codex, and opencode.
 - **CPM**: Central Package Management. NuGet feature where all package versions are declared in `Directory.Packages.props` rather than per-project.
 - **Package Train**: The .NET packages that one servicing build publishes at the same patch version. Membership lives in `CorePackageTrain`. See [Package Version Alignment](infrastructure/package-version-alignment.md).
 - **Major Line**: The major part of a package version, for example `10`. E128326 compares pins in one major line and one `Condition` chain.

@@ -52,8 +52,8 @@ trap 'rm -f "$LOCK/pid"; rmdir "$LOCK" 2> /dev/null || true' EXIT
 # and the package tests. --ship asks gate-plan.sh which gates the change set
 # needs, so a docs change runs no build and a script change runs no analyzer
 # gate. CI runs each script directly, so a gate left out of a ship still runs.
-ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror analyzer-release package-tests dogfood format build build-release rule-count release-metadata test"
-DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror analyzer-release format build build-release rule-count release-metadata test"
+ALL_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test test-affected-test pr-body-test hook-test permission-parity harness-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror codex-mirror analyzer-release package-tests dogfood format build build-release rule-count release-metadata test"
+DEFAULT_GATES="shell commit-identity integrity comment-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml integrity-guard-test test-affected-test pr-body-test hook-test permission-parity harness-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror codex-mirror analyzer-release format build build-release rule-count release-metadata test"
 
 case "$MODE" in
     all)  GATES=" $ALL_GATES " ;;
@@ -173,6 +173,8 @@ gate_quiet hook-test "$SCRIPTS/hook-test.sh"
 
 gate_quiet permission-parity "$SCRIPTS/permission-parity.sh"
 
+gate_quiet harness-parity "$SCRIPTS/harness-parity.sh"
+
 gate_quiet fixer-decline "$SCRIPTS/internal/fixer-decline-coverage.sh"
 
 gate_quiet fixer-strict "$SCRIPTS/internal/fixer-strict-warnings.sh"
@@ -192,6 +194,8 @@ gate_quiet renumber-test "$SCRIPTS/internal/renumber-rule.sh" --self-test
 gate_quiet rule-count-test "$SCRIPTS/rule-count.sh" --self-test
 
 gate_quiet opencode-mirror "$SCRIPTS/internal/opencode-agents.sh" check
+
+gate_quiet codex-mirror "$SCRIPTS/internal/codex-agents.sh" check
 
 gate_loud integrity "$SCRIPTS/internal/integrity-guard.sh" --base "$base"
 

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# PreToolUse guard - blocks a file edit that targets .claude/settings.json.
+# Harnesses with an approval prompt gate the file with an ask rule. This hook
+# carries the same barrier to a harness without an ask tier.
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+input=$(cat)
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+
+case "$tool" in
+    apply_patch | Edit | Write) ;;
+    *) exit 0 ;;
+esac
+
+paths=$(printf '%s' "$input" | jq -r '
+    [
+        (.tool_input.file_path? // empty),
+        (.tool_input | .. | strings | split("\n")[]
+            | select(test("^\\*\\*\\* (Add|Update|Delete) File: "))
+            | sub("^\\*\\*\\* (Add|Update|Delete) File: "; "")),
+        (.tool_input | .. | strings | split("\n")[]
+            | select(test("^\\*\\*\\* Move to: "))
+            | sub("^\\*\\*\\* Move to: "; ""))
+    ] | .[]' 2>/dev/null) || paths=""
+
+while IFS= read -r path; do
+    [[ -z "$path" ]] && continue
+    case "$path" in
+        .claude/settings.json | ./.claude/settings.json | */.claude/settings.json)
+            echo "BLOCKED: Editing .claude/settings.json needs human approval." >&2
+            echo "Ask the user to edit the file." >&2
+            exit 2
+            ;;
+    esac
+done <<< "$paths"
+
+exit 0

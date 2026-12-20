@@ -130,8 +130,7 @@ case_check block-raw-commands 2 "command -- dotnet test" "command-prefix-dotnet-
 case_check block-raw-commands 2 "(dotnet test)" "subshell-dotnet-test"
 
 # Raw git guard
-case_check block-raw-git 2 "git commit -m x" "git-commit"
-case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
+case_check block-raw-git 2 "git commit -m x" "git-commit"case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
 case_check block-raw-git 2 "git status" "git-status"
 case_check block-raw-git 2 "git status --short" "git-status-short"
 case_check block-raw-git 2 "git -C src status" "git-status-path"
@@ -149,6 +148,24 @@ case_check block-raw-git 2 "\\git status" "git-backslash-wrapper"
 case_check block-raw-commands 2 "eval dotnet test MyClass" "dotnet-test-eval-wrapper"
 case_check block-raw-commands 2 "nice -n 5 dotnet build" "dotnet-build-nice-wrapper"
 
+# Denied permission list guard
+case_check block-denied 2 "rm -rf build" "denied-rm-rf"
+case_check block-denied 2 "git push --force origin main" "denied-force-push"
+case_check block-denied 2 "security find-generic-password -w" "denied-keychain"
+case_check block-denied 2 "echo ok && rm -rf build" "denied-chained"
+case_check block-denied 0 "echo ok" "denied-allow"
+case_check block-denied 0 "cat .claude/settings.json" "denied-settings-read"
+
+# Settings file edit guard
+payload_check block-settings-edit 2 "human approval" \
+    '{"tool_name":"apply_patch","tool_input":{"command":"*** Update File: .claude/settings.json"}}' "settings-edit-patch-blocked"
+silent_check block-settings-edit \
+    '{"tool_name":"apply_patch","tool_input":{"command":"*** Update File: src/Foo.cs"}}' "settings-edit-other-patch-allowed"
+payload_check block-settings-edit 2 "human approval" \
+    '{"tool_name":"Edit","tool_input":{"file_path":".claude/settings.json"}}' "settings-edit-tool-blocked"
+silent_check block-settings-edit \
+    '{"tool_name":"Bash","tool_input":{"command":"cat .claude/settings.json"}}' "settings-edit-bash-ignored"
+
 # Settings path through a shell command. A read is allowed; only a write is blocked.
 case_check block-raw-commands 0 "cat .claude/settings.json" "settings-shell-read"
 case_check block-raw-commands 0 "rg -n hooks .claude/settings.json" "settings-shell-search"
@@ -163,6 +180,15 @@ sb=$(git_sandbox)
 payload_check init-session 0 "Auto Session Context" \
     "{\"cwd\":\"$sb\",\"source\":\"startup\"}" "init-session-context" "$sb"
 payload_check init-session 0 "**Branch**" "{\"cwd\":\"$sb\"}" "init-session-branch" "$sb"
+payload_check session-instructions 0 "You are responsible for managing project knowledge" \
+    '{}' "session-instructions-system-prompt"
+payload_check session-instructions 0 "Quality Gates" '{}' "session-instructions-rules"
+launcher_out=$(E128_CODEX_LAUNCHER=1 bash "$ROOT/.claude/hooks/session-instructions")
+if [[ -z "$launcher_out" ]]; then
+    verdict true "session-instructions-launcher-skip" ""
+else
+    verdict false "session-instructions-launcher-skip" "output emitted under launcher"
+fi
 
 # A pinned subagent model is reported, and an inheriting tree stays quiet
 pin_sb=$(new_sandbox)
@@ -181,6 +207,8 @@ long_prompt=$(printf 'word %.0s' $(seq 1 60))
 payload_check user-prompt-submit 0 "desired outcome clear" "$long_prompt" "prompt-long-hint"
 payload_check user-prompt-submit 0 "sub-agent" "$(printf '"name":"Bash",%.0s' $(seq 1 8))" "prompt-tool-volume-hint"
 payload_check user-prompt-submit 0 "/compact" '{"context_window":{"remaining_percentage":20}}' "prompt-context-warning"
+json_long_prompt=$(jq -nc --arg prompt "$long_prompt" '{prompt: $prompt}')
+payload_check user-prompt-submit 0 "desired outcome clear" "$json_long_prompt" "prompt-long-hint-json"
 silent_check user-prompt-submit "hello" "prompt-short-silent"
 sb=$(git_sandbox)
 printf 'scratch\n' > "$sb/dirty.txt"
@@ -219,6 +247,61 @@ if [[ ${#missing_hooks[@]} -eq 0 ]]; then
     verdict true "guardrail-plugin-hook-references" ""
 else
     verdict false "guardrail-plugin-hook-references" "missing: ${missing_hooks[*]}"
+fi
+
+# Every hook the Codex hooks file names must exist.
+codex_hooks="$ROOT/.codex/hooks.json"
+if jq empty "$codex_hooks" 2>/dev/null; then
+    verdict true "codex-hooks-json-valid" ""
+else
+    verdict false "codex-hooks-json-valid" "invalid JSON in .codex/hooks.json"
+fi
+missing_codex_hooks=()
+while IFS= read -r hook; do
+    [[ -z "$hook" ]] && continue
+    [[ -f "$ROOT/$hook" ]] || missing_codex_hooks+=("$hook")
+done < <(jq -r '.. | objects | select(.type? == "command") | .command // empty' "$codex_hooks" 2>/dev/null \
+    | rg -o '\.(claude|codex)/hooks/[a-z0-9-]+' | sort -u)
+if [[ ${#missing_codex_hooks[@]} -eq 0 ]]; then
+    verdict true "codex-hooks-references" ""
+else
+    verdict false "codex-hooks-references" "missing: ${missing_codex_hooks[*]}"
+fi
+codex_hook_text=$(jq -r '.. | objects | select(.type? == "command") | .command // empty' "$codex_hooks" 2>/dev/null)
+missing_codex_map=()
+for hook in session-instructions init-session user-prompt-submit block-raw-git \
+    block-raw-commands block-denied block-settings-edit post-tool-use; do
+    printf '%s\n' "$codex_hook_text" | grep -Fq "/$hook" || missing_codex_map+=("$hook")
+done
+if [[ ${#missing_codex_map[@]} -eq 0 ]]; then
+    verdict true "codex-hooks-map" ""
+else
+    verdict false "codex-hooks-map" "missing: ${missing_codex_map[*]}"
+fi
+
+# Codex PostToolUse adapter
+sb=$(new_sandbox)
+out=$(cd "$sb" && printf '%s' '{"tool_name":"Bash","tool_input":{"command":"scripts/check.sh"}}' \
+    | bash "$ROOT/.codex/hooks/post-tool-use" 2>/dev/null)
+if [[ "$out" == *'"additionalContext"'* && "$out" == *"Re-read any file"* ]]; then
+    verdict true "codex-post-reminder-translated" ""
+else
+    verdict false "codex-post-reminder-translated" "no translated reminder"
+fi
+out=$(cd "$sb" && printf '%s' '{"tool_name":"Bash","tool_input":{"command":"rg foo"}}' \
+    | bash "$ROOT/.codex/hooks/post-tool-use" 2>/dev/null)
+if [[ -z "$out" ]]; then
+    verdict true "codex-post-reminder-silent" ""
+else
+    verdict false "codex-post-reminder-silent" "unexpected output: $out"
+fi
+sb=$(new_sandbox)
+(cd "$sb" && printf '%s' '{"tool_name":"apply_patch","tool_input":{"command":"*** Begin Patch\n*** Update File: src/Foo.cs\n*** End Patch\n"}}' \
+    | bash "$ROOT/.codex/hooks/post-tool-use" >/dev/null 2>&1)
+if rg -q 'Foo.cs' "$sb/.claude/tmp/session-events.jsonl" 2>/dev/null; then
+    verdict true "codex-post-patch-logged" ""
+else
+    verdict false "codex-post-patch-logged" "no entry"
 fi
 
 # Stop failure handoff, and the fresh-handoff guard
@@ -306,10 +389,20 @@ for hook_path in "$ROOT"/.claude/hooks/*; do
         verdict false "hook-coverage-$hook_name" "no case runs this hook"
     fi
 done
+for hook_path in "$ROOT"/.codex/hooks/*; do
+    hook_name=$(basename "$hook_path")
+    if rg -qF "$hook_name" "$ROOT/scripts/hook-test.sh"; then
+        verdict true "hook-coverage-codex-$hook_name" ""
+    else
+        verdict false "hook-coverage-codex-$hook_name" "no case runs this hook"
+    fi
+done
 
 # Fail closed on a malformed payload
 raw_check block-raw-commands "malformed-command-payload"
 raw_check block-raw-git "malformed-git-payload"
+raw_check block-denied "malformed-denied-payload"
+raw_check block-settings-edit "malformed-settings-edit-payload"
 
 if [[ "$JSON" == true ]]; then
     jf='[]'

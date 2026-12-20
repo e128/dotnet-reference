@@ -134,7 +134,7 @@ Tests run on xUnit v3 with the Microsoft Testing Platform. ArchUnitNET tests che
 Central Package Management pins transitive versions, and Renovate updates dependencies.
 GitHub Actions publishes the package with OIDC trusted publishing.
 
-The repository also includes a Claude Code development harness with bash scripts, rules, skills, and agents.
+The repository also includes a development harness for Claude Code, Codex, and opencode with bash scripts, rules, skills, and agents.
 It uses the [Lode Coding Toolkit][lode-toolkit] for structured project documentation.
 
 ## Quick Start
@@ -173,7 +173,7 @@ scripts/podman.sh test
 | **E128.Benchmarks**           | BenchmarkDotNet starter benchmarks for Core, the Web endpoints, and analyzers  |
 | **Podman**                    | Hardened Resolute multi-stage Dockerfile and compose.yaml                      |
 | **Bash scripts**              | Build, test, format, CI, Podman, and lode tasks ([catalog](scripts/README.md)) |
-| **Claude Code harness**       | CLAUDE.md, rules, hooks, skills, and agents (see `.claude/`)                   |
+| **Coding harnesses**          | Claude Code, Codex, and opencode share rules, hooks, skills, and agents        |
 | **CI/CD**                     | GitHub Actions CI and NuGet trusted publishing                                 |
 | **Renovate**                  | Automatic dependency updates with grouped PRs and a security bypass            |
 | **Lode**                      | Structured documentation with the [Lode Coding Toolkit][lode-toolkit]          |
@@ -211,6 +211,8 @@ scripts/podman.sh test
 
 ```
 .
+├── .agents/                  # Codex discovery root
+│   └── skills -> ../.claude/skills # Shared skill directory
 ├── .claude/                  # Claude Code harness
 │   ├── agents/               # Agent definitions
 │   ├── hooks/                # Session and guardrail hooks
@@ -218,6 +220,11 @@ scripts/podman.sh test
 │   ├── settings.json         # Permissions and hook config
 │   ├── skills/               # Skill directories
 │   └── tmp/                  # Session artifacts (gitignored)
+├── .codex/                   # Codex harness
+│   ├── agents/               # Generated custom agent definitions
+│   ├── config.toml           # Sandbox, permissions, and Roslynk MCP config
+│   ├── hooks.json            # Guardrail hook mapping
+│   └── rules/                # Ask-tier execpolicy rules
 ├── .editorconfig             # Code style (120 char, 4-space, file-scoped ns)
 ├── .globalconfig             # Analyzer severities (deny-by-default)
 ├── .github/workflows/ci.yml  # GitHub Actions CI
@@ -335,7 +342,7 @@ Six jobs run in parallel:
 3. **Build + Test + Coverage**: a Debug build, CI-category tests with coverage, and an 80% line and assembly coverage gate
 4. **Analyzer Package Guidance**: `scripts/analyzer-package-test.sh` packs the package, checks its assets, and builds one consumer on each Roslyn band
 5. **Dogfood Analyzers**: `scripts/internal/dogfood-check.sh` rebuilds every project with the staged analyzers and fails on a finding outside the checked-in baseline
-6. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode agent mirror is current, verifies every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
+6. **Lint + Scan**: `scripts/lint-shell.sh` runs shellcheck over every tracked shell script. The job then checks that the opencode and Codex agent mirrors are current, verifies harness config parity and every guardrail hook referenced by the plugin exists, and runs a gitleaks scan over the full git history
 
 **NuGet publishing** (`.github/workflows/publish.yml`) starts when the CI workflow completes with success on `main`. A failed CI run skips publishing. The workflow uses OIDC trusted publishing, so it needs no API key. It skips the push when the version already exists on nuget.org. One publish runs at a time, and a successful push creates the `v<version>` tag at the tested commit.
 

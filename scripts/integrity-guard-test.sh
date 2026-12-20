@@ -102,6 +102,12 @@ EOF
     write_file "opencode.json" <<'EOF'
 {"permissions":[],"policies":[{"action":"tool.use","resource":"shell:git reset --hard*","effect":"deny"}]}
 EOF
+    write_file ".codex/config.toml" <<'EOF'
+default_permissions = "repo"
+EOF
+    write_file ".codex/hooks.json" <<'EOF'
+{"hooks":{}}
+EOF
     write_file ".github/workflows/ci.yml" <<'EOF'
 name: CI
 on: pull_request
@@ -190,6 +196,15 @@ case_protected_delete_fails() {
     run_guard --staged
     expect_rc 1 "a deleted protected file fails"
     expect_text "protected file deleted" "the finding names the protected deletion"
+}
+
+case_codex_hooks_delete_fails() {
+    make_fixture
+    g rm -q .codex/hooks.json
+    g add -A
+    run_guard --staged
+    expect_rc 1 "a deleted Codex hooks file fails"
+    expect_text ".codex/hooks.json" "the finding names the Codex hooks file"
 }
 
 case_severity_weakened_fails() {
@@ -368,6 +383,7 @@ run_case "moved test file passes" case_moved_test_passes
 run_case "removed Fact fails" case_removed_fact_fails
 run_case "added Fact passes" case_added_fact_passes
 run_case "protected deletion fails" case_protected_delete_fails
+run_case "Codex hooks deletion fails" case_codex_hooks_delete_fails
 run_case "severity weakening fails" case_severity_weakened_fails
 run_case "severity removal fails" case_severity_removed_fails
 run_case "severity strengthening passes" case_severity_strengthened_passes

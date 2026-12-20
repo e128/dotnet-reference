@@ -87,7 +87,8 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `comment-scan.sh`      | Ban non-doc comments in src/, trailing comments too           |
 | `prose-gate.sh`        | Gate the instruction tier for prose style                     |
 | `hook-test.sh`         | Test every hook with a payload fixture (--json)               |
-| `permission-parity.sh` | Compare the deny and ask tiers of both harness configs (--json) |
+| `permission-parity.sh` | Compare deny and ask tiers across all three harness configs (--json) |
+| `harness-parity.sh`    | Check instruction, MCP, skill, and launcher parity across all three harnesses |
 | `sdk-version.sh`       | Read SDK version from global.json                             |
 | `build-budget.sh`      | Per-session build cycle budget enforcer                       |
 | `format-invalidate.sh` | List .cs files modified by last format run                    |
@@ -105,6 +106,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `dotnet-reference.sh`    | Launch claude via the Ollama backend (default deepseek-v4.1-flash:1214-cloud)    |
 | `dotnet-reference-go.sh` | Launch claude against the opencode Go endpoint. Reads `oc_sk_` from the Keychain |
 | `dotnet-reference-oc.sh` | Launch opencode. `run`/`mini` take `--model`. The TUI uses `opencode.json`       |
+| `dotnet-reference-codex.sh` | Launch codex via Ollama with the Lode prompt and core rules injected        |
 
 ## Code Navigation & Analysis
 
@@ -159,6 +161,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |
 | `internal/mechanical-diff.sh`        | Classify each changed file in the working diff as MECHANICAL (namespace rename) or SUBSTANTIVE |
 | `internal/opencode-agents.sh`        | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the opencode v2 mirror (agents/ + agent-assets/) |
+| `internal/codex-agents.sh`           | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the Codex custom agent mirror (`.codex/agents/`) |
 | `internal/overlap-detect.sh`         | Detect trigger-phrase overlap between agents and skills                                    |
 | `internal/plan-close.sh`             | Verify tasks complete, then remove plan dir                                                |
 | `internal/plan-context.sh`           | List active plans, roadmap items, or details                                               |

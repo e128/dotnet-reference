@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-12T17:44:36Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -34,13 +34,22 @@ A test path sits under `tests/` or `test/`, or the file name ends in `Tests.cs`.
 
 ## Protected Paths
 
-The list holds `.claude/settings.json`, `.editorconfig`, `.globalconfig`, `.gitleaks.toml`, `BannedSymbols.txt`, `Directory.Build.props`, `Directory.Build.targets`, `E128.Reference.slnx`, `coverage.config.xml`, `global.json`, `nuget.config`, and `opencode.json`. Every file under `.github/workflows/` is protected too.
+The list holds `.agents/skills`, `.claude/settings.json`, `.codex/config.toml`,
+`.codex/hooks.json`, `.codex/rules/ask.rules`, `.editorconfig`, `.globalconfig`,
+`.gitleaks.toml`, `.mcp.json`, `BannedSymbols.txt`, `Directory.Build.props`,
+`Directory.Build.targets`, `E128.Reference.slnx`, `coverage.config.xml`,
+`global.json`, `nuget.config`, and `opencode.json`. Every file under
+`.github/workflows/` is protected too.
+
+The Codex `block-denied` hook reads the Bash deny list from
+`.claude/settings.json`. A removed Codex hook therefore fails the permission
+parity gate, and the shared deny rule stays in one file.
 
 The guard blocks deletion and the named weakening shapes. A normal edit stays allowed, because the owning gate decides whether the new content is valid. The analyzer metadata check, the severity reason check, the YAML lint, and the build each own their part.
 
 ## Workflow Rule
 
-The critical command list holds `dotnet test`, `scripts/check.sh`, `scripts/ci.sh`, `gitleaks`, `coverage-areas.sh`, `analyzer-release-check.sh`, `rule-count.sh`, `prose-gate.sh`, `lint-shell.sh`, `hook-test.sh`, `permission-parity.sh`, and `integrity-guard.sh`.
+The critical command list holds `dotnet test`, `scripts/check.sh`, `scripts/ci.sh`, `gitleaks`, `coverage-areas.sh`, `analyzer-release-check.sh`, `rule-count.sh`, `prose-gate.sh`, `lint-shell.sh`, `hook-test.sh`, `permission-parity.sh`, `harness-parity.sh`, `opencode-agents.sh`, `codex-agents.sh`, and `integrity-guard.sh`.
 
 A removed line fails when the same text is not added in the same workflow file. A step move keeps the text, so it passes. A move to another workflow file fails and needs review. The list includes the guard name, so a change cannot delete the gate from CI silently.
 

@@ -1,9 +1,9 @@
 # Roslynk MCP
-*Updated: 2026-12-18T14:37:27Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 Roslynk is the repository-local Roslyn MCP server. It loads `E128.Reference.slnx`
-with Roslyn and answers semantic questions over stdio. Both harnesses start it
-with the same command.
+with Roslyn and answers semantic questions over stdio. All three harnesses start
+it with the same command.
 
 ## Install
 
@@ -28,7 +28,7 @@ Roslynk targets .NET 11. The repository pins the matching SDK in `global.json`.
 
 ## Configuration
 
-Both configuration files name the same command.
+All three configuration files name the same command.
 
 ```text
 dotnet tool run roslynk -- stdio
@@ -37,10 +37,11 @@ dotnet tool run roslynk -- stdio
 The `stdio` verb starts the shared HTTP daemon on `127.0.0.1:6502` when none
 runs. It then bridges the MCP session through that daemon.
 
-| Harness     | File            | Key           |
-| ----------- | --------------- | ------------- |
-| opencode v2 | `opencode.json` | `mcp.servers` |
-| Claude Code | `.mcp.json`     | `mcpServers`  |
+| Harness     | File               | Key                    |
+| ----------- | ------------------ | ---------------------- |
+| opencode v2 | `opencode.json`    | `mcp.servers`          |
+| Claude Code | `.mcp.json`        | `mcpServers`           |
+| Codex       | `.codex/config.toml` | `mcp_servers.roslynk` |
 
 opencode v2 entry:
 
@@ -60,6 +61,14 @@ opencode v2 entry:
 The working directory defaults to the workspace root. Keep it unset. A fixed
 working directory breaks the tool manifest lookup in a worktree.
 
+Codex entry:
+
+```toml
+[mcp_servers.roslynk]
+command = "dotnet"
+args = ["tool", "run", "roslynk", "--", "stdio"]
+```
+
 Claude Code asks for approval before it starts a server from `.mcp.json`.
 The approval is stored per machine, so the prompt appears once. Approve every
 project server with `enableAllProjectMcpServers` in `.claude/settings.local.json`.
@@ -68,8 +77,8 @@ servers only.
 
 ## Skill and Agents
 
-`.claude/skills/roslynk/SKILL.md` owns the tool routing guidance. Both harnesses
-load that skill path.
+`.claude/skills/roslynk/SKILL.md` owns the tool routing guidance. All three
+harnesses load that skill path. Codex loads it through the `.agents/skills` link.
 
 These agents list `mcp__roslynk__*` tools in their frontmatter:
 
@@ -80,8 +89,8 @@ These agents list `mcp__roslynk__*` tools in their frontmatter:
 - `hardening-auditor`
 
 Add the needed `mcp__roslynk__*` tool names to the frontmatter when another agent
-needs semantic access. Run `scripts/internal/opencode-agents.sh sync` after an
-agent definition change.
+needs semantic access. Run `scripts/internal/opencode-agents.sh sync` and
+`scripts/internal/codex-agents.sh sync` after an agent definition change.
 
 ## Lifecycle
 

@@ -12,9 +12,9 @@ Task-specific reference lives in `lode/`. Claude-only mechanics live in `CLAUDE.
 4. If your launcher does not inject `prompts/SystemPrompt.txt`, read it directly.
 5. Read the task references below before editing their subject.
 
-Claude Code and opencode load the core rule directory. Neither loader automatically loads the task references below.
-Skills in `.claude/skills/` work on both harnesses. Agent definitions live in `.claude/agents/`.
-The generated `.opencode/agents/` and `.opencode/agent-assets/` trees serve opencode. Never edit those generated trees.
+Claude Code, opencode, and the Codex launcher load the core rule directory. No loader loads the task references below automatically.
+Skills in `.claude/skills/` work on all three harnesses. Agent definitions live in `.claude/agents/`.
+The generated `.opencode/agents/`, `.opencode/agent-assets/`, and `.codex/agents/` trees serve opencode and Codex. Never edit those generated trees.
 After an agent definition changes, run `scripts/internal/opencode-agents.sh sync`. `/yeet` also runs that sync.
 
 ## Communication

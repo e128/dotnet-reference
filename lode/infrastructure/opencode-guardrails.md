@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-09T13:52:36Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -75,13 +75,17 @@ request.
 | `validate-agent-frontmatter` | It never blocks, only warns. Spawning it on every shell call costs more than the warning returns |
 | `user-prompt-submit`         | The script reads raw prompt text and JSON from the same stdin, so its context hint never fires |
 | `stop-failure`               | opencode v2 has no stop failure event                                              |
+| `block-denied`               | Claude Code and opencode enforce the deny list natively. Codex runs this hook      |
+| `block-settings-edit`        | Claude Code and opencode use their native ask tier. Codex runs this hook           |
+| `session-instructions`       | Claude Code and opencode load the instructions natively. Codex runs this hook      |
 
 `stop-violations` and the `violation-scan.sh` script it called are deleted. Each
 pattern the scan matched has an E128 analyzer owner.
 
 `pre-tool-use-guard` is deleted. A hard block carries no approval path. The
-`ask` rule on `Edit(.claude/settings.json)` gates the file on both harnesses,
-and `block-raw-commands` blocks a shell edit.
+`ask` rule on `Edit(.claude/settings.json)` gates the file on Claude Code and
+opencode, and `block-raw-commands` blocks a shell edit. The `block-settings-edit`
+hook carries the same barrier to Codex. See [Codex Harness](codex-harness.md).
 
 ## Permission Hook Contract
 
@@ -103,8 +107,8 @@ stop the command. Use a permission hook to block.
 
 ## Approval Parity
 
-`.claude/rules/auto-approvals.md` owns the policy. Both harnesses enforce the
-same three tiers in their own syntax:
+`.claude/rules/auto-approvals.md` owns the policy. Claude Code and opencode
+enforce the same three tiers in their own syntax:
 
 | Tier | Claude Code        | opencode                           |
 | ---- | ------------------ | ---------------------------------- |
@@ -114,9 +118,10 @@ same three tiers in their own syntax:
 
 Claude Code evaluates deny, then ask, then allow. opencode evaluates the array
 in order and the last match wins. A `git push --force` command matches the deny
-rule on both harnesses. The deny rule wins on both. The opencode deny list
+rule in both configurations. The deny rule wins on both. The opencode deny list
 mirrors every Claude deny entry: 17 shell patterns and 3 read paths.
-`scripts/permission-parity.sh` compares both tiers and fails on a gap.
+`scripts/permission-parity.sh` compares both tiers on Claude Code and opencode
+and checks the Codex permission mapping. It fails on a gap.
 
 The base posture differs by design. Claude Code asks before it runs an unlisted
 Bash command. opencode allows every action by default. Closing that gap on
@@ -151,7 +156,8 @@ wins. A one-off `opencode run --model provider/model` overrides both.
 - Read a guardrail script in full before documenting it. A partial read hid
   the `python3` rule until the plugin blocked a command during verification.
 - A hard block on `.claude/settings.json` carries no approval path. The file is
-  gated by the `ask` rule on `Edit(.claude/settings.json)` in both harnesses.
+  gated by the `ask` rule on `Edit(.claude/settings.json)` in Claude Code and
+  opencode. Codex uses `block-settings-edit`.
 - A shell redirect bypasses an edit rule. `block-raw-commands` blocks any
   segment that names `.claude/settings.json`, so a shell edit cannot skip the
   ask tier.
