@@ -115,8 +115,11 @@ public sealed class ManualSpanElementwiseCodeFixProvider : E128CodeFixProviderBa
     {
         var first = match.Sources[0].ToString();
         var second = match.Sources[1].ToString();
-        return "TensorPrimitives." + match.Operation + "(" + first + ", " + second
-            + ".AsSpan(0, " + first + ".Length), " + destination + ");";
+        return match.LengthDriverIndex is 0
+            ? "TensorPrimitives." + match.Operation + "(" + first + ", " + second
+              + ".AsSpan(0, " + first + ".Length), " + destination + ");"
+            : "TensorPrimitives." + match.Operation + "(" + first + ".AsSpan(0, " + second
+              + ".Length), " + second + ", " + destination + ");";
     }
 
     private static string BuildUnaryStatement(

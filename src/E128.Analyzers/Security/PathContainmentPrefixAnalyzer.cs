@@ -615,7 +615,9 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         }
 
         var inElse = ifStatement.Else is { } elseClause && elseClause.Span.Contains(assignment.Span);
-        if (!inElse && ifStatement.Else is { } skippedClause && !IsEmptyStatement(skippedClause.Statement))
+        if (!inElse
+            && ifStatement.Else is { } skippedClause
+            && WritesSymbol(skippedClause.Statement, assignment.Left, model, cancellationToken))
         {
             return false;
         }
@@ -623,9 +625,29 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
         return inElse ? test is true : test is false;
     }
 
-    private static bool IsEmptyStatement(StatementSyntax statement)
+    private static bool WritesSymbol(
+        SyntaxNode branch,
+        ExpressionSyntax target,
+        SemanticModel model,
+        CancellationToken cancellationToken)
     {
-        return statement is EmptyStatementSyntax or BlockSyntax { Statements.Count: 0 };
+        var symbol = model.GetSymbolInfo(target, cancellationToken).Symbol;
+        if (symbol is null)
+        {
+            return true;
+        }
+
+        foreach (var write in branch.DescendantNodes().OfType<AssignmentExpressionSyntax>())
+        {
+            if (SymbolEqualityComparer.Default.Equals(
+                    model.GetSymbolInfo(write.Left, cancellationToken).Symbol,
+                    symbol))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool AllWritesSafe(
@@ -921,19 +943,58 @@ public sealed class PathContainmentPrefixAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
+        if (model.GetSymbolInfo(value, cancellationToken).Symbol is IFieldSymbol separatorField
+            && IsStaticReadOnlySeparatorField(separatorField, model, cancellationToken))
+        {
+            return true;
+        }
+
         var constant = model.GetConstantValue(value, cancellationToken);
 
-        if (!constant.HasValue)
+        return constant.HasValue && IsSeparatorConstant(constant.Value);
+    }
+
+    private static bool IsStaticReadOnlySeparatorField(
+        IFieldSymbol field,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (!field.IsStatic || !field.IsReadOnly)
         {
             return false;
         }
 
-        if (constant.Value is string text)
+        foreach (var reference in field.DeclaringSyntaxReferences)
         {
-            return text.EndsWith("/", StringComparison.Ordinal) || text.EndsWith("\\", StringComparison.Ordinal);
+            if (!ReferenceEquals(reference.SyntaxTree, model.SyntaxTree))
+            {
+                continue;
+            }
+
+            if (reference.GetSyntax(cancellationToken) is not VariableDeclaratorSyntax { Initializer.Value: { } initializer })
+            {
+                continue;
+            }
+
+            var constant = model.GetConstantValue(initializer, cancellationToken);
+            if (constant.HasValue && IsSeparatorConstant(constant.Value))
+            {
+                return true;
+            }
         }
 
-        return constant.Value is char character && (character == '/' || character == '\\');
+        return false;
+    }
+
+    private static bool IsSeparatorConstant(object? value)
+    {
+        return value switch
+        {
+            string text => text.EndsWith("/", StringComparison.Ordinal)
+                           || text.EndsWith("\\", StringComparison.Ordinal),
+            char character => character is '/' or '\\',
+            _ => false
+        };
     }
 
     private static bool IsSeparatorName(string name)

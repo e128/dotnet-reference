@@ -88,6 +88,61 @@ public sealed class RequiredJsonConstructorParameterAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task RuntimeNamedJsonArgumentWithPositionalOptions_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RequiredJsonConstructorParameterAnalyzer>("""
+            #nullable enable
+            using System.Text.Json;
+
+            class C
+            {
+                internal static Payload? M(string json)
+                {
+                    return JsonSerializer.Deserialize<Payload>(
+                        json: json,
+                        new JsonSerializerOptions { RespectRequiredConstructorParameters = true });
+                }
+            }
+
+            public sealed record Payload(string? {|E128412:Note|});
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CrossFileOptionsField_DoesNotThrowAndDoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<RequiredJsonConstructorParameterAnalyzer>(
+            """
+            #nullable enable
+            using System.Text.Json;
+
+            class C
+            {
+                internal static Payload? M(string json) => JsonSerializer.Deserialize<Payload>(json, Shared.Options);
+            }
+
+            public sealed record Payload(string? Note);
+            """,
+            null,
+            new AnalyzerTestOptions { Sources = [CrossFileOptionsSource] });
+    }
+
+    private const string CrossFileOptionsSource = """
+        #nullable enable
+        using System.Text.Json;
+
+        public static class Shared
+        {
+            public static readonly JsonSerializerOptions Options = new()
+            {
+                RespectRequiredConstructorParameters = true
+            };
+        }
+        """;
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task JsonConstructorMarkedParameter_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<RequiredJsonConstructorParameterAnalyzer>("""

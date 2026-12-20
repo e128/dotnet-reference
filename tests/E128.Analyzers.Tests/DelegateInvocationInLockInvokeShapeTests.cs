@@ -42,7 +42,7 @@ public sealed class DelegateInvocationInLockInvokeShapeTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task Reports_WhenAnInvokeExtensionRunsOnADelegateInsideALock()
+    public Task Silent_WhenAnInvokeExtensionRunsOnADelegateInsideALock()
     {
         return AnalyzerTestRunner.VerifyAsync<DelegateInvocationInLockAnalyzer>("""
             using System;
@@ -66,11 +66,33 @@ public sealed class DelegateInvocationInLockInvokeShapeTests
                     Action local = static () => { };
                     lock (_gate)
                     {
-                        {|E128332:parameter.Invoke(1)|};
-                        {|E128332:local.Invoke(1)|};
-                        {|E128332:_field.Invoke(1)|};
-                        {|E128332:Property.Invoke(1)|};
-                        {|E128332:Changed.Invoke(1)|};
+                        parameter.Invoke(1);
+                        local.Invoke(1);
+                        _field.Invoke(1);
+                        Property.Invoke(1);
+                        Changed.Invoke(1);
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenARealDelegateInvokeRunsInsideALock()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DelegateInvocationInLockAnalyzer>("""
+            using System;
+
+            class C
+            {
+                private readonly object _gate = new();
+
+                void M(Action callback)
+                {
+                    lock (_gate)
+                    {
+                        {|E128332:callback.Invoke()|};
                     }
                 }
             }

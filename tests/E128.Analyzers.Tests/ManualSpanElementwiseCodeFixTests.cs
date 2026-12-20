@@ -333,6 +333,62 @@ public sealed class ManualSpanElementwiseCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_KeepsOperandOrder_WhenRightOperandDrivesTheDivideBound()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                void Divide(float[] a, float[] b, float[] destination)
+                {
+                    {|E128255:for (var i = 0; i < b.Length; i++)
+                    {
+                        destination[i] = a[i] / b[i];
+                    }|}
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Divide(float[] a, float[] b, float[] destination)
+                {
+                    TensorPrimitives.Divide(a.AsSpan(0, b.Length), b, destination);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_KeepsOperandOrder_WhenRightOperandDrivesTheRemainderBound()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                void Remainder(float[] a, float[] b, float[] destination)
+                {
+                    {|E128255:for (var i = 0; i < b.Length; i++)
+                    {
+                        destination[i] = a[i] % b[i];
+                    }|}
+                }
+            }
+            """,
+            """
+            class C
+            {
+                void Remainder(float[] a, float[] b, float[] destination)
+                {
+                    TensorPrimitives.Remainder(a.AsSpan(0, b.Length), b, destination);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public async Task ManualSpanElementwiseCodeFix_RewritesWidenedPrimitives_WhenMatched()
     {
         await VerifyFixAsync(DivideSource, DivideFixed);

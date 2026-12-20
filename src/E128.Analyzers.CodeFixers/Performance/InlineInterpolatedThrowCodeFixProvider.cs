@@ -194,7 +194,7 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
                 return false;
             }
 
-            if (IsInstanceMember(symbol))
+            if (IsInstanceMember(symbol) && ReferencesCurrentInstance(identifier))
             {
                 usesInstance = true;
             }
@@ -206,6 +206,13 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
         }
 
         return !(usesInstance && (IsStaticFunction(function) || typeDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword)));
+    }
+
+    private static bool ReferencesCurrentInstance(IdentifierNameSyntax identifier)
+    {
+        return identifier.Parent is not MemberAccessExpressionSyntax access
+               || !access.IsKind(SyntaxKind.SimpleMemberAccessExpression)
+               || !ReferenceEquals(access.Name, identifier);
     }
 
     private static bool IsUnmovableSymbol(ISymbol? symbol)

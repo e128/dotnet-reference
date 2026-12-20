@@ -156,15 +156,11 @@ public sealed class InferClosedTypePolymorphismAnalyzer : DiagnosticAnalyzer
         out ArgumentSyntax? optionsArgument)
     {
         optionsArgument = null;
-        var positional = 0;
-        foreach (var argument in invocation.ArgumentList.Arguments)
+        var arguments = invocation.ArgumentList.Arguments;
+        for (var index = 0; index < arguments.Count; index++)
         {
-            var parameter = GetParameter(argument, method, positional);
-            if (argument.NameColon is null)
-            {
-                positional++;
-            }
-
+            var argument = arguments[index];
+            var parameter = GetParameter(argument, method, index);
             if (parameter is not null && string.Equals(parameter.Name, "options", StringComparison.Ordinal))
             {
                 optionsArgument = argument;
@@ -176,7 +172,7 @@ public sealed class InferClosedTypePolymorphismAnalyzer : DiagnosticAnalyzer
             string.Equals(parameter.Name, "options", StringComparison.Ordinal));
     }
 
-    private static IParameterSymbol? GetParameter(ArgumentSyntax argument, IMethodSymbol method, int positional)
+    private static IParameterSymbol? GetParameter(ArgumentSyntax argument, IMethodSymbol method, int argumentIndex)
     {
         if (argument.NameColon is not null)
         {
@@ -191,7 +187,7 @@ public sealed class InferClosedTypePolymorphismAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        return positional < method.Parameters.Length ? method.Parameters[positional] : null;
+        return argumentIndex < method.Parameters.Length ? method.Parameters[argumentIndex] : null;
     }
 
     private static ClosedMatch? ClassifyOptions(ArgumentSyntax? optionsArgument, InvocationExpressionSyntax invocation)

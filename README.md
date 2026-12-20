@@ -200,9 +200,6 @@ scripts/podman.sh test
 | Tool               | Purpose                             | Install                                                  |
 | ------------------ | ----------------------------------- | -------------------------------------------------------- |
 | dotnet-outdated    | NuGet update checker                | `dotnet tool install -g dotnet-outdated-tool`            |
-| jb (ReSharper CLI) | Semantic code cleanup (`format.sh`) | `dotnet tool install -g JetBrains.ReSharper.GlobalTools` |
-
-> **Note (jb):** `scripts/format.sh` runs `jb cleanupcode` before `dotnet format` when `jb` is on `$PATH`, and skips that step when it is absent. `--check` always skips `jb` because `jb` has no verify-only mode.
 
 > **Note (macOS):** The default `/bin/bash` on macOS is version 3.2. Install bash 5 or later with Homebrew and put `/opt/homebrew/bin/bash` before `/bin/bash` in `$PATH`.
 

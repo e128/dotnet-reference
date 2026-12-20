@@ -141,13 +141,35 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
         var asynchronous = SyntaxFactory.ParseExpression(
             typeName.ToFullString() + ".Asynchronous");
         var operand = expression.WithoutTrivia();
-        if (operand is ConditionalExpressionSyntax)
+        if (NeedsParentheses(operand))
         {
             operand = SyntaxFactory.ParenthesizedExpression(operand);
         }
 
         var text = operand.ToFullString() + " | " + asynchronous.ToFullString();
         return SyntaxFactory.ParseExpression(text).WithTriviaFrom(expression);
+    }
+
+    internal static bool NeedsParentheses(ExpressionSyntax expression)
+    {
+        return expression switch
+        {
+            BinaryExpressionSyntax binary => IsLowPrecedenceBinary(binary.Kind()),
+            ConditionalExpressionSyntax or AssignmentExpressionSyntax => true,
+            AnonymousFunctionExpressionSyntax
+                or SwitchExpressionSyntax
+                or WithExpressionSyntax
+                or QueryExpressionSyntax
+                or ThrowExpressionSyntax => true,
+            _ => false
+        };
+    }
+
+    private static bool IsLowPrecedenceBinary(SyntaxKind kind)
+    {
+        return kind is SyntaxKind.LogicalAndExpression
+            or SyntaxKind.LogicalOrExpression
+            or SyntaxKind.CoalesceExpression;
     }
 
     private static BaseObjectCreationExpressionSyntax AppendNamedTrue(

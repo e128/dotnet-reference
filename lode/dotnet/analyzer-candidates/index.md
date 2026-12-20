@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-20T11:58:48Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -55,9 +55,24 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Unbounded `BlockingCollection<T>` | `web sweep 2026-12-18` | 3/5 | candidate | No fix. Widen E128216. Zero local hits. |
 | `ReadOnlySequence<T>` copied with `ToArray()` | `web sweep 2026-12-18` | 3/5 | candidate | No fix. Zero local hits. |
 | Retry `ShouldHandle` covers a non-transient outcome | `web sweep 2026-12-18` | 3/5 | skipped | Retry policy depends on the endpoint. HCR041 and HCR043 own unsafe retry. See [skipped-decisions-web-sweep-2026-12-18.md](skipped-decisions-web-sweep-2026-12-18.md). |
+| `Task.WhenAny` drain loop over a mutable list | `web sweep 2026-12-20` | 3/5 | candidate | Fix: rewrite to `Task.WhenEach`. E128066 reports the `Remove` line. Zero local hits. |
+| `Dictionary.TryGetValue` then indexer write | `web sweep 2026-12-20` | 3/5 | candidate | Fix: rewrite to `CollectionsMarshal.GetValueRefOrAddDefault`. Zero local hits. |
+| Documented ASP.NET Core middleware order violation | `web sweep 2026-12-20` | 3/5 | candidate | Fix: reorder adjacent calls only. ASP0001 owns `UseAuthorization` before `UseRouting`. Zero local hits. |
+| Authorization policy checks `scope` with `RequireClaim` | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only literal claim type and value. Zero local hits. |
+| `IFormFile` metadata decides upload validation | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only when no content inspection exists. Zero local hits. |
+| `IFormFile.FileName` used as a storage path segment | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Use an app-generated name. Zero local hits. |
 
 The rows sourced from `web sweep 2026-12-18` come from
 [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md).
+The six rows sourced from `web sweep 2026-12-20` come from
+[web-article-sweep-2026-12-20.md](web-article-sweep-2026-12-20.md).
+
+## Web Article Sweep, 2026-12-20
+
+Twenty-one articles from 2026-02-14 to 2026-12-18 yielded six open
+candidates and no implemented rules. The sources, detection shapes, probe
+evidence, and declined shapes live in
+[web-article-sweep-2026-12-20.md](web-article-sweep-2026-12-20.md).
 
 ## Web Article Sweep, 2026-12-19
 
@@ -93,9 +108,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 
 ## Working The Register
 
-1. Read this file, [catalog.md](catalog.md), and
+1. Read this file, [catalog.md](catalog.md),
+   [reviewed-sources.md](reviewed-sources.md), and
    [skipped-decisions.md](skipped-decisions.md) before you scout, so a settled
-   decision is not suggested again.
+   decision or a reviewed page is not repeated.
 2. Check the installed rule sets and the C# compiler before you score a
    candidate. A shape that already reports as a build error is not a candidate.
 3. Append the row, then add a detail section when the score is 3 or more. A
@@ -109,8 +125,10 @@ declined on 2026-11-13 alongside the earlier decisions.
 ## Related
 
 - [catalog.md](catalog.md): settled rules and the shipped release table
+- [reviewed-sources.md](reviewed-sources.md): git-tracked pages reviewed by web sweeps, with hosts and status
 - [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md): 2026-12-18 web article read, 22 open candidates and fourteen code fix shapes
 - [web-article-sweep-2026-12-19.md](web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
+- [web-article-sweep-2026-12-20.md](web-article-sweep-2026-12-20.md): 2026-12-20 web article read, six open candidates and the probe evidence
 - [codeanalyzer-harvest-2026-12-16.md](codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, twelve shipped rules, three widenings, and the owned-shape map
 - [redos-sweep-2026-11-27.md](redos-sweep-2026-11-27.md): 2026-11-27 ReDoS read, whose five rules ship as E128264 to E128268

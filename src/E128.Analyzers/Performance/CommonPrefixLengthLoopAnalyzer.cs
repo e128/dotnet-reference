@@ -104,12 +104,21 @@ public sealed class CommonPrefixLengthLoopAnalyzer : DiagnosticAnalyzer
         }
 
         var (indexName, left, right) = equality;
-        return HasBounds(conjuncts, indexName, left, right)
-               && IsIncrementBody(whileStatement.Statement, indexName)
-               && IsLocalIndex(whileStatement.Condition, indexName, semanticModel, cancellationToken)
-               && IsSliceable(left, semanticModel, cancellationToken)
-               && IsSliceable(right, semanticModel, cancellationToken)
-            ? new PrefixMatch(indexName, left, right)
+        if (!HasBounds(conjuncts, indexName, left, right)
+            || !IsIncrementBody(whileStatement.Statement, indexName)
+            || !IsZeroInitializedLocalIndex(whileStatement.Condition, indexName, semanticModel, cancellationToken))
+        {
+            return null;
+        }
+
+        return TryGetSharedSliceableElement(
+                left,
+                right,
+                semanticModel,
+                cancellationToken,
+                out var leftIsString,
+                out var rightIsString)
+            ? new PrefixMatch(indexName, left, right, leftIsString, rightIsString)
             : null;
     }
 
@@ -258,7 +267,7 @@ public sealed class CommonPrefixLengthLoopAnalyzer : DiagnosticAnalyzer
                && string.Equals(literal.Token.ValueText, "1", StringComparison.Ordinal);
     }
 
-    private static bool IsLocalIndex(
+    private static bool IsZeroInitializedLocalIndex(
         ExpressionSyntax condition,
         string indexName,
         SemanticModel semanticModel,
@@ -266,42 +275,124 @@ public sealed class CommonPrefixLengthLoopAnalyzer : DiagnosticAnalyzer
     {
         foreach (var node in condition.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
-            if (string.Equals(node.Identifier.ValueText, indexName, StringComparison.Ordinal))
+            if (!string.Equals(node.Identifier.ValueText, indexName, StringComparison.Ordinal))
             {
-                return semanticModel.GetSymbolInfo(node, cancellationToken).Symbol is ILocalSymbol;
+                continue;
+            }
+
+            return semanticModel.GetSymbolInfo(node, cancellationToken).Symbol is ILocalSymbol local
+                   && HasZeroInitializer(local, semanticModel, cancellationToken);
+        }
+
+        return false;
+    }
+
+    private static bool HasZeroInitializer(
+        ILocalSymbol local,
+        SemanticModel semanticModel,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        foreach (var syntax in local.DeclaringSyntaxReferences.Select(
+                     reference => reference.GetSyntax(cancellationToken)))
+        {
+            if (syntax is VariableDeclaratorSyntax { Initializer.Value: { } initializer }
+                && semanticModel.GetConstantValue(initializer, cancellationToken) is { HasValue: true } constant
+                && NumericValue.TryGetDouble(constant.Value, out var value)
+                && value is 0d)
+            {
+                return true;
             }
         }
 
         return false;
     }
 
-    private static bool IsSliceable(
+    private static bool TryGetSharedSliceableElement(
+        ExpressionSyntax left,
+        ExpressionSyntax right,
+        SemanticModel semanticModel,
+        System.Threading.CancellationToken cancellationToken,
+        out bool leftIsString,
+        out bool rightIsString)
+    {
+        leftIsString = false;
+        rightIsString = false;
+
+        return TryGetSliceableElement(
+                   left,
+                   semanticModel,
+                   cancellationToken,
+                   out var leftElement,
+                   out leftIsString)
+               && TryGetSliceableElement(
+                   right,
+                   semanticModel,
+                   cancellationToken,
+                   out var rightElement,
+                   out rightIsString)
+               && SymbolEqualityComparer.Default.Equals(leftElement, rightElement);
+    }
+
+    private static bool TryGetSliceableElement(
         ExpressionSyntax receiver,
         SemanticModel semanticModel,
-        System.Threading.CancellationToken cancellationToken)
+        System.Threading.CancellationToken cancellationToken,
+        out ITypeSymbol? element,
+        out bool isString)
     {
-        var type = semanticModel.GetTypeInfo(receiver, cancellationToken).Type;
-        if (type is null)
+        element = null;
+        isString = false;
+
+        if (semanticModel.GetTypeInfo(receiver, cancellationToken).Type is not { } type)
         {
             return false;
         }
 
-        if (type.SpecialType is SpecialType.System_String || type is IArrayTypeSymbol { Rank: 1 })
+        if (type is IArrayTypeSymbol { Rank: 1 } array)
         {
+            element = array.ElementType;
             return true;
         }
 
-        return type is INamedTypeSymbol named
-               && (string.Equals(named.MetadataName, "Span`1", StringComparison.Ordinal)
-                   || string.Equals(named.MetadataName, "ReadOnlySpan`1", StringComparison.Ordinal));
+        if (type.SpecialType is SpecialType.System_String)
+        {
+            element = semanticModel.Compilation.GetSpecialType(SpecialType.System_Char);
+            isString = true;
+            return true;
+        }
+
+        if (type is not INamedTypeSymbol named || !IsSpanType(named, semanticModel.Compilation))
+        {
+            return false;
+        }
+
+        element = named.TypeArguments[0];
+        return true;
     }
 
-    internal sealed class PrefixMatch(string indexName, ExpressionSyntax left, ExpressionSyntax right)
+    private static bool IsSpanType(INamedTypeSymbol named, Compilation compilation)
+    {
+        var span = compilation.GetTypeByMetadataName("System.Span`1");
+        var readOnlySpan = compilation.GetTypeByMetadataName("System.ReadOnlySpan`1");
+        return SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, span)
+               || SymbolEqualityComparer.Default.Equals(named.OriginalDefinition, readOnlySpan);
+    }
+
+    internal sealed class PrefixMatch(
+        string indexName,
+        ExpressionSyntax left,
+        ExpressionSyntax right,
+        bool leftIsString,
+        bool rightIsString)
     {
         public string IndexName { get; } = indexName;
 
         public ExpressionSyntax Left { get; } = left;
 
         public ExpressionSyntax Right { get; } = right;
+
+        public bool LeftIsString { get; } = leftIsString;
+
+        public bool RightIsString { get; } = rightIsString;
     }
 }

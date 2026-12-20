@@ -1,6 +1,6 @@
 # Analyzer Candidates: Catalog History
 
-*Updated: 2026-12-18T18:16:05Z*
+*Updated: 2026-12-20T13:58:31Z*
 
 This file holds the release, sweep, and narrowing notes that the settled
 [catalog.md](catalog.md) outgrew.
@@ -139,13 +139,13 @@ there that `build` does not. The divergence lives in each consumer's
 
 ### IDE Error Sweep, 2026-12-07
 
-`jb inspectcode --swea` and the Roslynk `get_diagnostics` read report
+The Roslynk `get_diagnostics` read reports
 error-level findings on a clean `dotnet build`. None of them is an analyzer
 candidate, because the compiler or a shipped rule already owns each shape.
 
 - The `union` syntax reports ten `CSharpErrors`, five `CS8509`, and five
-  `IDE0072` findings. Both tools carry a parser that predates the union
-  syntax. See [Rider Solution Analysis](../../infrastructure/rider-solution-analysis.md).
+  `IDE0072` findings. The Roslynk parser predates the union
+  syntax.
 - The three `RegisterSyntaxNodeAction(..., syntaxKinds)` calls in
   `MetadataTypes.cs` report a generic-constraint error. The analyzer project
   builds with zero errors at the 5.9 base pin and at a 5.12 pin, so the

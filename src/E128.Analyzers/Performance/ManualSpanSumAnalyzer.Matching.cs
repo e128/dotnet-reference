@@ -222,6 +222,11 @@ public sealed partial class ManualSpanSumAnalyzer
             return false;
         }
 
+        if (!write.IsKind(SyntaxKind.SimpleAssignmentExpression))
+        {
+            return false;
+        }
+
         if (write.Left is not IdentifierNameSyntax accumulator || write.Right is not IdentifierNameSyntax value)
         {
             return false;

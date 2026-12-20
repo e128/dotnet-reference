@@ -91,15 +91,11 @@ public sealed class HybridCacheOptionsAnalyzer : DiagnosticAnalyzer
         IMethodSymbol method,
         Compilation compilation)
     {
-        var positional = 0;
-        foreach (var argument in invocation.ArgumentList.Arguments)
+        var arguments = invocation.ArgumentList.Arguments;
+        for (var index = 0; index < arguments.Count; index++)
         {
-            var parameter = GetParameter(argument, method, positional);
-            if (argument.NameColon is null)
-            {
-                positional++;
-            }
-
+            var argument = arguments[index];
+            var parameter = GetParameter(argument, method, index);
             if (parameter is not null && IsEntryOptionsParameter(parameter, compilation))
             {
                 return true;
@@ -109,7 +105,7 @@ public sealed class HybridCacheOptionsAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static IParameterSymbol? GetParameter(ArgumentSyntax argument, IMethodSymbol method, int positional)
+    private static IParameterSymbol? GetParameter(ArgumentSyntax argument, IMethodSymbol method, int argumentIndex)
     {
         if (argument.NameColon is not null)
         {
@@ -117,7 +113,7 @@ public sealed class HybridCacheOptionsAnalyzer : DiagnosticAnalyzer
                 string.Equals(parameter.Name, argument.NameColon.Name.Identifier.ValueText, StringComparison.Ordinal));
         }
 
-        return positional < method.Parameters.Length ? method.Parameters[positional] : null;
+        return argumentIndex < method.Parameters.Length ? method.Parameters[argumentIndex] : null;
     }
 
     private static bool IsEntryOptionsParameter(IParameterSymbol parameter, Compilation compilation)

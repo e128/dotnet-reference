@@ -188,6 +188,7 @@ FAILED_BUILDS=0
 for project in "${PROJECTS[@]}"; do
     printf '=== %s\n' "$project" >> "$LOG"
     if ! DogfoodAnalyzers=true dotnet build "$project" \
+        "${DOTNET_SAFEGUARDS[@]}" \
         -c Release --no-restore --no-dependencies --nologo \
         -clp:ErrorsOnly >> "$LOG" 2>&1; then
         FAILED_BUILDS=$((FAILED_BUILDS + 1))

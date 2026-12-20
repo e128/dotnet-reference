@@ -80,7 +80,9 @@ public sealed class ConcurrentDictionaryGetOrAddClosureCodeFixProvider : E128Cod
         }
 
         var captures = GetOrAddFactoryCapture.GetCapturedReferences(factory, model, cancellationToken);
-        if (captures.IsEmpty || !HasSingleCapturedSymbol(captures))
+        if (captures.IsEmpty
+            || !HasSingleCapturedSymbol(captures)
+            || !CanMakeStatic(factory, captures[0].Symbol, model, cancellationToken))
         {
             return false;
         }
@@ -171,6 +173,144 @@ public sealed class ConcurrentDictionaryGetOrAddClosureCodeFixProvider : E128Cod
         }
 
         return true;
+    }
+
+    private static bool CanMakeStatic(
+        LambdaExpressionSyntax factory,
+        ISymbol captured,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        foreach (var node in factory.Body.DescendantNodesAndSelf())
+        {
+            if (node is ThisExpressionSyntax or BaseExpressionSyntax)
+            {
+                return false;
+            }
+
+            if (node is not SimpleNameSyntax name)
+            {
+                continue;
+            }
+
+            var symbol = model.GetSymbolInfo(name, cancellationToken).Symbol;
+            if (symbol is null)
+            {
+                continue;
+            }
+
+            if (SymbolEqualityComparer.Default.Equals(symbol, captured))
+            {
+                if (WritesCapturedSymbol(name, factory))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            if (IsImplicitInstanceMemberReference(name, symbol, factory))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool WritesCapturedSymbol(
+        SimpleNameSyntax name,
+        LambdaExpressionSyntax factory)
+    {
+        if (GetOrAddFactoryCapture.IsInsideNameOf(name, factory))
+        {
+            return false;
+        }
+
+        foreach (var ancestor in name.Ancestors())
+        {
+            if (ReferenceEquals(ancestor, factory))
+            {
+                break;
+            }
+
+            if (IsWriteContext(ancestor, name))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsWriteContext(SyntaxNode ancestor, SimpleNameSyntax name)
+    {
+        return ancestor switch
+        {
+            AssignmentExpressionSyntax assignment => assignment.Left.Span.Contains(name.Span),
+            PrefixUnaryExpressionSyntax prefix => IsWriteUnary(prefix.Kind(), prefix.Operand, name),
+            PostfixUnaryExpressionSyntax postfix => IsWriteUnary(postfix.Kind(), postfix.Operand, name),
+            ArgumentSyntax argument => IsWriteArgument(argument, name),
+            RefExpressionSyntax => true,
+            _ => false
+        };
+    }
+
+    private static bool IsWriteUnary(SyntaxKind kind, ExpressionSyntax operand, SimpleNameSyntax name)
+    {
+        return IsIncrementOrDecrement(kind) && operand.Span.Contains(name.Span);
+    }
+
+    private static bool IsIncrementOrDecrement(SyntaxKind kind)
+    {
+        return kind is SyntaxKind.PreIncrementExpression
+            or SyntaxKind.PreDecrementExpression
+            or SyntaxKind.PostIncrementExpression
+            or SyntaxKind.PostDecrementExpression;
+    }
+
+    private static bool IsWriteArgument(ArgumentSyntax argument, SimpleNameSyntax name)
+    {
+        return !argument.RefKindKeyword.IsKind(SyntaxKind.None)
+               && argument.Expression.Span.Contains(name.Span);
+    }
+
+    private static bool IsImplicitInstanceMemberReference(
+        SimpleNameSyntax name,
+        ISymbol symbol,
+        LambdaExpressionSyntax factory)
+    {
+        return IsInstanceMember(symbol)
+               && !GetOrAddFactoryCapture.IsInsideNameOf(name, factory)
+               && !IsNameOnlyContext(name);
+    }
+
+    private static bool IsNameOnlyContext(SimpleNameSyntax name)
+    {
+        return name.Parent switch
+        {
+            MemberAccessExpressionSyntax memberAccess when memberAccess.Name == name => true,
+            MemberBindingExpressionSyntax => true,
+            NameEqualsSyntax => true,
+            NameColonSyntax => true,
+            ExpressionColonSyntax => true,
+            AssignmentExpressionSyntax assignment
+                when assignment.Parent is InitializerExpressionSyntax
+                     && assignment.Left.Span.Contains(name.Span) => true,
+            _ => false
+        };
+    }
+
+    private static bool IsInstanceMember(ISymbol symbol)
+    {
+        return symbol switch
+        {
+            IFieldSymbol field => !field.IsStatic,
+            IPropertySymbol property => !property.IsStatic,
+            IMethodSymbol method => !method.IsStatic,
+            IEventSymbol @event => !@event.IsStatic,
+            _ => false
+        };
     }
 
     private static string? FindStateName(

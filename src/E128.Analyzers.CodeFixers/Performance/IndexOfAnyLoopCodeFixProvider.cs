@@ -12,6 +12,8 @@ namespace E128.Analyzers.Performance;
 [Shared]
 public sealed class IndexOfAnyLoopCodeFixProvider : E128CodeFixProviderBase
 {
+    private const int MaxCharCode = char.MaxValue;
+
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [IndexOfAnyLoopAnalyzer.DiagnosticId];
 
@@ -58,16 +60,42 @@ public sealed class IndexOfAnyLoopCodeFixProvider : E128CodeFixProviderBase
         }
 
         var receiver = BuildReceiver(match.Receiver, semanticModel);
-        var low = match.Low?.ToString();
-        var high = match.High?.ToString();
-        var call = match.Kind is IndexOfAnyLoopAnalyzer.SearchKind.WhiteSpace
-            ? receiver + ".IndexOfAnyExceptWhiteSpace()"
-            : receiver + ".IndexOfAnyInRange(" + low + ", " + high + ")";
+        string call;
+        if (match.Kind is IndexOfAnyLoopAnalyzer.SearchKind.WhiteSpace)
+        {
+            call = receiver + ".IndexOfAnyExceptWhiteSpace()";
+        }
+        else if (match.Low is { } low && match.High is { } high
+                 && FormatBound(low, semanticModel) is { } lowText
+                 && FormatBound(high, semanticModel) is { } highText)
+        {
+            call = receiver + ".IndexOfAnyInRange(" + lowText + ", " + highText + ")";
+        }
+        else
+        {
+            return document;
+        }
+
         var replacement = SyntaxFactory.ParseStatement("return " + call + ";").WithTriviaFrom(forStatement);
         var statements = block.Statements.RemoveAt(match.StatementIndex + 1);
         statements = statements.Replace(statements[match.StatementIndex], replacement);
         var newRoot = root.ReplaceNode(block, block.WithStatements(statements));
         return document.WithSyntaxRoot(UsingDirectives.AddIfMissing(newRoot, "System"));
+    }
+
+    private static string? FormatBound(ExpressionSyntax bound, SemanticModel semanticModel)
+    {
+        var type = semanticModel.GetTypeInfo(bound, default).Type;
+        var text = bound.WithoutTrivia().ToString();
+        if (type?.SpecialType is SpecialType.System_Char)
+        {
+            return text;
+        }
+
+        return semanticModel.GetConstantValue(bound, default) is { HasValue: true, Value: int value }
+               && value is >= 0 and <= MaxCharCode
+            ? "(char)(" + text + ")"
+            : null;
     }
 
     private static string BuildReceiver(ExpressionSyntax receiver, SemanticModel semanticModel)

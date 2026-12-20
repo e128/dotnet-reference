@@ -1,5 +1,5 @@
 # Pooled Buffer and stackalloc Rules
-*Updated: 2026-12-04T04:16:30Z*
+*Updated: 2026-12-20T13:13:02Z*
 
 Reliability analyzers guard buffer memory. All report at Warning. E128109,
 E128110, and E128270 ship a code fix. E128111 ships no code fix.
@@ -12,7 +12,7 @@ See also [code-fix-patterns.md](code-fix-patterns.md) and the E128070 section in
 
 - It sits inside a loop. The loop walk stops at a member, lambda, or local function.
 - Its constant size is above 1024 bytes. Element size comes from a primitive table. An unknown type counts as 1 byte.
-- Its length is not constant and has no guard. `Math.Min` counts as a guard. A conditional expression or an `if` statement counts only when its condition tests a name used in the length.
+- Its length is not constant and has no guard. `Math.Min`, `Math.Clamp`, and equality bounds such as `length == 1024` count as guards. A conditional expression or an `if` statement counts only when its condition tests a name used in the length.
 - It is assigned to a pointer. A `Span<T>` or `ReadOnlySpan<T>` target gives bounds checks.
 
 Rationale: stack space is not reclaimed until the method returns.

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.39.2" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.39.3" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -1534,6 +1534,7 @@ or that is assigned to a pointer instead of `Span<T>`.
 Stack space is not reclaimed until the method returns.
 A conditional expression or an `if` statement counts as a guard only when its condition caps the whole length
 expression at 1024 bytes or less. `Math.Min` counts only when one argument is a constant at or under the cap.
+`Math.Clamp` counts when its upper bound is constant at or under the cap. Equality bounds such as `length == 1024` also count.
 The size of an enum, a pointer, `nint`, `nuint`, and a struct made of known fields counts at its real width.
 The code fix assigns the buffer to `Span<T>` when the pointer is only indexed.
 The 1024-byte cap counts one frame only. Lower the cap in a method that recurses, because every frame keeps its own buffer.
@@ -1807,7 +1808,7 @@ Flags a `foreach` loop that reduces a `float` or `double` source one element at 
 
 A sum loop adds the element. A maximum loop reads `if (value > max) { max = value; }`. A minimum loop reads `if (value < min) { min = value; }`. An average loop reads `avg += value / source.Length;` with the same source as the loop. The min and max shapes report only at a neutral start: `MinValue` for a maximum and `MaxValue` for a minimum. The average shape reports only when the accumulator starts at numeric zero.
 
-The analyzer matches non-generic overloads and generic overloads such as `Sum<T>`, `Max<T>`, and `Average<T>`. The fix replaces the loop with `sum += TensorPrimitives.Sum(source);` or with `TensorPrimitives.Max/Min/Average(source)` in the accumulator declaration. An average fix guards an empty source with `source.Length is 0 ? 0 : TensorPrimitives.Average(source)`, because `TensorPrimitives.Average` throws on an empty span. The accumulator must not be read or written between its declaration and the loop, because the fix hoists the reduction to the declaration. The analyzer reports only when `System.Numerics.Tensors` declares the matching reduction member.
+The analyzer matches non-generic overloads and generic overloads such as `Sum<T>`, `Max<T>`, and `Average<T>`. The fix replaces the loop with `sum += TensorPrimitives.Sum(source);` or with `TensorPrimitives.Max/Min/Average(source)` in the accumulator declaration. An average fix declares a unique source local before the accumulator and guards an empty source with `source.Length is 0 ? 0 : TensorPrimitives.Average(source)`, because `TensorPrimitives.Average` throws on an empty span. The accumulator must not be read or written between its declaration and the loop, because the fix hoists the reduction to the declaration. The analyzer reports only when `System.Numerics.Tensors` declares the matching reduction member.
 
 A standard deviation reduction stays silent. A manual standard deviation needs a mean pass, a squared-deviation pass, and a square root after the loop. No single-statement `foreach` body fits that shape. A sum loop followed by a division keeps the `Sum` report and fix. Only the per-element division body maps to `Average`.
 
@@ -2446,7 +2447,7 @@ finally
 
 Flags a `FileStream` construction that cannot run asynchronous I/O. The call passes `useAsync: false` or a `FileOptions` value with no `FileOptions.Asynchronous` bit. A constructor that has neither parameter, such as `new FileStream(path, mode, access, share)`, is not reported. An async read then runs as blocking work on a pool thread. A `useAsync` value of `true`, an options value with `FileOptions.Asynchronous`, and a non-constant argument are skipped. The `SafeFileHandle` overload has no asynchronous switch, so the rule skips it. A user type named `FileStream` is skipped.
 
-The code fix flips the `useAsync` argument to `true`, ors `FileOptions.Asynchronous` into the options value, and appends a named `useAsync: true` argument when the parameter is absent. It registers only when the member awaits an asynchronous call on the same stream local. It declines a creation that is not assigned to a local.
+The code fix flips the `useAsync` argument to `true`, ors `FileOptions.Asynchronous` into the options value, and appends a named `useAsync: true` argument when the parameter is absent. It parenthesizes an options expression below bitwise-OR precedence before adding the flag. It registers only when the member awaits an asynchronous call on the same stream local. It declines a creation that is not assigned to a local.
 
 ```csharp
 // Before (warns)
@@ -4290,7 +4291,7 @@ Flags `string.StartsWith` where the receiver is a resolved path and the root arg
 
 The rule reads only declarations in the same syntax tree as the test. A root that is declared in another file, or that another part of a partial type mentions by name, counts as unverified and reports. A caller trace covers private methods only.
 
-The rule stays silent when the argument or an earlier assignment appends `Path.DirectorySeparatorChar` or `Path.AltDirectorySeparatorChar`, when the argument is a constant that ends with a separator, and when the receiver is not a resolved path. It also stays silent when a `+=` assignment guarded by a separator test appends one, when a guarded conditional selects the bare root or the appended root, and when every caller of a local helper passes a safe root.
+The rule stays silent when the argument or an earlier assignment appends `Path.DirectorySeparatorChar` or `Path.AltDirectorySeparatorChar`, when the argument is a constant or static readonly field with a constant initializer that ends with a separator, and when the receiver is not a resolved path. It also stays silent when a `+=` assignment guarded by a separator test appends one, including an else branch that does not write the root, when a guarded conditional selects the bare root or the appended root, and when every caller of a local helper passes a safe root.
 
 The fix wraps the root with `Path.TrimEndingDirectorySeparator(root) + Path.DirectorySeparatorChar` and adds `using System.IO;`. The fix is absent when the target framework has no `Path.TrimEndingDirectorySeparator`.
 
@@ -5434,7 +5435,7 @@ Flags `BigInteger.Pow`, `DivRem`, static arithmetic, object construction, or bin
 
 ### E128408: `ConcurrentDictionary.GetOrAdd` factory lambda captures a per-call argument
 
-Flags the two-argument `ConcurrentDictionary.GetOrAdd` overload when its factory lambda captures a local or parameter from the enclosing scope. Each call allocates a closure and a delegate. The code fix rewrites to `GetOrAdd<TArg>(key, static (key, arg) => ..., captured)` when the factory captures one symbol. It declines multiple captured symbols and named arguments.
+Flags the two-argument `ConcurrentDictionary.GetOrAdd` overload when its factory lambda captures a local or parameter from the enclosing scope. Each call allocates a closure and a delegate. The code fix rewrites to `GetOrAdd<TArg>(key, static (key, arg) => ..., captured)` when the factory captures one symbol. It declines multiple captured symbols, named arguments, instance-state reads, and writes to the captured symbol.
 
 ### E128409: Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements
 
@@ -5450,7 +5451,7 @@ Flags an `async` method that returns `Task<T>`, has one `await`, and awaits a no
 
 ### E128412: Required JSON constructor parameter has no default
 
-Flags a nullable constructor parameter without a default value on a type that System.Text.Json deserializes with `RespectRequiredConstructorParameters` enabled. System.Text.Json treats a parameter without a default as required, so a payload that omits the property fails deserialization. The rule reads a source-generation context whose `JsonSourceGenerationOptions` enables the option and a `JsonSerializer.Deserialize` or `DeserializeAsync` call whose options expression enables the option. The options expression can be a constructed options object or a local or field initializer. A parameter that also has a default value stays silent, and so does a type that has a parameterless constructor beside the parameterized one with no `[JsonConstructor]`. The code fix adds a null default when every following parameter already has a default value or the reported one is last. It declines when a later parameter has no default value.
+Flags a nullable constructor parameter without a default value on a type that System.Text.Json deserializes with `RespectRequiredConstructorParameters` enabled. System.Text.Json treats a parameter without a default as required, so a payload that omits the property fails deserialization. The rule reads a source-generation context whose `JsonSourceGenerationOptions` enables the option and a `JsonSerializer.Deserialize` or `DeserializeAsync` call whose options expression enables the option. The options expression can be a constructed options object or a local or same-tree field initializer. A parameter that also has a default value stays silent, and so does a type that has a parameterless constructor beside the parameterized one with no `[JsonConstructor]`. The code fix adds a null default when every following parameter already has a default value or the reported one is last. It declines when a later parameter has no default value.
 
 ```csharp
 // Before (warns)
@@ -5493,7 +5494,7 @@ return JsonElement.Parse(json);
 
 ### E128415: `StringBuilder` snapshot through `ToString` plus `Clear`
 
-Flags a local snapshot built as `new StringBuilder(source.ToString())` when a later `source.Clear()` call empties the source and no statement between them reads the source. The fix rewrites the pair to `StringBuilder.MoveChunks(source)`, which transfers the chunks to the snapshot and clears the source without a throwaway string. The fix applies only when the compilation declares `MoveChunks`.
+Flags a local snapshot built as `new StringBuilder(source.ToString())` when a later `source.Clear()` call empties the source and no statement between them reads the source. The created object must be a `StringBuilder`. The fix rewrites the pair to `TypeName.MoveChunks(source)`, using the resolved declared type, which transfers the chunks to the snapshot and clears the source without a throwaway string. The fix applies only when the compilation declares `MoveChunks`.
 
 ```csharp
 // Before (warns)
@@ -5518,11 +5519,11 @@ if (IPAddress.IsValid(text)) { ... }
 
 ### E128417: Prefix-count loop reimplements `CommonPrefixLength`
 
-Flags a `while` loop whose condition bounds an index by both input lengths and compares both elements, with a body that only increments the index. `MemoryExtensions.CommonPrefixLength` computes the same count on the vector path. The fix replaces the loop with an assignment of the `CommonPrefixLength` result to the index variable. The fix applies only when the compilation declares `CommonPrefixLength`.
+Flags a `while` loop whose condition bounds an index by both input lengths and compares both elements, with a body that only increments the index. The receivers must share an element type, and the index local must start at constant zero. `MemoryExtensions.CommonPrefixLength` computes the same count on the vector path. The fix replaces the loop with an assignment of the `CommonPrefixLength` result to the index variable and adds `.AsSpan()` to string operands. The fix applies only when the compilation declares `CommonPrefixLength`.
 
 ### E128418: First-match loop reimplements a `MemoryExtensions` search
 
-Flags a `for` loop that returns the first non-whitespace index or the first index inside a character range. The loop must be followed by `return -1`. A range check can use `text[i] >= low && text[i] <= high` or `text[i] is >= low and <= high`. The fix replaces the loop and the `-1` return with the matching search call. The fix applies only when the compilation declares the matching search method.
+Flags a `for` loop that returns the first non-whitespace index or the first index inside a character range. The loop must be followed by `return -1`. A whitespace check must pass exactly `receiver[i]` to static `char.IsWhiteSpace`. A range check can use `text[i] >= low && text[i] <= high` or `text[i] is >= low and <= high`, with `char`-typed movable bounds or in-range integer constants. The fix replaces the loop and the `-1` return with the matching search call. The fix applies only when the compilation declares the matching search method.
 
 ### E128419: Closed type serialized without `InferClosedTypePolymorphism`
 

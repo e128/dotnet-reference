@@ -185,10 +185,23 @@ public sealed class InlineInterpolatedThrowAnalyzerShapeTests
     [InlineData("[Obsolete]")]
     [InlineData("[MethodImpl]")]
     [InlineData("[MethodImpl(MethodImplOptions.NoInlining)]")]
-    [InlineData("[MethodImpl((short)256)]")]
+    [InlineData("[MethodImpl((short)8)]")]
     public Task Silent_WhenTheAttributeDoesNotRequestAggressiveInlining(string attribute)
     {
         return VerifyAsync(AttributedMethod.Replace("ATTRIBUTE", attribute, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenShortMethodImplConstructorRequestsAggressiveInlining()
+    {
+        return VerifyAsync("""
+            [MethodImpl((short)256)]
+            void M(int value)
+            {
+                {|E128401:THROW|}
+            }
+            """);
     }
 
     [Fact]

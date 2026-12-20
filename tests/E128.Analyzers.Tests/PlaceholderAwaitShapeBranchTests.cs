@@ -123,7 +123,19 @@ public sealed class PlaceholderAwaitShapeBranchTests
                 async Task Fractional()
                 {
                     Work();
-                    await Task.Delay((int)0.0);
+                    {|E128385:await Task.Delay((int)0.0)|};
+                }
+
+                async Task Single()
+                {
+                    Work();
+                    {|E128385:await Task.Delay((int)0.0f)|};
+                }
+
+                async Task Decimal()
+                {
+                    Work();
+                    {|E128385:await Task.Delay((int)0.0m)|};
                 }
             }
             """);

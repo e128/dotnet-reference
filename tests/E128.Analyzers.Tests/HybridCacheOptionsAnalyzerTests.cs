@@ -51,6 +51,24 @@ public sealed class HybridCacheOptionsAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task SkipsGetOrCreateAsyncWithOptionsAfterNamedKey()
+    {
+        return VerifyAsync("""
+                          class C
+                          {
+                              async System.Threading.Tasks.Task M(HybridCache cache)
+                              {
+                                  var value = await cache.GetOrCreateAsync<int>(
+                                      key: "k",
+                                      _ => new System.Threading.Tasks.ValueTask<int>(1),
+                                      new HybridCacheEntryOptions());
+                              }
+                          }
+                          """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task SkipsGetOrCreateAsyncWithOptions()
     {
         return VerifyAsync("""

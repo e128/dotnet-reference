@@ -120,7 +120,8 @@ public sealed class AsyncValueTaskMethodAnalyzerTests
                 async Task<int> M(ValueTask<int> save)
                 {
                     var value = 1;
-                    return value + await save;
+                    await save;
+                    return value;
                 }
             }
             """);

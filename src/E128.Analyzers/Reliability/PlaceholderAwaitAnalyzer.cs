@@ -303,15 +303,27 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
     private static bool IsZeroDelay(IOperation value, INamedTypeSymbol? timeSpan)
     {
         var operation = Strip(value);
-        if (operation.ConstantValue is { HasValue: true, Value: int or long or uint } constant)
+        if (IsZeroConstant(value) || IsZeroConstant(operation))
         {
-            return Convert.ToInt64(constant.Value, CultureInfo.InvariantCulture) is 0;
+            return true;
         }
 
         return operation is IFieldReferenceOperation { Field: { } field }
             && string.Equals(field.Name, "Zero", StringComparison.Ordinal)
             && timeSpan is not null
             && SymbolEqualityComparer.Default.Equals(field.ContainingType, timeSpan);
+    }
+
+    private static bool IsZeroConstant(IOperation operation)
+    {
+        if (operation.ConstantValue is not { HasValue: true, Value: { } value })
+        {
+            return false;
+        }
+
+        var code = Convert.GetTypeCode(value);
+        return code is >= TypeCode.SByte and <= TypeCode.Decimal
+               && Convert.ToDecimal(value, CultureInfo.InvariantCulture) is 0m;
     }
 
     private static IOperation Strip(IOperation operation)

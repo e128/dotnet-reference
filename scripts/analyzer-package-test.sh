@@ -239,6 +239,7 @@ internal static class Violation
 }' > "$E2E_CONSUMER/Violation.cs"
 
 if OUTPUT=$(cd "$E2E_CONSUMER" && dotnet build Consumer.csproj -c Release \
+    "${DOTNET_SAFEGUARDS[@]}" \
     -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false \
     -p:NuGetAudit=false \
     "-p:RestoreSources=$E2E_FEED" \
@@ -299,6 +300,7 @@ if dotnet --list-sdks | rg -q '^10\.'; then
 </Project>' > "$E2E_NET10/Consumer.csproj"
 
     if OUTPUT=$(cd "$E2E_NET10" && dotnet build Consumer.csproj -c Release \
+        "${DOTNET_SAFEGUARDS[@]}" \
         -p:ImportDirectoryBuildProps=false -p:ImportDirectoryBuildTargets=false \
         -p:NuGetAudit=false \
         "-p:RestoreSources=$E2E_FEED" \

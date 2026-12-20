@@ -2,7 +2,7 @@
 
 > **One sentence:** Day-to-day work goes through deterministic scripts instead of raw `dotnet` or `git` commands, and this page lists the canonical scripts with the common workflows.
 
-*Updated: 2026-11-11T03:24:51Z*
+*Updated: 2026-12-20T13:58:31Z*
 
 ---
 
@@ -23,7 +23,7 @@ flowchart LR
 | Build                 | `scripts/build.sh [--verbose] [--project NAME] [--errors]`  | terse JSON by default                     |
 | Test, one class       | `scripts/test.sh ClassName`                                 | MTP runner, never raw `dotnet test`       |
 | Test, full suite      | `scripts/test.sh --all`                                     | includes the Podman and Manual categories |
-| Format, apply         | `scripts/format.sh --changed`                               | jb cleanup then `dotnet format`           |
+| Format, apply         | `scripts/format.sh --changed`                               | `dotnet format`                           |
 | Format, check         | `scripts/format.sh --check`                                 | verify only                               |
 | Composed gate         | `scripts/check.sh`                                          | steps in `scripts/README.md`              |
 | Full CI               | `scripts/ci.sh`                                             | mirrors the `ci` job                      |

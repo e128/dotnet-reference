@@ -62,6 +62,22 @@ public sealed class StringBuilderMoveChunksBranchCoverageTests
             options: StubOptions);
     }
 
+    private static Task VerifyFixWithoutUsingAsync(string source, string fixedCode)
+    {
+        return CodeFixTestRunner.RunAsync<StringBuilderMoveChunksAnalyzer, StringBuilderMoveChunksCodeFixProvider>(
+            source + "\n\n" + MoveChunksStub,
+            fixedCode + "\n\n" + MoveChunksStub,
+            options: StubOptions);
+    }
+
+    private static Task VerifyNullableFixAsync(string source, string fixedCode)
+    {
+        return CodeFixTestRunner.RunAsync<StringBuilderMoveChunksAnalyzer, StringBuilderMoveChunksCodeFixProvider>(
+            "#nullable enable\n" + Preamble + source + "\n\n" + MoveChunksStub,
+            "#nullable enable\n" + Preamble + fixedCode + "\n\n" + MoveChunksStub,
+            options: StubOptions);
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task Reports_Snapshot_WhenTargetTypedNewAndUnrelatedStatementsPrecedeClear()
@@ -274,7 +290,63 @@ public sealed class StringBuilderMoveChunksBranchCoverageTests
             {
                 System.Text.StringBuilder M(System.Text.StringBuilder source)
                 {
-                    System.Text.StringBuilder snapshot = System.Text.StringBuilder.MoveChunks(source);
+                    System.Text.StringBuilder snapshot = StringBuilder.MoveChunks(source);
+                    return snapshot;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_QualifiesMoveChunks_WhenVarHasNoSystemTextUsing()
+    {
+        return VerifyFixWithoutUsingAsync(
+            """
+            class C
+            {
+                System.Text.StringBuilder M(System.Text.StringBuilder source)
+                {
+                    {|E128415:var snapshot = new System.Text.StringBuilder(source.ToString());|}
+                    source.Clear();
+                    return snapshot;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                System.Text.StringBuilder M(System.Text.StringBuilder source)
+                {
+                    var snapshot = System.Text.StringBuilder.MoveChunks(source);
+                    return snapshot;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_UsesUnannotatedReceiver_WhenDeclarationIsNullable()
+    {
+        return VerifyNullableFixAsync(
+            """
+            class C
+            {
+                StringBuilder? M(StringBuilder source)
+                {
+                    {|E128415:StringBuilder? snapshot = new StringBuilder(source.ToString());|}
+                    source.Clear();
+                    return snapshot;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                StringBuilder? M(StringBuilder source)
+                {
+                    StringBuilder? snapshot = StringBuilder.MoveChunks(source);
                     return snapshot;
                 }
             }

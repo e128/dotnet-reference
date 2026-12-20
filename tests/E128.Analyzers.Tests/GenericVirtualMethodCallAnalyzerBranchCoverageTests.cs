@@ -284,4 +284,48 @@ public sealed class GenericVirtualMethodCallAnalyzerBranchCoverageTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_CallInExpressionBodiedSwitchHelper()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GenericVirtualMethodCallAnalyzer>("""
+            interface IReader
+            {
+                T GetValue<T>(int index);
+            }
+
+            class C
+            {
+                int M(IReader reader, int value) => value switch
+                {
+                    0 => reader.GetValue<int>(0),
+                    _ => 0,
+                };
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CallInShortAggressiveInliningVoidMethod()
+    {
+        return AnalyzerTestRunner.VerifyAsync<GenericVirtualMethodCallAnalyzer>("""
+            using System.Runtime.CompilerServices;
+
+            interface IReader
+            {
+                T GetValue<T>(int index);
+            }
+
+            class C
+            {
+                [MethodImpl((short)256)]
+                void M(IReader reader)
+                {
+                    _ = {|E128410:reader.GetValue<int>(0)|};
+                }
+            }
+            """);
+    }
 }

@@ -259,9 +259,10 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
     }
 
     /// <summary>
-    ///     A matched element-wise loop. <see cref="Shape" /> names the call form: binary takes two
-    ///     sources in length-driver-first order, unary takes one source, and clamp takes one source
-    ///     plus two scalar bounds in minimum and maximum order.
+    ///     A matched element-wise loop. <see cref="Shape" /> names the call form. Binary takes two
+    ///     sources in operand order and <see cref="LengthDriverIndex" /> names the source that
+    ///     drives the loop bound. Unary takes one source. Clamp takes one source plus two scalar
+    ///     bounds in minimum and maximum order.
     /// </summary>
     internal sealed class ElementwiseMatch
     {
@@ -270,13 +271,15 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
             string operation,
             ExpressionSyntax destination,
             ImmutableArray<ExpressionSyntax> sources,
-            ImmutableArray<ExpressionSyntax> scalars)
+            ImmutableArray<ExpressionSyntax> scalars,
+            int lengthDriverIndex = 0)
         {
             Shape = shape;
             Operation = operation;
             Destination = destination;
             Sources = sources;
             Scalars = scalars;
+            LengthDriverIndex = lengthDriverIndex;
         }
 
         public ElementwiseShape Shape { get; }
@@ -286,6 +289,8 @@ public sealed partial class ManualSpanElementwiseAnalyzer : DiagnosticAnalyzer
         public ExpressionSyntax Destination { get; }
 
         public ImmutableArray<ExpressionSyntax> Sources { get; }
+
+        public int LengthDriverIndex { get; }
 
         public ImmutableArray<ExpressionSyntax> Scalars { get; }
     }

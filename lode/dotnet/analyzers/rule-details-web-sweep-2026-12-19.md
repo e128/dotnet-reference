@@ -1,6 +1,6 @@
 # Rule Details: Web Sweep E128415 to E128420
 
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-20T13:13:01Z*
 
 Detection shapes and repairs for the six rules added from the 2026-12-19 web
 article sweep. The source list and the declined shapes live in
@@ -12,14 +12,14 @@ The README owns the severity and the table entries.
 Reports a local snapshot built as `new StringBuilder(source.ToString())` when a
 later `source.Clear()` call clears the same source. A statement between the
 declaration and the clear that references the source stays silent, because the
-snapshot result is observable. The initializer accepts an explicit or an
-implicit object creation with one argument, and the argument binds to
+snapshot result is observable. The initializer must create a `StringBuilder`,
+explicitly or implicitly, with one argument. The argument binds to
 `StringBuilder.ToString()` with zero arguments.
 
-The fix rewrites the initializer to `StringBuilder.MoveChunks(source)` and
-removes the clear statement. The declaration keeps its declared type, or uses
-`StringBuilder` for `var`. The fix applies only when the compilation declares
-`MoveChunks`. The `StringBuilder` variable itself receives the moved chunks.
+The fix rewrites the initializer to `TypeName.MoveChunks(source)` and removes
+the clear statement. It resolves the declared type through the semantic model
+and emits an accessible, unannotated type name. The fix applies only when the
+compilation declares `MoveChunks`.
 
 Tests: `StringBuilderMoveChunksAnalyzerTests` and
 `StringBuilderMoveChunksCodeFixTests`.
@@ -45,12 +45,14 @@ Reports a `while` loop with exactly three conjuncts. One conjunct compares both
 elements of the two receivers at the same local index. The other two bound that
 index by both receiver lengths. The body holds one increment expression:
 `i++`, `++i`, `i += 1`, or `i = i + 1`. The two receivers are a string, a
-one-dimensional array, a `Span<T>`, or a `ReadOnlySpan<T>`.
+one-dimensional array, a `Span<T>`, or a `ReadOnlySpan<T>`. Both receivers must
+have the same element type. The local index must have a constant-zero
+initializer.
 
 The fix replaces the loop with
 `i = MemoryExtensions.CommonPrefixLength(left, right)` and adds the `System`
-using when it is missing. The fix applies only when the compilation declares
-`CommonPrefixLength`.
+using when it is missing. String operands receive `.AsSpan()`. The fix applies
+only when the compilation declares `CommonPrefixLength`.
 
 Tests: `CommonPrefixLengthLoopAnalyzerTests` and
 `CommonPrefixLengthLoopCodeFixTests`.
@@ -62,16 +64,20 @@ a `ReadOnlySpan<char>` when the statement right after the loop is `return -1`
 and the loop body is one `if` without `else` that returns the index. The
 condition has one of these shapes:
 
-- `!char.IsWhiteSpace(receiver[i])`.
+- `!char.IsWhiteSpace(receiver[i])` where the single argument is
+  `receiver[i]` and the method is static `System.Char.IsWhiteSpace`.
 - `receiver[i] >= low && receiver[i] <= high`.
 - `receiver[i] is >= low and <= high`.
 
-Both comparisons in a range check must read the same receiver.
+Both comparisons in a range check must read the same receiver. Range bounds
+must be `char`-typed movable expressions or in-range integer constants. They
+must not call, assign, index, read a property, or mention the loop index.
 
 The fix replaces the loop and the `-1` return with a direct `return` of
 `IndexOfAnyExceptWhiteSpace()` or `IndexOfAnyInRange(low, high)`. A string or
-array receiver gets `.AsSpan()`. The fix applies only when the compilation
-declares the matching `MemoryExtensions` search method.
+array receiver gets `.AsSpan()`. Integer constants get a `char` cast. The fix
+applies only when the compilation declares the matching `MemoryExtensions`
+search method.
 
 Tests: `IndexOfAnyLoopAnalyzerTests` and `IndexOfAnyLoopCodeFixTests`.
 

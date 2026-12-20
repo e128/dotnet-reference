@@ -249,6 +249,8 @@ jobs:
     env:
       SHELLCHECK_VERSION: 0.11.0
       SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+      SD_VERSION: 1.1.0
+      SD_SHA256: 02f00f4777d43e8e95b7b8d49e1a0d6e502fed4b8e79c1c8b8063857a30caa2e
       GITLEAKS_VERSION: 8.30.1
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
@@ -268,6 +270,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ripgrep fd-find
           command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
+
+      - name: Install sd
+        run: |
+          curl -fsSL -o sd.tar.gz "https://github.com/chmln/sd/releases/download/v${SD_VERSION}/sd-v${SD_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          echo "${SD_SHA256}  sd.tar.gz" | sha256sum -c -
+          tar -xzf sd.tar.gz
+          sudo install "sd-v${SD_VERSION}-x86_64-unknown-linux-musl/sd" /usr/local/bin/sd
 
       # The shipping-test fixture shells out to dotnet run for the semver
       # compare. Pin the SDK here so the analyzer-release gate matches the
@@ -294,6 +303,15 @@ jobs:
 
       - name: Test severity reason gate
         run: bash scripts/internal/severity-reason-check.sh --self-test
+
+      - name: Test dogfood check
+        run: bash scripts/internal/dogfood-check.sh --self-test
+
+      - name: Test rule renumber script
+        run: bash scripts/internal/renumber-rule.sh --self-test
+
+      - name: Test rule-count tool
+        run: bash scripts/rule-count.sh --self-test
 
       - name: Check runtime pinning matrix
         run: bash scripts/runtime-matrix.sh

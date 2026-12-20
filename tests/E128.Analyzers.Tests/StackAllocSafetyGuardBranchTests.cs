@@ -33,6 +33,8 @@ public sealed class StackAllocSafetyGuardBranchTests
     [InlineData("1024 >= length")]
     [InlineData("1025 > length")]
     [InlineData("length < 1025")]
+    [InlineData("length == 1024")]
+    [InlineData("1024 == length")]
     public Task Silent_WhenGuardBoundsEveryPath(string condition)
     {
         return VerifyGuardAsync(condition, "stackalloc byte[length]");
@@ -45,7 +47,6 @@ public sealed class StackAllocSafetyGuardBranchTests
     [InlineData("flag || length <= 256")]
     [InlineData("length <= 256 || length <= 2048")]
     [InlineData("1024 < length")]
-    [InlineData("length == 1024")]
     [InlineData("count <= 1024")]
     public Task Reports_WhenGuardDoesNotBoundEveryPath(string condition)
     {
@@ -57,7 +58,9 @@ public sealed class StackAllocSafetyGuardBranchTests
     [InlineData("Math.Min(1024, length)", false)]
     [InlineData("Math.Min(length, count)", true)]
     [InlineData("Math.Max(length, 1024)", true)]
-    [InlineData("Math.Clamp(length, 0, 1024)", true)]
+    [InlineData("Math.Clamp(length, 0, 1024)", false)]
+    [InlineData("Math.Clamp(length, 0, 2048)", true)]
+    [InlineData("Math.Clamp(length, 0, count)", true)]
     public Task ChecksInvocationBeforeAcceptingACap(string expression, bool reports)
     {
         var allocation = $"stackalloc byte[{expression}]";

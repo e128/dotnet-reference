@@ -23,13 +23,16 @@ internal sealed class ToolOptions
 
     internal bool ShowHelp { get; private init; }
 
+    internal bool SelfTest { get; private init; }
+
     internal static string HelpText =>
-        "Usage: rule-count.sh [--json] [--write] [--check] [--release] [--root PATH]" + Environment.NewLine +
+        "Usage: rule-count.sh [--json] [--write] [--check] [--release] [--self-test] [--root PATH]" + Environment.NewLine +
         "  Count analyzer rules enabled at error, per package in Directory.Packages.props." + Environment.NewLine +
-        "  --json     Machine-readable output." + Environment.NewLine +
-        "  --write    Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
-        "  --check    Exit 1 when the snapshot is stale or an off-by-default rule has no severity line." + Environment.NewLine +
-        "  --release  Print id, category, and severity for every locally built rule.";
+        "  --json      Machine-readable output." + Environment.NewLine +
+        "  --write     Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
+        "  --check     Exit 1 when the snapshot is stale or an off-by-default rule has no severity line." + Environment.NewLine +
+        "  --release   Print id, category, and severity for every locally built rule." + Environment.NewLine +
+        "  --self-test Run the built-in self-tests. This option takes no other argument.";
 
     internal static ToolOptions Parse(string[] args)
     {
@@ -52,6 +55,11 @@ internal sealed class ToolOptions
             throw new ArgumentException("--release is exclusive with --write and --check", nameof(args));
         }
 
+        if (state.SelfTest && args.Length is not 1)
+        {
+            throw new ArgumentException("--self-test takes no other argument", nameof(args));
+        }
+
         return new ToolOptions
         {
             Root = Path.GetFullPath(state.Root),
@@ -61,6 +69,7 @@ internal sealed class ToolOptions
             Check = state.Check,
             Release = state.Release,
             ShowHelp = state.ShowHelp,
+            SelfTest = state.SelfTest,
         };
     }
 
@@ -86,6 +95,9 @@ internal sealed class ToolOptions
                 return next;
             case "--release":
                 state.Release = true;
+                return next;
+            case "--self-test":
+                state.SelfTest = true;
                 return next;
             case "--help":
             case "-h":

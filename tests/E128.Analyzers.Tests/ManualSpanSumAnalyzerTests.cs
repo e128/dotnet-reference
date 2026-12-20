@@ -232,6 +232,29 @@ public sealed class ManualSpanSumAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheMaximumConditionUsesCompoundAssignment()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               double Max(double[] values)
+                               {
+                                   double max = double.MinValue;
+                                   foreach (var value in values)
+                                   {
+                                       if (value > max)
+                                       {
+                                           max += value;
+                                       }
+                                   }
+                                   return max;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheMinimumStartsAtZero()
     {
         return VerifyAsync("""

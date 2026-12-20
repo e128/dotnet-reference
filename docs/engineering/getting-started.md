@@ -2,7 +2,7 @@
 
 > **One sentence:** Install the pinned .NET 11 SDK, then use the repository's deterministic scripts instead of raw `dotnet` commands to build, test, and verify.
 
-*Updated: 2026-11-11T03:24:51Z*
+*Updated: 2026-12-20T13:58:31Z*
 
 ---
 
@@ -17,7 +17,6 @@
 | `bash`                     | 4.0 or later. `scripts/lib.sh` re-execs under Homebrew Bash on macOS 3.2 |
 | `shellcheck`               | required for the lint gate                                               |
 | Podman                     | optional, only for the container path                                    |
-| `jb` (ReSharper CLI)       | optional, `format.sh` runs the semantic cleanup when the tool is present |
 | `gitleaks`                 | optional, used by the pre-commit secret scan                             |
 
 Confirm the pinned SDK with `scripts/sdk-version.sh`. Confirm it is installed with `dotnet --list-sdks`.

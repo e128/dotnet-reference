@@ -31,6 +31,29 @@ public sealed class StringBuilderMoveChunksAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task SkipsSnapshotWhenAnotherTypeReceivesTheString()
+    {
+        return VerifyAsync("""
+                           sealed class Wrapper
+                           {
+                               public Wrapper(string value)
+                               {
+                               }
+                           }
+
+                           class C
+                           {
+                               void M(StringBuilder source)
+                               {
+                                   var snapshot = new Wrapper(source.ToString());
+                                   source.Clear();
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task SkipsSnapshotWhenSourceStaysInUse()
     {
         return VerifyAsync("""

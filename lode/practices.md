@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-12-04T15:14:41Z*
+*Updated: 2026-12-20T13:58:31Z*
 
 ## Design Principles
 
@@ -109,8 +109,7 @@ artifacts stay STE per `.claude/rules/writing-style.md`.
 The verification sequence lives in `.claude/rules/quality-gates.md`.
 After a rename, search Lode files for the old name and update stale references.
 
-`scripts/format.sh --check` skips `jb` because `jb` has no verify-only mode. Pass `--no-jb` to skip `jb` in any mode.
-The `jb` step needs `JetBrains.ReSharper.GlobalTools` (`dotnet tool install -g JetBrains.ReSharper.GlobalTools`). The script skips `jb` when it is not installed.
+`scripts/format.sh` runs `dotnet format`. The `--check` flag verifies formatting without edits.
 
 ## JSON Test Data and the Format Gate
 

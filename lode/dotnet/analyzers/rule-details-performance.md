@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-20T13:13:02Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -101,9 +101,10 @@ or constant without the `Asynchronous` bit.
 - A `FileStreamOptions` argument, which the rule does not model.
 
 The fix flips the `useAsync` literal, adds the `FileOptions.Asynchronous` flag,
-or appends a named `useAsync: true` argument. It puts parentheses around a
-conditional options expression so the flag applies to either result.
-It registers only when the member awaits an asynchronous call on the same stream local.
+or appends a named `useAsync: true` argument. It puts parentheses around an
+options expression below bitwise-OR precedence so the flag applies to the whole
+result. It registers only when the member awaits an asynchronous call on the
+same stream local.
 
 ### E128203: HTTP request inside a loop
 

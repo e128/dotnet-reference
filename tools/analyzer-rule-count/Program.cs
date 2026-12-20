@@ -16,6 +16,7 @@
 #:include ReportRenderer.cs
 #:include SnapshotDocument.cs
 #:include SelfTests.cs
+#:include ../shared/BoundedHttpContentReader.cs
 
 using System;
 using System.Threading;
@@ -23,11 +24,6 @@ using System.Threading.Tasks;
 using E128.Tools;
 
 const int usageExitCode = 2;
-
-if (Array.IndexOf(args, "--self-test") >= 0)
-{
-    return await RunSelfTestAsync();
-}
 
 ToolOptions options;
 try
@@ -44,6 +40,11 @@ if (options.ShowHelp)
 {
     await Console.Out.WriteLineAsync(ToolOptions.HelpText.AsMemory(), CancellationToken.None);
     return 0;
+}
+
+if (options.SelfTest)
+{
+    return await RunSelfTestAsync();
 }
 
 try
@@ -102,7 +103,7 @@ catch (InvalidOperationException exception)
 
 static async Task<int> RunSelfTestAsync()
 {
-    var failures = SelfTests.Run();
+    var failures = await SelfTests.RunAsync();
     foreach (var failure in failures)
     {
         await Console.Error.WriteLineAsync(failure.AsMemory(), CancellationToken.None);

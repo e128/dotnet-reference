@@ -106,6 +106,64 @@ public sealed class CrossTreeSemanticModelCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Foreach_WithAShadowedLambdaModelParameter_GetsAGuard()
+    {
+        return FixAsync(
+            """
+            using System;
+            using System.Threading;
+            using Microsoft.CodeAnalysis;
+
+            class C
+            {
+                static void Invoke(Action<SemanticModel> action)
+                {
+                }
+
+                static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                {
+                    Invoke(model =>
+                    {
+                        foreach (var reference in symbol.DeclaringSyntaxReferences)
+                        {
+                            _ = model.GetDeclaredSymbol({|E128269:reference.GetSyntax(token)|});
+                        }
+                    });
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Threading;
+            using Microsoft.CodeAnalysis;
+
+            class C
+            {
+                static void Invoke(Action<SemanticModel> action)
+                {
+                }
+
+                static void Run(ISymbol symbol, SemanticModel model, CancellationToken token)
+                {
+                    Invoke(model =>
+                    {
+                        foreach (var reference in symbol.DeclaringSyntaxReferences)
+                        {
+                            if (reference.SyntaxTree != model.SyntaxTree)
+                            {
+                                continue;
+                            }
+
+                            _ = model.GetDeclaredSymbol(reference.GetSyntax(token));
+                        }
+                    });
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Foreach_WithASingleStatementBody_GetsABlock()
     {
         return FixAsync(

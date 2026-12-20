@@ -43,4 +43,32 @@ public sealed class CommonPrefixLengthLoopCodeFixTests
             """);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_ConvertsStringOperandsToSpans()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                int M(string left, string right)
+                {
+                    var i = 0;
+                    {|E128417:while (i < left.Length && i < right.Length && left[i] == right[i]) i++;|}
+                    return i;
+                }
+            }
+            """,
+            """
+            class C
+            {
+                int M(string left, string right)
+                {
+                    var i = 0;
+                    i = MemoryExtensions.CommonPrefixLength(left.AsSpan(), right.AsSpan());
+                    return i;
+                }
+            }
+            """);
+    }
 }

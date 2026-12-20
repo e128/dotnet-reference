@@ -134,6 +134,26 @@ public sealed class InferClosedTypePolymorphismBranchCoverageTests
                                {
                                    return JsonSerializer.Serialize(pet, new() { WriteIndented = true, InferClosedTypePolymorphism = true });
                                }
+
+                               string AfterNamedValue(Pet pet)
+                               {
+                                   return JsonSerializer.Serialize(value: pet, new JsonSerializerOptions { InferClosedTypePolymorphism = true });
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AnalyzeInvocation_Reports_WhenOptionsFollowNamedValueWithFalse()
+    {
+        return VerifyAsync("""
+                           class C
+                           {
+                               string M(Pet pet)
+                               {
+                                   return {|E128419:JsonSerializer.Serialize(value: pet, new JsonSerializerOptions { InferClosedTypePolymorphism = false })|};
+                               }
                            }
                            """);
     }
@@ -213,14 +233,18 @@ public sealed class InferClosedTypePolymorphismBranchCoverageTests
             """
             class C
             {
-                int M(int value)
+                string M(object value)
                 {
-                    return value;
+                    return System.Text.Json.JsonSerializer.Serialize(value);
                 }
             }
             """,
             null,
-            new AnalyzerTestOptions { References = ReferenceAssemblies.NetStandard.NetStandard20 });
+            new AnalyzerTestOptions
+            {
+                References = ReferenceAssemblies.NetStandard.NetStandard20,
+                CompilerDiagnostics = CompilerDiagnostics.None
+            });
     }
 
     [Fact]
@@ -271,6 +295,48 @@ public sealed class InferClosedTypePolymorphismBranchCoverageTests
                 }
             }
             """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task FixAsync_FlipsTheAssignmentToTrue_WhenOptionsFollowNamedValue()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                string M(Pet pet)
+                {
+                    return {|E128419:JsonSerializer.Serialize(value: pet, new JsonSerializerOptions { InferClosedTypePolymorphism = false })|};
+                }
+            }
+            """,
+            """
+            class C
+            {
+                string M(Pet pet)
+                {
+                    return JsonSerializer.Serialize(value: pet, new JsonSerializerOptions { InferClosedTypePolymorphism = true });
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task FixAsync_OffersNoFix_WhenOptionsFollowNamedValueAndAreTrue()
+    {
+        return CodeFixTestRunner.NoFixAsync<InferClosedTypePolymorphismAnalyzer, InferClosedTypePolymorphismCodeFixProvider>(
+            FixSource("""
+                      class C
+                      {
+                          string M(Pet pet)
+                          {
+                              return JsonSerializer.Serialize(value: pet, new JsonSerializerOptions { InferClosedTypePolymorphism = true });
+                          }
+                      }
+                      """),
+            FixOptions);
     }
 
     [Fact]
