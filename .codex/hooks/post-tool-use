@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Codex PostToolUse adapter. Runs the shared Claude Code hooks and translates
+# their output to the Codex hook contract.
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+input=$(cat)
+tool=$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null) || exit 0
+
+case "$tool" in
+    Bash)
+        out=$(printf '%s' "$input" | bash "$root/.claude/hooks/post-format-reread-reminder" 2>/dev/null) || exit 0
+        [[ -n "$out" ]] || exit 0
+        message=$(printf '%s' "$out" | jq -r '.systemMessage // empty' 2>/dev/null) || exit 0
+        [[ -n "$message" ]] || exit 0
+        jq -nc --arg message "$message" \
+            '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$message}}'
+        ;;
+    apply_patch | Edit | Write)
+        extra=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null) || extra=""
+        paths=$(printf '%s' "$input" | jq -r '
+            .tool_input | .. | strings | split("\n")[]
+            | select(test("^\\*\\*\\* (Add|Update|Delete) File: "))
+            | sub("^\\*\\*\\* (Add|Update|Delete) File: "; "")' 2>/dev/null) || paths=""
+        {
+            [[ -n "$extra" ]] && printf '%s\n' "$extra"
+            [[ -n "$paths" ]] && printf '%s\n' "$paths"
+        } | while IFS= read -r path; do
+            [[ -z "$path" ]] && continue
+            jq -nc --arg path "$path" '{tool_name:"Write",tool_input:{file_path:$path}}' \
+                | bash "$root/.claude/hooks/post-tool-use-memory-sync" >/dev/null 2>&1 || true
+        done
+        ;;
+esac
+
+exit 0

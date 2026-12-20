@@ -13,7 +13,7 @@ Use `/lode-capture` for one insight. The `lode-sync` agent handles batch synchro
 ## Definitions
 
 `.claude/agents/` is the agent source of truth.
-`scripts/internal/opencode-agents.sh sync` generates `.opencode/agents/` and `.opencode/agent-assets/`.
+`scripts/internal/opencode-agents.sh sync` and `scripts/internal/codex-agents.sh sync` generate the `.opencode/` and `.codex/agents/` mirrors.
 Never hand-edit either generated tree.
 
 Agent and skill definitions inherit the session model. Do not add a `model:` pin.

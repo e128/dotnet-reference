@@ -1,16 +1,20 @@
 # Harness Maintenance
-*Updated: 2026-12-20T11:58:48Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 ## Instruction Loads
 
 `AGENTS.md` owns portable session policy and task-reference pointers.
 `CLAUDE.md` imports it with `@AGENTS.md`. It adds Claude Code mechanics and the TDD regression tracking commands.
+Codex and opencode load `AGENTS.md` natively.
 Claude Code loads the unscoped markdown files under `.claude/rules/` at startup.
 opencode loads that directory through the `instructions` glob in `opencode.json`.
+The Codex launcher injects `prompts/SystemPrompt.txt` and the core rules as
+`developer_instructions`. The Codex SessionStart hook does the same for a
+direct Codex session. See [Codex Harness](codex-harness.md).
 
 The core rule directory contains policy needed before an action: routing, approval, verification, privacy, and writing constraints.
 Task-specific reference lives outside that directory. Read it when the condition in `AGENTS.md` applies.
-Both harnesses follow the same pointers. Adding an import or splitting an unscoped file does not reduce loaded text.
+All three harnesses follow the same pointers. Adding an import or splitting an unscoped file does not reduce loaded text.
 
 Claude Code supports `paths` frontmatter for path-scoped rules.
 Do not assume opencode applies that frontmatter when loading its instruction glob.
@@ -75,21 +79,25 @@ These assets use ordinary markdown or Bash contracts.
 
 Claude Code assets are `CLAUDE.md`, `.claude/hooks/`, and `.claude/settings.json`.
 opencode assets are `opencode.json`, `.opencode/plugins/`, and the generated agent trees.
-Do not move a portable rule into a Claude-only asset.
+Codex assets are `.codex/config.toml`, `.codex/hooks.json`, `.codex/rules/`, the generated `.codex/agents/` tree, and the `.agents/skills` link.
+Do not move a portable rule into a harness-only asset.
 
 Claude Code reads project skills from `.claude/skills/`.
 opencode reads that compatibility path as well as its native skill paths.
-opencode does not use `.claude/agents/` as its agent discovery path.
+Codex reads `.agents/skills/`, which links to `.claude/skills/`.
 
 ## Agent Mirrors
 
 `.claude/agents/` is the source of truth.
 `scripts/internal/opencode-agents.sh sync` generates `.opencode/agents/` and `.opencode/agent-assets/`.
-`/yeet` runs the sync when agent sources change.
+`scripts/internal/codex-agents.sh sync` generates `.codex/agents/` as TOML files.
+`/yeet` runs both syncs when agent sources change.
 Never hand-edit the generated trees.
 
 opencode discovers its agent directory recursively. Keep non-agent assets in the generated asset tree, not inside `agents/`.
 Its agent frontmatter uses an ordered `permissions` array. The mirror translates the source permissions into that format.
+Codex custom agents hold `name`, `description`, and `developer_instructions`.
+They inherit the parent permissions and tool set.
 Definitions inherit the session model rather than pinning a model or version.
 
 ## Enforcement
@@ -102,7 +110,9 @@ It also drives every other hook file and fails when a hook file has no case.
 A hook that reads the working tree or writes a file runs in a throwaway
 sandbox under `.claude/tmp/hook-test/`.
 The opencode guardrail plugin invokes the same hook scripts.
-`hook-test.sh` also checks that every hook the guardrail plugin names exists.
+The Codex hooks file invokes the same hook scripts through its adapters.
+`hook-test.sh` also checks that every hook the guardrail plugin and the Codex
+hooks file name exists.
 A wrapper path does not authorize a push, history rewrite, or protected deletion.
 
 `.claude/hooks/post-format-reread-reminder` fires only when the command runs a
@@ -111,8 +121,15 @@ does not fire it, so a repository search stays quiet.
 
 Claude Code evaluates deny, ask, then allow.
 opencode evaluates permissions in order and uses the last match. Its policies can tighten that result.
+Codex uses a permissions profile, a `block-denied` hook for the deny list,
+`ask.rules` for the shell ask tier, and `block-settings-edit` for the settings
+file gate.
 The approval owner is `.claude/rules/auto-approvals.md`.
-See [opencode Guardrails](opencode-guardrails.md) for tool interception and permission mapping.
+`scripts/permission-parity.sh` compares all three harnesses.
+`scripts/harness-parity.sh` compares the instruction, MCP, skill, and launcher
+setup.
+See [opencode Guardrails](opencode-guardrails.md) and
+[Codex Harness](codex-harness.md) for tool interception and permission mapping.
 
 ## Claude Code Permission Gates
 
@@ -160,6 +177,8 @@ A harness that receives neither must read the file as directed by `AGENTS.md`.
 
 The `dotnet-reference.sh` and `dotnet-reference-go.sh` launchers use the Claude CLI with their configured endpoints.
 `dotnet-reference-oc.sh` uses the opencode CLI.
+`dotnet-reference-codex.sh` uses the Codex CLI with the Ollama provider and
+injects the shared prompt and core rules.
 The launcher contracts live in the script catalog, not in session policy.
 
 ## Maintenance Checks
@@ -170,12 +189,15 @@ The launcher contracts live in the script catalog, not in session policy.
 4. Run prose and size checks on changed Lode files.
 5. Inspect `/memory` and `/context all` in a fresh Claude Code session when validating actual loads.
 6. Inspect opencode loads before claiming identical runtime behavior.
-7. Verify script behavior with isolated fixtures before running a real external action.
+7. Inspect Codex hook trust and project trust before claiming identical runtime behavior.
+8. Run `scripts/harness-parity.sh`, `scripts/permission-parity.sh`, and both agent mirror checks.
+9. Verify script behavior with isolated fixtures before running a real external action.
 
 Use [Instruction File Maintenance](instruction-file-maintenance.md) for evidence collection and rule retirement.
 
 ## Related
 
+- [Codex Harness](codex-harness.md): Codex configuration, hooks, permissions, skills, and agents.
 - [Shell Authoring](shell-authoring.md): prerequisites, shell lint, and script discovery.
 - [Script Performance](script-performance.md): Bash contracts and verification techniques.
 - [Shipping](shipping.md): branch and history safety in the shipping script.

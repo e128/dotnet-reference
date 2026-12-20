@@ -1,5 +1,5 @@
-# Code Generation Quality with Claude Code
-*Updated: 2026-12-04T16:11:38Z*
+# Code Generation Quality with Coding Harnesses
+*Updated: 2026-12-20T17:41:56Z*
 
 Mechanisms in this repo that drive better AI code generation, ranked by impact.
 
@@ -10,7 +10,7 @@ Deny-by-default `.globalconfig` with multiple analyzer packages means Claude wri
 ## Startup Instructions
 
 `CLAUDE.md` imports the portable `AGENTS.md` session policy.
-The core files under `.claude/rules/` load on both supported harnesses.
+The core files under `.claude/rules/` load on all three supported harnesses.
 Task-specific reference loads through the conditional pointers in `AGENTS.md`, not through the core glob.
 
 ## Core Contracts

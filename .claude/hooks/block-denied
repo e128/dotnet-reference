@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# PreToolUse guard - blocks a Bash command that matches a Claude deny rule.
+# Reports the same deny list from .claude/settings.json on harnesses without
+# native glob matching.
+script_dir=$(cd "$(dirname "$0")" && pwd)
+settings="$script_dir/../settings.json"
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+if [ ! -f "$settings" ]; then
+    echo "BLOCKED: permission settings are missing." >&2
+    exit 2
+fi
+
+if [ ! -f "$script_dir/hook-segments.sh" ]; then
+    echo "BLOCKED: guard helper hook-segments.sh is missing." >&2
+    exit 2
+fi
+# shellcheck source=hook-segments.sh
+source "$script_dir/hook-segments.sh"
+
+input=$(cat)
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ "$tool" = "Bash" ] || exit 0
+
+if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command // ""' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ -z "$cmd" ] && exit 0
+
+patterns=()
+while IFS= read -r pattern; do
+    [[ -z "$pattern" ]] && continue
+    patterns+=("$pattern")
+done < <(jq -r '.permissions.deny[]? | select(startswith("Bash(")) | sub("^Bash\\("; "") | sub("\\)$"; "")' "$settings" 2>/dev/null)
+
+check_command() {
+    local candidate="$1" pattern
+    candidate="${candidate#"${candidate%%[![:space:]]*}"}"
+    candidate="${candidate%"${candidate##*[![:space:]]}"}"
+    [[ -z "$candidate" ]] && return 0
+    for pattern in "${patterns[@]}"; do
+        [[ -z "$pattern" ]] && continue
+        # shellcheck disable=SC2053  # the pattern is a glob from the deny list
+        if [[ "$candidate" == $pattern ]]; then
+            echo "BLOCKED: command matches a denied rule ($pattern)." >&2
+            exit 2
+        fi
+    done
+}
+
+check_command "$cmd"
+while IFS= read -r segment; do
+    check_command "$segment"
+done < <(hook_segments "$cmd")
+
+exit 0

@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-12-20T13:58:31Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 ## Design Principles
 
@@ -50,11 +50,11 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   `.claude/rules/writing-style.md`. STE governs docs, READMEs, PR bodies,
   error messages, comments, and lode files. STE does not govern code or chat
   prose.
-- Claude Code and opencode have equal support. Never add model-specific
+- Claude Code, Codex, and opencode have equal support. Never add model-specific
   content to a repo agent, skill, rule, or lode file: no model ID, no model
   alias, no `model:` field, no model-tuned guidance. Every agent and skill
   inherits the session model. Add a harness feature only when the other
-  harness can use it or ignore it safely.
+  harnesses can use it or ignore it safely.
 - Never use a dash as a pause in a written artifact. The ban covers the em
   dash, the en dash, the horizontal bar, the minus sign, the ASCII `--`
   stand-in, and every HTML entity form of each. Use a colon, a comma,
@@ -62,8 +62,8 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   range stays.
 - The lode-write subset of these rules also ships in
   `prompts/SystemPrompt.txt`, together with a style self-lint. That copy
-  reaches every harness: the Claude wrappers inject it, and opencode loads
-  it through `instructions`.
+  reaches every harness: the Claude and Codex launchers inject it, and
+  opencode loads it through `instructions`.
 - The self-lint is `scripts/lode-check.sh`, which runs
   `.claude/skills/tech-writing/scripts/tech-writing-lint.sh` and the 250-line
   guard in one call. The lint flags the dash ban and the other mechanical

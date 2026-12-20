@@ -81,7 +81,7 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
         README.md|src/E128.Analyzers/*) readme=true ;;
     esac
     case "$path" in
-        .claude/agents/*|.claude/skills/*|opencode.json|.opencode/*) mirror=true ;;
+        .claude/agents/*|.claude/skills/*|opencode.json|.opencode/*|.codex/*|.agents/*) mirror=true ;;
     esac
     case "$path" in
         src/E128.Analyzers/*) analyzer=true; severity=true ;;
@@ -127,7 +127,7 @@ fi
 [[ "$comment" == true ]] && GATES+=(comment-scan)
 [[ "$prose" == true ]] && GATES+=(prose)
 [[ "$readme" == true ]] && GATES+=(readme-diff)
-[[ "$mirror" == true ]] && GATES+=(opencode-mirror)
+[[ "$mirror" == true ]] && GATES+=(opencode-mirror codex-mirror)
 [[ "$severity" == true ]] && GATES+=(severity-reason severity-reason-test)
 [[ "$analyzer" == true ]] && GATES+=(analyzer-release)
 [[ "$fixers" == true ]] && GATES+=(fixer-decline fixer-strict fixer-await fixer-await-test)

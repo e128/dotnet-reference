@@ -39,8 +39,8 @@ Use `dotnet build` only for a final gate or an SDK-level problem.
 
 ## Local Tool
 
-The tool version is pinned in `dotnet-tools.json`. Both harnesses start it with
-`dotnet tool run roslynk -- stdio`. Run `dotnet tool restore` after a clone or a
-manifest change.
+The tool version is pinned in `dotnet-tools.json`. All three harnesses start it
+with `dotnet tool run roslynk -- stdio`. Run `dotnet tool restore` after a clone
+or a manifest change.
 
 Setup and verification live in `lode/infrastructure/roslynk-mcp.md`.

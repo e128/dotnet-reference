@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# SessionStart hook for harnesses without native instruction loading.
+# Prints prompts/SystemPrompt.txt and every core rule for injection.
+# The Codex launcher injects the same text, so it skips this hook.
+[[ "${E128_CODEX_LAUNCHER:-}" == "1" ]] && exit 0
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+[[ -f "$root/prompts/SystemPrompt.txt" ]] || exit 0
+
+cd "$root" || exit 0
+cat prompts/SystemPrompt.txt
+for rule in .claude/rules/*.md; do
+    [[ -f "$rule" ]] || continue
+    printf '\n'
+    cat "$rule"
+done
+exit 0

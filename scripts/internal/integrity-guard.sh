@@ -202,10 +202,15 @@ if (( REMOVED > ADDED )); then
 fi
 
 PROTECTED_PATHS=(
+    ".agents/skills"
     ".claude/settings.json"
+    ".codex/config.toml"
+    ".codex/hooks.json"
+    ".codex/rules/ask.rules"
     ".editorconfig"
     ".globalconfig"
     ".gitleaks.toml"
+    ".mcp.json"
     "BannedSymbols.txt"
     "Directory.Build.props"
     "Directory.Build.targets"
@@ -273,7 +278,7 @@ for severity_key in "${!OLD_SEV[@]}"; do
     fi
 done
 
-CRITICAL_RE='(dotnet test|scripts/check\.sh|scripts/ci\.sh|gitleaks|coverage-areas\.sh|analyzer-release-check\.sh|rule-count\.sh|prose-gate\.sh|lint-shell\.sh|hook-test\.sh|permission-parity\.sh|integrity-guard\.sh)'
+CRITICAL_RE='(dotnet test|scripts/check\.sh|scripts/ci\.sh|gitleaks|coverage-areas\.sh|analyzer-release-check\.sh|rule-count\.sh|prose-gate\.sh|lint-shell\.sh|hook-test\.sh|permission-parity\.sh|harness-parity\.sh|opencode-agents\.sh|codex-agents\.sh|integrity-guard\.sh)'
 
 for path in "${PROTECTED_CHANGED[@]}"; do
     [[ "$path" == ".github/workflows/"* ]] || continue

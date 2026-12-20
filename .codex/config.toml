@@ -1,0 +1,19 @@
+default_permissions = "repo"
+
+[permissions.repo]
+extends = ":workspace"
+
+[permissions.repo.filesystem]
+"~/.aws" = "deny"
+"~/.ssh" = "deny"
+
+[permissions.repo.filesystem.":workspace_roots"]
+"." = "write"
+"**/.env*" = "deny"
+
+[permissions.repo.network]
+enabled = true
+
+[mcp_servers.roslynk]
+command = "dotnet"
+args = ["tool", "run", "roslynk", "--", "stdio"]

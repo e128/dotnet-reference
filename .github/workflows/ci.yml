@@ -375,6 +375,12 @@ jobs:
       - name: Check opencode agent mirror
         run: bash scripts/internal/opencode-agents.sh check
 
+      - name: Check Codex agent mirror
+        run: bash scripts/internal/codex-agents.sh check
+
+      - name: Check harness config parity
+        run: bash scripts/harness-parity.sh
+
       - name: Install gitleaks
         run: |
           curl -fsSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"

@@ -34,6 +34,7 @@ after the branch was cut: report it and stop. Never rebase or force-push.
   Fix a `missing`, `duplicates`, or `orphans` row.
 - Gate `readme-diff`: the `readme-auditor` agent.
 - Gate `opencode-mirror`: `scripts/internal/opencode-agents.sh sync`.
+- Gate `codex-mirror`: `scripts/internal/codex-agents.sh sync`.
 
 **4. Message.** Read `scripts/diff.sh --staged --json`, then write one
 conventional summary. Cap the subject at 72 characters. No email address. Never
@@ -52,8 +53,9 @@ request exists. Name what did not run. No email address. No footer.
 
 **Dry run.** Run `scripts/format.sh --check`, `scripts/check.sh --all`,
 `scripts/internal/analyzer-release-check.sh --json`,
-`scripts/readme-table-diff.sh --analyzer --json`, and
-`scripts/internal/opencode-agents.sh check`. Report each result and stop. The
+`scripts/readme-table-diff.sh --analyzer --json`,
+`scripts/internal/opencode-agents.sh check`, and
+`scripts/internal/codex-agents.sh check`. Report each result and stop. The
 dry run stays full, so it catches a gate the ship would skip.
 
 **Rules.** Ship every pending change in one commit. `/yeet` authorizes one push

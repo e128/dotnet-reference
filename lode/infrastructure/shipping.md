@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-20T17:41:56Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -62,7 +62,7 @@ The plan always starts with the floor. It holds `format`, `commit-identity`, and
 - `src/*` adds `comment-scan` and `build-release`.
 - `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, and `prompts/*` add `prose`.
 - `README.md` and `src/E128.Analyzers/*` add `readme-diff`.
-- `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, and `opencode.json` add `opencode-mirror`.
+- `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, `.codex/*`, `.agents/*`, and `opencode.json` add `opencode-mirror` and `codex-mirror`.
 - `src/E128.Analyzers/*` adds `severity-reason`, `severity-reason-test`, `analyzer-release`, `rule-count`, `analyzer-metadata-test`, and `release-metadata`.
 - `.editorconfig` and `.globalconfig` add `severity-reason` and `severity-reason-test`.
 - `src/E128.Analyzers.CodeFixers/*` and `tests/E128.Analyzers.Tests/*` add `fixer-decline`, `fixer-strict`, `fixer-await`, and `fixer-await-test`.
@@ -78,7 +78,7 @@ The ship and a bare check run the test gate with `scripts/test.sh`. Only `--all`
 
 `scripts/internal/commit.sh` refuses a commit when no green check covers the tree. It compares the stamp hash with `change_set_hash` before it commits. A commit made outside the ship must run `scripts/check.sh --ship` first. The `--checked` flag skips the comparison, and only the ship passes it. The `--amend` flag replaces the current commit and runs the same guards.
 
-The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `coverage-fixtures`, `package-tests`, `dogfood`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
+The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-parity`, `harness-parity`, `coverage-fixtures`, `package-tests`, `dogfood`, and the fixture suites `verify-and-ship-test`, `analyzer-release-check-test`, `tdd-track-test`, and `gate-plan-test`. CI runs each of them on every push. `scripts/check.sh --all` still runs the full superset for a manual preflight.
 
 ## Version Inference
 

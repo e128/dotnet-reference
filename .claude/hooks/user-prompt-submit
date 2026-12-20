@@ -2,8 +2,11 @@
 # UserPromptSubmit hook — appends hints based on prompt length and tool call volume.
 # Also intercepts exit-like phrases to write an emergency handoff.
 
-# Read the full prompt from stdin
+# Read the full prompt from stdin. Codex sends a JSON object with a prompt field.
 prompt=$(cat)
+if printf '%s' "$prompt" | jq -e 'type == "object" and (.prompt | type) == "string"' >/dev/null 2>&1; then
+    prompt=$(printf '%s' "$prompt" | jq -r '.prompt')
+fi
 
 # Keep stdout to hint text only. Echoing the prompt back makes an inline JSON
 # snippet look like the hook's own JSON payload, which the host rejects.

@@ -43,7 +43,7 @@ A script that deletes protected content or rewrites history still requires the r
 
 ## Harness Enforcement
 
-Claude Code permissions live in `.claude/settings.json`. opencode permissions and policies live in `opencode.json`.
+Claude Code permissions live in `.claude/settings.json`. opencode permissions and policies live in `opencode.json`. Codex maps the same deny and ask tiers through hooks and `.codex/rules`.
 Keep their action tiers in agreement when changing enforcement.
 Claude Code evaluates deny, ask, then allow. opencode evaluates permissions in order, with the last match winning.
 opencode policies can tighten the permission decision.

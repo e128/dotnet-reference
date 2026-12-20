@@ -120,6 +120,7 @@ case_agent_definition() {
     plan
     expect "agent prose is docs only" test "$(field docs_only)" = "true"
     expect "mirror check runs" has_gate opencode-mirror
+    expect "Codex mirror check runs" has_gate codex-mirror
     expect "build is absent" lacks_gate build
 }
 
