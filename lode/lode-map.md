@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-20T22:00:16Z*
 
 ## Generated Docs
 
@@ -78,6 +78,9 @@
 - [skipped-decisions-web-sweep-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
 - [web-article-sweep-2026-12-19.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
 - [web-article-sweep-2026-12-20.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-20.md): 2026-12-20 web article read, six open candidates and probe evidence
+- [telemetry-hotpath-perf-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-perf-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path perf candidates 1 to 6, with code fix sketches and evidence
+- [telemetry-hotpath-hardening-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-hardening-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path hardening candidates 7 to 10, 12, 13, and 14
+- [telemetry-hotpath-friction-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-friction-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path analyzer friction candidate 11
 - [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
