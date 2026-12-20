@@ -46,7 +46,7 @@ E128.Reference is a single-repository, 11-project .NET 11 solution. Three small 
 - **Central Package Management**: versions pinned in `Directory.Packages.props`, transitive pinning on, NuGet audit at low severity.
 - **Hardened containerization**: a multi-stage Resolute Dockerfile, built and run through Podman.
 - **Automated delivery**: CI on `ubuntu-26.04` and OIDC trusted publishing with a version-exists gate.
-- **AI development harness**: deterministic bash scripts, portable agent rules, 17 agents, and 29 skills.
+- **AI development harness**: deterministic bash scripts, portable agent rules, 17 agents, and 30 skills.
 
 ### Level 4: Architecture at a Glance
 

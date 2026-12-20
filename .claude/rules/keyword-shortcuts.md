@@ -56,3 +56,4 @@ script list and `scripts/README.md` for the flags. A guard hook blocks a raw com
 | `apply review findings` / `fix all findings`                        | `/review-apply`                              |
 | `sparklify` / `review and fix` / `review then fix everything`       | `/sparklify`                                 |
 | `ai sdlc readier` / `prepare repo for agents` / `harden repo`       | `/ai-sdlc-readier`                           |
+| `consolidate tests` / `organize tests` / `test cleanup`             | `/test-consolidation`                        |

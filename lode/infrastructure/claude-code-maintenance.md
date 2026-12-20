@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-20T22:16:46Z*
 
 ## Instruction Loads
 
@@ -168,6 +168,10 @@ client changes.
 analyzer coverage. It records verified gaps in the [open candidate register](../dotnet/analyzer-candidates/index.md)
 and records every reviewed page in the [reviewed sources ledger](../dotnet/analyzer-candidates/reviewed-sources.md).
 Each sweep prefers hosts that the ledger does not list. The survey does not implement analyzers or code fixes.
+
+`test-consolidation` reorganizes tests into behavior-level component integration tests.
+It edits only test-related files, maps each removed test to a replacement, and keeps line and branch coverage at or above the baseline.
+Merging and removal run without a separate approval prompt when a replacement exists.
 
 ## Shared Prompt and Launchers
 
