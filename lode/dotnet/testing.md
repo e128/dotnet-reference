@@ -1,5 +1,5 @@
 # .NET 11 Testing
-*Updated: 2026-12-20T22:16:46Z*
+*Updated: 2026-12-21T16:41:18Z*
 
 ## Microsoft Testing Platform (MTP)
 
@@ -154,10 +154,10 @@ The authoring and execution order lives in [AGENTS.md](../../AGENTS.md) Workflow
 The placeholder assertion rules, nonzero test-count check, and disabled-test policy live in
 [Quality Gates](../../.claude/rules/quality-gates.md).
 
-The `test-consolidation` skill reorganizes tests into behavior-level component
-integration tests. It merges or removes simple tests with a mapped replacement,
-and it keeps line and branch coverage at or above the baseline.
-The edit boundary covers test-related files only.
+The `test-consolidation` skill consolidates tests by behavior without assuming a test framework.
+It requires a mapped replacement and preserves baseline line and branch coverage.
+The skill edits only test-related files.
+For this repository's test attribute count, see the [Test Attribute Rule](../infrastructure/integrity-guard.md#test-attribute-rule).
 
 ## Target Changes
 

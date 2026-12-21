@@ -1,5 +1,5 @@
 # .NET 11 Project Structure
-*Updated: 2026-12-07T18:53:59Z*
+*Updated: 2026-12-21T16:45:32Z*
 
 ## Solution Format
 
@@ -50,7 +50,7 @@ Key properties:
 
 `Directory.Packages.props` also declares the ReferenceTrimmer `GlobalPackageReference`, so every project runs the reference hygiene gate. See [Dependency Policy](../dependency-policy.md#pruning-unused-dependencies).
 
-`Directory.Build.props` also references the repository's own `E128.Analyzers` package. It excludes the six projects in the source-build closure of `src/E128.Analyzers`. The exclusion avoids the NU1108 restore cycle that a project reference and the same-identity package form. See [Analyzer Package Adoption](../decisions/analyzer-package-adoption.md).
+`Directory.Build.targets` adds analyzer project references to non-Roslyn components. The repository does not reference its own published analyzer package. See [Analyzer Package Layout](analyzers/package-layout.md#package-metadata).
 
 ## AdditionalFiles Ownership
 

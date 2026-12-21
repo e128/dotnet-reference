@@ -48,19 +48,6 @@ verify_roslyn_band() {
 verify_roslyn_band E128.Analyzers Microsoft.CodeAnalysis.CSharp
 verify_roslyn_band E128.Analyzers.CodeFixers Microsoft.CodeAnalysis.CSharp.Workspaces
 
-# No repository analyzer configuration may reach the package. A packed
-# .globalconfig or .editorconfig would impose this repository's severities on
-# every consumer, including the CA1707 test exemption.
-PACKED_CONFIG=$(dotnet msbuild "$ROOT/src/E128.Analyzers/E128.Analyzers.csproj" -nologo \
-    "${DOTNET_SAFEGUARDS[@]}" -getItem:None 2>/dev/null |
-    jq -r '.Items.None[]? | select(.Pack == "true") | .PackagePath // ""' |
-    rg -i 'globalconfig|editorconfig|Directory\.Build\.' || true)
-[[ -z "$PACKED_CONFIG" ]] || {
-    err "E128.Analyzers packs analyzer configuration: $PACKED_CONFIG"
-    exit 1
-}
-ok "E128.Analyzers packs no analyzer configuration"
-
 mkdir -p "$ROOT/.claude/tmp"
 FIXTURE="$(mktemp -d "$ROOT/.claude/tmp/analyzer-package-test.XXXXXX")"
 trap 'rm -rf "${FIXTURE:?}"' EXIT
@@ -225,6 +212,7 @@ printf '%s\n' '<Project>
 printf '%s\n' '<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
@@ -237,6 +225,36 @@ internal static class Violation
 {
     internal static DateTime Now() => DateTime.Now;
 }' > "$E2E_CONSUMER/Violation.cs"
+printf '%s\n' 'internal closed class Shape { }
+internal sealed class Circle : Shape { }
+internal sealed class Square : Shape { }
+
+internal static class Switcher
+{
+    internal static int Count(Shape shape) => shape switch
+    {
+        Circle => 1,
+        Square => 2,
+        _ => 0
+    };
+}' > "$E2E_CONSUMER/UnionViolation.cs"
+
+verify_diagnostic() {
+    local diagnostic="$1" consumer="$2"
+    if [[ "$OUTPUT" != *"error $diagnostic:"* ]]; then
+        err "$consumer did not report $diagnostic"
+        printf '%s\n' "$OUTPUT"
+        exit 1
+    fi
+}
+
+check_analyzer_load() {
+    local consumer="$1"
+    if printf '%s\n' "$OUTPUT" | rg '(^|[[:space:]])(CS8032|CS8034|CS8035|CS9057|AD0001):'; then
+        err "$consumer reported an analyzer load or execution error"
+        exit 1
+    fi
+}
 
 if OUTPUT=$(cd "$E2E_CONSUMER" && dotnet build Consumer.csproj -c Release \
     "${DOTNET_SAFEGUARDS[@]}" \
@@ -250,14 +268,12 @@ if OUTPUT=$(cd "$E2E_CONSUMER" && dotnet build Consumer.csproj -c Release \
     exit 1
 fi
 
-if [[ "$OUTPUT" != *"E128003"* ]]; then
-    err "The consumer build did not report E128003"
-    printf '%s\n' "$OUTPUT"
-    exit 1
-fi
+check_analyzer_load '.NET 11 consumer'
+verify_diagnostic E128003 '.NET 11 consumer'
+verify_diagnostic E128220 '.NET 11 consumer'
 
 PASSED=$((PASSED + 1))
-ok 'Packaged analyzer fires in a consumer build'
+ok 'Packaged base and union analyzers fire in a .NET 11 consumer build'
 
 # A dropped or mis-pathed asset merges green without this listing check. The
 # union assembly needs Roslyn 5.12, so it appears in the newer folder only.
@@ -270,11 +286,19 @@ for entry in \
     analyzers/dotnet/roslyn5.12/cs/E128.Analyzers.CodeFixers.dll \
     analyzers/dotnet/roslyn5.12/cs/E128.Analyzers.Union.dll \
     build/E128.Analyzers.targets \
+    buildMultiTargeting/E128.Analyzers.targets \
+    lib/netstandard2.0/_._ \
+    LICENSE \
     README.md; do
     printf '%s\n' "$ENTRIES" | rg -qxF -- "$entry" || { err "The package is missing $entry"; exit 1; }
 done
-if printf '%s\n' "$ENTRIES" | rg -qxF 'analyzers/dotnet/roslyn5.9/cs/E128.Analyzers.Union.dll'; then
-    err 'The union assembly packed into the roslyn5.9 folder'
+if printf '%s\n' "$ENTRIES" | rg -i '(^analyzers/dotnet/(cs/|roslyn5\.9/cs/E128\.Analyzers\.Union\.dll$)|^(lib|ref|runtimes)/.*\.dll$|(^|/)([^/]*\.globalconfig|\.editorconfig|Directory\.Build\.(props|targets)|BannedSymbols\.txt)$)'; then
+    err 'The package contains an unexpected compiler asset, runtime assembly, or repository policy file'
+    exit 1
+fi
+NUSPEC="$(unzip -p "$NUPKG" E128.Analyzers.nuspec)"
+if printf '%s\n' "$NUSPEC" | rg -q '<dependency[[:space:]>]'; then
+    err 'The analyzer package declares dependencies'
     exit 1
 fi
 PASSED=$((PASSED + 1))
@@ -311,11 +335,8 @@ if dotnet --list-sdks | rg -q '^10\.'; then
         exit 1
     fi
 
-    if [[ "$OUTPUT" != *"E128003"* ]]; then
-        err "The .NET 10 consumer build did not report E128003 from the roslyn5.9 folder"
-        printf '%s\n' "$OUTPUT"
-        exit 1
-    fi
+    check_analyzer_load '.NET 10 consumer'
+    verify_diagnostic E128003 '.NET 10 consumer'
 
     PASSED=$((PASSED + 1))
     ok 'Packaged roslyn5.9 analyzer fires in a .NET 10 consumer build'

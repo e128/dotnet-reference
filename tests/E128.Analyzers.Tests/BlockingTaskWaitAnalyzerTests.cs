@@ -5,8 +5,8 @@ using Xunit;
 namespace E128.Analyzers.Tests;
 
 /// <summary>
-///     E128302 parity fixtures. Each case mirrors a public VSTHRD002 case that E128008 does not
-///     already own. E128008 owns <c lang="csharp">Task.Result</c> and <c lang="csharp">Task.GetAwaiter()</c>. E128302 owns
+///     E128302 fixtures. The first group mirrors public VSTHRD002 cases that E128008 does not
+///     already own. The last group covers guard, receiver, and lambda shapes. E128008 owns <c lang="csharp">Task.Result</c> and <c lang="csharp">Task.GetAwaiter()</c>. E128302 owns
 ///     <c lang="csharp">Task.Wait</c>, <c lang="csharp">Task.WaitAll</c>, <c lang="csharp">Task.WaitAny</c>, and <c lang="csharp">GetResult</c> on a
 ///     configured awaiter.
 /// </summary>
@@ -676,6 +676,227 @@ public sealed class BlockingTaskWaitAnalyzerTests
                 {
                     waiter.Wait();
                     task.Wait("because");
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenGuardChecksAnotherTaskOrLambdaEscapesGuard()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System;
+            using System.Threading.Tasks;
+
+            class C
+            {
+                void M(Task first, Task second)
+                {
+                    if (first.IsCompleted)
+                    {
+                        second.{|E128302:Wait|}();
+                        Action later = () => first.{|E128302:Wait|}();
+                        _ = later;
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAwaitIsInsideAnotherFunction()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            class C
+            {
+                async void M(Task task)
+                {
+                    async Task Local() => await task;
+                    task.{|E128302:Wait|}();
+                    await Local();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenWaitAllHasNoTasks()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            class C
+            {
+                Task M()
+                {
+                    Task.WaitAll();
+                    return Task.CompletedTask;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenContinuationWaitsForAnotherTask()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            class C
+            {
+                void M(Task first, Task second)
+                {
+                    first.ContinueWith(completed => second.{|E128302:Wait|}());
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenWaitAnyRunsInAFieldInitializer()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            sealed class C(Task task)
+            {
+                private readonly int _index = Task.{|E128302:WaitAny|}(task);
+
+                public int Index => _index;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenAFieldTaskOrAnImplicitReceiverWaits()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            class C
+            {
+                private readonly Task _task = Task.CompletedTask;
+
+                void M()
+                {
+                    _task.{|E128302:Wait|}();
+                }
+            }
+
+            sealed class Work : Task
+            {
+                public Work() : base(static () => { }) { }
+
+                public void Block()
+                {
+                    {|E128302:Wait|}();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheGuardDoesNotProveCompletionForTheBranch()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            sealed class Gate
+            {
+                public bool Open;
+            }
+
+            class C
+            {
+                void M(Task task, bool flag, Gate gate)
+                {
+                    if (task.IsCompleted) { } else { task.{|E128302:Wait|}(); }
+                    if (!flag) { } else { task.{|E128302:Wait|}(); }
+                    if (gate.Open) { task.{|E128302:Wait|}(); }
+                    if (task.Status == TaskStatus.RanToCompletion) { task.{|E128302:Wait|}(); }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenALambdaParameterIsNotATaskContinuation()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System;
+            using System.Threading.Tasks;
+
+            sealed class Box
+            {
+                public void ContinueWith(Action<Task> action) { }
+            }
+
+            class C
+            {
+                void M(Task first, Box box)
+                {
+                    Action<Task> stored = completed => completed.{|E128302:Wait|}();
+                    stored(first);
+                    Run(completed => completed.{|E128302:Wait|}());
+                    Pair((state, completed) => completed.{|E128302:Wait|}());
+                    box.ContinueWith(completed => completed.{|E128302:Wait|}());
+                }
+
+                static void Run(Action<Task> action) { }
+
+                static void Pair(Action<object, Task> action) { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnotherTypeDeclaresTheBlockingNames()
+    {
+        return AnalyzerTestRunner.VerifyAsync<BlockingTaskWaitAnalyzer>("""
+            using System.Threading.Tasks;
+
+            static class Waiter
+            {
+                public static void WaitAll(params Task[] tasks) { }
+            }
+
+            sealed class Batch
+            {
+                public void WaitAny(Task task) { }
+            }
+
+            sealed class Awaiter
+            {
+                public void GetResult() { }
+            }
+
+            class Outer
+            {
+                public sealed class ConfiguredTaskAwaiter
+                {
+                    public void GetResult() { }
+                }
+            }
+
+            class C
+            {
+                void M(Task task, Batch batch, Awaiter awaiter, Outer.ConfiguredTaskAwaiter nested)
+                {
+                    Waiter.WaitAll(task);
+                    batch.WaitAny(task);
+                    awaiter.GetResult();
+                    nested.GetResult();
                 }
             }
             """);

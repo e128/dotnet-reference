@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using Xunit;
@@ -6,22 +7,15 @@ namespace E128.Reference.Cli.Tests;
 
 public sealed class CliAppTests
 {
-    [Fact]
+    [Theory]
     [Trait("Category", "CI")]
-    public async Task Main_WithName_ReturnsSuccess()
+    [InlineData("World", 0)]
+    [InlineData(" ", 1)]
+    public async Task Main_ReturnsExitCodeForGreetingOutcome(string name, int expectedExitCode)
     {
-        var exitCode = await Program.Main(["--name", "World"]);
+        var exitCode = await Program.Main(["--name", name]);
 
-        Assert.Equal(0, exitCode);
-    }
-
-    [Fact]
-    [Trait("Category", "CI")]
-    public async Task Main_WithBlankName_ReturnsExpectedFailureExitCode()
-    {
-        var exitCode = await Program.Main(["--name", " "]);
-
-        Assert.Equal(1, exitCode);
+        Assert.Equal(expectedExitCode, exitCode);
     }
 
     [Fact]
@@ -37,46 +31,20 @@ public sealed class CliAppTests
         Assert.Equal(2, exitCode);
     }
 
-    [Fact]
+    [Theory]
     [Trait("Category", "CI")]
-    public async Task Invoke_WithNoArgs_WritesHelloWorld()
+    [InlineData(null, null, "Hello, World!")]
+    [InlineData("--name", "Claude", "Hello, Claude!")]
+    [InlineData("-n", "World", "Hello, World!")]
+    public async Task Invoke_WithValidArguments_WritesGreetingAndExitsZero(string? option, string? name, string expectedGreeting)
     {
-        await using var output = new StringWriter();
-        var parseResult = CliApp.CreateRootCommand().Parse([]);
-        parseResult.InvocationConfiguration.Output = output;
+        string[] args = option is null || name is null ? [] : [option, name];
 
-        var exitCode = await parseResult.InvokeAsync(cancellationToken: TestContext.Current.CancellationToken);
+        var (exitCode, output, error) = await InvokeAsync(args);
 
         Assert.Equal(0, exitCode);
-        Assert.Equal("Hello, World!", output.ToString().TrimEnd());
-    }
-
-    [Fact]
-    [Trait("Category", "CI")]
-    public async Task Invoke_WithNameOption_WritesPersonalizedGreeting()
-    {
-        await using var output = new StringWriter();
-        var parseResult = CliApp.CreateRootCommand().Parse(["--name", "Claude"]);
-        parseResult.InvocationConfiguration.Output = output;
-
-        var exitCode = await parseResult.InvokeAsync(cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal(0, exitCode);
-        Assert.Equal("Hello, Claude!", output.ToString().TrimEnd());
-    }
-
-    [Fact]
-    [Trait("Category", "CI")]
-    public async Task Invoke_WithShortAlias_WritesPersonalizedGreeting()
-    {
-        await using var output = new StringWriter();
-        var parseResult = CliApp.CreateRootCommand().Parse(["-n", "World"]);
-        parseResult.InvocationConfiguration.Output = output;
-
-        var exitCode = await parseResult.InvokeAsync(cancellationToken: TestContext.Current.CancellationToken);
-
-        Assert.Equal(0, exitCode);
-        Assert.Equal("Hello, World!", output.ToString().TrimEnd());
+        Assert.Equal(expectedGreeting, output.TrimEnd());
+        Assert.Equal(string.Empty, error);
     }
 
     /// <summary>
@@ -87,16 +55,48 @@ public sealed class CliAppTests
     [Trait("Category", "CI")]
     public async Task Invoke_WithBlankName_ReturnsExpectedFailureExitCode()
     {
+        var (exitCode, output, error) = await InvokeAsync(["--name", " "]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Equal("A recipient name cannot be blank.", error.TrimEnd());
+        Assert.Equal(string.Empty, output);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Invoke_WithHelpOption_ListsNameOptionAndAliasWithoutGreeting()
+    {
+        var (exitCode, output, error) = await InvokeAsync(["--help"]);
+
+        Assert.Equal(0, exitCode);
+        Assert.Contains("--name", output, StringComparison.Ordinal);
+        Assert.Contains("-n", output, StringComparison.Ordinal);
+        Assert.Contains("The name to greet", output, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hello,", output, StringComparison.Ordinal);
+        Assert.Equal(string.Empty, error);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task Invoke_WithUnknownOption_ReportsParseErrorWithoutGreeting()
+    {
+        var (exitCode, output, error) = await InvokeAsync(["--unknown"]);
+
+        Assert.NotEqual(0, exitCode);
+        Assert.Contains("--unknown", error, StringComparison.Ordinal);
+        Assert.DoesNotContain("Hello,", output, StringComparison.Ordinal);
+    }
+
+    private static async Task<(int ExitCode, string Output, string Error)> InvokeAsync(string[] args)
+    {
         await using var output = new StringWriter();
         await using var error = new StringWriter();
-        var parseResult = CliApp.CreateRootCommand().Parse(["--name", " "]);
+        var parseResult = CliApp.CreateRootCommand().Parse(args);
         parseResult.InvocationConfiguration.Output = output;
         parseResult.InvocationConfiguration.Error = error;
 
         var exitCode = await parseResult.InvokeAsync(cancellationToken: TestContext.Current.CancellationToken);
 
-        Assert.Equal(1, exitCode);
-        Assert.Equal("A recipient name cannot be blank.", error.ToString().TrimEnd());
-        Assert.Equal(string.Empty, output.ToString());
+        return (exitCode, output.ToString(), error.ToString());
     }
 }

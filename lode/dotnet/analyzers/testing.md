@@ -1,5 +1,5 @@
 # Analyzer Testing
-*Updated: 2026-12-10T23:04:24Z*
+*Updated: 2026-12-21T16:37:45Z*
 
 How a test drives an analyzer and a code fix. The harness types live in
 `Microsoft.CodeAnalysis.CSharp.Testing`. The repo wrapper lives in
@@ -130,10 +130,10 @@ confirm the test count in the run output.
   its place only when it injects setup the call cannot express: a stub preamble,
   a reference set, a language version, or an options value tied to a parameter.
   A helper that only renames the call is deleted.
-- No test file builds `CSharpAnalyzerTest` itself. The recorded exceptions need
-  setup the options do not cover: extra projects with their own reference
-  assemblies, an `OutputKind` change, analyzer config files on a fixer test, and
-  an empty metadata reference for the fail-closed path.
+- Set `AnalyzerTestOptions.OutputKind` to `ConsoleApplication` to test valid top-level statements.
+- Use the shared runner unless the test needs setup the options do not cover.
+  The exceptions include extra projects with separate references and an empty
+  metadata reference for the fail-closed path.
 - Route a code fix test through `CodeFixTestRunner.RunAsync` for a fix and
   `CodeFixTestRunner.NoFixAsync` for a decline. `CodeFixTestOptions` carries the
   compiler-diagnostics, test-behavior, equivalence-key, action-index,
@@ -210,11 +210,12 @@ confirm the test count in the run output.
 - xUnit v3 runs on the Microsoft Testing Platform. Only `scripts/test.sh`
   works.
 
-## Branch Coverage Tests
+## Test Organization by Behavior
 
-A file named `<Subject>BranchCoverageTests.cs` closes the branches that the rule
-tests leave open. One file targets one analyzer, code fix provider, or helper
-class. Each test asserts a reported diagnostic or a fix result.
+Add a test for a missing branch to the existing analyzer or code fix test class.
+If that class spans several files, name each partial file for the behavior it tests.
+Keep separate coverage-named files that have not yet moved to a behavior suite.
+Assert the diagnostic outcome or the code fix result through the test runner.
 
 A branch that no valid input reaches gets no test. Two examples are the
 `context is null` guard in `Initialize` and a null syntax root in a fix

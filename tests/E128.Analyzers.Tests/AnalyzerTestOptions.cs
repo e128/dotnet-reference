@@ -30,5 +30,7 @@ internal sealed record AnalyzerTestOptions
 
     internal LanguageVersion? LanguageVersion { get; init; }
 
+    internal OutputKind? OutputKind { get; init; }
+
     internal IEnumerable<string>? SuppressedDiagnosticIds { get; init; }
 }

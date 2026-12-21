@@ -94,6 +94,11 @@ internal static class AnalyzerTestRunner
             test.TestState.AnalyzerConfigFiles.Add((config.Name, config.Content));
         }
 
+        if (options.OutputKind is { } outputKind)
+        {
+            test.TestState.OutputKind = outputKind;
+        }
+
         AddAdditionalFiles(test.TestState, options.AdditionalFiles);
         AddAdditionalReferences(test.TestState, options.AdditionalReferences);
         AddCompilationSettings(test, options);

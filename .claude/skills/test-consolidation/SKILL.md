@@ -20,8 +20,8 @@ Raise line and branch coverage through product behavior.
 
 ## Edit Boundary
 
-- You may edit test-related files only.
-- Test-related files include test source, fixtures, test project files, test configuration, test scripts, CI test steps, and testing documentation.
+- Edit only test-related files.
+- Test-related files include test source, fixtures, test configuration, test automation, and testing documentation.
 - Never edit production source or production configuration.
 - When a test exposes a product defect, report it and leave the test unchanged.
 - Report documentation drift that sits outside the edit boundary.
@@ -29,7 +29,7 @@ Raise line and branch coverage through product behavior.
 ## Invariants
 
 - Keep line and branch coverage at or above the baseline.
-- Keep the test attribute count at or above the baseline. The integrity guard blocks a net decrease.
+- Preserve existing test coverage gates. If a gate counts test declarations or cases, keep its count at or above the baseline.
 - Map every removed or merged test to a replacement that covers the same behavior and branches.
 - Do not weaken an assertion, delete an expectation, skip a test, or leave a commented test.
 - Do not add reflection, private member access, or test-only production hooks.
@@ -37,20 +37,23 @@ Raise line and branch coverage through product behavior.
 
 ## Procedure
 
-1. Determine scope. Default to all unit test projects in this repository. Limit by path or project when the argument names one.
-2. Discover test and coverage commands. Read the repository test documentation and `scripts/README.md` or `scripts/help.sh` when present.
-3. Run the baseline test suite and coverage collection. Record test count, line coverage, branch coverage, and failures.
+1. Inventory the test suites and their execution groups. If the request names a scope, limit the inventory to that scope.
+2. Find the project's test and coverage commands. Identify tests that need external services, tools, or environment setup.
+3. Run the baseline tests with coverage. Record the filter, test count, line coverage, branch coverage, and failures.
 4. Stop when the baseline has failures. Report the failures and the affected scope.
-5. Read the coverage report. List uncovered lines and branches by production file.
-6. Audit tests for low value. Use the table in the next section.
-7. Group surviving tests by product behavior and component workflow.
-8. Write a plan per test file. Map each merge or removal to a replacement test.
-9. Add or update tests before you remove simple tests. Prefer one test per observable outcome.
-10. Run the affected tests, then the full suite.
-11. Run coverage again with the same command as the baseline.
-12. When line or branch coverage drops, repair the replacement before you continue.
-13. Run the repository format, build, and check gate. Use the repository test tracking command when one exists.
-14. Report baseline metrics, final metrics, merged tests, removed tests, new tests, and verification results.
+5. Save the raw baseline outside the report directory. A later run can clear that directory.
+6. List uncovered lines and branches by production file. Select gaps that public inputs can reach.
+7. For a large suite, propose a pilot with named components before a broad edit.
+8. Check how the runner discovers and filters tests. Identify checks that depend on test names, paths, or metadata.
+9. Map each old test to its destination. Keep distinct behavior tests and preserve any test tracking history.
+10. Add or update replacement tests before you remove simple tests.
+11. Run affected tests, then the same suite as the baseline. Use test tracking if the project provides it.
+12. Collect final coverage with the same command and filter as the baseline.
+13. Compare coverage by production file. Fix each regression before you continue.
+14. Run the project's applicable formatting, build, and verification checks.
+15. Report baseline metrics, final metrics, test mappings, and verification results.
+
+Separate work by component when delegates edit in parallel. Run tests and coverage from one coordinator after the edits combine.
 
 ## Low-Value Test Signals
 
@@ -71,25 +74,25 @@ Use a real implementation for every type that the product owns.
 Fake only an external boundary such as a clock, random source, file system, network, or process.
 Assert the product outcome at the boundary: returned value, stored state, emitted diagnostic, or output.
 Do not assert internal call order or private state.
-Use the repository test framework, naming, traits, and fixture conventions.
+Use the project's test framework and its conventions for names, metadata, and fixtures.
 
-For an analyzer product, drive the full analyzer or code fix pipeline against a compilation.
-For a web or CLI surface, drive the real host, client, or command entry point.
-For a library, drive its public service or workflow API with real collaborators.
+Start at the interface that callers use, such as a command, an endpoint, or a public API.
 
 ## Merging and Removal
 
-Merging and removal need no separate approval prompt when a replacement exists.
+Follow local approval rules for test removal.
 Delete a simple test only in the same change set as its replacement.
-Keep the net test attribute count at or above the baseline.
-Use a parameterized test with multiple cases when that preserves the attribute count.
-Record the behavior mapping in the report so the reviewer can verify each removal.
+When cases share setup and assertions, use a parameterized test if the framework supports it.
+Do not add cases only to meet a count.
+Move cases already using the full component pipeline into their existing behavior suite. Keep the assertions and inputs intact.
+Record the old and new test identities so the reviewer can verify each move.
 Do not remove a test that covers a unique branch until the replacement covers it.
 
 ## Coverage Measurement
 
-Use the repository coverage command for the baseline run and the final run.
-Read per-file line and branch values from the generated report.
+Use the project's coverage tooling for both runs.
+Read per-file line and branch values from the coverage report.
+If the tooling cannot report a required metric, report the limit and do not claim that metric held.
 Require every measured production file to stay at or above its baseline.
 Require total line and branch coverage to rise when gaps were targeted.
 Treat a new uncovered branch as a failed replacement.
