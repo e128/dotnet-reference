@@ -27,7 +27,7 @@ public sealed class GcHandleFreeCodeFixProvider : E128CodeFixProviderBase
     {
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax alloc
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax alloc
             || !IsAllocName(alloc.Expression)
             || alloc.FirstAncestorOrSelf<StatementSyntax>() is not { } acquisition
             || !TryFinallyWrapHelper.TryGetWrapRegion(acquisition, out var block, out var index)

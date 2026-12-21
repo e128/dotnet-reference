@@ -28,7 +28,7 @@ public sealed class SemaphoreReleaseCodeFixProvider : E128CodeFixProviderBase
     {
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax wait
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax wait
             || wait.Expression is not MemberAccessExpressionSyntax access
             || !IsSimpleReceiver(access.Expression)
             || wait.FirstAncestorOrSelf<StatementSyntax>() is not { } acquisition

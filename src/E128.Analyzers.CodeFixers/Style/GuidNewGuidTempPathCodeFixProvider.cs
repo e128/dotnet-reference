@@ -20,7 +20,7 @@ public sealed class GuidNewGuidTempPathCodeFixProvider : E128CodeFixProviderBase
     {
         foreach (var diagnostic in context.Diagnostics)
         {
-            var node = root.FindNode(diagnostic.Location.SourceSpan);
+            var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
             if (node is not InvocationExpressionSyntax)
             {
                 continue;

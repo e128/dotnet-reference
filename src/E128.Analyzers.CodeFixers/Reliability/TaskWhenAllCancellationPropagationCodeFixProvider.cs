@@ -41,7 +41,8 @@ public sealed class TaskWhenAllCancellationPropagationCodeFixProvider : E128Code
             root,
             "Add CancellationToken to HttpClient/Playwright calls",
             nameof(TaskWhenAllCancellationPropagationCodeFixProvider),
-            (invocation, ct) => AddCancellationTokenAsync(context.Document, invocation, ct));
+            (invocation, ct) => AddCancellationTokenAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.39.3" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.40.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -130,6 +130,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128338 | Configuration read outside the composition root                                                        | No       |
 | E128343 | Mutable static state in a controller or authentication handler                                         | No       |
 | E128365 | Return a result type instead of a tuple with a nullable error string                                 | No       |
+| E128421 | Bound options property type is not configuration-bindable                                            | No       |
 
 ### Reliability
 
@@ -275,7 +276,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128360 | Do not lock on a publicly accessible instance                                         | No       |
 | E128366 | Redirected process stream is never read                                                | No       |
 | E128367 | Cancelled process wait leaves the child running                                        | No       |
-| E128368 | Unfiltered cancellation catch exits the loop                                           | No       |
+| E128368 | Unfiltered cancellation catch swallows caller cancellation                              | No       |
 | E128369 | Async lambda passed to a synchronous overload                                          | Yes      |
 | E128376 | Symbol identity compared by display string                                             | No       |
 | E128378 | KeepNoTrivia removal drops directive lines                                             | Yes      |
@@ -297,6 +298,11 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128414 | JsonElement parsed through a document or serializer                                    | Yes      |
 | E128419 | Closed type serialized without InferClosedTypePolymorphism                             | Yes      |
 | E128420 | HybridCache entry created without explicit options                                     | No       |
+| E128422 | Shared state file is written in place                                                 | Yes      |
+| E128423 | FindNode omits the innermost tie break for an invocation                          | Yes      |
+| E128424 | Timeout CancellationTokenSource is not linked to the caller token                 | No       |
+| E128426 | Async fast path ignores a canceled token                                          | Yes      |
+| E128427 | Faulted single-flight entry stays in the map                                      | Yes      |
 
 ### Performance
 
@@ -398,6 +404,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128416 | `IPAddress.TryParse` with a discarded result                                                                    | Yes      |
 | E128417 | Prefix-count loop reimplements `CommonPrefixLength`                                                             | Yes      |
 | E128418 | First-match loop reimplements a `MemoryExtensions` search                                                       | Yes      |
+| E128425 | Benchmark body constructs a target with side-effecting setup                                                    | No       |
 
 ### Security
 
@@ -5265,9 +5272,9 @@ Flags a `Process.Start()` call when the enclosing member sets `StartInfo.Redirec
 
 Flags `Process.WaitForExitAsync(token)` when the enclosing member never calls `Kill` on the same process instance. A cancelled wait stops the parent wait and leaves the child running. The rule reads a local, field, or parameter receiver and a matching `Kill` call on that symbol. No code fix.
 
-### E128368: Unfiltered cancellation catch exits the loop
+### E128368: Unfiltered cancellation catch swallows caller cancellation
 
-Flags a `catch` clause for `OperationCanceledException` or a derived type that has no `when` filter, sits inside a loop, and leaves the loop with `break`, `continue`, or `return`. A timeout and a caller cancellation then look the same, and one request timeout stops the loop. A filter, a rethrow, and a catch outside a loop stay silent. No code fix.
+Flags a `catch` clause for `OperationCanceledException` or a derived type that has no `when` filter. Inside a loop, the catch body must leave the loop with `break`, `continue`, or `return`. Outside a loop, the enclosing member must take a `CancellationToken`, and the catch body neither rethrows nor calls `ThrowIfCancellationRequested` on a caller token. A preceding filtered cancellation catch in the same `try` clears the report. A filter and a rethrow stay silent. No code fix.
 
 ### E128369: Async lambda passed to a synchronous overload
 
@@ -5532,6 +5539,42 @@ Flags a generic `JsonSerializer.Serialize` or `Deserialize` call whose type argu
 ### E128420: `HybridCache` entry created without explicit options
 
 Flags a `HybridCache.GetOrCreateAsync` call with no `HybridCacheEntryOptions` argument. The entry then follows the cache default expiration instead of a per entry policy. No code fix applies, because the expiration value is a caller decision.
+
+### E128421: Bound options property type is not configuration-bindable
+
+Flags a public settable property on a type bound through `AddOptions<T>().Bind(...)`, `BindConfiguration(...)`, or `Configure<T>(IConfiguration)` when the configuration binder cannot convert the property from a value or bind it as a complex type. The rule allows primitives, `string`, enums, nullable forms of allowed types, `DateTime`, `DateTimeOffset`, `TimeSpan`, `Guid`, `Uri`, `Version`, arrays, collections, types with `TypeConverterAttribute`, framework types, complex types with public settable properties or a public constructor, and records with a constructor. A `ByteSize` or similar non-framework type with no converter and no settable state is reported at the property. No code fix.
+
+### E128422: Shared state file is written in place
+
+Flags `File.Create(...)` and `File.WriteAll*` calls that write a persistent state path in a member that serializes state. The path must come from a field or property of the enclosing type that the type also reads back through a `File` read call. A path under `Path.GetTempPath()`, a random or GUID file name, and an export-only type stay silent. The rule notes a path under `LocalApplicationData` in the message.
+
+The code fix accepts `File.Create` in a `using` declaration or `using` statement and `File.WriteAll*` in an expression statement when the path is a simple identifier or member chain. It writes a random temp file in the target directory, commits it with `File.Move(..., overwrite: true)`, and deletes the temp file in a guarded `finally` block. It declines when the member reads or catches, when the stream is used after the serialize call, or when `File.Move(string, string, bool)` is absent.
+
+### E128423: `FindNode` omits the innermost tie break for an invocation
+
+Flags a `SyntaxNode.FindNode` call that omits `getInnermostNodeForTie: true`, or sets it to a value that is not the constant `true`, when the result is expected to be an `InvocationExpressionSyntax`. A shared span with an argument node makes `FindNode` return the argument instead of the invocation, so the code fix declines silently. The rule reads a direct pattern match, an `as` expression, a cast, and a local variable that later feeds one of those forms. It also flags a `RegisterNodeFix<InvocationExpressionSyntax>` call without the tie-break argument. A result that expects another node kind stays silent.
+
+The code fix appends `getInnermostNodeForTie: true`, or replaces a `false` literal with `true`. It declines a non-constant flag expression.
+
+### E128424: Timeout `CancellationTokenSource` is not linked to the caller token
+
+Flags a local timeout `CancellationTokenSource` in a member that takes a `CancellationToken` when the source token reaches an awaited call and no `CreateLinkedTokenSource` call combines the source token with the caller token. A timeout source is a constructor with an argument or a source that later calls `CancelAfter`. The rule follows a direct `.Token` member access, a local token alias, and a linked source over the timeout token. It reports the constructor expression and names the source variable and caller token. No code fix.
+
+### E128425: Benchmark body constructs a target with side-effecting setup
+
+Flags a `new T(...)` expression in a method marked `[Benchmark]` when `T` is declared in source and a constructor in its chain calls `Process.Start`, a same-type helper that calls one, or `File` or `Directory` I/O. The measured operation then includes process or file setup. The walk follows same-type constructor and method calls up to three levels. BCL types, trivial constructors, a method without the BenchmarkDotNet attribute, and a compilation without `BenchmarkDotNet.Attributes.BenchmarkAttribute` stay silent. No code fix.
+
+### E128426: Async fast path ignores a canceled token
+
+Flags an `async` method that takes a `CancellationToken` and returns `Task<T>` or `ValueTask<T>` for an acquired resource type when a return expression appears before any reference to the token parameter. An acquired resource type is `WaitHandle` or a type whose name ends in `Lease`, `Handle`, `Permit`, `Slot`, or `Reservation`. The rule requires a later token reference in the same method. A check before the first return, a token check inside the lock, a token argument in the first return, and a method that never observes the token stay silent.
+
+The code fix inserts `cancellationToken.ThrowIfCancellationRequested();` as the first statement. It declines when any return expression is not a new object, an `await`, or inside a lock, so a cached fast path keeps its contract.
+
+### E128427: Faulted single-flight entry stays in the map
+
+Flags a `TrySetException` call in a rethrowing `catch` block when its `TaskCompletionSource` comes from a `ConcurrentDictionary` field that the same type uses as a single-flight cache. The map value is a task, a `TaskCompletionSource`, or a type with a task or source member. The `GetOrAdd`, indexer, or local assignment supplies the key expression. The rule stays silent when the catch removes or replaces the entry, does not rethrow, or carries a comment or method name that declares failure memoization. It reports at the `TrySetException` call with the map field name.
+
+The code fix inserts `_ = map.TryRemove(key, out _);` before the statement that completes the entry. It accepts a literal, identifier, `this`, or member-chain key whose root is in scope in the catch. It declines an invocation key, a key local declared inside the `try` block, and a call outside a statement list.
 
 ## Requirements
 

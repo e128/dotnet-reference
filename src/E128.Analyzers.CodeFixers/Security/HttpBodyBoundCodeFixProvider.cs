@@ -43,7 +43,7 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
     {
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax invocation
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax invocation
             || invocation.Expression is not MemberAccessExpressionSyntax access
             || access.Expression is MemberBindingExpressionSyntax
             || !HttpBodyReadWithoutSizeBoundAnalyzer.IsContentReadName(access.Name.Identifier.ValueText)

@@ -30,7 +30,7 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
-        var node = root.FindNode(diagnostic.Location.SourceSpan);
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
         var invocation = node as InvocationExpressionSyntax ?? node.FirstAncestorOrSelf<InvocationExpressionSyntax>();
 
         if (invocation is null || invocation.ArgumentList.Arguments.Count is not 1)

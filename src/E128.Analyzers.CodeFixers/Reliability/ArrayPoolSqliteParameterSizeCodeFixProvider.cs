@@ -26,7 +26,7 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixProvider : E128CodeFixPro
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
-        var node = root.FindNode(diagnostic.Location.SourceSpan);
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
 
         if (node is InvocationExpressionSyntax addWithValue
             && TryGetRequestedLength(node, GetAddWithValueArgument(addWithValue)) is not null

@@ -25,7 +25,7 @@ public sealed class RedundantHashSetInFrozenSetCodeFixProvider : E128CodeFixProv
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var node = root.FindNode(diagnostic.Location.SourceSpan);
+            var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
             if (node is not InvocationExpressionSyntax invocation
                 || !IsRewritable(semanticModel, invocation, context.CancellationToken))
             {

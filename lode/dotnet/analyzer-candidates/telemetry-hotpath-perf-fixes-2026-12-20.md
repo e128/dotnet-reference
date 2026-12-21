@@ -1,5 +1,5 @@
 # Telemetry Hotpath Perf Fix Candidates
-*Updated: 2026-12-20T22:00:16Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 This read captures the code fix patterns from the `telemetry-hotpath-perf` plan on
 2026-12-20. The perf phases covered clash verdict caching, image host isolation,
@@ -13,10 +13,10 @@ The friction candidate lives in
 
 | # | Shape | Score | Disposition |
 | - | ----- | ----- | ----------- |
-| 1 | Configuration-bound option property type lacks a configuration converter | 4/5 | new |
-| 2 | Timeout CancellationTokenSource is not linked to the caller token | 3/5 | new |
-| 3 | Unfiltered cancellation catch outside a loop returns a fallback | 4/5 | new |
-| 4 | Benchmark body constructs a target with side-effecting setup | 3/5 | new |
+| 1 | Configuration-bound option property type lacks a configuration converter | 4/5 | implemented as E128421 |
+| 2 | Timeout CancellationTokenSource is not linked to the caller token | 3/5 | implemented as E128424 |
+| 3 | Unfiltered cancellation catch outside a loop returns a fallback | 4/5 | implemented as E128368 |
+| 4 | Benchmark body constructs a target with side-effecting setup | 3/5 | implemented as E128425 |
 | 5 | Benchmark shares mutable fixture state across operations without reset | 2/5 | new, cataloged |
 | 6 | Independent network awaits run serially when no result dependency exists | 2/5 | new, cataloged |
 

@@ -23,7 +23,8 @@ public sealed class DateTimeParseRoundtripCodeFixProvider : E128CodeFixProviderB
             root,
             "Add DateTimeStyles.RoundtripKind",
             nameof(DateTimeParseRoundtripCodeFixProvider),
-            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct));
+            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

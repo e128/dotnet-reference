@@ -25,7 +25,8 @@ public sealed class Sha256CreateObsoleteCodeFixProvider : E128CodeFixProviderBas
             "Use SHA256.HashData()",
             nameof(Sha256CreateObsoleteCodeFixProvider),
             static createInvocation => IsChainedWithComputeHash(createInvocation, out _),
-            (createInvocation, ct) => RewriteToHashDataAsync(context.Document, createInvocation, ct));
+            (createInvocation, ct) => RewriteToHashDataAsync(context.Document, createInvocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

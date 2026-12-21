@@ -1,3 +1,17 @@
+## Release 3.40.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128421 | E128-Design | Warning | Bound options property type is not configuration-bindable
+E128422 | E128-Reliability | Warning | Shared state file is written in place
+E128423 | E128-Reliability | Warning | FindNode omits the innermost tie break for an invocation
+E128424 | E128-Reliability | Warning | Timeout CancellationTokenSource is not linked to the caller token
+E128425 | E128-Performance | Warning | Benchmark body constructs a target with side-effecting setup
+E128426 | E128-Reliability | Warning | Async fast path ignores a canceled token
+E128427 | E128-Reliability | Warning | Faulted single-flight entry stays in the map
+
 ## Release 3.39.0
 
 ### New Rules

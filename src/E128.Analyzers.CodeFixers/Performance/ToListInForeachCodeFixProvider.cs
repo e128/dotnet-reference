@@ -23,7 +23,8 @@ public sealed class ToListInForeachCodeFixProvider : E128CodeFixProviderBase
             root,
             "Replace .ToList() with .ToArray()",
             nameof(ToListInForeachCodeFixProvider),
-            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct));
+            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }
