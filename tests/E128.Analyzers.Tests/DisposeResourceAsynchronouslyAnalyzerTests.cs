@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Reliability;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -22,6 +23,20 @@ public sealed class DisposeResourceAsynchronouslyAnalyzerTests
     private static Task VerifyAsync(string code)
     {
         return AnalyzerTestRunner.VerifyAsync<DisposeResourceAsynchronouslyAnalyzer>(code, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTopLevelCodeUsesSynchronousDisposal()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DisposeResourceAsynchronouslyAnalyzer>(
+            """
+            using System.Threading.Tasks;
+
+            {|E128356:using|} var resource = new Resource();
+            await Task.CompletedTask;
+            """,
+            options: Options with { OutputKind = OutputKind.ConsoleApplication });
     }
 
     [Fact]

@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-21T16:45:46Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -145,15 +145,12 @@ the CI `ci` job. A change to the base pins therefore fails before the push.
 A package pin raised to the current Roslyn band for a feature change is the
 usual cause. Restore the 5.9 pins in `Directory.Packages.props`.
 
-The same script packs the package and asserts its listing. It fails when a
-Roslyn folder loses an analyzer or fixer assembly. It also fails when the union
-assembly lands in `roslyn5.9`, or when `README.md` or the targets file is
-missing. A mis-pathed asset then fails a pull request instead of a release.
+The script checks the packed archive for analyzer assemblies, build targets, the license, the README, and the framework placeholder.
+It rejects misplaced analyzer assemblies, runtime DLLs, repository policy files, and dependencies in the nuspec.
 
-The script also builds one consumer on each band. The `net11.0` consumer
-proves the `roslyn5.12` folder loads. A `net10.0` consumer runs under the .NET
-10 SDK and proves the `roslyn5.9` folder loads and fires. The CI package job
-runs on every pull request and installs both SDKs.
+The script builds one consumer on each band. It checks for `E128003` on both bands and `E128220` on the .NET 11 host.
+The consumer builds fail verification if they report an analyzer load or execution error.
+The CI package job runs on every pull request and installs both SDKs.
 
 ## Transitive Pinning Guidance
 
@@ -187,13 +184,13 @@ for the Roslyn boundary and the checks that NuGet already owns.
 `src/E128.Analyzers/E128.Analyzers.csproj` sets the packaging flags. Each flag
 has one job.
 
-| Property                          | Value  | Effect                                              |
-| --------------------------------- | ------ | --------------------------------------------------- |
-| `IncludeBuildOutput`              | false  | The DLLs pack through `PackagePath`, not through `lib` |
-| `DevelopmentDependency`           | true   | The consumer does not get a transitive compile reference |
-| `SuppressDependenciesWhenPacking` | true   | The nuspec lists no dependency, so Roslyn does not flow to the consumer |
-| `PackageLicenseExpression`        | MIT    | Replaces the deprecated `PackageLicenseUrl`          |
-| `PackageReadmeFile`               | README  | Publishes the rule tables to nuget.org              |
+| Property                          | Value       | Effect                                                        |
+| --------------------------------- | ----------- | ------------------------------------------------------------- |
+| `IncludeBuildOutput`              | `false`     | Packs DLLs through `PackagePath`, not through `lib`            |
+| `DevelopmentDependency`           | `true`      | Marks the package as a development dependency                 |
+| `SuppressDependenciesWhenPacking` | `true`      | Omits dependencies from the nuspec                            |
+| `PackageLicenseFile`              | `LICENSE`   | Points to the license at the package root                     |
+| `PackageReadmeFile`                | `README.md` | Publishes the rule tables to nuget.org                         |
 
 `SuppressDependenciesWhenPacking` is the mechanism that keeps
 `Microsoft.CodeAnalysis.CSharp` out of the consumer graph. Do not rely on a
