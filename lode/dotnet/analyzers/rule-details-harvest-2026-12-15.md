@@ -1,5 +1,5 @@
 # Rule Details: Harvest Batch E128366 to E128378
-*Updated: 2026-12-15T18:01:40Z*
+*Updated: 2026-12-21T03:26:58Z*
 
 This batch ships thirteen rules from two reads: a repository quality review of
 benchmark and code review fixes, and a consumer rule-set review. The port-review
@@ -16,10 +16,13 @@ owner, not a package name. The package version is 3.32.0.
 - **E128367, Cancelled process wait leaves the child running.** Reports
   `WaitForExitAsync(token)` when the member never calls `Kill` on the same
   receiver. The receiver is a local, field, or parameter. No fixer.
-- **E128368, Unfiltered cancellation catch exits the loop.** Reports a
+- **E128368, Unfiltered cancellation catch swallows caller cancellation.** Reports a
   `catch` for `OperationCanceledException` or a derived type with no `when`
   filter inside a loop when the body uses `break`, `continue`, or `return`.
-  A rethrow stays silent. No fixer.
+  Outside a loop it also reports a catch in a member with a `CancellationToken`
+  parameter when the body neither rethrows nor checks a caller token. A
+  preceding filtered cancellation catch clears the report. A rethrow stays
+  silent. No fixer.
 - **E128369, Async lambda passed to a synchronous overload.** Reports an async
   lambda passed to a void or `Task` delegate when the callee type declares a
   matching `NameAsync` method with a Task-returning delegate. The fix rewrites

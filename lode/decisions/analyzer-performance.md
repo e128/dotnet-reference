@@ -1,5 +1,5 @@
 # Analyzer Decisions: Performance
-*Updated: 2026-12-17T18:21:49Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -216,5 +216,10 @@ Read this page before you change or delete the matching check.
 
 ## SmallFixedBufferStackallocAnalyzer
 - A read that passes the buffer to a method escapes when the bound parameter type is not Span, ReadOnlySpan, Memory, or ReadOnlyMemory. A byte-array parameter keeps the heap array alive outside the rewrite, so a stackalloc local would not compile. Verified against a pugworks test that passed a 28 byte buffer into a helper with a byte[] parameter. An AsSpan or AsMemory receiver also escapes because a span local has no such member. An unresolvable invocation argument counts as an escape.
+
+## BenchmarkConstructorSetupAnalyzer
+- Registers only when `BenchmarkDotNet.Attributes.BenchmarkAttribute` resolves. A project without BenchmarkDotNet has no benchmark methods to check.
+- Requires the constructed type to be declared in source. A BCL type constructor stays out of scope because its body is not in the model tree.
+- Follows own-type constructor and method calls up to three levels. The helper covers a constructor that delegates path probing to a private method. A cross-file declaration and a method in another type stay silent.
 
 Related: [Decision Records](summary.md) explains how to use this page.

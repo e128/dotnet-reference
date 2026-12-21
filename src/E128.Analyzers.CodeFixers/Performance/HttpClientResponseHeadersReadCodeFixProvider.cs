@@ -30,7 +30,8 @@ public sealed class HttpClientResponseHeadersReadCodeFixProvider : E128CodeFixPr
             root,
             "Add HttpCompletionOption.ResponseHeadersRead",
             nameof(HttpClientResponseHeadersReadCodeFixProvider),
-            (invocation, ct) => InsertResponseHeadersReadAsync(context.Document, invocation, ct));
+            (invocation, ct) => InsertResponseHeadersReadAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

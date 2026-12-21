@@ -22,7 +22,7 @@ public sealed class ProcessOutputValidatorCodeFixProvider : E128CodeFixProviderB
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax readCall
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax readCall
             || readCall.ArgumentList.Arguments.FirstOrDefault()?.Expression is not { } pathArg)
         {
             return Task.CompletedTask;

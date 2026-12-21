@@ -18,7 +18,7 @@ public sealed class SkipInitCodeFixProvider : E128CodeFixProviderBase
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
-        var node = root.FindNode(diagnostic.Location.SourceSpan);
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
 
         if (node is not InvocationExpressionSyntax { Parent: ExpressionStatementSyntax statement } invocation
             || invocation.ArgumentList.Arguments.Count is not 1)

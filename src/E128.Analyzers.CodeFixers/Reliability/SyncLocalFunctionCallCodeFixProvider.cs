@@ -25,7 +25,8 @@ public sealed class SyncLocalFunctionCallCodeFixProvider : E128CodeFixProviderBa
             "Replace synchronous call with await",
             nameof(SyncLocalFunctionCallCodeFixProvider),
             AsyncSiblingCodeFixHelper.HasFixableEnclosingMethod,
-            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct));
+            (invocation, ct) => ApplyFixAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

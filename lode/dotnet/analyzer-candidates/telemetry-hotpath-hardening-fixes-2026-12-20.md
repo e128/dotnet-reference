@@ -1,5 +1,5 @@
 # Telemetry Hotpath Hardening Fix Candidates
-*Updated: 2026-12-20T22:00:16Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 This read captures the code fix patterns from the Hardening phases of the
 `telemetry-hotpath-perf` plan on 2026-12-20. Perf candidates live in
@@ -10,9 +10,9 @@ This read captures the code fix patterns from the Hardening phases of the
 
 | # | Shape | Score | Disposition |
 | - | ----- | ----- | ----------- |
-| 7 | Async fast path ignores a canceled token | 3/5 | new |
-| 8 | Shared cache file written in place instead of temp and atomic commit | 4/5 | new |
-| 9 | Faulted single-flight entry stays in the map | 3/5 | new |
+| 7 | Async fast path ignores a canceled token | 3/5 | implemented as E128426 |
+| 8 | Shared cache file written in place instead of temp and atomic commit | 4/5 | implemented as E128422 |
+| 9 | Faulted single-flight entry stays in the map | 3/5 | implemented as E128427 |
 | 10 | Linear `LinkedList<T>.Remove(value)` on an unbounded waiter list | 3/5 | new |
 | 12 | Cache decorator persists a fallback verdict after a judge failure | 2/5 | new, cataloged |
 | 13 | Shared resilience rejection charged to per-host failure state | 2/5 | new, cataloged |

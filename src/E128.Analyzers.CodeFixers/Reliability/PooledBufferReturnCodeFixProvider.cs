@@ -34,7 +34,7 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
     {
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax rent
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax rent
             || rent.Expression is not MemberAccessExpressionSyntax access
             || !string.Equals(access.Name.Identifier.ValueText, RentName, StringComparison.Ordinal)
             || !IsSimpleReceiver(access.Expression)

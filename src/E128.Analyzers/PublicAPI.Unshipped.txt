@@ -355,3 +355,17 @@ E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer
 E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer.HybridCacheOptionsAnalyzer() -> void
 E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer
 E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer.InferClosedTypePolymorphismAnalyzer() -> void
+E128.Analyzers.Design.BoundOptionsPropertyTypeAnalyzer
+E128.Analyzers.Design.BoundOptionsPropertyTypeAnalyzer.BoundOptionsPropertyTypeAnalyzer() -> void
+E128.Analyzers.Reliability.CacheFileWrittenInPlaceAnalyzer
+E128.Analyzers.Reliability.CacheFileWrittenInPlaceAnalyzer.CacheFileWrittenInPlaceAnalyzer() -> void
+E128.Analyzers.Reliability.FindNodeTieBreakAnalyzer
+E128.Analyzers.Reliability.FindNodeTieBreakAnalyzer.FindNodeTieBreakAnalyzer() -> void
+E128.Analyzers.Reliability.UnlinkedTimeoutTokenAnalyzer
+E128.Analyzers.Reliability.UnlinkedTimeoutTokenAnalyzer.UnlinkedTimeoutTokenAnalyzer() -> void
+E128.Analyzers.Performance.BenchmarkConstructorSetupAnalyzer
+E128.Analyzers.Performance.BenchmarkConstructorSetupAnalyzer.BenchmarkConstructorSetupAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer
+E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer.AsyncFastPathTokenAnalyzer() -> void
+E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer
+E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer.FaultedSingleFlightEntryAnalyzer() -> void

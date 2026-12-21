@@ -42,7 +42,8 @@ public sealed class JsonElementParseCodeFixProvider : E128CodeFixProviderBase
             root,
             Title,
             nameof(JsonElementParseCodeFixProvider),
-            (invocation, cancellationToken) => RewriteAsync(context.Document, invocation, cancellationToken));
+            (invocation, cancellationToken) => RewriteAsync(context.Document, invocation, cancellationToken),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-19T17:39:42Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -142,7 +142,7 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128365 | nullable-error-tuple                   | implemented | 4/5   | 2026-12-12 |
 | E128366 | redirected-stream-never-read           | implemented | 3/5   | 2026-12-15 |
 | E128367 | cancelled-process-wait-without-kill    | implemented | 3/5   | 2026-12-15 |
-| E128368 | unfiltered-cancellation-loop-exit      | implemented | 3/5   | 2026-12-15 |
+| E128368 | unfiltered-cancellation-loop-exit      | implemented | 4/5   | 2026-12-20 |
 | E128369 | async-lambda-at-sync-overload          | implemented | 4/5   | 2026-12-15 |
 | E128370 | fixed-pointer-escape                   | implemented | 3/5   | 2026-12-15 |
 | E128371 | toarray-to-span-overload               | implemented | 3/5   | 2026-12-15 |
@@ -195,6 +195,13 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128418 | indexofany-search-loop                 | implemented | 4/5   | 2026-12-19 |
 | E128419 | closed-type-json-inference             | implemented | 3/5   | 2026-12-19 |
 | E128420 | hybridcache-missing-options            | implemented | 3/5   | 2026-12-19 |
+| E128421 | bound-options-property-type            | implemented | 4/5   | 2026-12-20 |
+| E128422 | cache-file-written-in-place            | implemented | 4/5   | 2026-12-20 |
+| E128423 | findnode-tie-break                     | implemented | 4/5   | 2026-12-20 |
+| E128424 | unlinked-timeout-token                 | implemented | 3/5   | 2026-12-20 |
+| E128425 | benchmark-constructor-setup            | implemented | 3/5   | 2026-12-20 |
+| E128426 | async-fast-path-ignores-canceled-token | implemented | 3/5   | 2026-12-20 |
+| E128427 | faulted-single-flight-entry            | implemented | 3/5   | 2026-12-20 |
 
 ## ID Maps And Owned Shapes
 

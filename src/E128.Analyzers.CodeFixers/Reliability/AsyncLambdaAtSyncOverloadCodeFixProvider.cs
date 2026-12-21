@@ -27,7 +27,7 @@ public sealed class AsyncLambdaAtSyncOverloadCodeFixProvider : E128CodeFixProvid
     {
         var diagnostic = context.Diagnostics[0];
 
-        if (root.FindNode(diagnostic.Location.SourceSpan) is not InvocationExpressionSyntax invocation
+        if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax invocation
             || invocation.Parent is not ExpressionStatementSyntax
             || !FixSyntax.CanAwaitAt(invocation)
             || GetSimpleName(invocation.Expression) is not { } name)

@@ -1,5 +1,5 @@
 # Analyzer Candidates: Open Register
-*Updated: 2026-12-20T22:00:16Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 One register for every open analyzer candidate, whichever repository noticed it.
 A candidate enters at status `new`, carries a four-dimension score, and leaves
@@ -35,7 +35,6 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 
 | Pattern | Source | Score | Status | Notes |
 |---------|--------|-------|--------|-------|
-| Code fix misses invocation at shared span | E128015 and E128419 regression tests | 4/5 | new | No rule owns this pattern. When the fix expects an invocation, set `getInnermostNodeForTie: true`. |
 | Direct SHAKE use in post-quantum code | `session friction` | 2/5 | skipped | Provider-backed post-quantum APIs already pass. No consumer makes direct SHAKE calls. Recheck when one does. See [FIPS rules](../analyzers/fips-rules.md). |
 | Random-key `OrderBy` used as shuffle | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite `OrderBy` on `Random.Shared.Next` or `Guid.NewGuid` to `Shuffle()`. Zero local hits. |
 | Per-element random loop builds an array or string | `web sweep 2026-12-18` | 3/5 | candidate | Fix: rewrite the loop to `GetItems`. Zero local hits. |
@@ -61,15 +60,8 @@ The declined shapes sit in [skipped-decisions.md](skipped-decisions.md).
 | Authorization policy checks `scope` with `RequireClaim` | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only literal claim type and value. Zero local hits. |
 | `IFormFile` metadata decides upload validation | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Report only when no content inspection exists. Zero local hits. |
 | `IFormFile.FileName` used as a storage path segment | `web sweep 2026-12-20` | 3/5 | candidate | No fix. Use an app-generated name. Zero local hits. |
-| Configuration-bound option property type lacks a configuration TypeConverter | `session fix 2026-12-20` | 4/5 | new | Flag options property types the binder cannot convert, such as `ByteSize`. Use a bindable primitive and map to the domain type. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
-| Timeout `CancellationTokenSource` not linked to the caller token | `session fix 2026-12-20` | 3/5 | new | Report an unlinked timeout source token reaching an awaited call. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
-| Unfiltered cancellation catch outside a loop returns a fallback | `session fix 2026-12-20` | 4/5 | new | Widen E128368 past loop scope. Report when a method takes a token and the catch neither rethrows nor checks the caller token. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
-| Benchmark body constructs a target with side-effecting setup | `session fix 2026-12-20` | 3/5 | new | Report `new T(...)` in a `[Benchmark]` method. Report when `T` is source-declared and the constructor runs process or file setup. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
 | Benchmark shares mutable fixture state across operations without reset | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Static detection cannot separate intentional stateful benchmarks from a leaked cache. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
 | Independent network awaits run serially when no result dependency exists | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Start both tasks before awaiting and await both. Static independence is noisy because ordering and rate limits can be intentional. See [telemetry-hotpath-perf-fixes-2026-12-20.md](telemetry-hotpath-perf-fixes-2026-12-20.md). |
-| Async fast path ignores a canceled token | `session fix 2026-12-20` | 3/5 | new | Report a token-taking path with an early free-slot return. Fixer inserts `ThrowIfCancellationRequested`. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
-| Shared cache file written in place instead of temp and atomic commit | `session fix 2026-12-20` | 4/5 | new | Report an in-place write. Require a temp file and `AtomicFile.Commit`. Fixer rewrites the create and serialize pair. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
-| Faulted single-flight entry stays in the map | `session fix 2026-12-20` | 3/5 | new | Report a `ConcurrentDictionary` task entry completed with an exception and not removed. Fixer inserts `TryRemove` before `TrySetException`. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
 | Linear `LinkedList<T>.Remove(value)` on an unbounded waiter list | `session fix 2026-12-20` | 3/5 | new | Report `Remove(value)` on an unbounded field-backed list whose `AddLast` result is discarded. Fixer stores the node handle. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |
 | Negated cancellation catch filter conflicts with the RCS1236 filter | `session friction 2026-12-20` | 3/5 | new | E128100 forbids `when (!token.IsCancellationRequested)`, and RCS1236 rejects the body guard. Fixer calls a shared `ThrowIfCallerCanceled` helper. See [telemetry-hotpath-friction-fixes-2026-12-20.md](telemetry-hotpath-friction-fixes-2026-12-20.md). |
 | Cache decorator persists a fallback verdict after a judge failure | `session fix 2026-12-20` | 2/5 | new | Cataloged only. Static detection cannot tell a deliberate fallback verdict from a transient failure result. See [telemetry-hotpath-hardening-fixes-2026-12-20.md](telemetry-hotpath-hardening-fixes-2026-12-20.md). |

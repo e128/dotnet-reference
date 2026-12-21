@@ -1,5 +1,5 @@
 # Analyzer Decisions: Design
-*Updated: 2026-12-12T12:31:25Z*
+*Updated: 2026-12-21T03:26:58Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -89,5 +89,10 @@ Read this page before you change or delete the matching check.
 - Resolves symbols only for member accesses that survive the syntax walk. Most accesses sit outside test methods and the walk allocates nothing. An aliased receiver such as BF.Public resolves without text matching.
 - Matches a type derived from System.Type, such as TypeBuilder. This holds because it exposes the same reflection methods.
 - Relies on the member-access action to report the receiver of an enum member. As a result, the identifier path must not report it again.
+
+## BoundOptionsPropertyTypeAnalyzer
+- Resolves the options type from the framework `OptionsBuilder<T>` and configuration extension symbols. Matching the method name alone would report on an unrelated `Bind` helper.
+- Allows framework types, collections, and complex types with public settable state or a public constructor. The binder binds nested sections and constructs immutable records.
+- Skips a value type without public settable state unless it carries a `TypeConverterAttribute`. This reports `ByteSize` while nested option classes stay silent.
 
 Related: [Decision Records](summary.md) explains how to use this page.

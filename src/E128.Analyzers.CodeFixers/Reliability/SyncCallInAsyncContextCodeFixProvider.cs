@@ -34,7 +34,8 @@ public sealed class SyncCallInAsyncContextCodeFixProvider : E128CodeFixProviderB
                                  && ThreadingRuleScopes.FindEnclosingFunction(invocation) is MethodDeclarationSyntax method
                                  && method.Modifiers.Any(SyntaxKind.AsyncKeyword)
                                  && FixSyntax.CanAwaitAt(invocation),
-            (invocation, ct) => FixAsync(context.Document, invocation, ct));
+            (invocation, ct) => FixAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

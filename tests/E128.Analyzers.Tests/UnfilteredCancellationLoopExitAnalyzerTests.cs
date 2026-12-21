@@ -160,7 +160,86 @@ public sealed class UnfilteredCancellationLoopExitAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NoReport_CatchOutsideLoop()
+    public Task NoReport_CatchOutsideLoopWithoutTokenParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M()
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10);
+                                   }
+                                   catch (OperationCanceledException)
+                                   {
+                                       return -1;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CatchOutsideLoopReturnsFallbackInTokenMethod()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   {|E128368:catch|} (OperationCanceledException)
+                                   {
+                                       return -1;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CatchOutsideLoopSwallowsCancellationInTokenMethod()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   {|E128368:catch|} (OperationCanceledException)
+                                   {
+                                       await Task.Delay(10);
+                                   }
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoReport_CatchOutsideLoopWhenCatchCallsThrowIfCancellationRequested()
     {
         return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
                            using System;
@@ -176,10 +255,191 @@ public sealed class UnfilteredCancellationLoopExitAnalyzerTests
                                    }
                                    catch (OperationCanceledException)
                                    {
+                                       token.ThrowIfCancellationRequested();
                                        return -1;
                                    }
 
                                    return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoReport_CatchOutsideLoopWhenCatchRethrowsOnCallerToken()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   catch (OperationCanceledException)
+                                   {
+                                       if (token.IsCancellationRequested)
+                                       {
+                                           throw;
+                                       }
+
+                                       return -1;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CatchOutsideLoopWhenCatchLambdaThrows()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<Func<int>> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   {|E128368:catch|} (OperationCanceledException)
+                                   {
+                                       return () => throw new InvalidOperationException();
+                                   }
+
+                                   return () => 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoReport_CatchOutsideLoopWhenEarlierFilteredCatchRethrows()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   catch (OperationCanceledException) when (token.IsCancellationRequested)
+                                   {
+                                       throw;
+                                   }
+                                   catch (OperationCanceledException)
+                                   {
+                                       return -1;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CatchOutsideLoopWhenEarlierFilterIsNegated()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                                   {
+                                       return -1;
+                                   }
+                                   {|E128368:catch|} (OperationCanceledException)
+                                   {
+                                       return -2;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoReport_CatchOutsideLoopWhenCatchIsFiltered()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   try
+                                   {
+                                       await Task.Delay(10, token);
+                                   }
+                                   catch (OperationCanceledException) when (token.IsCancellationRequested)
+                                   {
+                                       return -1;
+                                   }
+
+                                   return 0;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_CatchOutsideLoopInLocalFunctionWithTokenParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnfilteredCancellationLoopExitAnalyzer>("""
+                           using System;
+                           using System.Threading;
+                           using System.Threading.Tasks;
+                           class C
+                           {
+                               async Task<int> M(CancellationToken token)
+                               {
+                                   return await LocalAsync(token);
+
+                                   static async Task<int> LocalAsync(CancellationToken localToken)
+                                   {
+                                       try
+                                       {
+                                           await Task.Delay(10, localToken);
+                                       }
+                                       {|E128368:catch|} (OperationCanceledException)
+                                       {
+                                           return -1;
+                                       }
+
+                                       return 0;
+                                   }
                                }
                            }
                            """);

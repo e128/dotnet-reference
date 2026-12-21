@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-20T22:00:16Z*
+*Updated: 2026-12-21T13:08:15Z*
 
 ## Generated Docs
 
@@ -24,6 +24,7 @@
 - [summary.md](decisions/summary.md): Rationale moved out of source comments, page index, and how to add an entry
 - [analyzer-reliability.md](decisions/analyzer-reliability.md): Reliability rule detection limits and Roslyn behavior
 - [analyzer-reliability-batch-2.md](decisions/analyzer-reliability-batch-2.md): 2026-12-06 reliability rule decisions
+- [analyzer-reliability-hotpath.md](decisions/analyzer-reliability-hotpath.md): 2026-12-20 reliability hotpath rule decisions
 - [analyzer-cross-tree.md](decisions/analyzer-cross-tree.md): Cross-tree declaration reads, E128269, and E128033 report location fallback
 - [analyzer-security.md](decisions/analyzer-security.md): Security, unsafe, and file-system rule decisions
 - [analyzer-performance.md](decisions/analyzer-performance.md): Performance rule gates and rewrite safety
@@ -150,6 +151,8 @@
 - [rule-details-performance-hot-path.md](dotnet/analyzers/rule-details-performance-hot-path.md): Detection shapes for hot-path performance rules E128399 to E128411
 - [rule-details-performance-list-loops.md](dotnet/analyzers/rule-details-performance-list-loops.md): Detection shapes for list and reduction loop rules E128084, E128135, and E128207
 - [rule-details-web-sweep-2026-12-19.md](dotnet/analyzers/rule-details-web-sweep-2026-12-19.md): Detection shapes for E128415 to E128420, the 2026-12-19 web sweep rules
+- [rule-details-hotpath-candidates-2026-12-20.md](dotnet/analyzers/rule-details-hotpath-candidates-2026-12-20.md): Detection shapes for E128421, E128422, and the E128368 widening
+- [rule-details-hotpath-candidates-2026-12-21.md](dotnet/analyzers/rule-details-hotpath-candidates-2026-12-21.md): Detection shapes for E128423 to E128427
 
 ## dotnet-reference/
 

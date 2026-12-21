@@ -23,7 +23,8 @@ public sealed class AsyncFileIoCodeFixProvider : E128CodeFixProviderBase
             nameof(AsyncFileIoCodeFixProvider),
             static invocation => invocation.Expression is MemberAccessExpressionSyntax
                                  && AsyncSiblingCodeFixHelper.HasFixableEnclosingMethod(invocation),
-            (invocation, ct) => AsyncSiblingCodeFixHelper.ApplyFixAsync(context.Document, invocation, ct));
+            (invocation, ct) => AsyncSiblingCodeFixHelper.ApplyFixAsync(context.Document, invocation, ct),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }

@@ -39,7 +39,7 @@ public sealed class AesGcmTagSizeCodeFixProvider : E128CodeFixProviderBase
             return;
         }
 
-        var node = root.FindNode(diagnostic.Location.SourceSpan);
+        var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
 
         if (node is ObjectCreationExpressionSyntax creation
             && semanticModel.GetOperation(creation, context.CancellationToken) is IObjectCreationOperation creationOperation
