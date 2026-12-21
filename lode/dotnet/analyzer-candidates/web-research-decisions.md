@@ -1,10 +1,9 @@
-# Analyzer Candidates: Skipped Decisions, Web Sweep 2026-12-18
-*Updated: 2026-12-18T22:18:52Z*
+# Web Research Decisions
+*Updated: 2026-12-21T18:02:02Z*
 
-Five shapes declined from the 2026-12-18 web article sweep. The other declined
-shapes live in [skipped-decisions.md](skipped-decisions.md), the sweep notes
-live in [web-article-sweep-2026-12-18.md](web-article-sweep-2026-12-18.md), and
-the open side lives in [index.md](index.md).
+This file records decisions that keep web research from reopening the same shapes without evidence.
+See the [candidate queue](index.md) for items to consider or revisit.
+See the [reviewed sources ledger](reviewed-sources.md) for page identity.
 
 ## Collection Initializer Without Capacity
 
@@ -76,3 +75,23 @@ retry. A predicate with no site has no defect to prevent.
 **Evidence**: zero sites across both checkouts, measured 2026-12-18.
 
 **Source**: `web sweep 2026-12-18` review, closed 2026-12-18.
+
+## Other Declined Research Shapes
+
+Reopen a shape below only with a production call site and evidence that a safe rule can tell it from the intended pattern.
+
+| Shape | Reason |
+|-------|--------|
+| Output cache tag eviction missing | Cross-handler invalidation is application policy |
+| `MapShortCircuit` absent for static endpoints | Absence heuristic and application policy |
+| Synchronous `BackgroundService` warmup | Framework behavior change with no source shape |
+| `ObjectPool<JsonSerializer>` | `JsonSerializer` is static in .NET 11 |
+| Global rate-limit partition and 429 test | Application policy |
+| OpenIddict PKCE and development certificates | Enforcement and certificate policy belong to each client |
+| Request bound directly to an entity type | Type-role heuristic with no reliable signal |
+| Default timeout, `ConnectTimeout`, and `MaxConnectionsPerServer` | Values depend on the downstream service |
+| `await Task.WhenAll` surfaces one exception | Reading `InnerExceptions` is caller policy |
+| `Task.WhenEach` loop stops at the first fault | Fail-fast is a valid choice |
+| `JsonSerializerOptions.Strict` for external input | Contract policy |
+| Unsigned bounds guard rewrite | Not equivalent when the index expression overflows |
+| Collection expression `with(capacity:)` | No measured defect, and the compiler already sizes spreads of sized sources |

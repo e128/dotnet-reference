@@ -1,10 +1,10 @@
 # Rule Details: Web Sweep E128415 to E128420
 
-*Updated: 2026-12-20T13:13:01Z*
+*Updated: 2026-12-21T18:02:02Z*
 
 Detection shapes and repairs for the six rules added from the 2026-12-19 web
 article sweep. The source list and the declined shapes live in
-[web-article-sweep-2026-12-19.md](../analyzer-candidates/web-article-sweep-2026-12-19.md).
+[reviewed sources ledger](../analyzer-candidates/reviewed-sources.md).
 The README owns the severity and the table entries.
 
 ## E128415: StringBuilder snapshot through ToString plus Clear

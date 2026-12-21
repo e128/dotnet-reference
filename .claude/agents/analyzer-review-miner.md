@@ -63,8 +63,8 @@ and `skipped-decisions.md` (declined shapes) in that directory.
 For each extracted pattern from Phase 2:
 1. Search the three files for the same pattern (case-insensitive, fuzzy match on description)
 2. **If `catalog.md` lists it as shipped**: skip entirely: an analyzer already covers it
-3. **If `index.md` lists it as `planned` or `new`**: note the existing candidate, update its frequency count if higher
-4. **If `skipped-decisions.md` lists it**: check whether the reason still holds (e.g., "0 violations", if violations were just found, the reason is now stale). If stale, add a `new` row to `index.md` with updated evidence.
+3. **If `index.md` lists it as `planned`, `new`, or `deferred`**: note the existing candidate, update its frequency count if higher, and promote a deferred row to `new` when its reopening evidence appears
+4. **If `skipped-decisions.md` or `web-research-decisions.md` lists it**: check whether the reason still holds (e.g., "0 violations", if violations were just found, the reason is now stale). If stale, add a `new` row to `index.md` with updated evidence.
 5. **If in none of the three**: it is a new candidate, proceed to scoring
 
 ---
@@ -93,8 +93,9 @@ Candidates with score 1-2 are still cataloged (for future evidence accumulation)
 
 For each candidate, re-read `lode/dotnet/analyzer-candidates/index.md` (do not use cached content),
 add new rows with `status=new`, reopen a skipped shape only with fresh evidence,
-and bump the timestamp (`scripts/ts.sh lode/dotnet/analyzer-candidates/index.md`). For candidates
-scoring >= 3, add a detail section as step 3 of "Working The Register" in `index.md` describes, with:
+and bump the timestamp (`scripts/ts.sh lode/dotnet/analyzer-candidates/index.md`). Keep one row per
+pattern. For candidates scoring >= 3, put this detail in the row notes or in a focused evidence file
+that the row links:
    ```
    ## Candidate: {short name} - {score}/5
    **Pattern**: {description of what to flag}
