@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-21T16:45:46Z*
+*Updated: 2026-12-21T18:19:04Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -150,7 +150,7 @@ It rejects misplaced analyzer assemblies, runtime DLLs, repository policy files,
 
 The script builds one consumer on each band. It checks for `E128003` on both bands and `E128220` on the .NET 11 host.
 The consumer builds fail verification if they report an analyzer load or execution error.
-The CI package job runs on every pull request and installs both SDKs.
+The CI package job runs on every push to main and installs both SDKs.
 
 ## Transitive Pinning Guidance
 

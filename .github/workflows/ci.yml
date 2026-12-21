@@ -1,9 +1,9 @@
 name: CI
 
-# CI runs on a pull request, on a push to main, and on a manual run. Every run
-# packs the analyzer package and checks its assets and both consumer bands.
+# CI runs on a push to main, on a weekly schedule, and on a manual run. Branch
+# pushes and pull requests do not trigger CI. Every run packs the analyzer
+# package and checks its assets and both consumer bands.
 on:
-  pull_request:
   push:
     branches: [main]
   schedule:
@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 # One run per ref. A new push cancels the in-flight run instead of stacking
-# full suites on the same PR.
+# full suites on the same ref.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -65,7 +65,7 @@ jobs:
 
       - name: "Gate: change integrity"
         env:
-          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.before }}
         run: |
           if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             echo "No parent commit to compare; skipping the integrity gate."
@@ -76,7 +76,7 @@ jobs:
 
       - name: "Gate: analyzer version bump"
         env:
-          BASE_SHA: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ github.event.before }}
         run: |
           if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
             echo "No parent commit to compare; skipping the version-bump gate."

@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-21T18:19:04Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -65,7 +65,7 @@ flowchart LR
     W[CI ci job] --> R[integrity-guard.sh --base BASE_SHA]
 ```
 
-The gate plan floor holds `integrity`, so every ship runs it, including a docs-only change. `scripts/check.sh` runs it in every mode. CI runs it on a pull request and on a push to main.
+The gate plan floor holds `integrity`, so every ship runs it, including a docs-only change. `scripts/check.sh` runs it in every mode. CI runs it on a push to main.
 
 `scripts/integrity-guard-test.sh` covers each check in a throwaway git repository. `scripts/check.sh` and the CI lint job run the suite.
 

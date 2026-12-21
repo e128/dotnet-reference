@@ -50,6 +50,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
 | `gate-plan-test.sh`              | Test the change-set gate classifier in temporary git repos                                          | none                                                                  |
 | `integrity-guard-test.sh`        | Test the change integrity guard in temporary git repos                                              | none                                                                  |
+| `sweep-sources-test.sh`          | Test the sweep-sources ledger script in temporary fixture directories                               | none                                                                  |
 
 ## Package Verification
 

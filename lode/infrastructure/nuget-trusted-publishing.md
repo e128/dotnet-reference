@@ -1,5 +1,5 @@
 # NuGet Trusted Publishing
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-21T18:19:04Z*
 
 OIDC-based package publishing from GitHub Actions to nuget.org. Eliminates long-lived API keys.
 
@@ -120,7 +120,7 @@ environment.
 
 ## Publish Guard
 
-CI runs on a pull request as well as a push. `workflow_run` matches the head
+CI runs on a push to `main`, a schedule, and a manual dispatch. `workflow_run` matches the head
 branch name, not the repository, so the publish job accepts only a run that is
 a push to `main` from this repository. The `release` environment gates the
 nuget.org trusted-publishing policy.
