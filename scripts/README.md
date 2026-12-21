@@ -102,6 +102,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `lode-summary.sh`        | Find and display lode content by section                                         |
 | `lode-guard.sh`          | Lode file size guard: check line count before appending                          |
 | `lode-check.sh`          | Run the style lint and the size guard over lode files                            |
+| `sweep-sources.sh`       | Review source URLs: `check`, `seen URL...`, and `hosts`                         |
 | `task.sh`                | Task management: check/next/progress                                             |
 | `dotnet-reference.sh`    | Launch claude via the Ollama backend (default deepseek-v4.1-flash:1214-cloud)    |
 | `dotnet-reference-go.sh` | Launch claude against the opencode Go endpoint. Reads `oc_sk_` from the Keychain |

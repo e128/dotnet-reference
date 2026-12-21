@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-21T13:08:15Z*
+*Updated: 2026-12-21T18:02:02Z*
 
 ## Generated Docs
 
@@ -67,18 +67,16 @@
 
 ### dotnet/analyzer-candidates/
 
-- [index.md](dotnet/analyzer-candidates/index.md): Open register for every analyzer candidate, with schema, scores, and the capture ledger
+- [index.md](dotnet/analyzer-candidates/index.md): Analyzer candidate queue for active and deferred work
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
-- [reviewed-sources.md](dotnet/analyzer-candidates/reviewed-sources.md): Git-tracked pages reviewed by web article sweeps, with host, status, and review date
+- [reviewed-sources.md](dotnet/analyzer-candidates/reviewed-sources.md): Authoritative ledger of normalized source URLs for analyzer candidate research
 - [catalog-history.md](dotnet/analyzer-candidates/catalog-history.md): Release, sweep, and narrowing notes that the catalog outgrew
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
 - [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
 - [skipped-decisions-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
 - [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
-- [skipped-decisions-web-sweep-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-web-sweep-2026-12-18.md): 2026-12-18 web sweep declines
-- [web-article-sweep-2026-12-19.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-19.md): 2026-12-19 web article read, eight implemented shapes and six new rules
-- [web-article-sweep-2026-12-20.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-20.md): 2026-12-20 web article read, six open candidates and probe evidence
+- [web-research-decisions.md](dotnet/analyzer-candidates/web-research-decisions.md): Web research declines
 - [telemetry-hotpath-perf-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-perf-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path perf candidates 1 to 6, with code fix sketches and evidence
 - [telemetry-hotpath-hardening-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-hardening-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path hardening candidates 7 to 10, 12, 13, and 14
 - [telemetry-hotpath-friction-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-friction-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path analyzer friction candidate 11
@@ -102,7 +100,6 @@
 - [session-fix-prevention.md](dotnet/analyzer-candidates/session-fix-prevention.md): 2026-12-01 session fix read, whose foreign semantic model shape ships as E128269
 - [codeanalyzer-harvest-2026-12-16.md](dotnet/analyzer-candidates/codeanalyzer-harvest-2026-12-16.md): 2026-12-16 CodeAnalyzer read, E128379 to E128398, and skipped shapes
 - [giorgi-performance-sweep-2026-12-17.md](dotnet/analyzer-candidates/giorgi-performance-sweep-2026-12-17.md): 2026-12-17 DuckDB.NET performance series read, five shipped candidates, ten open ones, and the owned-shape map
-- [web-article-sweep-2026-12-18.md](dotnet/analyzer-candidates/web-article-sweep-2026-12-18.md): 2026-12-18 web article read, 22 open candidates, fourteen code fix shapes, and the owned-shape map
 
 ### dotnet/analyzers/
 

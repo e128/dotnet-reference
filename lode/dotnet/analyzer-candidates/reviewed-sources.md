@@ -1,76 +1,100 @@
 # Reviewed Sources
-*Updated: 2026-12-20T12:01:04Z*
+*Updated: 2026-12-21T18:02:02Z*
 
-One row records each page reviewed by a web article sweep. Read this ledger
-before a new sweep and add a row after reading a new page. The ledger is git
-tracked and shared across sessions.
+This ledger is the single source of truth for pages checked during analyzer candidate research.
+Record each page once, even if it yields no candidate. Keep findings in the [candidate queue](index.md).
 
-A matching page is the same URL after you remove the fragment, query string,
-scheme, host case, a leading `www.`, and a trailing slash. A site is the host
-name without a leading `www.`. Use the Host column to select sites that no
-sweep has read. Status is `read`, `unreachable`, or `unverified`.
+Use `https://`, lowercase the host, and remove a leading `www.`.
+Remove the query, fragment, and trailing slashes. Preserve path case.
+These rules define page identity for this ledger, not URL equivalence on the web.
+Use `read`, `unreachable`, or `unverified` as the status.
 
-|URL|Host|Title|Author|Published|Reviewed|Sweep|Status|
-|---|---|---|---|---|---|---|---|
-|https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10/|devblogs.microsoft.com|Performance Improvements in .NET 10|Stephen Toub|2025-09-10|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://mijailovic.net/2025/04/10/memory-optimizations/|mijailovic.net|Optimizing memory usage with modern .NET features|Nemanja Mijailovic|2025-04-10|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://mijailovic.net/2025/05/14/high-performance-strings/|mijailovic.net|High-performance string formatting in .NET|Nemanja Mijailovic|2025-05-14|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://guillaume.techene.net/en/2025/03/finding-and-optimizing-code-performance-in-csharp/|guillaume.techene.net|Finding and optimizing code performance issues in C#|Guillaume Téchené|2025-03-14|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://developersvoice.com/blog/dotnet/c-sharp-high-performance-memory-management/|developersvoice.com|Memory Management Masterclass in .NET|developersvoice|2025-11-12|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://gingter.org/2025/11/21/best-practices-logging-dotnet/|gingter.org|Logging in .NET|Sebastian Gingter|2025-11-21|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read| <!-- prose-lint-exempt: article URL -->
-|https://jkrussell.dev/blog/system-text-json-vs-newtonsoft-json-benchmark/|jkrussell.dev|System.Text.Json vs Newtonsoft.Json in .NET 10|John Russell|2025-09-16|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://andrewlock.net/creating-a-pooled-dependency-injection-lifetime/|andrewlock.net|Creating a pooled dependency injection lifetime|Andrew Lock|2025-04-29|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://andrewlock.net/going-beyond-singleton-scoped-and-transient-lifetimes/|andrewlock.net|Going beyond singleton, scoped, and transient lifetimes|Andrew Lock|2025-04-22|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://jit.team/multithreaded-work-synchronization-in-c-net-part-2/|jit.team|Multithreaded Work Synchronization in C#/.NET Part 2|Jit Team|2025-02-17|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://dev.to/ben-witt/a-critical-look-at-cancellation-management-in-net-applications-1kfg|dev.to|A Critical Look at Cancellation Management in .NET Applications|Ben Witt|2025-01-29|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://sergeyteplyakov.github.io/Blog/production_investigations/2025/01/06/Timers_Finalizers_And_Memory_Leaks.html|sergeyteplyakov.github.io|Timers, Finalizers and Memory Leaks|Sergey Teplyakov|2025-01-06|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://sergeyteplyakov.github.io/Blog/production_investigations/2025/02/26/Finalizers_are_tricker_than_you_might_think_p1.html|sergeyteplyakov.github.io|Finalizers are trickier than you might think Part 1|Sergey Teplyakov|2025-02-26|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://cheatsheetseries.owasp.org/cheatsheets/DotNet_Security_Cheat_Sheet.html|cheatsheetseries.owasp.org|OWASP DotNet Security Cheat Sheet|OWASP|Current|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://dev.to/shahed1bd/how-to-secure-your-c-applications-best-practices-code-examples-mc2|dev.to|How to Secure Your C# Applications|shahed1bd|2025-09-25|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read| <!-- prose-lint-exempt: article URL -->
-|https://gsantana.dev/en-us/blog/resilient-dotnet-api-polly/|gsantana.dev|Building a Resilient .NET API with Polly|gsantana|2025-12-20|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://matthewedmondson.com/blog/reducing-gc-pressure-in-dotnet-with-arraypool-and-span/|matthewedmondson.com|Reducing GC Pressure in .NET with ArrayPool and Span|Matt Edmondson|2025-09-15|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://devblogs.microsoft.com/dotnet/circuit-breaker-policy-finetuning-best-practice/|devblogs.microsoft.com|Circuit Breaker Policy Fine-tuning|Xin Lyu|2025-05-27|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read| <!-- prose-lint-exempt: article URL -->
-|https://the-runtime.dev/articles/string-interpolation-performance/|the-runtime.dev|String Interpolation and Performance in C#|the-runtime.dev|2025-06-16|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://uspenskiy.tech/blog/002-async2/|uspenskiy.tech|async2|Stepan Uspenskiy|2025-07-21|2026-12-18|[2026-12-18](web-article-sweep-2026-12-18.md)|read|
-|https://www.giorgi.dev/dotnet/finding-hidden-performance-problems-in-dotnet/|giorgi.dev|Finding hidden performance problems in .NET|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://www.giorgi.dev/database/duckdb-net-1-5-6-1-data-reader-performance/|giorgi.dev|Data reader performance|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://www.giorgi.dev/database/duckdb-net-1-5-6-1-appender-performance/|giorgi.dev|Appender performance|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://www.giorgi.dev/database/duckdb-net-1-5-6-1-decimal-performance/|giorgi.dev|Decimal performance|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://www.giorgi.dev/database/duckdb-net-1-5-6-1-function-performance/|giorgi.dev|Function performance|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://www.giorgi.dev/database/duckdb-net-1-5-6-1-store-forwarding-stall/|giorgi.dev|Store-forwarding stall|Giorgi Dalakishvili|unknown|2026-12-17|[2026-12-17](giorgi-performance-sweep-2026-12-17.md)|read|
-|https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11/|devblogs.microsoft.com|Performance Improvements in .NET 11|Stephen Toub|2026-09-15|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/dotnet-10-networking-improvements/|devblogs.microsoft.com|.NET 10 Networking Improvements|.NET Team|2025-12-08|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/dotnet-9-networking-improvements/|devblogs.microsoft.com|.NET 9 Networking Improvements|.NET Team|2025-02-06|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/improving-csharp-memory-safety/|devblogs.microsoft.com|Improving C# Memory Safety|Richard Lander|2026-05-21|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/process-api-improvements-in-dotnet-11/|devblogs.microsoft.com|Process API Improvements in .NET 11|Adam Sitnik|2026-05-13|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/preparing-for-dotnet-10-gc/|devblogs.microsoft.com|Preparing for the .NET 10 GC (DATAS)|Maoni|2025-10-08|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://devblogs.microsoft.com/dotnet/high-performance-distributed-caching-dotnet-postgres-azure/|devblogs.microsoft.com|High-Performance Distributed Caching with .NET and Postgres on Azure|Jared Meade|2026-04-28|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/invariant-culture-string-interpolation-with-interpolatedstringhandler/|andrewlock.net|Invariant culture string interpolation with InterpolatedStringHandler|Andrew Lock|2026-11-24|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/understanding-lazy-thread-safety-modes/|andrewlock.net|Understanding Lazy thread safety modes|Andrew Lock|2026-11-03|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/exploring-the-dotnet-11-preview-3-avoiding-tostring-allocations-with-stringbuilder-movechunks/|andrewlock.net|Avoiding ToString allocations with StringBuilder.MoveChunks|Andrew Lock|2026-06-23|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/exploring-the-dotnet-11-preview-6-automatic-csrf-protection-based-on-fetch-metadata-http-headers/|andrewlock.net|Automatic CSRF protection based on Fetch Metadata headers|Andrew Lock|2026-08-04|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/removingbyte-array-allocations-in-dotnet-framework-using-readonlyspan-t/|andrewlock.net|Removing byte array allocations using ReadOnlySpan|Andrew Lock|2026-04-21|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://andrewlock.net/exploring-the-dotnet-11-preview-7-the-pain-of-serializing-unions-and-closed-class-hierarchies-with-system-text-json/|andrewlock.net|Serializing unions and closed class hierarchies with System.Text.Json|Andrew Lock|2026-09-01|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://sergeyteplyakov.github.io/Blog/2025/03/27/Finalizers_are_tricker_than_you_might_think_p2.html|sergeyteplyakov.github.io|Finalizers are trickier than you might think Part 2|Sergey Teplyakov|2025-03-27|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://sergeyteplyakov.github.io/Blog/csharp/2025/01/28/The_Dangers_Of_Async_Void.html|sergeyteplyakov.github.io|The Dangers of Async Void|Sergey Teplyakov|2025-01-28|2026-12-19|[2026-12-19](web-article-sweep-2026-12-19.md)|read|
-|https://blog.maartenballiauw.be/posts/2026-06-16-discriminated-unions-in-csharp-for-real-this-time/|blog.maartenballiauw.be|Discriminated unions in C# 15: the union keyword in .NET 11|Maarten Balliauw|2026-06-16|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://nestenius.se/net/whats-new-in-asp-net-core-authentication-in-net-11/|nestenius.se|What is new in ASP.NET Core authentication in .NET 11|Tore Nestenius|2026-10-25|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://devblogs.microsoft.com/dotnet/explore-csharp-15/|devblogs.microsoft.com|Explore new features available in C# 15 preview|Bill Wagner|2026-08-24|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://devblogs.microsoft.com/dotnet/routing-and-failover-for-microsoft-extensions-ai/|devblogs.microsoft.com|Routing and Failover for Microsoft.Extensions.AI|Joshua Yue|2026-08-13|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://laurentkempe.com/2026/02/14/exploring-net-11-preview-1-runtime-async-a-dive-into-the-future-of-async-in-net/|laurentkempe.com|Exploring .NET 11 Preview 1 Runtime Async|Laurent Kempé|2026-02-14|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/when-searchvalues-actually-pays-off-310l|dev.to|When SearchValues<T> Actually Pays Off|Sukhpinder Singh|2026-07-25|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/the-whenany-drain-loop-can-finally-retire-144c|dev.to|The WhenAny Drain Loop Can Finally Retire|Sukhpinder Singh|2026-07-28|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/one-unbounded-channel-188-mb-of-regret-598f|dev.to|One Unbounded Channel, 188 MB of Regret|Sukhpinder Singh|2026-07-27|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/alexey_popov/high-performance-net-reducing-garbage-collector-overhead-by-cutting-allocations-295l|dev.to|High-Performance .NET: Reducing Garbage Collector Overhead by Cutting Allocations|Alexey Popov|2026-09-16|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/78-mb-of-keys-i-allocated-just-to-throw-away-50mn|dev.to|7.8 MB of Keys I Allocated Just to Throw Away|Sukhpinder Singh|2026-08-04|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/i-hashed-every-word-twice-to-count-it-once-1mg9|dev.to|I Hashed Every Word Twice to Count It Once|Sukhpinder Singh|2026-08-04|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/your-json-array-was-streaming-all-along-162j|dev.to|Your JSON Array Was Streaming All Along|Sukhpinder Singh|2026-07-26|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/your-request-timeout-is-a-polite-suggestion-3c6c|dev.to|Your Request Timeout Is a Polite Suggestion|Sukhpinder Singh|2026-07-27|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/one-taskrun-quietly-killed-the-backgroundservice-startup-footgun-4b70|dev.to|One Task.Run Quietly Killed the BackgroundService Startup Footgun|Sukhpinder Singh|2026-07-26|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/my-robotstxt-was-paying-full-pipeline-price-1f5|dev.to|My /robots.txt Was Paying Full Pipeline Price|Sukhpinder Singh|2026-10-25|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/ssukhpinder/my-output-cache-served-the-wrong-price-for-an-afternoon-4ge8|dev.to|My Output Cache Served the Wrong Price for an Afternoon|Sukhpinder Singh|2026-12-18|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/mrviduus/behind-cloudflare-and-nginx-all-my-users-had-the-same-ip-3hae|dev.to|Behind Cloudflare and nginx, All My Users Had the Same IP|Vasyl|2026-10-06|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/chethanramaswamy/aspnet-core-authentication-authorization-explained-what-to-use-when-and-how-to-ship-it-safely-fo2|dev.to|ASP.NET Core Authentication and Authorization Explained|Chethan Ramaswamy|2026-11-02|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/granttotinov/jpeg-header-php-payload-why-i-built-uploadguard-for-aspnet-core-uploads-445d|dev.to|JPEG header, PHP payload: why I built UploadGuard for ASP.NET Core uploads|Grant Totinov|2026-11-15|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/_stefano_pinato/the-pitfalls-of-configuring-openiddict-from-scratch-what-can-go-wrong-11d5|dev.to|The pitfalls of configuring OpenIddict from scratch: what can go wrong|Stefano Pinato|2026-07-22|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
-|https://dev.to/alinabi19/10-aspnet-core-api-performance-mistakes-that-hurt-scalability-5h04|dev.to|10 ASP.NET Core API Performance Mistakes That Hurt Scalability|alinabi19|2026-03-11|2026-12-20|[2026-12-20](web-article-sweep-2026-12-20.md)|read|
+1. Before you fetch a page, run `scripts/sweep-sources.sh seen URL...`.
+2. Skip a `seen` result. If you retry a source on purpose, update its existing row.
+3. For a `new` result, use the URL that the command prints as the ledger key.
+4. After you add or edit rows, run `scripts/sweep-sources.sh check`.
+
+The lookup returns 0 if all URLs are new, 1 if any match, and 2 on invalid input or ledger data.
+Run `scripts/sweep-sources.sh hosts` to count pages by host.
+
+|URL|Title|Author|Published|Status|
+|---|---|---|---|---|
+|https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10|Performance Improvements in .NET 10|Stephen Toub|2025-09-10|read|
+|https://mijailovic.net/2025/04/10/memory-optimizations|Optimizing memory usage with modern .NET features|Nemanja Mijailovic|2025-04-10|read|
+|https://mijailovic.net/2025/05/14/high-performance-strings|High-performance string formatting in .NET|Nemanja Mijailovic|2025-05-14|read|
+|https://guillaume.techene.net/en/2025/03/finding-and-optimizing-code-performance-in-csharp|Finding and optimizing code performance issues in C#|Guillaume Téchené|2025-03-14|read|
+|https://developersvoice.com/blog/dotnet/c-sharp-high-performance-memory-management|Memory Management Masterclass in .NET|developersvoice|2025-11-12|read|
+|https://gingter.org/2025/11/21/best-practices-logging-dotnet|Logging in .NET|Sebastian Gingter|2025-11-21|read| <!-- prose-lint-exempt: article URL -->
+|https://jkrussell.dev/blog/system-text-json-vs-newtonsoft-json-benchmark|System.Text.Json vs Newtonsoft.Json in .NET 10|John Russell|2025-09-16|read|
+|https://andrewlock.net/creating-a-pooled-dependency-injection-lifetime|Creating a pooled dependency injection lifetime|Andrew Lock|2025-04-29|read|
+|https://andrewlock.net/going-beyond-singleton-scoped-and-transient-lifetimes|Going beyond singleton, scoped, and transient lifetimes|Andrew Lock|2025-04-22|read|
+|https://jit.team/multithreaded-work-synchronization-in-c-net-part-2|Multithreaded Work Synchronization in C#/.NET Part 2|Jit Team|2025-02-17|read|
+|https://dev.to/ben-witt/a-critical-look-at-cancellation-management-in-net-applications-1kfg|A Critical Look at Cancellation Management in .NET Applications|Ben Witt|2025-01-29|read|
+|https://sergeyteplyakov.github.io/Blog/production_investigations/2025/01/06/Timers_Finalizers_And_Memory_Leaks.html|Timers, Finalizers and Memory Leaks|Sergey Teplyakov|2025-01-06|read|
+|https://sergeyteplyakov.github.io/Blog/production_investigations/2025/02/26/Finalizers_are_tricker_than_you_might_think_p1.html|Finalizers are trickier than you might think Part 1|Sergey Teplyakov|2025-02-26|read|
+|https://cheatsheetseries.owasp.org/cheatsheets/DotNet_Security_Cheat_Sheet.html|OWASP DotNet Security Cheat Sheet|OWASP|Current|read|
+|https://dev.to/shahed1bd/how-to-secure-your-c-applications-best-practices-code-examples-mc2|How to Secure Your C# Applications|shahed1bd|2025-09-25|read| <!-- prose-lint-exempt: article URL -->
+|https://gsantana.dev/en-us/blog/resilient-dotnet-api-polly|Building a Resilient .NET API with Polly|gsantana|2025-12-20|read|
+|https://matthewedmondson.com/blog/reducing-gc-pressure-in-dotnet-with-arraypool-and-span|Reducing GC Pressure in .NET with ArrayPool and Span|Matt Edmondson|2025-09-15|read|
+|https://devblogs.microsoft.com/dotnet/circuit-breaker-policy-finetuning-best-practice|Circuit Breaker Policy Fine-tuning|Xin Lyu|2025-05-27|read| <!-- prose-lint-exempt: article URL -->
+|https://the-runtime.dev/articles/string-interpolation-performance|String Interpolation and Performance in C#|the-runtime.dev|2025-06-16|read|
+|https://uspenskiy.tech/blog/002-async2|async2|Stepan Uspenskiy|2025-07-21|read|
+|https://giorgi.dev/dotnet/finding-hidden-performance-problems-in-dotnet|Finding hidden performance problems in .NET|Giorgi Dalakishvili|unknown|read|
+|https://giorgi.dev/database/duckdb-net-1-5-6-1-data-reader-performance|Data reader performance|Giorgi Dalakishvili|unknown|read|
+|https://giorgi.dev/database/duckdb-net-1-5-6-1-appender-performance|Appender performance|Giorgi Dalakishvili|unknown|read|
+|https://giorgi.dev/database/duckdb-net-1-5-6-1-decimal-performance|Decimal performance|Giorgi Dalakishvili|unknown|read|
+|https://giorgi.dev/database/duckdb-net-1-5-6-1-function-performance|Function performance|Giorgi Dalakishvili|unknown|read|
+|https://giorgi.dev/database/duckdb-net-1-5-6-1-store-forwarding-stall|Store-forwarding stall|Giorgi Dalakishvili|unknown|read|
+|https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-11|Performance Improvements in .NET 11|Stephen Toub|2026-09-15|read|
+|https://devblogs.microsoft.com/dotnet/dotnet-10-networking-improvements|.NET 10 Networking Improvements|.NET Team|2025-12-08|read|
+|https://devblogs.microsoft.com/dotnet/dotnet-9-networking-improvements|.NET 9 Networking Improvements|.NET Team|2025-02-06|read|
+|https://devblogs.microsoft.com/dotnet/improving-csharp-memory-safety|Improving C# Memory Safety|Richard Lander|2026-05-21|read|
+|https://devblogs.microsoft.com/dotnet/process-api-improvements-in-dotnet-11|Process API Improvements in .NET 11|Adam Sitnik|2026-05-13|read|
+|https://devblogs.microsoft.com/dotnet/preparing-for-dotnet-10-gc|Preparing for the .NET 10 GC (DATAS)|Maoni|2025-10-08|read|
+|https://devblogs.microsoft.com/dotnet/high-performance-distributed-caching-dotnet-postgres-azure|High-Performance Distributed Caching with .NET and Postgres on Azure|Jared Meade|2026-04-28|read|
+|https://andrewlock.net/invariant-culture-string-interpolation-with-interpolatedstringhandler|Invariant culture string interpolation with InterpolatedStringHandler|Andrew Lock|2026-11-24|read|
+|https://andrewlock.net/understanding-lazy-thread-safety-modes|Understanding Lazy thread safety modes|Andrew Lock|2026-11-03|read|
+|https://andrewlock.net/exploring-the-dotnet-11-preview-3-avoiding-tostring-allocations-with-stringbuilder-movechunks|Avoiding ToString allocations with StringBuilder.MoveChunks|Andrew Lock|2026-06-23|read|
+|https://andrewlock.net/exploring-the-dotnet-11-preview-6-automatic-csrf-protection-based-on-fetch-metadata-http-headers|Automatic CSRF protection based on Fetch Metadata headers|Andrew Lock|2026-08-04|read|
+|https://andrewlock.net/removingbyte-array-allocations-in-dotnet-framework-using-readonlyspan-t|Removing byte array allocations using ReadOnlySpan|Andrew Lock|2026-04-21|read|
+|https://andrewlock.net/exploring-the-dotnet-11-preview-7-the-pain-of-serializing-unions-and-closed-class-hierarchies-with-system-text-json|Serializing unions and closed class hierarchies with System.Text.Json|Andrew Lock|2026-09-01|read|
+|https://sergeyteplyakov.github.io/Blog/2025/03/27/Finalizers_are_tricker_than_you_might_think_p2.html|Finalizers are trickier than you might think Part 2|Sergey Teplyakov|2025-03-27|read|
+|https://sergeyteplyakov.github.io/Blog/csharp/2025/01/28/The_Dangers_Of_Async_Void.html|The Dangers of Async Void|Sergey Teplyakov|2025-01-28|read|
+|https://blog.maartenballiauw.be/posts/2026-06-16-discriminated-unions-in-csharp-for-real-this-time|Discriminated unions in C# 15: the union keyword in .NET 11|Maarten Balliauw|2026-06-16|read|
+|https://nestenius.se/net/whats-new-in-asp-net-core-authentication-in-net-11|What is new in ASP.NET Core authentication in .NET 11|Tore Nestenius|2026-10-25|read|
+|https://devblogs.microsoft.com/dotnet/explore-csharp-15|Explore new features available in C# 15 preview|Bill Wagner|2026-08-24|read|
+|https://devblogs.microsoft.com/dotnet/routing-and-failover-for-microsoft-extensions-ai|Routing and Failover for Microsoft.Extensions.AI|Joshua Yue|2026-08-13|read|
+|https://laurentkempe.com/2026/02/14/exploring-net-11-preview-1-runtime-async-a-dive-into-the-future-of-async-in-net|Exploring .NET 11 Preview 1 Runtime Async|Laurent Kempé|2026-02-14|read|
+|https://dev.to/ssukhpinder/when-searchvalues-actually-pays-off-310l|When SearchValues<T> Actually Pays Off|Sukhpinder Singh|2026-07-25|read|
+|https://dev.to/ssukhpinder/the-whenany-drain-loop-can-finally-retire-144c|The WhenAny Drain Loop Can Finally Retire|Sukhpinder Singh|2026-07-28|read|
+|https://dev.to/ssukhpinder/one-unbounded-channel-188-mb-of-regret-598f|One Unbounded Channel, 188 MB of Regret|Sukhpinder Singh|2026-07-27|read|
+|https://dev.to/alexey_popov/high-performance-net-reducing-garbage-collector-overhead-by-cutting-allocations-295l|High-Performance .NET: Reducing Garbage Collector Overhead by Cutting Allocations|Alexey Popov|2026-09-16|read|
+|https://dev.to/ssukhpinder/78-mb-of-keys-i-allocated-just-to-throw-away-50mn|7.8 MB of Keys I Allocated Just to Throw Away|Sukhpinder Singh|2026-08-04|read|
+|https://dev.to/ssukhpinder/i-hashed-every-word-twice-to-count-it-once-1mg9|I Hashed Every Word Twice to Count It Once|Sukhpinder Singh|2026-08-04|read|
+|https://dev.to/ssukhpinder/your-json-array-was-streaming-all-along-162j|Your JSON Array Was Streaming All Along|Sukhpinder Singh|2026-07-26|read|
+|https://dev.to/ssukhpinder/your-request-timeout-is-a-polite-suggestion-3c6c|Your Request Timeout Is a Polite Suggestion|Sukhpinder Singh|2026-07-27|read|
+|https://dev.to/ssukhpinder/one-taskrun-quietly-killed-the-backgroundservice-startup-footgun-4b70|One Task.Run Quietly Killed the BackgroundService Startup Footgun|Sukhpinder Singh|2026-07-26|read|
+|https://dev.to/ssukhpinder/my-robotstxt-was-paying-full-pipeline-price-1f5|My /robots.txt Was Paying Full Pipeline Price|Sukhpinder Singh|2026-10-25|read|
+|https://dev.to/ssukhpinder/my-output-cache-served-the-wrong-price-for-an-afternoon-4ge8|My Output Cache Served the Wrong Price for an Afternoon|Sukhpinder Singh|2026-12-18|read|
+|https://dev.to/mrviduus/behind-cloudflare-and-nginx-all-my-users-had-the-same-ip-3hae|Behind Cloudflare and nginx, All My Users Had the Same IP|Vasyl|2026-10-06|read|
+|https://dev.to/chethanramaswamy/aspnet-core-authentication-authorization-explained-what-to-use-when-and-how-to-ship-it-safely-fo2|ASP.NET Core Authentication and Authorization Explained|Chethan Ramaswamy|2026-11-02|read|
+|https://dev.to/granttotinov/jpeg-header-php-payload-why-i-built-uploadguard-for-aspnet-core-uploads-445d|JPEG header, PHP payload: why I built UploadGuard for ASP.NET Core uploads|Grant Totinov|2026-11-15|read|
+|https://dev.to/_stefano_pinato/the-pitfalls-of-configuring-openiddict-from-scratch-what-can-go-wrong-11d5|The pitfalls of configuring OpenIddict from scratch: what can go wrong|Stefano Pinato|2026-07-22|read|
+|https://dev.to/alinabi19/10-aspnet-core-api-performance-mistakes-that-hurt-scalability-5h04|10 ASP.NET Core API Performance Mistakes That Hurt Scalability|alinabi19|2026-03-11|read|
+|https://david.gardiner.net.au/2026/03/csharp-field-keyword|Best of C# 14: field keyword|David Gardiner|2026-03-10|read| <!-- prose-lint-exempt: article title -->
+|https://ladeak.net/posts/extension-members-14|Extension Members in C# 14|Laszlo|2026-04-19|read|
+|https://blog.ladeak.net/posts/object-stack-allocation|Object Stack Allocation in .NET 10|Laszlo|2026-03-30|read|
+|https://steven-giesel.com/blogPost/c518e8d6-54b4-407f-af82-e79e0889bc03/net-10-performance-edition|.NET 10 Performance Edition|unknown|2025-06-16, updated|read|
+|https://pyrzyk.net/dotnet-11-jit-performance-measured|.NET 11 vs .NET 10 performance: seven JIT benchmarks|Łukasz Pyrzyk|2026-12-08|read|
+|https://c-sharpcorner.com/article/net-10-performance-battle-span-t-vs-array-vs-list-t-real-c-sharp-benchmarks|.NET 10 Performance Battle: Span vs Array vs List|Harshil Malvi|2026-09-03|read|
+|https://renode.space/blog/dotnet-httpclient-socket-exhaustion-and-ihttpclientfactory|HttpClient socket exhaustion in .NET|RE:NODE Team|2026-11-05|read|
+|https://devskillsunlock.com/blog/http-resilience-in-net-part-3-connection-pooling-httpclient-lifetime|HTTP Resilience in .NET (Part 3): Connection Pooling and HttpClient Lifetime|Romain Ottonelli Dabadie|2026-07-09|read|
+|https://berry9.com/blog/dotnet-core-csharp-security-pitfalls|.NET Core and C# Security Pitfalls|Thimmagurudu Bathini|2026-12-01|read|
+|https://khalidabuhakmeh.com/posts/collection-expression-arguments-csharp-15|Collection Expression Arguments Fix the Comparer Problem in C# 15|Khalid Abuhakmeh|2026-10-13|read|
+|https://edandersen.com/p/the-best-11-new-features-in-net-11|The Best 11 New Features in .NET 11 and C# 15|Ed Andersen|2026-09-26|read| <!-- prose-lint-exempt: article title -->
+|https://blog.nimblepros.com/blogs/csharp-15-smaller-features|The Rest of C# 15: The Smaller Features Worth Knowing|Barret Blake|2026-11-03|read|
+|https://steven-giesel.com/blogPost/441e0a21-9869-49e4-beac-b30bb9f9494c/collection-expression-arguments-in-c-15-are-out|Collection Expression Arguments in C# 15 are "out"|unknown|2026-02-12, updated|read|
+|https://damirscorner.com/blog/posts/20260911-IndexerExtensionMembersInCs15.html|Indexer extension members in C# 15|unknown|2026-09-11|read|
+|https://nippysoft.com/en/blog/net-development/dotnet-concurrency-exceptions-cancellation|Concurrency in .NET 10: exceptions, cancellation and limits|Team Nippysoft|2026-11-05|read|
+|https://quannguyen.substack.com/p/json-in-net-10-contracts-first-performance|JSON in .NET 10: Contracts First, Performance Second|Quan|2026-06-27|read|
+|https://razvanmares.com/blog/c-14-in-practice-cleaner-apis-safer-state-less-ceremony|C# 14 in Practice: Cleaner APIs, Safer State, Less Ceremony|Razvan Mares|unknown|unverified|

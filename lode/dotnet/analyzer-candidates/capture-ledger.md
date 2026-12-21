@@ -1,5 +1,5 @@
 # Analyzer Candidates: Capture Ledger
-*Updated: 2026-12-06T21:05:20Z*
+*Updated: 2026-12-21T18:02:02Z*
 
 A capture records a correction before anyone scores it. The same shape counts
 up, and the third capture opens a roadmap item. A C# capture lands here. A
@@ -110,3 +110,64 @@ The open register lives in [index.md](index.md).
 > **Pattern**: Match the source tool's color metric when porting a fuzz tolerance: compare the combined distance, because a per-channel test accepts any pixel that differs by the full tolerance in every channel
 > **Why**: A per-channel test reaches about 1.7 times farther in color space than ImageMagick's combined fuzz, so a port that keeps the old percentage floods where the original stopped
 > **Source**: `correction 2026-11-30T22:56:50Z`, occurrence 1 of 3
+
+### Captured: Strip unsupported markup tags such as link= before plain rendering, and route prompts to the status stream (1/3): score pending
+> **Key**: `strip-unsupported-markup-tags-such-as-link-before-plain-rende`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Strip unsupported markup tags such as link= before plain rendering, and route prompts to the status stream
+> **Why**: An unsupported tag leaks literal markup to a pipe, and a prompt on stdout corrupts the redirected result
+> **Source**: `correction 2026-12-03T15:51:07Z`, occurrence 1 of 3
+### Captured: Keep the null-permitting branch explicit when inverting a guard over a nullable comparison (1/3): score pending
+> **Key**: `keep-the-null-permitting-branch-explicit-when-inverting-a-gua`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Keep the null-permitting branch explicit when inverting a guard over a nullable comparison
+> **Why**: Inverting length > max to length <= max turns a null Content-Length into a failure, because a lifted comparison is false for null
+> **Source**: `correction 2026-12-05T13:09:13Z`, occurrence 1 of 3
+### Captured: Delete cache and judgement state keyed by a content hash only when no other stored file still carries that hash (1/3): score pending
+> **Key**: `delete-cache-and-judgement-state-keyed-by-a-content-hash-only`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Delete cache and judgement state keyed by a content hash only when no other stored file still carries that hash
+> **Why**: Two exact copies share one classification. Deleting the copy pruned the shared entry and left the keeper unclassified and unjudged
+> **Source**: `correction 2026-12-05T16:26:34Z`, occurrence 1 of 3
+### Captured: A triage stream carries a local manual-capture source beside its fetched providers (1/3): score pending
+> **Key**: `a-triage-stream-carries-a-local-manual-capture-source-beside-`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: A triage stream carries a local manual-capture source beside its fetched providers
+> **Why**: The caller's own follow-ups must sort with fetched work, so an external-only stream drops them
+> **Source**: `correction 2026-12-05T18:51:45Z`, occurrence 1 of 3
+### Captured: Register a console logging provider in every CLI. Add no file sink. (1/3): score pending
+> **Key**: `register-a-console-logging-provider-in-every-cli-add-no-file-`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Register a console logging provider in every CLI. Add no file sink.
+> **Why**: A missing provider discards every structured failure, and a file sink fills the owner's disk.
+> **Source**: `correction 2026-12-09T13:05:13Z`, occurrence 1 of 3
+### Captured: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding (1/3): score pending
+> **Key**: `raise-a-warning-severity-ide-diagnostic-in-editorconfig-to-er`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Raise a warning-severity IDE diagnostic in .editorconfig to error, then fix every finding
+> **Why**: The repo blanket policy is error for analyzer diagnostics. A warning IDE row silently weakens the gate
+> **Source**: `correction 2026-12-14T03:37:08Z`, occurrence 1 of 3
+### Captured: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build (1/3): score pending
+> **Key**: `a-style-option-s-severity-suffix-overrides-the-paired-dotnet-`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: A style option's severity suffix overrides the paired dotnet_diagnostic severity row in a build
+> **Why**: A promoted error row beside a suffixed style option is inert. IDE0039 and IDE0071 stayed at suggestion until the option was made unsigned. Removing the suffix surfaced six and one real sites
+> **Source**: `correction 2026-12-13T00:46:23Z`, occurrence 1 of 3
+### Captured: Record each plan fix pattern that an E128 analyzer can detect in the shared analyzer-candidates register in the same turn (1/3): score pending
+> **Key**: `record-each-plan-fix-pattern-that-an-e128-analyzer-can-detect`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Record each plan fix pattern that an E128 analyzer can detect in the shared analyzer-candidates register in the same turn
+> **Why**: AGENTS.md Analyzer Feedback and Mechanize Repetition make candidate capture continuous, so deferring loses the shape and repeats hand fixes
+> **Source**: `correction 2026-12-20T18:54:40Z`, occurrence 1 of 3
+### Captured: Cache only a real successful result, and write shared cache files through a temp file with an atomic commit (1/3): score pending
+> **Key**: `cache-only-a-real-successful-result-and-write-shared-cache-fi`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Cache only a real successful result, and write shared cache files through a temp file with an atomic commit
+> **Why**: A degraded fallback value cached as a real verdict makes a transient failure permanent. Truncating a shared cache before serialization lets cancellation or a concurrent writer destroy every entry
+> **Source**: `correction 2026-12-20T21:01:57Z`, occurrence 1 of 3
+### Captured: Give one config option one limit and one owner (1/3): score pending
+> **Key**: `give-one-config-option-one-limit-and-one-owner`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Give one config option one limit and one owner
+> **Why**: A dual-purpose cap silently couples unrelated tuning axes and makes the option name hide one role
+> **Source**: `correction 2026-12-20T21:15:16Z`, occurrence 1 of 3
