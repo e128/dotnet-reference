@@ -333,7 +333,7 @@ podman compose down
 
 ## CI/CD
 
-**GitHub Actions** (`.github/workflows/ci.yml`) runs on a pull request, on a push to `main`, on a weekly schedule, and on manual dispatch. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
+**GitHub Actions** (`.github/workflows/ci.yml`) runs on a push to `main`, on a weekly schedule, and on manual dispatch. Branch pushes and pull requests do not trigger a run. A concurrency group cancels an in-flight run on the same ref when a new push arrives.
 
 Six jobs run in parallel:
 

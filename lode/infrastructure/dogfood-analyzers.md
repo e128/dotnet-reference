@@ -1,5 +1,5 @@
 # Dogfood Analyzers
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-21T18:19:04Z*
 
 The repository analyzes its own source with the published `E128.Analyzers`
 package. A project reference from the analyzer project to itself is a cycle, so
@@ -54,7 +54,7 @@ Accept a finding only after review, and state the reason in the pull request.
 Fix a finding in source. Do not add a severity override, and do not pin an older
 package to hide a finding.
 
-The CI job `Dogfood Analyzers` runs the same script on every pull request.
+The CI job `Dogfood Analyzers` runs the same script on every push to main.
 
 ## Related
 
