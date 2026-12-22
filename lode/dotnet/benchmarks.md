@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-18T13:00:23Z*
+*Updated: 2026-12-22T17:06:03Z*
 
 ## Overview
 
@@ -33,7 +33,7 @@ Each class uses `[MemoryDiagnoser]`. The packages are in [dep-map.md](../dotnet-
 
 Run the project in Release. The `EntryPoint` doc comment holds the command line. Prefer a Linux container, because production runs on Linux. Treat a macOS run as a reference only. Build the project alone with `scripts/build.sh --project E128.Benchmarks`.
 
-The local gate uses the podman SDK container and the committed baseline. See [performance-gate.md](../infrastructure/performance-gate.md) for the gate contract.
+The local gate uses the podman SDK container and the committed baseline. See [performance-gate.md](../infrastructure/performance-gate.md) for the gate contract. The analyzer package baseline is `benchmarks/baselines/package-analyzers.json`. The reference app baseline is `benchmarks/baselines/reference-app.json`.
 
 ## Candidate Capture
 
@@ -45,13 +45,15 @@ rewrite carries a code-fixer candidate beside its analyzer row.
 
 ## Profile Findings
 
-A Linux container run on 2026-12-15 measured the whole analyzer package at about 20.9 ms and 3.60 MB of allocation for one sample compilation. The cost is spread across the rules, not concentrated in one rule. The largest shares come from Roslyn binding inside `GetSymbolInfo` and from syntax action registration.
+A Linux container run on 2026-12-22 compared base commit `b8ccce7f` with the branch over one sample compilation. Each side used three short runs in the same container. The base measured 23.1 ms mean and 4.83 MB allocation per compile. The branch measured 20.8 ms mean and 4.34 MB allocation per compile. That is a reduction of about 10 percent for both time and allocation.
 
-- Compilation-wide identifier token prefilters in `SyntaxTokenScan` skip action registration when an analyzer's required identifier token is absent from every syntax tree.
+- Compilation-wide identifier token prefilters in `SyntaxTokenScan` skip action registration when an analyzer's required identifier token is absent from every syntax tree. The branch adds these gates to analyzers that resolved types or registered operation block actions for every compilation.
+- Operation block actions in `UnzeroedSecretBufferAnalyzer` and `WallClockElapsedAnalyzer` are skipped when the required identifier tokens are absent. This avoids building the operation tree for those rules.
 - `XunitTestHelper.IsTestCompilation` and `MetadataTypes.Find` cache per-compilation results in `ConditionalWeakTable` and `ConcurrentDictionary` instances.
 - The committed baseline records the lowest-allocation sample from three short runs. The in-process toolchain shows occasional allocation outliers, so a single run is not reliable.
+- The base commit baseline was stale at 3.60 MB from 2026-12-15. The current base commit measured 4.83 MB, so the recorded baseline reflects the branch state.
 
-The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path.
+The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path, so the reference app keeps its captured baseline without a source change.
 
 ## Related
 

@@ -44,6 +44,11 @@ public sealed class StaticIvOrNonceAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["IV", "Encrypt", "Decrypt"], start.CancellationToken))
+            {
+                return;
+            }
+
             var symmetricAlgorithm = start.Compilation.GetTypeByMetadataName(
                 "System.Security.Cryptography.SymmetricAlgorithm");
             var aesGcm = start.Compilation.GetTypeByMetadataName(

@@ -48,6 +48,23 @@ public sealed class AntiforgeryValidationAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    [
+                        "HttpPost",
+                        "HttpPut",
+                        "HttpPatch",
+                        "HttpDelete",
+                        "HttpPostAttribute",
+                        "HttpPutAttribute",
+                        "HttpPatchAttribute",
+                        "HttpDeleteAttribute",
+                    ],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var types = MvcTypes.Create(start.Compilation);
             if (!types.IsUsable)
             {

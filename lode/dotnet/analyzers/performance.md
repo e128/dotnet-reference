@@ -1,5 +1,5 @@
 # Analyzer Performance
-*Updated: 2026-12-15T15:01:05Z*
+*Updated: 2026-12-22T17:06:03Z*
 
 Every analyzer in `src/E128.Analyzers` runs on each compilation and each edit. A
 slow analyzer multiplies its cost by the number of nodes it registers for.
@@ -9,8 +9,8 @@ These rules keep the cost near linear in the size of the file.
 
 Action registration costs memory even when no matching node exists. Before a
 compilation-start callback resolves types and registers actions, scan the
-compilation identifier tokens with `SyntaxTokenScan.ContainsAny` or
-`SyntaxTokenScan.ContainsPrefix`.
+compilation identifier tokens with `SyntaxTokenScan.ContainsAny`,
+`SyntaxTokenScan.ContainsPrefix`, or `SyntaxTokenScan.ContainsSuffix`.
 
 Use this gate only when every report requires a literal identifier token in the
 source. A method name such as `CreateUnbounded` or a type name such as

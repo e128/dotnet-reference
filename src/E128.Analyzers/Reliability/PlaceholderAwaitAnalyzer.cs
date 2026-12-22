@@ -36,6 +36,14 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["CompletedTask", "FromResult", "Delay"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var symbols = TaskSymbols.Create(start.Compilation);
             if (symbols is null)
             {

@@ -56,23 +56,34 @@ public sealed class EnumParseResultNotValidatedAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context, INamedTypeSymbol enumType)
     {
-        var invocation = (InvocationExpressionSyntax)context.Node;
-        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
-            || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumType)
-            || method.TypeArguments.Length is not 1
-            || method.TypeArguments[0] is not INamedTypeSymbol { TypeKind: TypeKind.Enum } parsedType
-            || HasFlags(parsedType)
-            || !IsParseName(method.Name))
+        if (TryGetParsedType(context, enumType) is null)
         {
             return;
         }
 
+        var invocation = (InvocationExpressionSyntax)context.Node;
         if (FindParsedSymbol(invocation, context) is { } value && HasDefinedCheck(value, invocation, context))
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
+    }
+
+    private static INamedTypeSymbol? TryGetParsedType(SyntaxNodeAnalysisContext context, INamedTypeSymbol enumType)
+    {
+        var invocation = (InvocationExpressionSyntax)context.Node;
+        if (!IsParseName(InvocationNames.GetName(invocation))
+            || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumType)
+            || method.TypeArguments.Length is not 1
+            || method.TypeArguments[0] is not INamedTypeSymbol { TypeKind: TypeKind.Enum } parsedType
+            || HasFlags(parsedType))
+        {
+            return null;
+        }
+
+        return parsedType;
     }
 
     private static ISymbol? FindParsedSymbol(
@@ -143,7 +154,7 @@ public sealed class EnumParseResultNotValidatedAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool IsParseName(string name)
+    private static bool IsParseName(string? name)
     {
         return string.Equals(name, "Parse", StringComparison.Ordinal)
                || string.Equals(name, "TryParse", StringComparison.Ordinal);

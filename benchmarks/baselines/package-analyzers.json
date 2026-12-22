@@ -1,17 +1,17 @@
 {
   "schema": 1,
   "runtime": "linux-arm64",
-  "recordedAt": "2026-12-15T15:00:48Z",
-  "commit": "ae801963",
+  "recordedAt": "2026-12-22T17:05:52Z",
+  "commit": "b8ccce7f",
   "job": "ShortRun",
   "results": [
     {
       "name": "E128.Benchmarks.PackageAnalyzerBenchmarks.AllPackageAnalyzersAsync",
-      "meanNs": 20934501.661458332,
-      "standardDeviationNs": 1270354.1774437057,
-      "standardErrorNs": 733439.3263132891,
+      "meanNs": 20170128.848958332,
+      "standardDeviationNs": 679595.3393781222,
+      "standardErrorNs": 392364.55212997395,
       "n": 3,
-      "allocatedBytes": 3771010
+      "allocatedBytes": 4314518
     }
   ]
 }

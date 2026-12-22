@@ -52,6 +52,14 @@ public sealed class ServiceLookupWithoutKeyAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["GetServices", "GetKeyedServices"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var enumerable = start.Compilation.GetTypeByMetadataName(EnumerableMetadataName);
             var serviceProviderExtensions = start.Compilation.GetTypeByMetadataName(ServiceProviderExtensionsMetadataName);
             var keyedExtensions = start.Compilation.GetTypeByMetadataName(KeyedServiceProviderExtensionsMetadataName);

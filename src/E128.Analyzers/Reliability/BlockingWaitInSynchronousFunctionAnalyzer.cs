@@ -34,6 +34,11 @@ public sealed class BlockingWaitInSynchronousFunctionAnalyzer : DiagnosticAnalyz
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["Wait"], start.CancellationToken))
+            {
+                return;
+            }
+
             var symbols = TaskSymbols.Create(start.Compilation);
             if (symbols is null)
             {

@@ -100,6 +100,11 @@ public sealed class CrossTreeSemanticModelAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(context.Compilation, [GetSyntaxName], context.CancellationToken))
+        {
+            return;
+        }
+
         var types = RoslynTypes.TryCreate(context.Compilation);
         if (types is null)
         {

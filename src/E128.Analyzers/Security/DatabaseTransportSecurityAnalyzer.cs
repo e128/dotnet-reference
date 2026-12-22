@@ -61,6 +61,22 @@ public sealed class DatabaseTransportSecurityAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static startContext =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    startContext.Compilation,
+                    [
+                        "ConnectionString",
+                        "TrustServerCertificate",
+                        "Encrypt",
+                        "SslMode",
+                        "SqlConnection",
+                        "SqlConnectionStringBuilder",
+                        "NpgsqlConnectionStringBuilder",
+                    ],
+                    startContext.CancellationToken))
+            {
+                return;
+            }
+
             var sqlBuilders = ResolveAll(startContext.Compilation, SqlBuilderTypes);
             var sqlConnections = ResolveAll(startContext.Compilation, SqlConnectionTypes);
             var npgsqlBuilder = startContext.Compilation.GetTypeByMetadataName("Npgsql.NpgsqlConnectionStringBuilder");

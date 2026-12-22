@@ -128,6 +128,19 @@ public sealed class RecordMutableCollectionEqualityAnalyzer : DiagnosticAnalyzer
             }
         }
 
+        return BaseDeclaresGetHashCode(record, model, cancellationToken);
+    }
+
+    private static bool BaseDeclaresGetHashCode(
+        RecordDeclarationSyntax record,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        if (record.BaseList is null || record.BaseList.Types.Count is 0)
+        {
+            return false;
+        }
+
         if (model.GetDeclaredSymbol(record, cancellationToken) is not INamedTypeSymbol type)
         {
             return false;
@@ -164,6 +177,11 @@ public sealed class RecordMutableCollectionEqualityAnalyzer : DiagnosticAnalyzer
 
         foreach (var parameter in parameterList.Parameters)
         {
+            if (parameter.Type is PredefinedTypeSyntax)
+            {
+                continue;
+            }
+
             if (context.SemanticModel.GetDeclaredSymbol(parameter, context.CancellationToken)
                 is not IParameterSymbol parameterSymbol)
             {

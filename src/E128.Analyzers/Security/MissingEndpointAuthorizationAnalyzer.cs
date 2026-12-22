@@ -48,6 +48,12 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
             return;
         }
 
+        if (!SyntaxTokenScan.ContainsAny(context.Compilation, [.. MapMethodNames], context.CancellationToken)
+            && !SyntaxTokenScan.ContainsSuffix(context.Compilation, "Controller", context.CancellationToken))
+        {
+            return;
+        }
+
         var types = new AuthorizationTypes(context.Compilation);
         if (!types.HasControllerSurface && !types.HasEndpointSurface)
         {
@@ -142,6 +148,14 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
 
         internal static GlobalProtection Scan(Compilation compilation, CancellationToken cancellationToken)
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    compilation,
+                    ["FallbackPolicy", "RequireAuthorization", "AuthorizeFilter"],
+                    cancellationToken))
+            {
+                return new GlobalProtection(mvc: false, minimalApi: false);
+            }
+
             var state = new ProtectionState();
 
             foreach (var tree in compilation.SyntaxTrees)

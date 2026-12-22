@@ -62,6 +62,14 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["Read", "ReadAsync", "Write", "WriteAsync", "CopyTo", "CopyToAsync"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var memoryStream = start.Compilation.GetTypeByMetadataName(MemoryStreamMetadataName);
 
             if (memoryStream is null)

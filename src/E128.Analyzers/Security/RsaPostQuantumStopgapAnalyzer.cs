@@ -47,6 +47,14 @@ public sealed class RsaPostQuantumStopgapAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["Encrypt", "TryEncrypt", "EncryptValue", "SignData", "TrySignData", "SignHash", "TrySignHash"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var facts = SecurityCryptoFacts.Create(start.Compilation);
             if (!facts.HasInBoxMLKemFactory && !facts.HasInBoxMLDsaFactory)
             {

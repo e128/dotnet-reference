@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-22T17:06:03Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -18,8 +18,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `MetadataTypes.TryRegisterForTypes` | Resolves the names at compilation start and registers one syntax action with the merged types. Returns false and registers nothing when any name fails to resolve, so a rule that needs several types skips them together. One overload takes a single name, the other a name array. Discard the return with `_ =` when the rule has no further bail work. |
 | `SyntaxTokenScan.ContainsAny` | True when any identifier token in the compilation equals one of the supplied strings. Use at compilation start to skip action registration when a required identifier is absent. |
 | `SyntaxTokenScan.ContainsPrefix` | True when any identifier token in the compilation starts with the prefix. Use only when the diagnostic requires a method or type name with that prefix. |
-| `SyntaxTokenScan.ContainsAny` | True when any identifier token in the compilation equals one of the supplied strings. Use at compilation start to skip action registration when a required identifier is absent. |
-| `SyntaxTokenScan.ContainsPrefix` | True when any identifier token in the compilation starts with the prefix. Use only when the diagnostic requires a method or type name with that prefix. |
+| `SyntaxTokenScan.ContainsSuffix` | True when any identifier token in the compilation ends with the suffix. Use only when the diagnostic requires a method or type name with that suffix. |
 | `OptionReader.ReadInt` | Reads one bounded integer config option. A missing, malformed, or below-minimum value yields the fallback. |
 | `TypeSymbols.UnwrapNullable` | Returns `T` for a `Nullable<T>` argument. |
 | `TypeSymbols.DerivesFrom` | Walks the base chain. A null base type matches nothing. |

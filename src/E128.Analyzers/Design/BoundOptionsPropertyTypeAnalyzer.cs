@@ -75,6 +75,14 @@ public sealed class BoundOptionsPropertyTypeAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["Bind", "BindConfiguration", "Configure"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var optionsBuilder = start.Compilation.GetTypeByMetadataName(OptionsBuilderMetadataName);
             var configureExtensions = start.Compilation.GetTypeByMetadataName(ConfigureExtensionsMetadataName);
 

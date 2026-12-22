@@ -44,6 +44,11 @@ public sealed class WallClockElapsedAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, [NowName, UtcNowName], start.CancellationToken))
+            {
+                return;
+            }
+
             var dateTimeOffsetType = start.Compilation.GetTypeByMetadataName(DateTimeOffsetTypeName);
             var timeSpanType = start.Compilation.GetTypeByMetadataName(TimeSpanTypeName);
             if (dateTimeOffsetType is null
