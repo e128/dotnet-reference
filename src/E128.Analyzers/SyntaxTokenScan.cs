@@ -46,10 +46,35 @@ internal static class SyntaxTokenScan
         return false;
     }
 
+    internal static bool ContainsSuffix(
+        Compilation compilation,
+        string suffix,
+        CancellationToken cancellationToken)
+    {
+        foreach (var tree in compilation.SyntaxTrees)
+        {
+            foreach (var token in tree.GetRoot(cancellationToken).DescendantTokens())
+            {
+                if (IsMatchSuffix(token, suffix))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsMatchPrefix(SyntaxToken token, string prefix)
     {
         return token.IsKind(SyntaxKind.IdentifierToken)
                && token.ValueText.StartsWith(prefix, StringComparison.Ordinal);
+    }
+
+    private static bool IsMatchSuffix(SyntaxToken token, string suffix)
+    {
+        return token.IsKind(SyntaxKind.IdentifierToken)
+               && token.ValueText.EndsWith(suffix, StringComparison.Ordinal);
     }
 
     private static bool IsMatch(SyntaxToken token, ImmutableArray<string> identifiers)

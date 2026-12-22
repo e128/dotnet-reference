@@ -79,6 +79,14 @@ public sealed class PerNodeTypeResolutionAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                [GetTypeName, GetTypesName],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var types = ContextTypes.TryCreate(context.Compilation);
         if (types is null)
         {

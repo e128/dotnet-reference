@@ -52,6 +52,11 @@ public sealed class JoinableTaskContextNullSyncContextAnalyzer : DiagnosticAnaly
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["JoinableTaskContext"], start.CancellationToken))
+            {
+                return;
+            }
+
             var contextTypes = MetadataTypes.Find(start.Compilation, JoinableTaskContextMetadataName);
             var syncTypes = MetadataTypes.Find(start.Compilation, SynchronizationContextMetadataName);
             if (contextTypes.IsEmpty || syncTypes.IsEmpty)

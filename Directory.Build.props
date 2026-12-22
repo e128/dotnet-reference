@@ -45,7 +45,11 @@
     <!-- ============================================== -->
     <PropertyGroup>
         <AnalysisLevel>latest-all</AnalysisLevel>
+        <AnalysisLevelPerformance>$(AnalysisLevel)</AnalysisLevelPerformance>
+        <AnalysisLevelSecurity>$(AnalysisLevel)</AnalysisLevelSecurity>
+        <AnalysisLevelReliability>$(AnalysisLevel)</AnalysisLevelReliability>
         <AnalysisMode>All</AnalysisMode>
+        <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
         <!-- Explicit, not redundant: it also enables the .NET analyzers for the netstandard2.0 analyzer projects. -->
         <EnableNETAnalyzers>true</EnableNETAnalyzers>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

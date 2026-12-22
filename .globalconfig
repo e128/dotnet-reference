@@ -17,6 +17,9 @@ roslynator_compiler_diagnostic_fixes.enabled = true
 # The "Not Enabled" section lists the only rules that stay below error, with the reason.
 
 dotnet_analyzer_diagnostic.severity = error
+dotnet_analyzer_diagnostic.category-Performance.severity = error
+dotnet_analyzer_diagnostic.category-Security.severity = error
+dotnet_analyzer_diagnostic.category-Reliability.severity = error
 dotnet_analyzer_diagnostic.category-roslynator.severity = error
 dotnet_analyzer_diagnostic.category-xUnit.severity = error
 

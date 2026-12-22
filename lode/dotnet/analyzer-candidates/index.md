@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-21T20:04:58Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -69,3 +69,10 @@ In this table, `Site` means a production call site that confirms the cost or def
 4. Keep detail in the row or link to focused evidence. Do not add dated research reports.
 5. Remove a completed or declined row and its queue-only details. Retain the outcome in the correct reference.
 6. Run `scripts/sweep-sources.sh check` when source rows change.
+
+### Captured: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip (1/3): score pending
+> **Key**: `treat-a-file-read-after-the-operation-under-test-as-a-state-a`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip
+> **Why**: E128064 flagged rereads that detect mutation of occupied and invalid files. A fixture wrapper hid the write instead of resolving the false positive.
+> **Source**: `review 2026-12-21T20:04:58Z`, occurrence 1 of 3

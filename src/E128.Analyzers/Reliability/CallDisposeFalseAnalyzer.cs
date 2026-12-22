@@ -32,25 +32,33 @@ public sealed class CallDisposeFalseAnalyzer : DiagnosticAnalyzer
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
 
-        context.RegisterOperationAction(static operationContext =>
+        context.RegisterCompilationStartAction(static start =>
         {
-            var call = (IInvocationOperation)operationContext.Operation;
-            if (operationContext.ContainingSymbol is not IMethodSymbol
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["Dispose"], start.CancellationToken))
+            {
+                return;
+            }
+
+            start.RegisterOperationAction(static operationContext =>
+            {
+                var call = (IInvocationOperation)operationContext.Operation;
+                if (operationContext.ContainingSymbol is not IMethodSymbol
+                    {
+                        MethodKind: MethodKind.Destructor,
+                        ContainingType.IsSealed: true,
+                    } method)
                 {
-                    MethodKind: MethodKind.Destructor,
-                    ContainingType.IsSealed: true,
-                } method)
-            {
-                return;
-            }
+                    return;
+                }
 
-            if (!DisposalSymbols.CallsOwnDisposeBool(call, method.ContainingType)
-                || call.Arguments[0].Value.ConstantValue is not { HasValue: true, Value: true })
-            {
-                return;
-            }
+                if (!DisposalSymbols.CallsOwnDisposeBool(call, method.ContainingType)
+                    || call.Arguments[0].Value.ConstantValue is not { HasValue: true, Value: true })
+                {
+                    return;
+                }
 
-            operationContext.ReportDiagnostic(Diagnostic.Create(Rule, call.Arguments[0].Syntax.GetLocation()));
-        }, OperationKind.Invocation);
+                operationContext.ReportDiagnostic(Diagnostic.Create(Rule, call.Arguments[0].Syntax.GetLocation()));
+            }, OperationKind.Invocation);
+        });
     }
 }

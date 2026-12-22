@@ -58,6 +58,14 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(
+                    start.Compilation,
+                    ["X509Chain", "X509ChainPolicy", "X509VerificationFlags", "X509RevocationMode"],
+                    start.CancellationToken))
+            {
+                return;
+            }
+
             var chain = start.Compilation.GetTypeByMetadataName(ChainMetadataName);
 
             if (chain is null)

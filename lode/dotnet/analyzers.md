@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-10T23:04:24Z*
+*Updated: 2026-12-22T17:06:03Z*
 
 ## Strategy: Deny by Default
 
@@ -32,16 +32,21 @@ In `Directory.Build.props`:
 
 ```xml
 <AnalysisLevel>latest-all</AnalysisLevel>
+<AnalysisLevelPerformance>$(AnalysisLevel)</AnalysisLevelPerformance>
+<AnalysisLevelSecurity>$(AnalysisLevel)</AnalysisLevelSecurity>
+<AnalysisLevelReliability>$(AnalysisLevel)</AnalysisLevelReliability>
 <AnalysisMode>All</AnalysisMode>
+<CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
 <EnableNETAnalyzers>true</EnableNETAnalyzers>
 <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 ```
 
 Key interactions:
-- `AnalysisLevel=latest-all` and `AnalysisMode=All` both select mode `All` in every category. The AI SDLC Readier policy for the security, reliability, and performance categories needs no separate category line. Do not set `AnalysisMode` below `All`, because the CA rules that are off in `Recommended` would stop running.
-- `EnforceCodeStyleInBuild` makes IDE rules (IDE*) fire during `dotnet build`
-- `TreatWarningsAsErrors` promotes all enabled warnings to errors
+- `AnalysisLevel=latest-all` and `AnalysisMode=All` both select mode `All` in every category. `latest-all` is the current target framework equivalent of `$(CurrentTargetFramework)-all`. The SDK maps it to its versioned all-rules config. `AnalysisLevelPerformance`, `AnalysisLevelSecurity`, and `AnalysisLevelReliability` inherit the same value. Do not set `AnalysisMode` below `All`, because the CA rules that are off in `Recommended` would stop running.
+- `.globalconfig` sets `dotnet_analyzer_diagnostic.category-Performance.severity = error`, `dotnet_analyzer_diagnostic.category-Security.severity = error`, and `dotnet_analyzer_diagnostic.category-Reliability.severity = error` beside the blanket error key.
+- `CodeAnalysisTreatWarningsAsErrors` escalates code analysis warnings to errors. `TreatWarningsAsErrors` promotes all enabled warnings to errors.
+- `EnforceCodeStyleInBuild` makes IDE rules (IDE*) fire during `dotnet build`.
 
 ## Third-Party Analyzer Packages
 

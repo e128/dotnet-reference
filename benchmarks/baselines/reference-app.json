@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "runtime": "linux-arm64",
+  "recordedAt": "2026-12-22T16:47:02Z",
+  "commit": "b8ccce7f",
+  "job": "ShortRun",
+  "results": [
+    {
+      "name": "E128.Benchmarks.CoreBenchmarks.GetRecentTenAsync",
+      "meanNs": 105.45833333333333,
+      "standardDeviationNs": 13.224966524847362,
+      "standardErrorNs": 7.635437983144414,
+      "n": 3,
+      "allocatedBytes": 0
+    },
+    {
+      "name": "E128.Benchmarks.CoreBenchmarks.GreetAndSaveAsync",
+      "meanNs": 159.05729166666666,
+      "standardDeviationNs": 22.858394188915224,
+      "standardErrorNs": 13.197300038212783,
+      "n": 3,
+      "allocatedBytes": 0
+    },
+    {
+      "name": "E128.Benchmarks.CoreBenchmarks.GreetDefault",
+      "meanNs": 2.1666666666666665,
+      "standardDeviationNs": 2.719707685732666,
+      "standardErrorNs": 1.5702239644748488,
+      "n": 3,
+      "allocatedBytes": 0
+    },
+    {
+      "name": "E128.Benchmarks.CoreBenchmarks.GreetNamed",
+      "meanNs": 53.182291666666664,
+      "standardDeviationNs": 21.67985125688904,
+      "standardErrorNs": 12.516867959155935,
+      "n": 3,
+      "allocatedBytes": 0
+    },
+    {
+      "name": "E128.Benchmarks.WebEndpointBenchmarks.GetGreetingsAsync",
+      "meanNs": 107086.03125,
+      "standardDeviationNs": 15057.470605391416,
+      "standardErrorNs": 8693.434707337612,
+      "n": 3,
+      "allocatedBytes": 16977
+    },
+    {
+      "name": "E128.Benchmarks.WebEndpointBenchmarks.GetRootAsync",
+      "meanNs": 118617.30729166667,
+      "standardDeviationNs": 23288.110735444,
+      "standardErrorNs": 13445.397002026408,
+      "n": 3,
+      "allocatedBytes": 12992
+    },
+    {
+      "name": "E128.Benchmarks.WebEndpointBenchmarks.PostGreetingAsync",
+      "meanNs": 170773.39583333334,
+      "standardDeviationNs": 10337.832677599888,
+      "standardErrorNs": 5968.550479249606,
+      "n": 3,
+      "allocatedBytes": 17814
+    }
+  ]
+}

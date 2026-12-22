@@ -34,6 +34,11 @@ public sealed class TaskRunSynchronousLogCallAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["Run"], start.CancellationToken))
+            {
+                return;
+            }
+
             var task = FrameworkTypes.ResolveUnique(start.Compilation, "System.Threading.Tasks.Task");
             var loggerExtensions = FrameworkTypes.ResolveUnique(start.Compilation, "Microsoft.Extensions.Logging.LoggerExtensions");
             var logger = FrameworkTypes.ResolveUnique(start.Compilation, "Microsoft.Extensions.Logging.ILogger");

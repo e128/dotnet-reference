@@ -40,6 +40,11 @@ public sealed class AssemblyGetTypesWithoutHandlerAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["GetTypes"], start.CancellationToken))
+            {
+                return;
+            }
+
             var assembly = FrameworkTypes.ResolveUnique(start.Compilation, "System.Reflection.Assembly");
             var loadException = FrameworkTypes.ResolveUnique(start.Compilation, "System.Reflection.ReflectionTypeLoadException");
             if (assembly is null || loadException is null)

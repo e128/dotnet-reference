@@ -40,6 +40,12 @@ public sealed partial class UnzeroedSecretBufferAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static compilationContext =>
         {
+            if (!SyntaxTokenScan.ContainsAny(compilationContext.Compilation, ["GetBytes", "Pbkdf2"], compilationContext.CancellationToken)
+                && !SyntaxTokenScan.ContainsPrefix(compilationContext.Compilation, "Export", compilationContext.CancellationToken))
+            {
+                return;
+            }
+
             var facts = SecurityCryptoFacts.Create(compilationContext.Compilation);
             compilationContext.RegisterOperationBlockAction(context => AnalyzeBlocks(context, facts));
         });

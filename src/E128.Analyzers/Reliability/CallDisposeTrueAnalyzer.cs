@@ -34,6 +34,11 @@ public sealed class CallDisposeTrueAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
+            if (!SyntaxTokenScan.ContainsAny(start.Compilation, ["Dispose"], start.CancellationToken))
+            {
+                return;
+            }
+
             var symbols = DisposalSymbols.Create(start.Compilation);
             if (symbols?.DisposeMethod is null)
             {

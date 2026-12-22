@@ -1,5 +1,5 @@
 # Performance Gate
-*Updated: 2026-12-15T15:01:05Z*
+*Updated: 2026-12-22T17:06:03Z*
 
 `scripts/perf-gate.sh` measures the analyzer package consumer path and compares it with a committed baseline. The gate blocks an allocation regression above 1 percent. Time growth warns above 3 percent and twice the run noise.
 
@@ -10,7 +10,7 @@ scripts/perf-gate.sh [--update] [--runner container|host] [--compare-only] [--ru
   [--results DIR] [--baseline FILE] [--json] [--help]
 ```
 
-The default baseline is `benchmarks/baselines/package-analyzers.json`. The tool lives in `tools/perf-gate/` and is a C# file-based app. It parses BenchmarkDotNet JSON reports and compares each benchmark by name.
+The default baseline is `benchmarks/baselines/package-analyzers.json`. `benchmarks/baselines/reference-app.json` records the Core and Web endpoint baseline for comparison. The tool lives in `tools/perf-gate/` and is a C# file-based app. It parses BenchmarkDotNet JSON reports and compares each benchmark by name.
 
 - Allocation above the baseline by more than 1 percent fails the gate.
 - Time above the baseline warns only when the runtime id matches the baseline runtime.

@@ -85,6 +85,26 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
     private static void OnCompilationStart(CompilationStartAnalysisContext context)
     {
+        if (!SyntaxTokenScan.ContainsAny(
+                context.Compilation,
+                [
+                    "AddHostedService",
+                    "AddScoped",
+                    "AddSingleton",
+                    "AddKeyedScoped",
+                    "AddKeyedSingleton",
+                    "TryAddScoped",
+                    "TryAddSingleton",
+                    "TryAddKeyedScoped",
+                    "TryAddKeyedSingleton",
+                    "AddDbContext",
+                    "AddDbContextPool",
+                ],
+                context.CancellationToken))
+        {
+            return;
+        }
+
         var efCore = EfCoreTypes.Resolve(context.Compilation);
         var scopeAccessors = ScopeAccessorTypes.Resolve(context.Compilation);
         var scopedServices = new ConcurrentBag<INamedTypeSymbol>();
