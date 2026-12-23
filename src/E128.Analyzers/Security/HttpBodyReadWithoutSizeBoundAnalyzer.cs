@@ -603,7 +603,8 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         string readRoot,
         CancellationToken cancellationToken)
     {
-        if (StripParentheses(declarator.Initializer?.Value) is not MemberAccessExpressionSyntax access
+        if (declarator.Initializer?.Value is not { } initializer
+            || ExpressionUnwrapper.Parentheses(initializer) is not MemberAccessExpressionSyntax access
             || !SameRoot(access, readRoot)
             || !IsResolvedProperty(access, model, contentLength, cancellationToken)
             || model.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local)
@@ -786,10 +787,5 @@ public sealed class HttpBodyReadWithoutSizeBoundAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static ExpressionSyntax? StripParentheses(ExpressionSyntax? expression)
-    {
-        return expression is null ? null : ExpressionUnwrapper.Parentheses(expression);
     }
 }

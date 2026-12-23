@@ -219,6 +219,20 @@ PROTECTED_PATHS=(
     "global.json"
     "nuget.config"
     "opencode.json"
+    "comment-baseline.txt"
+    "suppression-baseline.txt"
+    "scripts/check.sh"
+    "scripts/hook-test.sh"
+    "scripts/internal/integrity-guard.sh"
+    "scripts/internal/fixer-decline-allowlist.txt"
+    "scripts/internal/fixer-strict-warnings-allowlist.txt"
+    "scripts/internal/non-ci-test-allowlist.txt"
+)
+
+PROTECTED_DIRS=(
+    ".github/workflows/"
+    ".claude/hooks/"
+    ".codex/hooks/"
 )
 
 is_protected() {
@@ -226,7 +240,10 @@ is_protected() {
     for protected in "${PROTECTED_PATHS[@]}"; do
         [[ "$path" == "$protected" ]] && return 0
     done
-    [[ "$path" == ".github/workflows/"* ]]
+    for protected in "${PROTECTED_DIRS[@]}"; do
+        [[ "$path" == "$protected"* ]] && return 0
+    done
+    return 1
 }
 
 declare -A SEEN_PROTECTED=()
@@ -296,6 +313,66 @@ for path in "${PROTECTED_CHANGED[@]}"; do
         add_finding "workflow gained blanket write permissions in $path"
     fi
 done
+
+# A count baseline only falls. Each line holds one file count, as
+# "COUNT<TAB>PATH" (the comment-scan.sh form) or "PATH COUNT".
+# A raised or new count fails unless the change adds a
+# "# ratchet-approved: TOTAL REASON" line whose TOTAL covers the new sum,
+# the marker contract of allowlist_ratchet in scripts/lib.sh.
+BASELINE_AWK='function kv() { if ($1 ~ /^[0-9]+$/) { k = $2; v = $1 } else { k = $1; v = $NF } }'
+check_baseline_growth() {
+    local path="$1" old_text new_text grew="" approved=0 total=0 marker count
+    [[ -n "${STATUS_OF[$path]:-}" ]] || return 0
+    [[ "${STATUS_OF[$path]}" == D ]] && return 0
+    old_text="$(git show "$DELETED_REF:$path" 2>/dev/null)" || old_text=""
+    new_text="$(current_content "$path")" || new_text=""
+    grew="$(awk "$BASELINE_AWK"'
+        NR == FNR { if ($0 !~ /^#/ && NF >= 2) { kv(); old[k] = v }; next }
+        $0 !~ /^#/ && NF >= 2 { kv(); if ((v + 0) > (old[k] + 0)) print k " " (old[k] + 0) " -> " v }
+    ' <(printf '%s\n' "$old_text") <(printf '%s\n' "$new_text"))"
+    [[ -n "$grew" ]] || return 0
+    total="$(printf '%s\n' "$new_text" | awk "$BASELINE_AWK"' $0 !~ /^#/ && NF >= 2 { kv(); s += v } END { print s + 0 }')"
+    while IFS= read -r marker; do
+        [[ -n "$marker" ]] || continue
+        printf '%s\n' "$old_text" | grep -Fxq "$marker" && continue
+        count="$(printf '%s\n' "$marker" | sed -E 's/^# ratchet-approved: ([0-9]+) .*/\1/')"
+        if (( count > approved )); then approved="$count"; fi
+    done < <(printf '%s\n' "$new_text" | grep -E '^# ratchet-approved: [0-9]+ +[^ ]' || true)
+    if (( approved >= total )); then return 0; fi
+    while IFS= read -r line; do
+        add_finding "ratchet baseline raised in $path: $line"
+    done <<< "$grew"
+}
+
+check_baseline_growth "comment-baseline.txt"
+check_baseline_growth "suppression-baseline.txt"
+
+# A guard hook change ships with its fixture change, so the behavior change
+# is visible in scripts/hook-test.sh.
+hook_changed=()
+for path in "${PROTECTED_CHANGED[@]}"; do
+    case "$path" in
+        .claude/hooks/* | .codex/hooks/*)
+            [[ "${STATUS_OF[$path]:-}" == D ]] || hook_changed+=("$path")
+            ;;
+    esac
+done
+if (( ${#hook_changed[@]} > 0 )) && [[ -z "${STATUS_OF[scripts/hook-test.sh]:-}" ]]; then
+    add_finding "guard hook changed without a scripts/hook-test.sh fixture change: ${hook_changed[*]}"
+fi
+
+# A gate name removed from a check.sh gate list drops the gate silently.
+if [[ -n "${STATUS_OF[scripts/check.sh]:-}" && "${STATUS_OF[scripts/check.sh]}" != D ]]; then
+    gate_names() {
+        sed -nE 's/^(ALL_GATES|DEFAULT_GATES)="([^"]*)".*/\1 \2/p' | awk '{ for (i = 2; i <= NF; i++) print $1 ":" $i }' | sort -u
+    }
+    old_gates="$(git show "$DELETED_REF:scripts/check.sh" 2>/dev/null | gate_names)"
+    new_gates="$(current_content scripts/check.sh | gate_names)"
+    while IFS= read -r gate; do
+        [[ -z "$gate" ]] && continue
+        add_finding "gate removed from scripts/check.sh ${gate%%:*}: ${gate#*:}"
+    done < <(comm -23 <(printf '%s\n' "$old_gates") <(printf '%s\n' "$new_gates"))
+fi
 
 check_deny_removal() {
     local path="$1" filter="$2" old_rules new_rules rule

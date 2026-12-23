@@ -128,7 +128,7 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? timeSpan,
         int nonBacktracking)
     {
-        var pattern = FindArgument(arguments, PatternParameterName);
+        var pattern = ArgumentLookup.Named(arguments, PatternParameterName);
 
         if (pattern is null
             || IsSafePattern(pattern.Value, context, regex)
@@ -151,22 +151,6 @@ public sealed class DynamicRegexPatternAnalyzer : DiagnosticAnalyzer
                || string.Equals(name, "Count", StringComparison.Ordinal)
                || string.Equals(name, "EnumerateMatches", StringComparison.Ordinal)
                || string.Equals(name, "EnumerateSplits", StringComparison.Ordinal);
-    }
-
-    private static IArgumentOperation? FindArgument(
-        ImmutableArray<IArgumentOperation> arguments,
-        string name)
-    {
-        foreach (var argument in arguments)
-        {
-            if (argument.Parameter is { } parameter
-                && string.Equals(parameter.Name, name, StringComparison.Ordinal))
-            {
-                return argument;
-            }
-        }
-
-        return null;
     }
 
     private static bool IsSafePattern(IOperation value, OperationAnalysisContext context, INamedTypeSymbol regex)

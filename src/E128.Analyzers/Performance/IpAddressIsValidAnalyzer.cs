@@ -57,7 +57,7 @@ public sealed class IpAddressIsValidAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static start =>
         {
             var types = MetadataTypes.Find(start.Compilation, IpAddressMetadataName);
-            if (types.IsEmpty || !HasMember(types, IsValidName))
+            if (types.IsEmpty || !HasRemedy(start.Compilation, IsValidName))
             {
                 return;
             }
@@ -115,24 +115,7 @@ public sealed class IpAddressIsValidAnalyzer : DiagnosticAnalyzer
 
     internal static bool HasRemedy(Compilation compilation, string remedyName)
     {
-        var types = MetadataTypes.Find(compilation, IpAddressMetadataName);
-        return HasMember(types, remedyName);
-    }
-
-    private static bool HasMember(ImmutableArray<INamedTypeSymbol> types, string memberName)
-    {
-        foreach (var type in types)
-        {
-            foreach (var member in type.GetMembers(memberName))
-            {
-                if (member is IMethodSymbol)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return MetadataTypes.HasMethod(compilation, IpAddressMetadataName, remedyName);
     }
 
     private static bool IsTryParseName(string name, out string remedyName)

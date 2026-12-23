@@ -130,7 +130,7 @@ public sealed class DisposePreviousBeforeReassignmentAnalyzer : DiagnosticAnalyz
         {
             return reference.Parent is ISimpleAssignmentOperation assignment
                 && ReferenceEquals(assignment.Target, reference)
-                && Symbols.IsThis(reference.Instance)
+                && Symbols.IsThisReference(reference.Instance)
                 && symbols.IsCreation(assignment.Value)
                 ? assignment
                 : null;
@@ -189,7 +189,7 @@ public sealed class DisposePreviousBeforeReassignmentAnalyzer : DiagnosticAnalyz
             {
                 IFieldReferenceOperation reference => IsEarlierRead(reference, assignment, field),
                 IInvocationOperation call => IsThisCallOrLocalFunction(call),
-                IPropertyReferenceOperation property => Symbols.IsThis(property.Instance),
+                IPropertyReferenceOperation property => Symbols.IsThisReference(property.Instance),
                 IAnonymousFunctionOperation or ILocalFunctionOperation or ILabeledOperation => true,
                 _ => false,
             };
@@ -207,7 +207,7 @@ public sealed class DisposePreviousBeforeReassignmentAnalyzer : DiagnosticAnalyz
 
         private static bool IsThisCallOrLocalFunction(IInvocationOperation call)
         {
-            return Symbols.IsThis(call.Instance)
+            return Symbols.IsThisReference(call.Instance)
                 || call.TargetMethod.MethodKind is MethodKind.LocalFunction;
         }
     }
@@ -235,19 +235,7 @@ public sealed class DisposePreviousBeforeReassignmentAnalyzer : DiagnosticAnalyz
 
         internal bool IsCreation(IOperation? value)
         {
-            var current = value;
-            while (current is IConversionOperation
-                {
-                    Conversion.IsIdentity: true,
-                } or IConversionOperation
-                {
-                    Conversion.IsReference: true,
-                })
-            {
-                current = ((IConversionOperation)current).Operand;
-            }
-
-            return current switch
+            return OperationUnwrapper.IdentityOrReferenceConversions(value) switch
             {
                 IObjectCreationOperation creation => IsDisposableType(creation.Type),
                 IInvocationOperation call => IsDisposableType(call.Type),
@@ -268,7 +256,7 @@ public sealed class DisposePreviousBeforeReassignmentAnalyzer : DiagnosticAnalyz
                                 && method.Parameters[0].Type.SpecialType is SpecialType.System_Boolean))));
         }
 
-        internal static bool IsThis(IOperation? operation)
+        internal static bool IsThisReference(IOperation? operation)
         {
             return operation is IInstanceReferenceOperation
             {

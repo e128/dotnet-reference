@@ -1682,7 +1682,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/DuplicateJsonPropertyNameAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2414,7 +2414,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2636,7 +2636,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3992,7 +3992,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -5916,6 +5916,210 @@
       "verified_baseline": false,
       "registered_at": "2026-12-21T13:03:41Z",
       "registered_commit": "7cdda334455054099ca90d5420357f0e68216b8b"
+    },
+    "tests/E128.Analyzers.Tests/AllAnalyzers.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/AnalyzerTestRunner.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/CompilationSettings.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/CorpusDiagnosticsTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/FixtureHarvest.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/HostReferences.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/RepositoryRoot.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/TestReferences.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-22T23:20:25Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.Contracts.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/AotCompatibilityTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/ConversionWalkTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/FixerStatementEditTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/HelperCatalogTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/HelperCatalogTests.Patterns.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/ParsedSource.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/RuleTableCopyTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Architecture.Tests/SourceSyntax.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Corpus/diagnostics.expected.txt": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/Corpus/SharedHelpers.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/AnalyzerTestOptions.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageAssertionGuardTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/DiagnosticMessageArgumentTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/DownlevelConsumerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/ImplementIDisposableAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/LoopContextBoundaryTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/MessageCheckedAnalyzerTest.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/NumericValueTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/StatementListMetamorphicTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/StubConformanceTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/StubConformanceTests.KnownDrift.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tools/clone-scan/CloneSelfTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-23T04:17:10Z",
+      "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
     }
   },
   "tests": {
@@ -81848,6 +82052,116 @@
       "verified_baseline": true,
       "first_green_commit": "2835a4d479ea8ffb1cc058a4bb022915c5ef272b",
       "first_green_at": "2026-12-19T19:44:30Z"
+    },
+    "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs::E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_KeepsConditionalDirectivesBalanced_WhenMethodSitsInsideAnIfBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_KeepsConditionalDirectivesBalanced_WhenMethodSitsInsideAnIfBlock",
+      "method_name": "CodeFix_KeepsConditionalDirectivesBalanced_WhenMethodSitsInsideAnIfBlock",
+      "class_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-22T23:20:33Z"
+    },
+    "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs::E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_RemovesBothMethods_WhenTwoAreReported": {
+      "test_file": "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_RemovesBothMethods_WhenTwoAreReported",
+      "method_name": "CodeFix_RemovesBothMethods_WhenTwoAreReported",
+      "class_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-22T23:20:33Z"
+    },
+    "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs::E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_RemovesMethod_WhenAnotherMemberFollows": {
+      "test_file": "tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests.CodeFix_RemovesMethod_WhenAnotherMemberFollows",
+      "method_name": "CodeFix_RemovesMethod_WhenAnotherMemberFollows",
+      "class_name": "E128.Analyzers.Tests.LowValueTestCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-22T23:20:33Z"
+    },
+    "tests/E128.Reference.Core.Tests/InMemoryGreetingRepositoryTests.cs::E128.Reference.Core.Tests.InMemoryGreetingRepositoryTests.SaveAsync_ThrowsAndStoresNothing_WhenTokenIsAlreadyCanceled": {
+      "test_file": "tests/E128.Reference.Core.Tests/InMemoryGreetingRepositoryTests.cs",
+      "test_name": "E128.Reference.Core.Tests.InMemoryGreetingRepositoryTests.SaveAsync_ThrowsAndStoresNothing_WhenTokenIsAlreadyCanceled",
+      "method_name": "SaveAsync_ThrowsAndStoresNothing_WhenTokenIsAlreadyCanceled",
+      "class_name": "E128.Reference.Core.Tests.InMemoryGreetingRepositoryTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-22T23:39:31Z"
+    },
+    "tests/E128.Analyzers.Tests/StackAllocSafetyCodeFixTests.cs::E128.Analyzers.Tests.StackAllocSafetyCodeFixTests.NoFix_WhenAnElementIsIndexedWithAnUnsignedValue": {
+      "test_file": "tests/E128.Analyzers.Tests/StackAllocSafetyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.StackAllocSafetyCodeFixTests.NoFix_WhenAnElementIsIndexedWithAnUnsignedValue",
+      "method_name": "NoFix_WhenAnElementIsIndexedWithAnUnsignedValue",
+      "class_name": "E128.Analyzers.Tests.StackAllocSafetyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-22T23:41:24Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetConstructionAnalyzerTests.cs::E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests.Silent_WhenTheLanguageVersionPredatesCollectionExpressionArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetConstructionAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests.Silent_WhenTheLanguageVersionPredatesCollectionExpressionArguments",
+      "method_name": "Silent_WhenTheLanguageVersionPredatesCollectionExpressionArguments",
+      "class_name": "E128.Analyzers.Tests.ComparerSetConstructionAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-23T04:30:02Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs::E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheFillLoopIsNestedInAnotherLoop": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheFillLoopIsNestedInAnotherLoop",
+      "method_name": "NoFix_WhenTheFillLoopIsNestedInAnotherLoop",
+      "class_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-23T04:30:02Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs::E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheFillLoopIsBraceless": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheFillLoopIsBraceless",
+      "method_name": "NoFix_WhenTheFillLoopIsBraceless",
+      "class_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-23T04:30:02Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs::E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheSetIsReadBeforeTheFillLoop": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheSetIsReadBeforeTheFillLoop",
+      "method_name": "NoFix_WhenTheSetIsReadBeforeTheFillLoop",
+      "class_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-23T04:30:02Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs::E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheSourceLocalIsDeclaredAfterTheSet": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_WhenTheSourceLocalIsDeclaredAfterTheSet",
+      "method_name": "NoFix_WhenTheSourceLocalIsDeclaredAfterTheSet",
+      "class_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f",
+      "first_green_at": "2026-12-23T04:30:02Z"
+    },
+    "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs::E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_BelowCSharp15": {
+      "test_file": "tests/E128.Analyzers.Tests/ComparerSetCollectionCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests.NoFix_BelowCSharp15",
+      "method_name": "NoFix_BelowCSharp15",
+      "class_name": "E128.Analyzers.Tests.ComparerSetCollectionCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "first_green_commit": null,
+      "first_green_at": null
     }
   }
 }

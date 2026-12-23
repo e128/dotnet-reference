@@ -241,5 +241,5 @@ when it stops holding.
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog
-- [scripts/README.md](/README.md): the script catalog
+- [scripts/README.md](../../scripts/README.md): the script catalog
 - [Shell Authoring](shell-authoring.md): the shell linter and gate locations.

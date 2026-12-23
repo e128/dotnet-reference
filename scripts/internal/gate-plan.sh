@@ -35,11 +35,8 @@ done
 
 # The merge base keeps a moved default branch out of the change set. A missing
 # remote falls back to HEAD, so the plan still runs on a fresh clone.
-if [[ -z "$BASE_REF" ]]; then
-    default_ref="$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null || true)"
-    BASE_REF="${default_ref:-origin/main}"
-fi
-BASE_SHA="$(git merge-base "$BASE_REF" HEAD 2>/dev/null || git rev-parse HEAD)"
+[[ -n "$BASE_REF" ]] || BASE_REF="$(default_base_ref)"
+BASE_SHA="$(merge_base_or_head "$BASE_REF")"
 
 mapfile -t PATHS < <(
     {
@@ -69,7 +66,7 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
     esac
 
     case "$path" in
-        scripts/*.sh) shell=true ;;
+        scripts/*.sh|.claude/hooks/*|.codex/hooks/*) shell=true ;;
     esac
     case "$path" in
         src/*) comment=true ;;
@@ -107,6 +104,9 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
         tools/test-affected/* | tools/pr-body/* | scripts/test-affected.sh | scripts/pr-body.sh)
             agent_tools=true
             ;;
+    esac
+    case "$path" in
+        scripts/internal/fixer-*) fixers=true ;;
     esac
 done
 

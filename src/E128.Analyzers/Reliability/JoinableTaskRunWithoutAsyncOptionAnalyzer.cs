@@ -61,14 +61,14 @@ public sealed class JoinableTaskRunWithoutAsyncOptionAnalyzer : DiagnosticAnalyz
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, GetNameLocation(invocation), owner.Name + AsyncSuffix));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, InvokedCall.GetNameLocation(invocation), owner.Name + AsyncSuffix));
     }
 
     private static bool IsReportableOwner(IMethodSymbol owner)
     {
         return owner.MethodKind is MethodKind.Ordinary
                && ThreadingRuleSymbols.IsExternallyVisible(owner)
-               && !ThreadingRuleSymbols.IsTaskReturning(owner.ReturnType)
+               && !TaskTypes.IsTaskOrValueTask(owner.ReturnType)
                && !(owner.IsStatic && string.Equals(owner.Name, "Main", StringComparison.Ordinal))
                && !ThreadingRuleSymbols.ImplementsOrOverridesVisibleMember(owner)
                && !HasVisibleAsyncSibling(owner);
@@ -107,15 +107,5 @@ public sealed class JoinableTaskRunWithoutAsyncOptionAnalyzer : DiagnosticAnalyz
             .SelectMany(@interface => @interface.GetMembers(name))
             .OfType<IMethodSymbol>()
             .Any(static method => ThreadingRuleSymbols.IsExternallyVisible(method));
-    }
-
-    private static Location GetNameLocation(InvocationExpressionSyntax invocation)
-    {
-        return invocation.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
-            _ => invocation.Expression.GetLocation(),
-        };
     }
 }

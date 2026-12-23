@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process"
 import { join } from "node:path"
 
 // Claude Code PreToolUse hooks that can block. Each exits 2 on a block.
-const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands"]
+const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands", "block-denied"]
 
 const TIMEOUT_MS = 5000
 
@@ -70,9 +70,19 @@ export default {
     await ctx.tool.hook("execute.after", async (event: any) => {
       if (event.status !== "completed") return
 
-      if (event.tool === "write") {
+      if (event.tool === "write" || event.tool === "edit") {
         const path = event.input?.filePath ?? event.input?.file_path
-        if (path) runHook(root, "post-tool-use-memory-sync", pathPayload(path, "Write"))
+        if (!path) return
+        if (event.tool === "write") runHook(root, "post-tool-use-memory-sync", pathPayload(path, "Write"))
+        const check = runHook(root, "post-edit-check", pathPayload(path, "Edit"))
+        const text = check.stdout.trim()
+        if (text) {
+          try {
+            pendingReminder = JSON.parse(text).hookSpecificOutput?.additionalContext ?? text
+          } catch {
+            pendingReminder = text
+          }
+        }
         return
       }
 

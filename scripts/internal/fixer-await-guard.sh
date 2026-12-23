@@ -97,13 +97,10 @@ status=fail
 [[ -z "$unguarded" && -z "$wrapper" ]] && status=ok
 
 if [[ "$JSON" == true ]]; then
-    to_json() {
-        printf '%s\n' "$@" | jq -R -s 'split("\n") | map(select(length > 0))'
-    }
     printf '{"status":"%s","unguarded":%s,"wrapper":%s}\n' \
         "$status" \
-        "$(to_json "${unguarded:-}")" \
-        "$(to_json "${wrapper:-}")"
+        "$(printf '%s\n' "${unguarded:-}" | json_lines_array)" \
+        "$(printf '%s\n' "${wrapper:-}" | json_lines_array)"
 else
     if [[ -n "$unguarded" ]]; then
         err "Fixers that insert await without CanAwaitAt or IsAwaitBlockedAt:"

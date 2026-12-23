@@ -225,7 +225,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         public override void VisitSimpleAssignment(ISimpleAssignmentOperation operation)
         {
             RecordWrite(operation.Target, operation.Syntax.SpanStart);
-            if (UnwrapValueConversion(operation.Target) is ILocalReferenceOperation local)
+            if (OperationUnwrapper.NonUserDefinedConversions(operation.Target) is ILocalReferenceOperation local)
             {
                 DefineLocal(local.Local, operation.Value, operation.Syntax);
             }
@@ -245,7 +245,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         public override void VisitCoalesceAssignment(ICoalesceAssignmentOperation operation)
         {
             RecordWrite(operation.Target, operation.Syntax.SpanStart);
-            if (UnwrapValueConversion(operation.Target) is ILocalReferenceOperation local)
+            if (OperationUnwrapper.NonUserDefinedConversions(operation.Target) is ILocalReferenceOperation local)
             {
                 DefineLocal(local.Local, operation.Value, operation.Syntax);
             }
@@ -344,7 +344,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         {
             foreach (var argument in invocation.Arguments.Where(static argument => argument.Parameter?.RefKind is RefKind.Out))
             {
-                var value = UnwrapValueConversion(argument.Value);
+                var value = OperationUnwrapper.NonUserDefinedConversions(argument.Value);
                 if (value is IDeclarationExpressionOperation declaration)
                 {
                     value = declaration.Expression;
@@ -410,7 +410,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
                 return [];
             }
 
-            value = UnwrapValueConversion(value);
+            value = OperationUnwrapper.NonUserDefinedConversions(value);
             return value switch
             {
                 IConditionalOperation { WhenFalse: { } whenFalse } conditional
@@ -427,7 +427,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            value = UnwrapValueConversion(value);
+            value = OperationUnwrapper.NonUserDefinedConversions(value);
             if (value is ILocalReferenceOperation local)
             {
                 CollectLocal(local.Local, kind, anchor, search);
@@ -614,7 +614,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         {
             return kind is ValueKind.Token
                    || (kind is ValueKind.Identity && isIdentity
-                       && !definitions.Exists(definition => UnwrapValueConversion(definition.Value) is IObjectCreationOperation creation
+                       && !definitions.Exists(definition => OperationUnwrapper.NonUserDefinedConversions(definition.Value) is IObjectCreationOperation creation
                                                             && IsAuthenticatedIdentity(creation)));
         }
 
@@ -810,7 +810,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
 
         private BlockScan ScanBlockBefore(BlockSyntax block, StatementSyntax statement, IOperation token, SyntaxNode sink)
         {
-            if (block.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+            if (SyntaxBoundary.DescendantsOutsideNestedFunctions(block)
                 .Any(static node => node is LabeledStatementSyntax or GotoStatementSyntax))
             {
                 return BlockScan.Abort;
@@ -921,16 +921,16 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
 
         private static IOperation UnwrapAwaited(IOperation value)
         {
-            var call = UnwrapValueConversion(value);
+            var call = OperationUnwrapper.NonUserDefinedConversions(value);
             if (call is IAwaitOperation awaited)
             {
-                call = UnwrapValueConversion(awaited.Operation);
+                call = OperationUnwrapper.NonUserDefinedConversions(awaited.Operation);
             }
 
             if (call is IInvocationOperation { Instance: { } task } configure
                 && string.Equals(configure.TargetMethod.Name, "ConfigureAwait", StringComparison.Ordinal))
             {
-                call = UnwrapValueConversion(task);
+                call = OperationUnwrapper.NonUserDefinedConversions(task);
             }
 
             return call;
@@ -980,7 +980,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
 
         private bool AuthenticatedIdentity(IOperation value, HashSet<ILocalSymbol> visited)
         {
-            value = UnwrapValueConversion(value);
+            value = OperationUnwrapper.NonUserDefinedConversions(value);
             if (value is ILocalReferenceOperation local && visited.Add(local.Local))
             {
                 return _definitions.TryGetValue(local.Local, out var definitions)

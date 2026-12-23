@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-12-18T14:37:27Z*
+*Updated: 2026-12-23T00:34:36Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -85,6 +85,17 @@ Every script that runs a build, test, or restore command must stop MSBuild worke
 
 A forced rebuild takes longer without the shared compiler server. A new script that calls `dotnet build`, `dotnet test`, or `dotnet restore` passes the matching array.
 
+## Shared Helpers in lib.sh
+
+A script calls the helper. It never keeps a private copy.
+
+- `acquire_dir_lock LOCK` takes the lock as a symbolic link whose target is the owner PID. `ln -s` creates the link and its owner in one atomic step, so no process ever sees an ownerless live lock. A lock whose owner is gone is reclaimed under the `LOCK.reclaim` mutex, so two reclaimers cannot both enter. A directory lock with `LOCK/pid` from the earlier scheme is still read. It returns 0 when held, 1 with `DIR_LOCK_OWNER` set when a live process owns it, and 2 when it cannot take the lock. The caller prints its own message and traps EXIT to call `release_dir_lock`, which removes only a link it owns. `scripts/tdd-track-test.sh` pauses a holder on a FIFO and proves that a second and a third process are refused.
+- `allowlist_ratchet FILE [BASE]` fails when an allowlist entry count rises against the merge base without a new `# ratchet-approved: COUNT REASON` line. It sets `RATCHET_TREND` to one summary line. See [shipping.md](shipping.md).
+- `default_base_ref` prints `origin/HEAD`, then `origin/main`, then `main`. `merge_base_or_head REF` prints the merge base, or `HEAD` when none exists.
+- `read_check_stamp ROOT` and `write_check_stamp ROOT HASH GATES [CODE_HASH]` own the check stamp format. `change_set_hash` and `code_change_set_hash` compute the two hashes. `check.sh` writes the stamp and `commit.sh` reads it. `PRECOMMIT_STAMP_FILE` names the precommit scan stamp.
+- `read_allowlist FILE` prints the first field of each non-comment line. `json_lines_array` turns stdin lines into a JSON array.
+- `scripts/prose-gate.sh` owns the default tier line budget of 530. `--max-lines` overrides it.
+
 ## Fixing a Finding
 
 Resolve the finding in the code. Use `# shellcheck disable=SC<N>` only for a
@@ -109,5 +120,5 @@ reports an unchanged finding as new. See the verification steps in
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog
-- [scripts/README.md](/README.md): the script catalog
+- [scripts/README.md](../../scripts/README.md): the script catalog
 - [C# Conventions](../dotnet/csharp-conventions.md): C# idioms and the format gate

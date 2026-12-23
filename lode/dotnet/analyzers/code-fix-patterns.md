@@ -217,12 +217,10 @@ carry a qualified receiver such as `System.Text.Encoding`. E128006 swaps
 
 ## Redundant Fix-All Overrides
 
-`E128CodeFixProviderBase.GetFixAllProvider` already returns
-`WellKnownFixAllProviders.BatchFixer`. Of the 47 fixer files that mention
-`GetFixAllProvider`, 37 repeat that exact body. The review backlog counted these
-copies as the duplicate fixer implementations. The count of 250 in that note did
-not reproduce. Remove a copy when you touch its file. Keep an override that
-returns a different provider or null.
+`E128CodeFixProviderBase.GetFixAllProvider` returns
+`WellKnownFixAllProviders.BatchFixer`. The base class is the only place that
+returns the batch fixer. Do not add an override that repeats that body. Override
+`GetFixAllProvider` only to return a different provider or null.
 
 ## Related
 

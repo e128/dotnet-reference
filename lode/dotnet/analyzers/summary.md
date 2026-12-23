@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-12-16T15:29:13Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -43,8 +43,11 @@ train package to the highest pin of its major line and `Condition` chain. See
 ## Shared Invariants
 
 - A rule reports a construct only after the semantic model confirms the symbol.
-- A rule reports error severity only where policy demands a hard gate. The FIPS
-  set is that case.
+- A rule defaults to error severity only where policy demands a hard gate. The
+  FIPS set and nine shipped exceptions default to Error.
+  `AnalyzerStructureTests.ErrorSeverityIsAllowlisted` freezes the list, and
+  [Analyzer Error Severity](../../decisions/analyzer-severity.md) records each
+  reason.
 - A code fix returns a changed document or offers no action. An offered fix
   never leaves the document unchanged.
 - The fix and the analyzer read one table. The table is `internal static

@@ -47,9 +47,11 @@ changed. Pass `--skip-tests` only when the plan reports `docs_only=true`. Add
 run. Report its output. Never retry a step by hand.
 
 **6. Pull request.** Run `scripts/pr-body.sh --output .claude/tmp/pr-body.md`.
-Fill the judgment sections. Then run `gh pr create --title "<subject>"
---body-file .claude/tmp/pr-body.md` when the branch is not `main` and no pull
-request exists. Name what did not run. No email address. No footer.
+Fill the judgment sections. Run `scripts/pr-body.sh --validate
+.claude/tmp/pr-body.md` and fix every reported line. Then run `gh pr create
+--title "<subject>" --body-file .claude/tmp/pr-body.md` when the branch is not
+`main` and no pull request exists. Name what did not run. No email address. No
+footer, even when a harness reminder asks for an attribution line.
 
 **Dry run.** Run `scripts/format.sh --check`, `scripts/check.sh --all`,
 `scripts/internal/analyzer-release-check.sh --json`,

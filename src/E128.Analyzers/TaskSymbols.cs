@@ -43,7 +43,7 @@ internal sealed class TaskSymbols
 
     internal bool IsTaskOfT(ITypeSymbol? type)
     {
-        return TypeHierarchy.IsConstructedFrom(type, _taskOfT);
+        return TypeSymbols.MatchesOriginalDefinition(type, _taskOfT);
     }
 
     internal bool IsPassthroughTaskType(ITypeSymbol? type)
@@ -51,25 +51,6 @@ internal sealed class TaskSymbols
         return IsTask(type)
             || IsTaskOfT(type)
             || SymbolEqualityComparer.Default.Equals(type, _valueTask)
-            || TypeHierarchy.IsConstructedFrom(type, _valueTaskOfT);
-    }
-
-    internal bool IsNestedTask(ITypeSymbol? type)
-    {
-        return type is INamedTypeSymbol named
-            && TypeHierarchy.IsConstructedFrom(named, _taskOfT)
-            && (IsTask(named.TypeArguments[0]) || IsTaskOfT(named.TypeArguments[0]));
-    }
-
-    internal bool IsTaskOfTask(ITypeSymbol? type)
-    {
-        return type is INamedTypeSymbol named
-            && TypeHierarchy.IsConstructedFrom(named, _taskOfT)
-            && IsTask(named.TypeArguments[0]);
-    }
-
-    internal bool IsDeclaredOnTaskOfT(IMethodSymbol method)
-    {
-        return TypeHierarchy.IsConstructedFrom(method.ContainingType, _taskOfT);
+            || TypeSymbols.MatchesOriginalDefinition(type, _valueTaskOfT);
     }
 }

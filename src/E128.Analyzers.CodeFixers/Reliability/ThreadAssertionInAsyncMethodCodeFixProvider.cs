@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -30,7 +29,7 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixProvider : E128CodeFixPro
         var invocation = root.FindNode(diagnostic.Location.SourceSpan)
             .FirstAncestorOrSelf<InvocationExpressionSyntax>();
         if (invocation is not { Expression: MemberAccessExpressionSyntax access, Parent: ExpressionStatementSyntax statement }
-            || !CanAwaitAt(invocation))
+            || !FixSyntax.CanAwaitAt(invocation))
         {
             return;
         }
@@ -50,18 +49,12 @@ public sealed class ThreadAssertionInAsyncMethodCodeFixProvider : E128CodeFixPro
         var tokenName = FindSingleCancellationToken(invocation, semanticModel, context.CancellationToken);
         var passToken = tokenName is not null && switchMethods.Any(HasCancellationTokenParameter);
 
-        context.RegisterCodeFix(
-            CodeAction.Create(
-                Title,
-                ct => FixAsync(context.Document, statement, access, passToken ? tokenName : null, ct),
-                nameof(ThreadAssertionInAsyncMethodCodeFixProvider)),
-            diagnostic);
-    }
-
-    private static bool CanAwaitAt(InvocationExpressionSyntax invocation)
-    {
-        return ThreadingRuleScopes.HasAsyncModifier(ThreadingRuleScopes.FindEnclosingFunction(invocation))
-               && !FixSyntax.IsAwaitBlockedAt(invocation);
+        CodeFixRegistration.Register(
+            context,
+            diagnostic,
+            Title,
+            nameof(ThreadAssertionInAsyncMethodCodeFixProvider),
+            ct => FixAsync(context.Document, statement, access, passToken ? tokenName : null, ct));
     }
 
     private static async Task<Document> FixAsync(

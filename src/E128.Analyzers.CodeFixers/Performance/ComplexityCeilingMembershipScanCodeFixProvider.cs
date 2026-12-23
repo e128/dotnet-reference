@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,7 +32,7 @@ public sealed class ComplexityCeilingMembershipScanCodeFixProvider : E128CodeFix
         if (node is not ForEachStatementSyntax inner
             || inner.Parent is not BlockSyntax { Parent: ForEachStatementSyntax outer }
             || outer.Parent is not (BlockSyntax or SwitchSectionSyntax or GlobalStatementSyntax)
-            || IsInsideLoop(outer))
+            || LoopContext.IsWithinLoopOrOutsideMethod(outer))
         {
             return;
         }
@@ -79,7 +77,7 @@ public sealed class ComplexityCeilingMembershipScanCodeFixProvider : E128CodeFix
 
         var collectionName = collection.Identifier.ValueText;
 
-        return (found.Guard, outerSide, collectionName, UniqueName(collectionName + "Set", method));
+        return (found.Guard, outerSide, collectionName, FixSyntax.UniqueName(method, collectionName + "Set"));
     }
 
     private static (IfStatementSyntax Guard, BinaryExpressionSyntax Comparison)? FindEqualityGuard(
@@ -257,24 +255,6 @@ public sealed class ComplexityCeilingMembershipScanCodeFixProvider : E128CodeFix
                    .Any(identifier => string.Equals(identifier.Identifier.ValueText, name, StringComparison.Ordinal));
     }
 
-    private static bool IsInsideLoop(ForEachStatementSyntax outer)
-    {
-        for (var current = outer.Parent; current is not null; current = current.Parent)
-        {
-            if (current is ForEachStatementSyntax or ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
-            {
-                return true;
-            }
-
-            if (current is MethodDeclarationSyntax)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     private static bool RootsAt(ExpressionSyntax expression, string name)
     {
         return expression switch
@@ -338,30 +318,5 @@ public sealed class ComplexityCeilingMembershipScanCodeFixProvider : E128CodeFix
                    or SpecialType.System_Object
                    or SpecialType.System_Single
                    or SpecialType.System_Double);
-    }
-
-    private static string UniqueName(string candidate, SyntaxNode scope)
-    {
-        var taken = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var token in scope.DescendantTokens())
-        {
-            if (token.IsKind(SyntaxKind.IdentifierToken))
-            {
-                taken.Add(token.ValueText);
-            }
-        }
-
-        var name = candidate;
-        var suffix = 2;
-        while (true)
-        {
-            if (!taken.Contains(name))
-            {
-                return name;
-            }
-
-            name = candidate + suffix.ToString(CultureInfo.InvariantCulture);
-            suffix++;
-        }
     }
 }

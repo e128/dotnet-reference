@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-22T17:21:05Z*
+*Updated: 2026-12-23T04:18:33Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with
@@ -15,7 +15,7 @@ package bump can add an off-by-default rule that no config line reaches. Add
 | ------------------------------------------ | ------------- | ----: | -------: | ------: | -------: | ----------: |
 | CancelCop.Analyzer                         | 1.52.52       |    50 |       42 |      42 |        0 |           8 |
 | CryptoHives.Foundation.Threading.Analyzers | 0.7.93        |    11 |        6 |       6 |        0 |           5 |
-| E128.Analyzers                             | 3.40.1        |   418 |      416 |     415 |        1 |           2 |
+| E128.Analyzers                             | 3.40.2        |   418 |      416 |     415 |        1 |           2 |
 | HttpClient.Resilience.Analyzers            | 0.1.216       |    27 |       21 |      21 |        0 |           6 |
 | Meridian.Analyzer                          | 0.8.0         |    63 |       12 |      12 |        0 |          51 |
 | Meziantou.Analyzer                         | 3.0.357       |   245 |      235 |     179 |       56 |          10 |

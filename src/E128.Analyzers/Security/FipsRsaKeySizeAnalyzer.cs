@@ -495,7 +495,7 @@ public sealed class FipsRsaKeySizeAnalyzer : DiagnosticAnalyzer
             !IsNameFactory(method) ||
             method.Parameters.Length is 0 ||
             method.Parameters[0].Type.SpecialType is not SpecialType.System_String ||
-            !FipsSymbolHelpers.TryGetConstant<string>(FipsSymbolHelpers.ArgumentAt(invocation.Arguments, 0)?.Value, out var name))
+            !FipsSymbolHelpers.TryGetConstant<string>(ArgumentLookup.At(invocation.Arguments, 0)?.Value, out var name))
         {
             return false;
         }
@@ -634,7 +634,7 @@ public sealed class FipsRsaKeySizeAnalyzer : DiagnosticAnalyzer
     private static bool TryGetCurveName(IOperation value, out string curve, int depth = 0)
     {
         curve = string.Empty;
-        var operation = FipsSymbolHelpers.UnwrapConversion(value);
+        var operation = OperationUnwrapper.Conversions(value);
 
         if (operation is null)
         {
@@ -697,9 +697,9 @@ public sealed class FipsRsaKeySizeAnalyzer : DiagnosticAnalyzer
             !string.Equals(oidMethod.Name, "CreateFromOid", StringComparison.Ordinal) ||
             !FipsSymbolHelpers.IsCryptographyType(oidMethod.ContainingType, "ECCurve") ||
             oidInvocation.Arguments.Length is not 1 ||
-            FipsSymbolHelpers.UnwrapConversion(oidInvocation.Arguments[0].Value) is not IObjectCreationOperation oid ||
+            OperationUnwrapper.Conversions(oidInvocation.Arguments[0].Value) is not IObjectCreationOperation oid ||
             !FipsSymbolHelpers.IsCryptographyType(oid.Type, "Oid") ||
-            FipsSymbolHelpers.ArgumentAt(oid.Arguments, 0)?.Value is not { } oidValue ||
+            ArgumentLookup.At(oid.Arguments, 0)?.Value is not { } oidValue ||
             !FipsSymbolHelpers.TryGetConstant<string>(oidValue, out var oidText))
         {
             return false;

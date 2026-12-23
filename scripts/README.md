@@ -40,17 +40,22 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `tdd-track-test.sh`              | Test the TDD tracker in fixture repos with synthetic TRX                                             | none                                                                  |
 | `analyzer-release-check-test.sh` | Test the analyzer release check and version bump in throwaway git repos                              | none                                                                  |
 | `format.sh`                      | Run dotnet format                                                                                    | `--check`, `--changed`                                               |
-| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
+| `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. A Lode or plans edit reuses the build, format, dogfood, and test results. The build runs first, and a failed gate prints its output tail. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--perf`, `--json` |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. A rule-count drift beyond the version stops the ship. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--perf`, `--replay`, `--json` |
 | `perf-gate.sh`                   | Build and run the analyzer package benchmark, then compare allocation and time against the committed baseline | `--update`, `--runner container\|host`, `--compare-only`, `--runs N`, `--results DIR`, `--baseline FILE`, `--json` |
 | `log.sh`                         | Print recent commits as `<short> <subject>`, or as structured JSON                                   | `--n`, `--range`, `--path`, `--since`, `--author`, `--json`           |
-| `pr-body.sh`                     | Write the PR body skeleton and the changed-file inventory                                            | `--base`, `--output`, `--json`, `--self-test`                         |
+| `pr-body.sh`                     | Write the PR body skeleton, or check a filled body with `--validate FILE`                            | `--base`, `--output`, `--json`, `--self-test`, `--validate`           |
 | `verify-and-ship-test.sh`        | Test the ship script in temporary fixture repos with fake gates and a local bare remote              | none                                                                  |
 | `gate-plan-test.sh`              | Test the change-set gate classifier in temporary git repos                                          | none                                                                  |
 | `integrity-guard-test.sh`        | Test the change integrity guard in temporary git repos                                              | none                                                                  |
+| `suppression-scan-test.sh`       | Test the src/ suppression gate in temporary git repos                                               | none                                                                  |
 | `sweep-sources-test.sh`          | Test the sweep-sources ledger script in temporary fixture directories                               | none                                                                  |
+| `ratchet-gates-test.sh`          | Test the allowlist ratchet gates (fixer strict, fixer decline, CI category) in temporary git repos  | none                                                                  |
+| `tool-self-tests.sh`             | Run the tool self-tests and property tests (perf-gate, package-align, comment-scan, semver-compare) | none                                                                  |
+| `fix-replay.sh`                  | Require a fix(analyzers) test that fails on the source before the fix, in a scratch worktree        | `--commit`, `--message`, `--force`, `--keep`, `--json`                |
+| `failure-class-report.sh`        | Count fix commits per Failure-Class trailer and rule ID, and flag the third occurrence              | `--since`, `--threshold`, `--json`                                    |
 
 ## Package Verification
 
@@ -86,6 +91,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `lint-yaml.sh`         | Validate YAML syntax                                          |
 | `lint-shell.sh`        | Lint shell scripts with shellcheck                            |
 | `comment-scan.sh`      | Ban non-doc comments in src/, trailing comments too           |
+| `clone-scan.sh`        | Fail on a method body that repeats under a rename (baseline)  |
 | `prose-gate.sh`        | Gate the instruction tier for prose style                     |
 | `hook-test.sh`         | Test every hook with a payload fixture (--json)               |
 | `permission-parity.sh` | Compare deny and ask tiers across all three harness configs (--json) |
@@ -103,6 +109,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `lode-summary.sh`        | Find and display lode content by section                                         |
 | `lode-guard.sh`          | Lode file size guard: check line count before appending                          |
 | `lode-check.sh`          | Run the style lint and the size guard over lode files                            |
+| `lode-gate.sh`           | Gate: changed-file size guard, timestamp lines, and lode-map reachability        |
 | `sweep-sources.sh`       | Review source URLs: `check`, `seen URL...`, and `hosts`                         |
 | `task.sh`                | Task management: check/next/progress                                             |
 | `dotnet-reference.sh`    | Launch claude via the Ollama backend (default deepseek-v4.1-flash:1214-cloud)    |
@@ -131,13 +138,13 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |
 | `deps-graph.sh`        | CPM inventory: PackageVersion pins, direct PackageReference, ProjectReference edges (--orphans, --json) |
-| `suppression-scan.sh`  | Scan src + tests for analyzer suppressions (#pragma warning disable, [SuppressMessage]) (--json) |
+| `suppression-scan.sh`  | Scan src + tests for analyzer suppressions. `--check` gates src/ against `suppression-baseline.txt` (--json) |
 | `nuget-heat-map.sh`    | NuGet dependency heat map: classify packages and map cross-project sharing (--json) |
 | `runtime-matrix.sh`    | Runtime pinning matrix: SDK pin, per-project target frameworks, Docker base images (--json) |
 | `diagnostics.sh`       | Parse .NET build diagnostics into structured records (--group, --code ID, --diff OLD NEW, --json) |
 | `readme-table-diff.sh` | Detect drift between a README table and its source of truth                      |
 | `coverage.sh`          | Run tests with in-process MTP coverage and build an HTML report (`--gate-only` enforces the CI floors without the report) |
-| `coverage-areas.sh`    | Report Cobertura coverage by feature area, with line and assembly gates         |
+| `coverage-areas.sh`    | Report Cobertura coverage by feature area, with line, branch, assembly, and changed-file branch gates |
 | `session-health.sh`    | Session analytics: error trends, tool counts, bash commands                     |
 | `session-mine.sh`      | Mine Claude Code session transcripts for repeated patterns                      |
 
@@ -150,12 +157,14 @@ These are invoked by skills and agents only — not intended for direct use:
 | ------------------------------------ | ------------------------------------------------------------------------------------------ |
 | `internal/analyzer-release-check.sh` | Validate analyzer release files (Unshipped/Shipped) against source DiagnosticId constants |
 | `internal/analyzer-promote.sh`       | Move Unshipped rule rows into a new Shipped release section                                |
-| `internal/commit.sh`                 | Commit helper: blocks email addresses, Claude Code attribution, and a tree with no green check (`--checked`, `--amend`) |
+| `internal/commit.sh`                 | Commit helper: blocks email addresses, Claude Code attribution, a fix commit with no `Failure-Class` trailer, and a staged tree that no green check stamp covers (`--skip-tests`, `--skip-precommit`, `--amend`) |
+| `internal/ci-category-guard.sh`      | Fail on a non-CI test category the allowlist does not name, or a CI run below its test-count floor (`--trx`, `--write-floor`, `--json`) |
+| `internal/roslyn-band-check.sh`      | Fail when a `Microsoft.CodeAnalysis*` pin leaves its Roslyn folder band or passes the SDK compiler (`--self-test`) |
 | `internal/commit-identity-check.sh`  | Fail when a commit author or committer on `main` or an `origin/*` ref is not an approved identity (`--self-test`)         |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/dogfood-check.sh`          | Fail when self-dogfood reports a finding outside `tools/dogfood-analyzers/baseline.txt` (`--update`) |
-| `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry (`--json`)                |
-| `internal/fixer-strict-warnings.sh`  | Fail when a fixer test omits `StrictWarnings` and has no allowlist entry (`--json`)          |
+| `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry, or the allowlist grew (`--json`) |
+| `internal/fixer-strict-warnings.sh`  | Fail when a test that runs a fixer omits `StrictWarnings` and has no allowlist entry, or the allowlist grew (`--json`) |
 | `internal/fixer-await-guard.sh`      | Fail a fixer that inserts `await` without `CanAwaitAt` or `IsAwaitBlockedAt` (`--json`, `--self-test`) |
 | `internal/gate-plan.sh`              | Classify a change set into the check gates it needs (`--base`, `--json`, `--list`)         |
 | `internal/integrity-guard.sh`        | Block deleted tests, protected-file deletion, severity weakening, workflow gate removal, and deny-rule removal |

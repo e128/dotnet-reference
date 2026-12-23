@@ -199,4 +199,4 @@ TRX. It runs in the CI `lint` job. Run it directly after a script change.
 
 - [Testing](../dotnet/testing.md): MTP, xUnit v3, categories, and test scripts.
 - [Shell Authoring](shell-authoring.md): script prerequisites and the lint gate.
-- [Script Catalog](/README.md): the script list.
+- [Script Catalog](../../scripts/README.md): the script list.

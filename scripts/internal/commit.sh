@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
 # Commit helper. Rejects email addresses and Claude Code attribution in the message.
-# A commit needs a green check that covers the working tree. The ship passes
-# --checked because it ran the check on the same tree.
-# Usage: commit.sh [--skip-precommit] [--checked] [--amend] MESSAGE
+# A commit needs a green check whose stamp matches the staged tree and covers every
+# gate that gate-plan.sh requires. No flag skips that comparison: --checked is
+# accepted for old callers and verifies the same way.
+# --skip-precommit reuses a precommit scan only when its stamp matches the staged
+# tree. Otherwise the scan runs.
+# --skip-tests waives the build, build-release, and test gates, for a ship run
+# with --skip-tests. Every other gate must still be stamped.
+# A fix commit must carry a "Failure-Class: <class>" trailer from
+# scripts/internal/failure-classes.txt.
+# Usage: commit.sh [--skip-precommit] [--checked] [--skip-tests] [--amend] MESSAGE
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-SKIP_PRECOMMIT=false; CHECKED=false; AMEND=false; MSG=""
+SKIP_PRECOMMIT=false; SKIP_TESTS=false; AMEND=false; MSG=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --skip-precommit) SKIP_PRECOMMIT=true ;;
-        --checked)        CHECKED=true ;;
+        --checked)        ;;
+        --skip-tests)     SKIP_TESTS=true ;;
         --amend)          AMEND=true ;;
         --msg)            MSG="$2"; shift ;;
         -*)               err "Unknown flag: $1"; exit 1 ;;
@@ -39,28 +47,60 @@ if printf '%s\n' "$MSG" | rg -qi 'claude[ -]code|generated with claude|co-author
 fi
 
 SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(find_repo_root)"
 
-# Run precommit checks
-if [[ "$SKIP_PRECOMMIT" == false ]]; then
+# A fix commit names its failure class, so scripts/failure-class-report.sh can
+# count repeats without a hand classification.
+CLASSES="$SCRIPTS/internal/failure-classes.txt"
+if printf '%s\n' "$MSG" | head -1 | rg -q '^fix(\([^)]*\))?!?:'; then
+    class="$(printf '%s\n' "$MSG" | rg -o -r '$1' '^Failure-Class: *(\S+) *$' | head -1 || true)"
+    if [[ -z "$class" ]]; then
+        err "A fix commit needs a 'Failure-Class: <class>' trailer. Classes:"
+        read_allowlist "$CLASSES" | awk '{print "    " $0}' >&2
+        exit 1
+    fi
+    if ! read_allowlist "$CLASSES" | rg -qxF "$class"; then
+        err "Unknown Failure-Class '$class'. Pick one from ${CLASSES#"$ROOT/"}."
+        exit 1
+    fi
+fi
+
+INDEX_TREE="$(git -C "$ROOT" write-tree)"
+
+# Run precommit checks. A scan stamped on this exact staged tree is reused.
+if [[ "$SKIP_PRECOMMIT" == false || "$(cat "$ROOT/$PRECOMMIT_STAMP_FILE" 2>/dev/null || true)" != "$INDEX_TREE" ]]; then
     if ! "$SCRIPTS/internal/precommit.sh"; then
         err "Precommit checks failed"
         exit 1
     fi
 fi
 
-# A commit made outside the ship must carry a green check for this tree. The
-# stamp is keyed on content, so a squash of a verified tree still passes.
-if [[ "$CHECKED" == false ]]; then
-    ROOT="$(find_repo_root)"
-    STAMP="$ROOT/.claude/tmp/check-pass"
-    stamp_hash=""
-    if [[ -f "$STAMP" ]]; then
-        stamp_hash="$(sed -n 's/^hash //p' "$STAMP")"
+# The staged tree must equal the stamped tree, so the commit holds exactly what
+# the check verified. The stamp is keyed on content, so a squash of a verified
+# tree still passes.
+read_check_stamp "$ROOT"
+if [[ -z "$CHECK_STAMP_HASH" || "$CHECK_STAMP_HASH" != "$INDEX_TREE" ]]; then
+    err "No green check covers this tree. Stage every change, run scripts/check.sh --ship, then commit."
+    exit 1
+fi
+
+missing=()
+while IFS= read -r gate; do
+    [[ -n "$gate" ]] || continue
+    if [[ "$SKIP_TESTS" == true ]]; then
+        case "$gate" in build | build-release | test) continue ;; esac
     fi
-    if [[ -z "$stamp_hash" || "$stamp_hash" != "$(change_set_hash)" ]]; then
-        err "No green check covers this tree. Run scripts/check.sh --ship, then commit."
-        exit 1
+    if [[ "$CHECK_STAMP_GATES" == *" $gate "* ]]; then
+        continue
     fi
+    if [[ "$gate" == test && "$CHECK_STAMP_GATES" == *" test+coverage "* ]]; then
+        continue
+    fi
+    missing+=("$gate")
+done < <("$SCRIPTS/internal/gate-plan.sh" --list)
+if [[ ${#missing[@]} -gt 0 ]]; then
+    err "The green check skipped gates this change needs: ${missing[*]}. Run scripts/check.sh --ship, then commit."
+    exit 1
 fi
 
 # Commit the message as written. No attribution trailer is appended.
@@ -70,4 +110,4 @@ else
     git commit -m "$MSG"
 fi
 
-ok "Committed: $MSG"
+ok "Committed: $(printf '%s\n' "$MSG" | head -1)"

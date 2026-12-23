@@ -109,11 +109,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var outer = mask.Parent;
-        while (outer is IConversionOperation)
-        {
-            outer = outer.Parent;
-        }
+        var outer = OperationUnwrapper.ParentPastConversions(mask);
 
         return outer is IIsPatternOperation || FipsSymbolHelpers.IsComparison(mask);
     }
@@ -136,11 +132,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var outer = negation.Parent;
-        while (outer is IConversionOperation)
-        {
-            outer = outer.Parent;
-        }
+        var outer = OperationUnwrapper.ParentPastConversions(negation);
 
         return outer is ICompoundAssignmentOperation { OperatorKind: BinaryOperatorKind.And } ||
             (outer is IBinaryOperation { OperatorKind: BinaryOperatorKind.And } mask && !CombinesComplements(mask));
@@ -158,7 +150,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
 
     private static bool IsComplement(IOperation operation)
     {
-        return FipsSymbolHelpers.UnwrapConversion(operation) is IUnaryOperation { OperatorKind: UnaryOperatorKind.BitwiseNegation };
+        return OperationUnwrapper.Conversions(operation) is IUnaryOperation { OperatorKind: UnaryOperatorKind.BitwiseNegation };
     }
 
     private static bool IsProtocolType(ITypeSymbol? type)
@@ -174,7 +166,7 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool IsAllowedProtocolValue(IOperation operation)
     {
-        switch (FipsSymbolHelpers.UnwrapConversion(operation))
+        switch (OperationUnwrapper.Conversions(operation))
         {
             case IFieldReferenceOperation field:
                 return IsProtocolType(field.Field.ContainingType) && !ForbiddenMembers.Contains(field.Field.Name);
@@ -246,8 +238,8 @@ public sealed class FipsTlsVersionAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var switchName = FipsSymbolHelpers.ArgumentAt(invocation.Arguments, 0);
-        var isEnabled = FipsSymbolHelpers.ArgumentAt(invocation.Arguments, 1);
+        var switchName = ArgumentLookup.At(invocation.Arguments, 0);
+        var isEnabled = ArgumentLookup.At(invocation.Arguments, 1);
         if (switchName is null || isEnabled is null)
         {
             return;

@@ -101,7 +101,7 @@ public sealed class AsyncEnumerableConsumedTwiceAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (body.DescendantNodesAndSelf(IsFunctionBoundary).Any(static node => node is YieldStatementSyntax))
+        if (SyntaxBoundary.DescendantsOutsideNestedFunctions(body, includeSelf: true).Any(static node => node is YieldStatementSyntax))
         {
             return;
         }
@@ -110,7 +110,7 @@ public sealed class AsyncEnumerableConsumedTwiceAnalyzer : DiagnosticAnalyzer
         var cancellationToken = context.CancellationToken;
         var firstSites = new Dictionary<ISymbol, ExpressionSyntax>(SymbolEqualityComparer.Default);
 
-        foreach (var node in body.DescendantNodesAndSelf(IsFunctionBoundary))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(body, includeSelf: true))
         {
             if (node is AssignmentExpressionSyntax assignment
                 && model.GetSymbolInfo(assignment.Left, cancellationToken).Symbol is { } assigned)
@@ -170,11 +170,6 @@ public sealed class AsyncEnumerableConsumedTwiceAnalyzer : DiagnosticAnalyzer
         symbol = tracked;
 
         return true;
-    }
-
-    private static bool IsFunctionBoundary(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 
     private static bool TryGetEnumerationSource(SyntaxNode node, [NotNullWhen(true)] out ExpressionSyntax? source)

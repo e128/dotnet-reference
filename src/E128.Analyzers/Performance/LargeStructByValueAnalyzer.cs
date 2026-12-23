@@ -143,8 +143,7 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
             return ClassifyReturnExpression(returned, context) is ReturnKind.Storage;
         }
 
-        var returnExpressions = statement
-            .DescendantNodes(static node => node is not (LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax))
+        var returnExpressions = SyntaxBoundary.DescendantsOutsideNestedFunctions(statement)
             .OfType<ReturnStatementSyntax>();
         var hasReturnValue = false;
 
@@ -332,10 +331,7 @@ public sealed class LargeStructByValueAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsYield(MethodDeclarationSyntax method)
     {
-        var nodes = method.DescendantNodes(
-            static node => node is not (LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax));
-
-        foreach (var node in nodes)
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(method))
         {
             if (node is YieldStatementSyntax)
             {

@@ -66,7 +66,7 @@ public sealed class TaskRunSynchronousLogCallAnalyzer : DiagnosticAnalyzer
             || !SymbolEqualityComparer.Default.Equals(invocation.TargetMethod.ContainingType, task)
             || invocation.Arguments.Length is not 1
             || !IsAwaited(invocation)
-            || StripConversions(invocation.Arguments[0].Value) is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation { Symbol.IsAsync: false } lambda }
+            || OperationUnwrapper.Conversions(invocation.Arguments[0].Value) is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation { Symbol.IsAsync: false } lambda }
             || SingleCall(lambda) is not { } call
             || !IsLogCall(call.TargetMethod, loggerExtensions, logger, loggerMessage)
             || EvaluatesACall(call))
@@ -145,17 +145,7 @@ public sealed class TaskRunSynchronousLogCallAnalyzer : DiagnosticAnalyzer
             _ => null,
         };
 
-        return StripConversions(expression) as IInvocationOperation;
-    }
-
-    private static IOperation? StripConversions(IOperation? operation)
-    {
-        while (operation is IConversionOperation conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
+        return OperationUnwrapper.Conversions(expression) as IInvocationOperation;
     }
 
     private static bool IsLogCall(IMethodSymbol method, INamedTypeSymbol? loggerExtensions, INamedTypeSymbol? logger, INamedTypeSymbol? loggerMessage)

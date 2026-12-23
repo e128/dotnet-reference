@@ -17,8 +17,6 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
 {
     private const int MaxHelperNameSuffix = 99;
 
-    private const string AttributeSuffix = "Attribute";
-
     public override ImmutableArray<string> FixableDiagnosticIds => [InlineInterpolatedThrowAnalyzer.DiagnosticId];
 
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
@@ -61,7 +59,7 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
         typeDeclaration = null;
         function = null;
         if (throwStatement is null
-            || throwStatement.Parent is not (BlockSyntax or SwitchSectionSyntax)
+            || !FixSyntax.IsInStatementList(throwStatement)
             || ContainsDirectives(throwStatement))
         {
             return false;
@@ -102,7 +100,7 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
             return false;
         }
 
-        var attributeName = TrimAttributeSuffix(doesNotReturnType.ToMinimalDisplayString(model, throwStatement.SpanStart));
+        var attributeName = FixSyntax.TrimAttributeSuffix(doesNotReturnType.ToMinimalDisplayString(model, throwStatement.SpanStart));
         var anchor = throwStatement.FirstAncestorOrSelf<MemberDeclarationSyntax>() ?? typeDeclaration;
         plan = new Plan(
             throwStatement,
@@ -151,13 +149,6 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
         }
 
         return false;
-    }
-
-    private static string TrimAttributeSuffix(string name)
-    {
-        return name.EndsWith(AttributeSuffix, System.StringComparison.Ordinal)
-            ? name.Substring(0, name.Length - AttributeSuffix.Length)
-            : name;
     }
 
     private static bool TryGetThrownType(

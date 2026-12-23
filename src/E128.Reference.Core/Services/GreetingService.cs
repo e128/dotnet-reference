@@ -52,8 +52,7 @@ public sealed class GreetingService : IGreetingService
                 new GreetingError(string.Create(CultureInfo.InvariantCulture, $"A recipient name cannot exceed {_maxNameLength} characters.")));
         }
 
-        var message = _greeter.Greet(request.Name);
-        var greeting = new Greeting(message, request.Name ?? _greeter.DefaultName, _timeProvider.GetUtcNow());
+        var greeting = _greeter.Create(request.Name, _timeProvider.GetUtcNow());
         var save = _repository.SaveAsync(greeting, cancellationToken);
 
         if (save.IsCompletedSuccessfully)

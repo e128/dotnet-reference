@@ -273,7 +273,7 @@ internal static class TestStubs
             {
             }
 
-            public static class UseMiddlewareExtensions
+            public static class UseExtensions
             {
                 public static IApplicationBuilder Use(
                     this IApplicationBuilder app,
@@ -657,6 +657,10 @@ internal static class TestStubs
                 public HttpDeleteAttribute(string template) { }
             }
             public sealed class HttpPatchAttribute : System.Attribute { }
+            public class TypeFilterAttribute : System.Attribute, Microsoft.AspNetCore.Mvc.Filters.IFilterMetadata
+            {
+                public TypeFilterAttribute(System.Type type) { }
+            }
             public sealed class MvcOptions
             {
                 public Microsoft.AspNetCore.Mvc.Filters.FilterCollection Filters { get; } = new Microsoft.AspNetCore.Mvc.Filters.FilterCollection();
@@ -665,14 +669,10 @@ internal static class TestStubs
 
         namespace Microsoft.AspNetCore.Mvc.Filters
         {
-            public abstract class FilterAttribute : System.Attribute { }
-            public class TypeFilterAttribute : FilterAttribute
-            {
-                public TypeFilterAttribute(System.Type type) { }
-            }
-            public class ActionFilterAttribute : FilterAttribute { }
-            public interface IAuthorizationFilter { void OnAuthorization(object context); }
-            public interface IAsyncAuthorizationFilter
+            public interface IFilterMetadata { }
+            public abstract class ActionFilterAttribute : System.Attribute, IFilterMetadata { }
+            public interface IAuthorizationFilter : IFilterMetadata { void OnAuthorization(object context); }
+            public interface IAsyncAuthorizationFilter : IFilterMetadata
             {
                 System.Threading.Tasks.Task OnAuthorizationAsync(object context);
             }

@@ -13,6 +13,9 @@
 | Workflow gate removal    | A critical command line removed with no identical added line         | A pipeline step silently disappears           |
 | Unsafe workflow trigger  | Added `pull_request_target` or `permissions: write-all`              | A workflow gains a dangerous capability       |
 | Deny rule removal        | A `.claude/settings.json` or `opencode.json` deny entry is missing   | A guardrail loses a hard block                |
+| Baseline growth          | A raised or new count in a comment or suppression baseline           | A ratchet loosens without approval            |
+| Hook without fixture     | A changed hook file and no `scripts/hook-test.sh` change             | A guard changes with no test                  |
+| Gate list removal        | A name gone from a gate list in `scripts/check.sh`                   | A local gate disappears silently              |
 
 ## Modes
 
@@ -38,8 +41,21 @@ The list holds `.agents/skills`, `.claude/settings.json`, `.codex/config.toml`,
 `.codex/hooks.json`, `.codex/rules/ask.rules`, `.editorconfig`, `.globalconfig`,
 `.gitleaks.toml`, `.mcp.json`, `BannedSymbols.txt`, `Directory.Build.props`,
 `Directory.Build.targets`, `E128.Reference.slnx`, `coverage.config.xml`,
-`global.json`, `nuget.config`, and `opencode.json`. Every file under
-`.github/workflows/` is protected too.
+`global.json`, `nuget.config`, and `opencode.json`. It also holds the ratchet
+files (`comment-baseline.txt`, `suppression-baseline.txt`, and the three
+allowlists under `scripts/internal/`) and the gate owners (`scripts/check.sh`,
+`scripts/hook-test.sh`, and `scripts/internal/integrity-guard.sh`). Every file
+under `.github/workflows/`, `.claude/hooks/`, and `.codex/hooks/` is protected
+too. A protected edit shows in `protected_changed`, so the review guide names it.
+
+## Ratchet Rule
+
+A count baseline holds one `COUNT<TAB>PATH` line per file. A count may fall.
+A raised count or a new entry fails unless the same change adds a
+`# ratchet-approved: TOTAL REASON` line whose TOTAL covers the new sum. The
+marker follows the `allowlist_ratchet` contract in `scripts/lib.sh`, which the
+allowlist gates use. A marker that the base already holds approves nothing.
+Only the maintainer adds a marker.
 
 The Codex `block-denied` hook reads the Bash deny list from
 `.claude/settings.json`. A removed Codex hook therefore fails the permission

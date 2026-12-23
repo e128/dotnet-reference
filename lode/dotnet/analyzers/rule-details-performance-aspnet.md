@@ -1,5 +1,5 @@
 # Performance Rule Details: ASP.NET Core
-*Updated: 2026-12-01T03:51:52Z*
+*Updated: 2026-12-23T00:17:02Z*
 
 Detection shape for the ASP.NET Core allocation rules E128229 to E128231. The
 rest of the performance rules live in
@@ -14,7 +14,8 @@ Flags an inline `Use` middleware whose second parameter is `Func<Task>`. The
 per request. The `RequestDelegate` overload passes the same delegate with no
 allocation.
 
-The rule resolves `IApplicationBuilder` and `UseMiddlewareExtensions`, then
+The rule resolves `IApplicationBuilder` and `UseExtensions`, the real type that
+declares the `Use` overloads, then
 checks the delegate type by symbol. It reports the second parameter only when
 every use of `next` is a call with no argument, at least one call exists, and
 the context parameter carries no assignment.

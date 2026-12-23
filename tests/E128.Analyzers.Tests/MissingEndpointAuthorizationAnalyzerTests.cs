@@ -497,4 +497,46 @@ public sealed class MissingEndpointAuthorizationAnalyzerTests
                 AdditionalReferences = [MetadataReference.CreateFromFile(typeof(FactAttribute).Assembly.Location)]
             });
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenARealAuthorizationFilterAttributeIsPresent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MissingEndpointAuthorizationAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Mvc;
+
+            public sealed class RequirePermissionAttribute : TypeFilterAttribute
+            {
+                public RequirePermissionAttribute() : base(typeof(object)) { }
+            }
+
+            [RequirePermission]
+            public class OrdersController : ControllerBase
+            {
+                public IActionResult List() => Ok();
+            }
+            """,
+            options: new AnalyzerTestOptions { References = TestReferences.Net100WithAspNetCore });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenOnlyARealUnrelatedFilterIsPresent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<MissingEndpointAuthorizationAnalyzer>(
+            """
+            using Microsoft.AspNetCore.Mvc;
+            using Microsoft.AspNetCore.Mvc.Filters;
+
+            public sealed class LogRequestAttribute : ActionFilterAttribute { }
+
+            [LogRequest]
+            public class OrdersController : ControllerBase
+            {
+                public IActionResult {|E128281:List|}() => Ok();
+            }
+            """,
+            options: new AnalyzerTestOptions { References = TestReferences.Net100WithAspNetCore });
+    }
 }

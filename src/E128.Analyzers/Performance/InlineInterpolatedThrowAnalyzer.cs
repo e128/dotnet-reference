@@ -96,13 +96,12 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
         if (context.SemanticModel.GetDeclaredSymbol(function, context.CancellationToken) is not IMethodSymbol { ReturnsVoid: false }
             || ContainsLoop(function)
             || ContainsSwitch(function)
-            || CountStatements(function) > MaxHotPathStatements)
+            || SyntaxBoundary.CountStatementsOutsideNestedFunctions(function) > MaxHotPathStatements)
         {
             return false;
         }
 
-        foreach (var node in function.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax
-                                                                       and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(function))
         {
             if (node is ReturnStatementSyntax { Expression: not null } returnStatement
                 && returnStatement.SpanStart < throwStatement.SpanStart)
@@ -116,8 +115,7 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsLoop(SyntaxNode function)
     {
-        foreach (var node in function.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax
-                                                                       and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(function))
         {
             if (node is ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
             {
@@ -130,8 +128,7 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsSwitch(SyntaxNode function)
     {
-        foreach (var node in function.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax
-                                                                       and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(function))
         {
             if (node is SwitchStatementSyntax or SwitchExpressionSyntax)
             {
@@ -140,21 +137,6 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static int CountStatements(SyntaxNode function)
-    {
-        var count = 0;
-        foreach (var node in function.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax
-                                                                       and not LocalFunctionStatementSyntax))
-        {
-            if (node is StatementSyntax)
-            {
-                count++;
-            }
-        }
-
-        return count;
     }
 
     private static bool HasAggressiveInlining(

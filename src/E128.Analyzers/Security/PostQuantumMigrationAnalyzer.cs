@@ -17,9 +17,6 @@ public sealed class PostQuantumMigrationAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableHashSet<string> EncryptionMethods =
         ImmutableHashSet.Create(StringComparer.Ordinal, "Encrypt", "TryEncrypt");
 
-    private static readonly ImmutableHashSet<string> SigningMethods =
-        ImmutableHashSet.Create(StringComparer.Ordinal, "SignData", "TrySignData", "SignHash", "TrySignHash");
-
     private static readonly ImmutableHashSet<string> AgreementMethods = ImmutableHashSet.Create(
         StringComparer.Ordinal,
         "DeriveKeyMaterial",
@@ -133,7 +130,7 @@ public sealed class PostQuantumMigrationAnalyzer : DiagnosticAnalyzer
 
         if (IsFrameworkFamily(type, ecdsa))
         {
-            return hasDsa && SigningMethods.Contains(method.Name) ? "MLDsa" : null;
+            return hasDsa && PostQuantumImportSinks.SigningMethods.Contains(method.Name) ? "MLDsa" : null;
         }
 
         return hasKem && IsFrameworkFamily(type, ecdh) && AgreementMethods.Contains(method.Name)
@@ -155,6 +152,6 @@ public sealed class PostQuantumMigrationAnalyzer : DiagnosticAnalyzer
             return "MLKem";
         }
 
-        return hasDsa && SigningMethods.Contains(name) ? "MLDsa" : null;
+        return hasDsa && PostQuantumImportSinks.SigningMethods.Contains(name) ? "MLDsa" : null;
     }
 }

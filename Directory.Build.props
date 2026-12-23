@@ -34,6 +34,7 @@
         <ImplicitUsings>disable</ImplicitUsings>
         <IsPackable>false</IsPackable>
         <CheckForOverflowUnderflow>false</CheckForOverflowUnderflow>
+        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
     </PropertyGroup>
 
     <!-- ============================================== -->
@@ -155,27 +156,13 @@
     <!-- ============================================== -->
     <!-- Configuration: Release                         -->
     <!--                                                -->
-    <!-- Reference assemblies improve incremental build -->
-    <!-- times when API surface is unchanged. Tiered    -->
-    <!-- compilation reduces startup latency.           -->
+    <!-- Tiered compilation reduces startup latency.    -->
     <!-- ============================================== -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <Optimize>true</Optimize>
-        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
         <TieredCompilation>true</TieredCompilation>
         <TieredCompilationQuickJit>true</TieredCompilationQuickJit>
         <InvariantGlobalization>true</InvariantGlobalization>
-    </PropertyGroup>
-
-    <!-- ============================================== -->
-    <!-- Configuration: Debug                           -->
-    <!--                                                -->
-    <!-- Reference assemblies enabled so downstream     -->
-    <!-- projects skip rebuild when only implementation -->
-    <!-- (not public API) changes.                      -->
-    <!-- ============================================== -->
-    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-        <ProduceReferenceAssembly>true</ProduceReferenceAssembly>
     </PropertyGroup>
 
 </Project>

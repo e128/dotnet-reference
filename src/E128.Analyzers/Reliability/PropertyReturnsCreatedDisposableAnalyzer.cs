@@ -19,11 +19,6 @@ public sealed class PropertyReturnsCreatedDisposableAnalyzer : DiagnosticAnalyze
 
     private const string AsyncDisposableTypeName = "System.IAsyncDisposable";
 
-    private const string FileTypeName = "System.IO.File";
-
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Property returns a created disposable",
@@ -56,7 +51,7 @@ public sealed class PropertyReturnsCreatedDisposableAnalyzer : DiagnosticAnalyze
             return;
         }
 
-        var file = context.Compilation.GetTypeByMetadataName(FileTypeName);
+        var file = context.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
         context.RegisterOperationBlockAction(
             blockContext => AnalyzeGetter(blockContext, disposable, asyncDisposable, file));
     }
@@ -90,7 +85,7 @@ public sealed class PropertyReturnsCreatedDisposableAnalyzer : DiagnosticAnalyze
             {
                 if (returned.ReturnedValue is not { } value
                     || !IsCreation(value, disposable, asyncDisposable, file)
-                    || UnwrapConversions(value).Type?.IsReferenceType is not true)
+                    || OperationUnwrapper.IdentityOrReferenceConversions(value).Type?.IsReferenceType is not true)
                 {
                     return;
                 }
@@ -139,42 +134,15 @@ public sealed class PropertyReturnsCreatedDisposableAnalyzer : DiagnosticAnalyze
         INamedTypeSymbol? asyncDisposable,
         INamedTypeSymbol? file)
     {
-        return UnwrapConversions(value) switch
+        return OperationUnwrapper.IdentityOrReferenceConversions(value) switch
         {
             IObjectCreationOperation { Type: { } type } =>
                 DisposableTypes.IsDisposable(type, disposable, asyncDisposable),
             IInvocationOperation call =>
-                IsFileFactory(call.TargetMethod, file)
+                DisposalSymbols.IsFileFactory(call.TargetMethod, file)
                 && call.Type is { } invokedType
                 && DisposableTypes.IsDisposable(invokedType, disposable, asyncDisposable),
             _ => false,
         };
-    }
-
-    private static bool IsFileFactory(IMethodSymbol method, INamedTypeSymbol? file)
-    {
-        return file is not null
-            && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
-            && FileFactoryNames.Contains(method.Name);
-    }
-
-    private static IOperation UnwrapConversions(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion
-                    when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                    current = conversion.Operand;
-                    break;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    break;
-                default:
-                    return current;
-            }
-        }
     }
 }

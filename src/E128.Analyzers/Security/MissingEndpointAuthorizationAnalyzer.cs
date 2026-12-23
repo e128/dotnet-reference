@@ -91,7 +91,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
             AllowAnonymous = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Authorization.IAllowAnonymous");
             AuthorizationFilter = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.Filters.IAuthorizationFilter");
             AsyncAuthorizationFilter = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.Filters.IAsyncAuthorizationFilter");
-            FilterAttribute = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.Filters.FilterAttribute");
+            FilterMetadata = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.Filters.IFilterMetadata");
             NonController = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.NonControllerAttribute");
             NonAction = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Mvc.NonActionAttribute");
         }
@@ -116,7 +116,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
 
         internal INamedTypeSymbol? AsyncAuthorizationFilter { get; }
 
-        internal INamedTypeSymbol? FilterAttribute { get; }
+        internal INamedTypeSymbol? FilterMetadata { get; }
 
         internal INamedTypeSymbol? NonController { get; }
 
@@ -223,12 +223,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
 
         private static bool IsNullOrDefault(ExpressionSyntax expression)
         {
-            var current = expression;
-
-            while (current is ParenthesizedExpressionSyntax parenthesized)
-            {
-                current = parenthesized.Expression;
-            }
+            var current = ExpressionUnwrapper.Parentheses(expression);
 
             if (current is PostfixUnaryExpressionSyntax postfix
                 && postfix.IsKind(SyntaxKind.SuppressNullableWarningExpression))

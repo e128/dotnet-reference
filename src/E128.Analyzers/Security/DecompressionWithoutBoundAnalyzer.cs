@@ -326,7 +326,7 @@ public sealed class DecompressionWithoutBoundAnalyzer : DiagnosticAnalyzer
     {
         foreach (var type in decompression)
         {
-            if (TypeSymbols.IsOrDerivesFrom(receiverType, type))
+            if (TypeSymbols.DerivesFrom(receiverType, type))
             {
                 return true;
             }

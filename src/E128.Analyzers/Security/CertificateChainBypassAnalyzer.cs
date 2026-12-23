@@ -172,8 +172,7 @@ public sealed class CertificateChainBypassAnalyzer : DiagnosticAnalyzer
 
     private static bool DecidesOutcome(SyntaxNode statement)
     {
-        return statement
-            .DescendantNodesAndSelf(static node => node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+        return SyntaxBoundary.DescendantsOutsideNestedFunctions(statement, includeSelf: true)
             .Any(static node => node is ReturnStatementSyntax or ThrowStatementSyntax or ThrowExpressionSyntax);
     }
 

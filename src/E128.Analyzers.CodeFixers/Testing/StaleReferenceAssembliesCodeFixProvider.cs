@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -23,7 +24,8 @@ public sealed class StaleReferenceAssembliesCodeFixProvider : E128CodeFixProvide
     protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var targetVersion = context.Diagnostics[0]
-            .Properties.GetValueOrDefault(StaleReferenceAssembliesAnalyzer.MinimumVersionOptionKey, "100");
+            .Properties.GetValueOrDefault(StaleReferenceAssembliesAnalyzer.MinimumVersionOptionKey)
+            ?? StaleReferenceAssembliesAnalyzer.DefaultMinimumVersion.ToString(CultureInfo.InvariantCulture);
 
         var newName = $"Net{targetVersion}";
 

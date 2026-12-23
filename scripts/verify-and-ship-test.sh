@@ -54,6 +54,12 @@ EOF
 #!/usr/bin/env bash
 echo "check $* version=$(wc -l < version.txt | tr -d ' ')" >> "$VAS_LOG"
 [[ "${VAS_FAIL:-}" == check ]] && exit 1
+# A green check stamps the tree and its gates, the way the real check.sh does.
+source scripts/lib.sh
+mkdir -p .claude/tmp
+gates="format rule-count build test"
+[[ "$*" == *--no-build-test* ]] && gates="format rule-count"
+write_check_stamp "$PWD" "$(change_set_hash)" "$gates"
 exit 0
 EOF
     cat > "$s/internal/version-bump.sh" <<'EOF'
@@ -61,16 +67,24 @@ EOF
 echo "bump $*" >> "$VAS_LOG"
 [[ "${VAS_FAIL:-}" == bump ]] && exit 1
 echo bumped >> version.txt
+csproj=src/E128.Analyzers/E128.Analyzers.csproj
+[[ -f "$csproj" ]] && printf '<Project><Version>3.10.0</Version></Project>\n' > "$csproj"
 exit 0
 EOF
     cat > "$s/rule-count.sh" <<'EOF'
 #!/usr/bin/env bash
 echo "rule-count $*" >> "$VAS_LOG"
 [[ "${VAS_FAIL:-}" == rule-count ]] && exit 1
+snapshot=lode/dotnet/analyzers/rule-counts.md
+version="$(rg -o -r '$1' '<Version>([^<]+)' src/E128.Analyzers/E128.Analyzers.csproj 2>/dev/null || true)"
 if [[ "$*" == *--check* ]]; then
-    [[ "${VAS_STALE:-}" == "1" ]] && exit 1
+    [[ -n "${VAS_STALE:-}" ]] && exit 1
 else
-    [[ "${VAS_STALE:-}" == "1" ]] && echo regen >> version.txt
+    case "${VAS_STALE:-}" in
+        1) echo regen >> version.txt ;;
+        version) printf '*Updated: later*\n| E128.Analyzers | %s | 10 |\n' "$version" > "$snapshot" ;;
+        counts) printf '*Updated: later*\n| E128.Analyzers | %s | 11 |\n' "$version" > "$snapshot" ;;
+    esac
 fi
 exit 0
 EOF
@@ -78,6 +92,10 @@ EOF
 #!/usr/bin/env bash
 bump=true
 [[ "${VAS_NO_BUMP:-}" == "1" ]] && bump=false
+if [[ "${1:-}" == --list ]]; then
+    printf '%s\n' format rule-count build test
+    exit 0
+fi
 printf 'base=0000000\nchanged=1\ndocs_only=false\nversion_bump=%s\ngates=format rule-count build test\n' "$bump"
 EOF
     cat > "$s/internal/precommit.sh" <<'EOF'
@@ -90,6 +108,12 @@ EOF
 #!/usr/bin/env bash
 echo "perf-gate $*" >> "$VAS_LOG"
 [[ "${VAS_FAIL:-}" == perf ]] && exit 1
+exit 0
+EOF
+    cat > "$s/fix-replay.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "replay $*" >> "$VAS_LOG"
+[[ "${VAS_FAIL:-}" == replay ]] && exit 1
 exit 0
 EOF
     chmod +x "$s"/*.sh "$s"/internal/*.sh
@@ -110,7 +134,7 @@ make_fixture() {
     g remote add origin "$ORIGIN"
     mkdir -p "$WORK/scripts/internal"
     cp "$SCRIPTS_DIR/lib.sh" "$SCRIPTS_DIR/verify-and-ship.sh" "$WORK/scripts/"
-    cp "$SCRIPTS_DIR/internal/commit.sh" "$SCRIPTS_DIR/internal/stage.sh" "$WORK/scripts/internal/"
+    cp "$SCRIPTS_DIR/internal/commit.sh" "$SCRIPTS_DIR/internal/stage.sh" "$SCRIPTS_DIR/internal/failure-classes.txt" "$WORK/scripts/internal/"
     write_fakes
     printf 'one\n' > "$WORK/version.txt"
     printf 'base\n' > "$WORK/README.txt"
@@ -449,7 +473,7 @@ case_skips_bump_without_analyzer_change() {
     make_fixture
     g checkout -q -b feature/p
     echo change >> "$WORK/README.txt"
-    VAS_NO_BUMP=1 run_ship -m "fix: docs"
+    VAS_NO_BUMP=1 run_ship -m $'fix: docs\n\nFailure-Class: docs-drift'
     expect "exit code is zero" test "$RC" -eq 0
     expect "bump step is absent" test "$(steps)" = "format rule-count check precommit"
     expect "check sees the unbumped version" has_text "$LOG" "version=1"
@@ -476,6 +500,80 @@ case_perf_flag_runs_the_gate() {
     expect "the gate runs after check and before precommit" test "$(steps)" = "format bump rule-count check perf-gate precommit"
     expect "the gate receives no extra flags" has_text "$LOG" "perf-gate "
     expect "the branch is pushed" test "$(origin_sha feature/p)" = "$(sha HEAD)"
+}
+
+case_replay_flag_runs_the_gate() {
+    make_fixture
+    g checkout -q -b feature/r
+    echo change >> "$WORK/README.txt"
+    run_ship --replay -m "feat: r"
+    expect "exit code is zero" test "$RC" -eq 0
+    expect "the replay runs after check and before precommit" test "$(steps)" = "format bump rule-count check replay precommit"
+    expect "the replay receives the message" has_text "$LOG" "replay --message feat: r"
+    local head
+    head="$(sha HEAD)"
+    echo more >> "$WORK/README.txt"
+    FAIL_STEP=replay run_ship --replay -m "feat: r2"
+    expect "a red-less replay stops the ship" test "$RC" -ne 0
+    expect "HEAD stays put after the failed replay" test "$(sha HEAD)" = "$head"
+}
+
+# The real check.sh over logging stubs: reuse by the full and the code hash, the
+# build-first stop, and the failure detail.
+case_check_reuse_and_failure_detail() {
+    make_fixture
+    cp "$SCRIPTS_DIR/check.sh" "$WORK/scripts/check.sh"
+    local script name clog="$FIX/check.log"
+    while IFS= read -r script; do
+        name="$(basename "$script" .sh)"
+        mkdir -p "$WORK/scripts/$(dirname "$script")"
+        printf '#!/usr/bin/env bash\necho %s >> "$CHECK_LOG"\nif [[ "${CHECK_FAIL:-}" == %s ]]; then echo "detail from %s"; exit 1; fi\n' \
+            "$name" "$name" "$name" > "$WORK/scripts/$script"
+        chmod +x "$WORK/scripts/$script"
+    done < <(rg -o -r '$1' '"\$SCRIPTS/([^"$]+\.sh)"' "$SCRIPTS_DIR/check.sh" | sort -u
+        printf '%s\n' integrity-guard-test.sh ratchet-gates-test.sh)
+    mkdir -p "$WORK/lode/decisions" "$WORK/src"
+    printf 'a\n' > "$WORK/lode/note.md"
+    printf 'a\n' > "$WORK/lode/decisions/d.md"
+    printf 'a\n' > "$WORK/src/a.cs"
+    g add -A
+    g commit -q -m "add trees"
+    g push -q origin main
+    g checkout -q -b feature/c
+
+    run_check() {
+        RC=0
+        : > "$clog"
+        (cd "$WORK" && CHECK_LOG="$clog" CHECK_FAIL="${1:-}" ./scripts/check.sh) > "$FIX/check.out" 2>&1 || RC=$?
+    }
+
+    run_check
+    expect "the first check passes" test "$RC" -eq 0
+    expect "the build runs first" test "$(head -1 "$clog")" = "build"
+
+    run_check
+    expect "an unchanged tree reuses every gate" test ! -s "$clog"
+
+    printf 'b\n' > "$WORK/lode/note.md"
+    run_check
+    expect "a Lode edit passes" test "$RC" -eq 0
+    expect "a Lode edit reuses the build" test -z "$(rg -x build "$clog")"
+    expect "a Lode edit reuses the tests" test -z "$(rg -x test "$clog")"
+    expect "a Lode edit reruns the text gates" has_text "$clog" "prose-gate"
+    expect "the summary marks the build reused" has_text "$FIX/check.out" "build (reused)"
+
+    printf 'b\n' > "$WORK/lode/decisions/d.md"
+    run_check
+    expect "a decision record edit reruns the build" has_text "$clog" "build"
+
+    printf 'b\n' > "$WORK/src/a.cs"
+    run_check build
+    expect "a failed build fails the check" test "$RC" -ne 0
+    expect "a failed build stops the other gates" test "$(wc -l < "$clog" | tr -d ' ')" = "1"
+    expect "a failed gate prints its detail" has_text "$FIX/check.out" "detail from build"
+
+    run_check prose-gate
+    expect "a quiet gate failure prints its detail" has_text "$FIX/check.out" "detail from prose-gate"
 }
 
 case_perf_gate_failure_stops_ship() {
@@ -607,12 +705,100 @@ case_commit_accepts_a_matching_stamp() {
     local hash
     hash="$(cd "$WORK" && bash -c 'source scripts/lib.sh; change_set_hash')"
     mkdir -p "$WORK/.claude/tmp"
-    printf 'hash %s\ngates format\n' "$hash" > "$WORK/.claude/tmp/check-pass"
+    printf 'hash %s\ngates format rule-count build test\n' "$hash" > "$WORK/.claude/tmp/check-pass"
     RC=0
     (cd "$WORK" && VAS_LOG="$LOG" ./scripts/internal/commit.sh "feat: x") \
         > "$FIX/out.txt" 2>&1 || RC=$?
     expect "the checked commit passes" test "$RC" -eq 0
     expect "the commit lands" has_text "$FIX/out.txt" "Committed"
+}
+
+# Run commit.sh in the fixture with ARGS. Sets RC and writes out.txt.
+run_commit() {
+    RC=0
+    (cd "$WORK" && VAS_LOG="$LOG" ./scripts/internal/commit.sh "$@") > "$FIX/out.txt" 2>&1 || RC=$?
+}
+
+# Stamp the working tree with GATES, the way a green check.sh does.
+stamp_tree() {
+    mkdir -p "$WORK/.claude/tmp"
+    (cd "$WORK" && bash -c 'source scripts/lib.sh; write_check_stamp "$PWD" "$(change_set_hash)" "$1"' _ "$1")
+}
+
+# commit.sh verifies every claim: the stamp, its gates, and the staged tree.
+case_commit_verifies_claims() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo changed > "$WORK/new.txt"
+    g add new.txt
+    local head
+    head="$(sha HEAD)"
+
+    run_commit --checked "feat: x"
+    expect "--checked on an unchecked tree is blocked" test "$RC" -ne 0
+    expect "the --checked block names the check" has_text "$FIX/out.txt" "No green check covers this tree"
+
+    stamp_tree "format rule-count"
+    run_commit --checked "feat: x"
+    expect "a stamp that skipped required gates is blocked" test "$RC" -ne 0
+    expect "the block names the skipped gates" has_text "$FIX/out.txt" "skipped gates this change needs: build test"
+
+    run_commit --skip-tests "feat: x"
+    expect "--skip-tests waives only build and test" test "$RC" -eq 0
+    g reset -q --soft "$head"
+
+    echo unstaged >> "$WORK/new.txt"
+    stamp_tree "format rule-count build test"
+    run_commit "feat: x"
+    expect "a stamp of unstaged content does not cover the staged tree" test "$RC" -ne 0
+    expect "HEAD is unchanged" test "$(sha HEAD)" = "$head"
+
+    g add new.txt
+    : > "$LOG"
+    run_commit --skip-precommit "feat: x"
+    expect "--skip-precommit with no scan stamp runs the scan" has_text "$LOG" "precommit"
+    expect "the verified commit lands" test "$RC" -eq 0
+}
+
+# A fix commit names a Failure-Class from the closed vocabulary.
+case_fix_commit_needs_a_failure_class() {
+    make_fixture
+    g checkout -q -b feature/x
+    echo changed > "$WORK/new.txt"
+    g add new.txt
+    stamp_tree "format rule-count build test"
+
+    run_commit "fix(analyzers): stop a false positive"
+    expect "a fix commit without a trailer is blocked" test "$RC" -ne 0
+    expect "the block names the trailer" has_text "$FIX/out.txt" "Failure-Class"
+
+    run_commit $'fix(analyzers): stop a false positive\n\nFailure-Class: made-up'
+    expect "an unknown class is blocked" test "$RC" -ne 0
+
+    run_commit $'fix(analyzers): stop a false positive\n\nFailure-Class: false-positive'
+    expect "a known class passes" test "$RC" -eq 0
+}
+
+# The ship regenerates the snapshot only for a version drift.
+case_rule_count_snapshot_drift() {
+    make_fixture
+    mkdir -p "$WORK/src/E128.Analyzers" "$WORK/lode/dotnet/analyzers"
+    printf '<Project><Version>3.9.0</Version></Project>\n' > "$WORK/src/E128.Analyzers/E128.Analyzers.csproj"
+    printf '*Updated: before*\n| E128.Analyzers | 3.9.0  | 10 |\n' > "$WORK/lode/dotnet/analyzers/rule-counts.md"
+    g add -A
+    g commit -q -m "add snapshot"
+    g push -q origin main
+    g checkout -q -b feature/x
+    echo change >> "$WORK/README.txt"
+
+    VAS_STALE=counts run_ship -m "feat: change a severity"
+    expect "a count drift stops the ship" test "$RC" -ne 0
+    expect "the output prints the command" has_text "$FIX/out.txt" "scripts/rule-count.sh --write"
+    expect "the snapshot is restored" rg -q '\| 10 \|' "$WORK/lode/dotnet/analyzers/rule-counts.md"
+
+    VAS_STALE=version run_ship -m "feat: bump only"
+    expect "a version drift of another width ships" test "$RC" -eq 0
+    expect "the regenerated snapshot is committed" rg -q '3\.10\.0' < <(g show HEAD:lode/dotnet/analyzers/rule-counts.md)
 }
 
 run_case() {
@@ -656,6 +842,9 @@ run_case "stops at a precommit failure" case_gate_failure precommit
 run_case "restores history when the commit fails" case_commit_failure_restores_history
 run_case "blocks a commit with no green check" case_commit_requires_a_green_check
 run_case "accepts a commit with a matching stamp" case_commit_accepts_a_matching_stamp
+run_case "verifies the commit claims" case_commit_verifies_claims
+run_case "requires a Failure-Class on a fix commit" case_fix_commit_needs_a_failure_class
+run_case "regenerates the snapshot only for a version drift" case_rule_count_snapshot_drift
 run_case "real precommit blocks an email from an earlier unpushed commit" \
     case_real_precommit_blocks_earlier_unpushed_content email "email address detected"
 run_case "real precommit blocks a home path from an earlier unpushed commit" \
@@ -667,18 +856,20 @@ run_case "skips the bump on request" case_no_version_bump_skips_bump
 run_case "skips the bump without an analyzer change" case_skips_bump_without_analyzer_change
 run_case "skips the build and test on request" case_skip_tests_runs_format_check
 run_case "runs the performance gate on request" case_perf_flag_runs_the_gate
+run_case "runs the fix replay on request" case_replay_flag_runs_the_gate
+run_case "check reuses by hash and prints failure detail" case_check_reuse_and_failure_detail
 run_case "stops at a performance gate failure" case_perf_gate_failure_stops_ship
 run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0
-run_case "bumps patch for a fix message" case_message_sets_version_bump "fix: repair a rule" 1.0.1
+run_case "bumps patch for a fix message" case_message_sets_version_bump $'fix: repair a rule\n\nFailure-Class: false-negative' 1.0.1
 run_case "regenerates a stale rule-count snapshot" case_regenerates_a_stale_rule_count_snapshot
 run_case "stops at a rule-count failure" case_stops_at_a_rule_count_failure
 run_case "real precommit blocks analyzer source without a bump" \
     case_real_precommit_blocks_analyzer_source_without_a_bump
 run_case "bumps major for a breaking marker" case_message_sets_version_bump "feat!: drop a rule" 2.0.0
 run_case "bumps major for a breaking footer" \
-    case_message_sets_version_bump $'fix: change a rule\n\nBREAKING CHANGE: the id moved' 2.0.0
+    case_message_sets_version_bump $'fix: change a rule\n\nBREAKING CHANGE: the id moved\nFailure-Class: false-positive' 2.0.0
 
 echo
 echo "tests=$TESTS passed=$PASSED failed=$FAILED assertions=$ASSERTS"

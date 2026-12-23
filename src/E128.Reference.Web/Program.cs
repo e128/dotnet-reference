@@ -15,6 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
+const string greetingsRoute = "/greetings";
+
 var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
@@ -28,9 +30,9 @@ app.UseExceptionHandler();
 
 app.MapGet("/", static (Greeter greeter) => greeter.Greet()).AllowAnonymous();
 
-app.MapPost("/greetings", PostGreetingAsync).AllowAnonymous();
+app.MapPost(greetingsRoute, PostGreetingAsync).AllowAnonymous();
 
-app.MapGet("/greetings", GetGreetingsAsync).AllowAnonymous();
+app.MapGet(greetingsRoute, GetGreetingsAsync).AllowAnonymous();
 
 app.MapHealthChecks("/health");
 
@@ -45,7 +47,7 @@ static async Task<Results<Created<Greeting>, BadRequest<string>, ProblemHttpResu
 
     return result switch
     {
-        Greeting greeting => TypedResults.Created(new Uri("/greetings", UriKind.Relative), greeting),
+        Greeting greeting => TypedResults.Created(new Uri(greetingsRoute, UriKind.Relative), greeting),
         GreetingError error => TypedResults.BadRequest(error.Message),
         null => TypedResults.Problem("Unknown greeting result.")
     };

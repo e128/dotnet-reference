@@ -41,12 +41,12 @@ public sealed class CorePackageVersionAlignmentCodeFixProvider : CodeFixProvider
         }
 
         var document = context.TextDocument;
-        context.RegisterCodeFix(
-            CodeAction.Create(
-                $"Align to {target}",
-                cancellationToken => AlignAsync(document, [diagnostic], cancellationToken),
-                EquivalenceKey),
-            diagnostic);
+        CodeFixRegistration.Register(
+            context,
+            diagnostic,
+            $"Align to {target}",
+            EquivalenceKey,
+            cancellationToken => AlignAsync(document, [diagnostic], cancellationToken));
         return Task.CompletedTask;
     }
 

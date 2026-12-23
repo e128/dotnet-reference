@@ -74,7 +74,7 @@ public sealed class SortHoistCodeFixProvider : E128CodeFixProviderBase
     private static (ExpressionStatementSyntax Statement, StatementSyntax Loop, BlockSyntax Body)? ResolveShape(
         InvocationExpressionSyntax invocation)
     {
-        if (UnwrapParens(invocation.Parent) is not ExpressionStatementSyntax statement
+        if (invocation.Parent is not ExpressionStatementSyntax statement
             || statement.Parent is not BlockSyntax body
             || body.Parent is not StatementSyntax loop
             || !ReferenceEquals(LoopContext.FindEnclosingLoopBody(statement), body))
@@ -332,15 +332,5 @@ public sealed class SortHoistCodeFixProvider : E128CodeFixProviderBase
         }
 
         return root.ReplaceNode(outerBlock, outerBlock.WithStatements(SyntaxFactory.List(statements)));
-    }
-
-    private static SyntaxNode? UnwrapParens(SyntaxNode? node)
-    {
-        while (node is ParenthesizedExpressionSyntax parenthesized)
-        {
-            node = parenthesized.Expression;
-        }
-
-        return node;
     }
 }

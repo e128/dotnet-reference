@@ -82,8 +82,7 @@ flowchart TD
   M[Maintainer adds a rule] --> N[Write the failing analyzer test]
   N --> O[Implement the analyzer and the code fix]
   O --> P[Update the README rule table]
-  P --> Q[Add the PublicAPI.Unshipped entry]
-  Q --> R[Pass CI and bump the version]
+  P --> R[Pass CI and bump the version]
   R --> S[publish.yml pushes to nuget.org over OIDC]
 ```
 

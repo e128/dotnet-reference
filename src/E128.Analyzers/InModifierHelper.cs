@@ -53,9 +53,16 @@ internal static class InModifierHelper
             }
         }
 
-        return modifiers.Insert(
-            insertIndex,
-            SyntaxFactory.Token(kind).WithTrailingTrivia(SyntaxFactory.Space));
+        var token = SyntaxFactory.Token(kind).WithTrailingTrivia(SyntaxFactory.Space);
+        if (insertIndex > 0 || modifiers.Count is 0)
+        {
+            return modifiers.Insert(insertIndex, token);
+        }
+
+        var first = modifiers[0];
+        return modifiers
+            .Replace(first, first.WithLeadingTrivia(SyntaxTriviaList.Empty))
+            .Insert(0, token.WithLeadingTrivia(first.LeadingTrivia));
     }
 
     private static int RankOf(SyntaxKind kind)

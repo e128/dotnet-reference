@@ -74,7 +74,7 @@ public sealed class ToArrayCopyToSpanOverloadAnalyzer : DiagnosticAnalyzer
         foreach (var argument in outer.Arguments)
         {
             if (argument.Parameter is not { } parameter
-                || UnwrapConversion(argument.Value) is not IInvocationOperation inner
+                || OperationUnwrapper.ImplicitConversions(argument.Value) is not IInvocationOperation inner
                 || !IsByteBufferToArray(inner, targets)
                 || !HasSpanOverload(outer.TargetMethod, parameter.Ordinal, targets.SpanOfByte))
             {
@@ -83,17 +83,6 @@ public sealed class ToArrayCopyToSpanOverloadAnalyzer : DiagnosticAnalyzer
 
             context.ReportDiagnostic(Diagnostic.Create(Rule, inner.Syntax.GetLocation()));
         }
-    }
-
-    private static IOperation UnwrapConversion(IOperation operation)
-    {
-        var current = operation;
-        while (current is IConversionOperation { IsImplicit: true } conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
     }
 
     private static bool IsTargetMethod(IMethodSymbol method)
@@ -132,7 +121,7 @@ public sealed class ToArrayCopyToSpanOverloadAnalyzer : DiagnosticAnalyzer
         return method.IsExtensionMethod
                && TypeSymbols.IsNamed(method.ContainingType, "Enumerable", "System.Linq")
                && inner.Arguments.Length is 1
-               && UnwrapConversion(inner.Arguments[0].Value).Type is IArrayTypeSymbol { Rank: 1 } array
+               && OperationUnwrapper.ImplicitConversions(inner.Arguments[0].Value).Type is IArrayTypeSymbol { Rank: 1 } array
                && array.ElementType.SpecialType is SpecialType.System_Byte;
     }
 

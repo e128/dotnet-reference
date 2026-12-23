@@ -136,7 +136,7 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (!IsInsideLoop(invocation, scope))
+            if (!LoopContext.IsWithinLoopBeneath(invocation, scope))
             {
                 return false;
             }
@@ -181,19 +181,6 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
         for (var current = node.Parent; current is not null && current != scope; current = current.Parent)
         {
             if (current is LambdaExpressionSyntax)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsInsideLoop(SyntaxNode node, SyntaxNode scope)
-    {
-        for (var current = node.Parent; current is not null && current != scope; current = current.Parent)
-        {
-            if (current is ForEachStatementSyntax or ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
             {
                 return true;
             }

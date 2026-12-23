@@ -63,7 +63,7 @@ public sealed class JoinableTaskRunInNonPublicMemberAnalyzer : DiagnosticAnalyze
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, GetNameLocation(invocation)));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, InvokedCall.GetNameLocation(invocation)));
     }
 
     private static bool IsReportable(IMethodSymbol owner)
@@ -79,7 +79,7 @@ public sealed class JoinableTaskRunInNonPublicMemberAnalyzer : DiagnosticAnalyze
         }
 
         return owner.MethodKind is MethodKind.Ordinary or MethodKind.ExplicitInterfaceImplementation
-               && !ThreadingRuleSymbols.IsTaskReturning(owner.ReturnType)
+               && !TaskTypes.IsTaskOrValueTask(owner.ReturnType)
                && !IsEntryPoint(owner)
                && !ThreadingRuleSymbols.ImplementsOrOverridesVisibleMember(owner);
     }
@@ -87,15 +87,5 @@ public sealed class JoinableTaskRunInNonPublicMemberAnalyzer : DiagnosticAnalyze
     private static bool IsEntryPoint(IMethodSymbol owner)
     {
         return owner.IsStatic && string.Equals(owner.Name, "Main", StringComparison.Ordinal);
-    }
-
-    private static Location GetNameLocation(InvocationExpressionSyntax invocation)
-    {
-        return invocation.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
-            _ => invocation.Expression.GetLocation(),
-        };
     }
 }

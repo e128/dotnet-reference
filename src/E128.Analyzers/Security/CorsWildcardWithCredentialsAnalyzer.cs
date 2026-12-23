@@ -252,8 +252,7 @@ public sealed class CorsWildcardWithCredentialsAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var returns = block
-            .DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+        var returns = SyntaxBoundary.DescendantsOutsideNestedFunctions(block)
             .OfType<ReturnStatementSyntax>()
             .ToList();
 

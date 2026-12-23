@@ -21,14 +21,19 @@ case "$tool" in
             .tool_input | .. | strings | split("\n")[]
             | select(test("^\\*\\*\\* (Add|Update|Delete) File: "))
             | sub("^\\*\\*\\* (Add|Update|Delete) File: "; "")' 2>/dev/null) || paths=""
-        {
+        context=$({
             [[ -n "$extra" ]] && printf '%s\n' "$extra"
             [[ -n "$paths" ]] && printf '%s\n' "$paths"
         } | while IFS= read -r path; do
             [[ -z "$path" ]] && continue
-            jq -nc --arg path "$path" '{tool_name:"Write",tool_input:{file_path:$path}}' \
-                | bash "$root/.claude/hooks/post-tool-use-memory-sync" >/dev/null 2>&1 || true
-        done
+            payload=$(jq -nc --arg path "$path" '{tool_name:"Write",tool_input:{file_path:$path}}')
+            printf '%s' "$payload" | bash "$root/.claude/hooks/post-tool-use-memory-sync" >/dev/null 2>&1 || true
+            printf '%s' "$payload" | bash "$root/.claude/hooks/post-edit-check" 2>/dev/null \
+                | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null || true
+        done)
+        [[ -n "$context" ]] || exit 0
+        jq -nc --arg message "$context" \
+            '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$message}}'
         ;;
 esac
 

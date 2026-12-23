@@ -52,6 +52,65 @@ block() {
     exit 2
 }
 
+default_branch_re='^(main|master)$'
+
+block_push() {
+    block "git push to the default branch is blocked: $1" \
+        "Push a feature/, fix/, or refactor/ branch and open a pull request."
+}
+
+current_branch_is_default() {
+    local current
+    current=$(git symbolic-ref --short -q HEAD 2>/dev/null) || return 1
+    [[ "$current" =~ $default_branch_re ]]
+}
+
+check_push() {
+    local -a positional=()
+    local argument
+    local skip_value=false
+    local spec
+    local dest
+
+    for argument in "$@"; do
+        argument=${argument//[\"\']/}
+        if [ "$skip_value" = true ]; then
+            skip_value=false
+            continue
+        fi
+        case "$argument" in
+            --all | --mirror) block_push "$argument pushes every branch, including the default branch." ;;
+            --repo | -o | --push-option | --receive-pack | --exec) skip_value=true ;;
+            -*) ;;
+            *) positional+=("$argument") ;;
+        esac
+    done
+
+    if [ ${#positional[@]} -le 1 ]; then
+        if current_branch_is_default; then
+            block_push "no refspec given and the current branch is the default branch."
+        fi
+        return 0
+    fi
+
+    for spec in "${positional[@]:1}"; do
+        case "$spec" in
+            +*) block_push "a +refspec forces the update ($spec)." ;;
+        esac
+        dest=$spec
+        case "$spec" in
+            *:*) dest=${spec#*:} ;;
+        esac
+        dest=${dest#refs/heads/}
+        if [ "$spec" = "HEAD" ] && current_branch_is_default; then
+            block_push "HEAD resolves to the default branch."
+        fi
+        if [[ "$dest" =~ $default_branch_re ]]; then
+            block_push "the destination is the default branch ($spec)."
+        fi
+    done
+}
+
 check_tokens() {
     local -a tokens=("$@")
     local index=0
@@ -60,24 +119,8 @@ check_tokens() {
     local argument
     local -a args
 
-    while [ $index -lt ${#tokens[@]} ]; do
-        case "${tokens[$index]}" in
-            sudo | command | env | time | nohup | exec | builtin | eval | busybox) index=$((index + 1)) ;;
-            timeout) index=$((index + 2)) ;;
-            nice | ionice | stdbuf)
-                index=$((index + 1))
-                while [ $index -lt ${#tokens[@]} ]; do
-                    case "${tokens[$index]}" in
-                        -n | -p | -i | -o | -e) index=$((index + 2)) ;;
-                        -*) index=$((index + 1)) ;;
-                        *) break ;;
-                    esac
-                done
-                ;;
-            *=*) index=$((index + 1)) ;;
-            *) break ;;
-        esac
-    done
+    hook_skip_wrappers "${tokens[@]}"
+    index=$HOOK_INDEX
     [ $index -ge ${#tokens[@]} ] && return 0
 
     base=${tokens[$index]##*/}
@@ -120,6 +163,9 @@ check_tokens() {
             if [ "$name_only" = true ] && [ "$cs_file" = true ]; then
                 block "Use 'scripts/status.sh --files --cs-only' instead of 'git diff --name-only *.cs'."
             fi
+            ;;
+        push)
+            check_push "${args[@]}"
             ;;
         commit)
             block "Raw 'git commit' skips the commit guards." \

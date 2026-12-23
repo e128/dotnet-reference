@@ -4,12 +4,12 @@
 #
 # The always-loaded instruction tier is gated. Any hit fails.
 # Lazy tier files are reported and never fail, so a passing gate stays reachable.
-# The tier list lives here and nowhere else.
+# The tier list and the tier line budget live here and nowhere else.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
 LINT="$ROOT/.claude/skills/tech-writing/scripts/tech-writing-lint.sh"
-CHANGED=false; JSON=false; MAX_LINES=""
+CHANGED=false; JSON=false; MAX_LINES=530
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -20,7 +20,7 @@ while [[ $# -gt 0 ]]; do
             echo "Usage: prose-gate.sh [--changed] [--json] [--max-lines N] [--help]"
             echo "  Gate the always-loaded instruction tier for prose style."
             echo "  --changed    Also report findings in changed lazy-tier files (advisory)"
-            echo "  --max-lines  Fail when the tier exceeds N lines"
+            echo "  --max-lines  Fail when the tier exceeds N lines (default 530)"
             echo "  --json       Print one JSON object"
             exit 0
             ;;
@@ -38,9 +38,16 @@ fi
 TIER=("$ROOT/AGENTS.md" "$ROOT/CLAUDE.md")
 for f in "$ROOT"/.claude/rules/*.md; do [[ -f "$f" ]] && TIER+=("$f"); done
 
+# The shared bootstrap prompt loads on every harness. It joins the style lint
+# and the duplicate scan. Its own line ceiling keeps it out of the tier budget.
+PROMPT="$ROOT/prompts/SystemPrompt.txt"
+PROMPT_MAX_LINES=257
+SCAN=("${TIER[@]}")
+[[ -f "$PROMPT" ]] && SCAN+=("$PROMPT")
+
 ADVISORY=()
 if [[ "$CHANGED" == true ]]; then
-    base="$(git -C "$ROOT" merge-base origin/main HEAD 2> /dev/null || git -C "$ROOT" rev-parse HEAD)"
+    base="$(merge_base_or_head "$(default_base_ref)")"
     while IFS= read -r f; do
         [[ -z "$f" ]] && continue
         full="$ROOT/$f"
@@ -106,7 +113,7 @@ duplicate_phrases() {
                 print split(cand[p], g, " ") "\t" p "\t" cand[p]
             }
         }
-    ' "${TIER[@]}" | sort -rn
+    ' "${SCAN[@]}" | sort -rn
 }
 
 check() {
@@ -115,7 +122,7 @@ check() {
     printf '%s' "$out"
 }
 
-for f in "${TIER[@]}"; do
+for f in "${SCAN[@]}"; do
     [[ -f "$f" ]] || continue
     out="$(check "$f")"
     if [[ -n "$out" ]]; then
@@ -141,12 +148,19 @@ OVER=false
 if [[ -n "$MAX_LINES" && "$TIER_LINES" -gt "$MAX_LINES" ]]; then
     OVER=true
 fi
+PROMPT_LINES=0
+[[ -f "$PROMPT" ]] && PROMPT_LINES=$(wc -l < "$PROMPT" | tr -d ' ')
+PROMPT_OVER=false
+if [[ "$PROMPT_LINES" -gt "$PROMPT_MAX_LINES" ]]; then
+    PROMPT_OVER=true
+    OVER=true
+fi
 
 if [[ "$JSON" == true ]]; then
     esc() { printf '%s' "$1" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s ", $0}'; }
-    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"duplicate_hits":%d,"tier_lines":%d,"max_lines":"%s","tier":"%s","advisory":"%s","duplicates":"%s"}\n' \
-        "$([[ "$HARD_HITS" -eq 0 && "$OVER" == false ]] && echo ok || echo fail)" \
-        "$HARD_HITS" "$ADV_HITS" "$DUP_COUNT" "$TIER_LINES" "$MAX_LINES" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")" "$(esc "$DUP_OUT")"
+    printf '{"status":"%s","tier_hits":%d,"advisory_hits":%d,"duplicate_hits":%d,"tier_lines":%d,"max_lines":"%s","prompt_lines":%d,"prompt_max_lines":%d,"tier":"%s","advisory":"%s","duplicates":"%s"}\n' \
+        "$([[ "$HARD_HITS" -eq 0 && "$OVER" == false && "$DUP_COUNT" -eq 0 ]] && echo ok || echo fail)" \
+        "$HARD_HITS" "$ADV_HITS" "$DUP_COUNT" "$TIER_LINES" "$MAX_LINES" "$PROMPT_LINES" "$PROMPT_MAX_LINES" "$(esc "${HARD_OUT//$ROOT\//}")" "$(esc "${ADV_OUT//$ROOT\//}")" "$(esc "$DUP_OUT")"
 else
     [[ -n "$HARD_OUT" ]] && printf '%s' "${HARD_OUT//$ROOT\//}"
     if [[ -n "$ADV_OUT" ]]; then
@@ -162,9 +176,15 @@ else
     else
         err "Instruction tier has $HARD_HITS prose hits"
     fi
-    if [[ "$OVER" == true ]]; then
+    if [[ -n "$MAX_LINES" && "$TIER_LINES" -gt "$MAX_LINES" ]]; then
         err "Instruction tier is $TIER_LINES lines, above the $MAX_LINES line budget"
+    fi
+    if [[ "$PROMPT_OVER" == true ]]; then
+        err "prompts/SystemPrompt.txt is $PROMPT_LINES lines, above its $PROMPT_MAX_LINES line ceiling"
+    fi
+    if [[ "$DUP_COUNT" -gt 0 ]]; then
+        err "$DUP_COUNT phrase(s) have two owners. Keep one owner and point to it."
     fi
 fi
 
-[[ "$HARD_HITS" -eq 0 && "$OVER" == false ]] && exit 0 || exit 1
+[[ "$HARD_HITS" -eq 0 && "$OVER" == false && "$DUP_COUNT" -eq 0 ]] && exit 0 || exit 1

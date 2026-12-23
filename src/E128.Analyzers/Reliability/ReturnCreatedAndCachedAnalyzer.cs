@@ -17,9 +17,6 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128355";
 
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Member returns a created and a cached disposable",
@@ -53,7 +50,7 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            var file = start.Compilation.GetTypeByMetadataName("System.IO.File");
+            var file = start.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
             start.RegisterOperationBlockAction(block => AnalyzeMethod(block, disposable, file));
         });
     }
@@ -145,8 +142,8 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
         IOperation first, IOperation second, INamedTypeSymbol type,
         INamedTypeSymbol disposable, INamedTypeSymbol? file)
     {
-        var left = UnwrapConversion(first);
-        var right = UnwrapConversion(second);
+        var left = OperationUnwrapper.IdentityOrReferenceConversions(first);
+        var right = OperationUnwrapper.IdentityOrReferenceConversions(second);
         return (IsCreation(left, disposable, file) && IsCached(right, type) && IsDisposableValue(right, disposable))
                || (IsCreation(right, disposable, file) && IsCached(left, type) && IsDisposableValue(left, disposable));
     }
@@ -155,7 +152,7 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
     {
         return leaf switch
         {
-            IFieldReferenceOperation { Field.IsStatic: false } field => IsThis(field.Instance),
+            IFieldReferenceOperation { Field.IsStatic: false } field => DisposalSymbols.IsThis(field.Instance),
             IParameterReferenceOperation parameter => IsConstructorParameter(parameter, type),
             _ => false,
         };
@@ -164,22 +161,15 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
     private static bool IsCreation(
         IOperation value, INamedTypeSymbol disposable, INamedTypeSymbol? file)
     {
-        return UnwrapConversion(value) switch
+        return OperationUnwrapper.IdentityOrReferenceConversions(value) switch
         {
             IObjectCreationOperation creation => creation.Type is { } created
                 && DisposableTypes.IsDisposable(created, disposable, null),
-            IInvocationOperation call => IsFileFactory(call, file)
+            IInvocationOperation call => DisposalSymbols.IsFileFactory(call.TargetMethod, file)
                 && call.Type is { } type
                 && DisposableTypes.IsDisposable(type, disposable, null),
             _ => false,
         };
-    }
-
-    private static bool IsFileFactory(IInvocationOperation call, INamedTypeSymbol? file)
-    {
-        return file is not null
-               && SymbolEqualityComparer.Default.Equals(call.TargetMethod.ContainingType, file)
-               && FileFactoryNames.Contains(call.TargetMethod.Name);
     }
 
     private static bool IsDisposableValue(IOperation operation, INamedTypeSymbol disposable)
@@ -187,17 +177,9 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
         return operation.Type is { } type && DisposableTypes.IsDisposable(type, disposable, null);
     }
 
-    private static bool IsThis(IOperation? operation)
-    {
-        return operation is not null && UnwrapConversion(operation) is IInstanceReferenceOperation
-        {
-            ReferenceKind: InstanceReferenceKind.ContainingTypeInstance,
-        };
-    }
-
     private static bool IsConstructorParameter(IOperation operation, INamedTypeSymbol type)
     {
-        return UnwrapConversion(operation) is IParameterReferenceOperation
+        return OperationUnwrapper.IdentityOrReferenceConversions(operation) is IParameterReferenceOperation
         {
             Parameter:
             {
@@ -210,7 +192,7 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
 
     private static void CollectLeaves(IOperation value, List<IOperation> leaves)
     {
-        var unwrapped = UnwrapConversion(value);
+        var unwrapped = OperationUnwrapper.IdentityOrReferenceConversions(value);
         switch (unwrapped)
         {
             case ICoalesceOperation coalesce:
@@ -230,26 +212,6 @@ public sealed class ReturnCreatedAndCachedAnalyzer : DiagnosticAnalyzer
             default:
                 leaves.Add(unwrapped);
                 break;
-        }
-    }
-
-    private static IOperation UnwrapConversion(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion
-                    when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                    current = conversion.Operand;
-                    continue;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    continue;
-                default:
-                    return current;
-            }
         }
     }
 }

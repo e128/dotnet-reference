@@ -98,11 +98,23 @@ while IFS= read -r rule; do
     fi
 done < <(jq -r '.permissions.ask[]? | select(startswith("Bash(")) | sub("^Bash\\("; "") | sub("\\)$"; "")' "$CLAUDE")
 
-if jq -e '.permissions.ask[]? | select(. == "Edit(.claude/settings.json)")' "$CLAUDE" >/dev/null 2>&1; then
+if jq -e '.permissions.ask[]? | select(startswith("Edit("))' "$CLAUDE" >/dev/null 2>&1; then
     if ! printf '%s\n' "$codex_pre_commands" | grep -Fq "/.claude/hooks/block-settings-edit"; then
         CODEX_ISSUES+=("Edit ask gate is missing from .codex/hooks.json: block-settings-edit")
     fi
 fi
+
+# Codex has no Edit ask tier. block-settings-edit carries each Edit ask path,
+# so every path prefix must appear in that hook.
+edit_hook="$ROOT/.claude/hooks/block-settings-edit"
+while IFS= read -r rule; do
+    [[ -z "$rule" ]] && continue
+    edit_prefix="${rule%%\**}"
+    edit_prefix="${edit_prefix%/}"
+    if ! grep -Fq "$edit_prefix" "$edit_hook" 2>/dev/null; then
+        CODEX_ISSUES+=("Edit ask path is missing from block-settings-edit: $rule")
+    fi
+done < <(jq -r '.permissions.ask[]? | select(startswith("Edit(")) | sub("^Edit\\("; "") | sub("\\)$"; "")' "$CLAUDE")
 
 failed=false
 [[ -n "$missing_deny" || -n "$extra_deny" || -n "$missing_ask" || -n "$extra_ask" ]] && failed=true
@@ -110,9 +122,9 @@ failed=false
 
 if [[ "$JSON" == true ]]; then
     to_json() {
-        printf '%s\n' "$1" | jq -R -s 'split("\n") | map(select(length > 0))'
+        printf '%s\n' "$1" | json_lines_array
     }
-    codex_json="$(printf '%s\n' ${CODEX_ISSUES[@]+"${CODEX_ISSUES[@]}"} | jq -R -s 'split("\n") | map(select(length > 0))')"
+    codex_json="$(printf '%s\n' ${CODEX_ISSUES[@]+"${CODEX_ISSUES[@]}"} | json_lines_array)"
     printf '{"status":"%s","missing_deny":%s,"extra_deny":%s,"missing_ask":%s,"extra_ask":%s,"codex_missing":%s}\n' \
         "$($failed && echo issues || echo clean)" \
         "$(to_json "$missing_deny")" "$(to_json "$extra_deny")" \

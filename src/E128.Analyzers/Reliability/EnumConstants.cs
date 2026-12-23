@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using Microsoft.CodeAnalysis;
 
 namespace E128.Analyzers.Reliability;
@@ -14,12 +13,13 @@ internal static class EnumConstants
     /// <summary>
     ///     Converts a boxed integral constant to one bit pattern in the enum's underlying width.
     ///     A signed value keeps its two's-complement pattern, so an alias such as <c lang="csharp">-1</c>
-    ///     matches a member with the same value.
+    ///     matches a member with the same value. A null, string, char, or bool constant, and a value
+    ///     outside the underlying width, return false.
     /// </summary>
     internal static bool TryNormalize(object? constant, INamedTypeSymbol enumType, out ulong value)
     {
         value = 0;
-        if (constant is null)
+        if (constant is not (IConvertible and not (string or char or bool)))
         {
             return false;
         }
@@ -52,30 +52,14 @@ internal static class EnumConstants
     /// </summary>
     internal static bool IsNegative(object? constant, INamedTypeSymbol enumType)
     {
-        if (constant is null || IsUnsigned(enumType.EnumUnderlyingType))
-        {
-            return false;
-        }
-
-        try
-        {
-            return Convert.ToInt64(constant, CultureInfo.InvariantCulture) < 0;
-        }
-        catch (OverflowException)
-        {
-            return false;
-        }
-        catch (InvalidCastException)
-        {
-            return false;
-        }
+        return !IsUnsigned(enumType.EnumUnderlyingType)
+            && TryNormalize(constant, enumType, out var value)
+            && unchecked((long)value) < 0;
     }
 
     internal static bool IsFlags(INamedTypeSymbol enumType, INamedTypeSymbol? flagsAttribute)
     {
-        return flagsAttribute is not null
-            && enumType.GetAttributes().Any(attribute =>
-                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, flagsAttribute));
+        return SymbolAttributes.Has(enumType, flagsAttribute);
     }
 
     private static bool IsUnsigned(INamedTypeSymbol? underlyingType)

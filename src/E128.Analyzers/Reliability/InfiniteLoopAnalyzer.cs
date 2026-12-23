@@ -122,7 +122,7 @@ public sealed class InfiniteLoopAnalyzer : DiagnosticAnalyzer
         ExitTypes types,
         SyntaxNodeAnalysisContext context)
     {
-        foreach (var node in body.DescendantNodesAndSelf(Descend))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(body, includeSelf: true))
         {
             if (IsControlFlowExit(node)
                 || IsLoopBreak(node, loop)
@@ -200,11 +200,6 @@ public sealed class InfiniteLoopAnalyzer : DiagnosticAnalyzer
         return types.CancellationToken is { } token
             && string.Equals(method.Name, "ThrowIfCancellationRequested", StringComparison.Ordinal)
             && SymbolEqualityComparer.Default.Equals(method.ContainingType, token);
-    }
-
-    private static bool Descend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 
     private sealed class ExitTypes

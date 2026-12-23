@@ -55,7 +55,7 @@ public sealed class FipsAesGcmTagSizeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (FipsSymbolHelpers.ArgumentNamed(creation.Arguments, "tagSizeInBytes") is not { } argument ||
+        if (ArgumentLookup.Named(creation.Arguments, "tagSizeInBytes") is not { } argument ||
             !FipsSymbolHelpers.TryGetResolvedConstant<int>(argument.Value, out var tagBytes) ||
             tagBytes >= RequiredTagBytes)
         {
@@ -76,7 +76,7 @@ public sealed class FipsAesGcmTagSizeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (FipsSymbolHelpers.ArgumentNamed(invocation.Arguments, "tag") is not { } argument ||
+        if (ArgumentLookup.Named(invocation.Arguments, "tag") is not { } argument ||
             !FipsSymbolHelpers.TryGetConstantByteLength(argument.Value, out var tagBytes) ||
             tagBytes >= RequiredTagBytes)
         {

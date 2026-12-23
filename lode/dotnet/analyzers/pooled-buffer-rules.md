@@ -19,8 +19,9 @@ Rationale: stack space is not reclaimed until the method returns.
 
 `StackAllocSafetyCodeFixProvider` changes the pointer target to `Span<T>`. The fix
 applies only when the pointer variable has one declarator, sits outside a loop,
-and is used with an indexer alone. Taking `&buffer[i]` blocks the fix. Any other use
-keeps the diagnostic and offers no fix.
+and is used with an indexer alone. Every index must convert implicitly to `int`,
+because a pointer accepts a `uint` or `long` index and a `Span<T>` does not.
+Taking `&buffer[i]` blocks the fix. Any other use keeps the diagnostic and offers no fix.
 
 ```csharp
 Span<byte> buffer = length <= 256 ? stackalloc byte[length] : new byte[length];

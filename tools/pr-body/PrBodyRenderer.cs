@@ -114,7 +114,8 @@ internal static class PrBodyRenderer
                 ? "Gates: not available."
                 : $"Gates: {string.Join(", ", gates)}")
             .AppendLine()
-            .AppendLine("Test results: <!-- state the command and the counts. -->")
+            .AppendLine("Revision: <!-- state the commit and the test scope. -->")
+            .AppendLine("Test results: <!-- state the command and the counts. Write \"not run\" and the reason for a skipped check. -->")
             .AppendLine();
     }
 }

@@ -13,36 +13,36 @@ argument-hint: "[--dry] [--claude]"
 # Violation Sweep
 
 Scan for anti-pattern violations, apply mechanical fixes, and report counts.
+Each pattern has an E128 analyzer owner, so the build is the scan. The old
+`violation-scan.sh` script is deleted.
 
 ## Steps
 
 ### 1. Pre-fix scan
 
 ```bash
-scripts/violation-scan.sh --json          # source (src/) only
-scripts/violation-scan.sh --claude --json # also scan .claude/skills + .claude/agents
+scripts/build.sh --warnings
 ```
 
-Pass `--claude` when the skill was invoked with `--claude`. Parse the JSON:
-- `violations`: overall count
-- `by_pattern`: object keyed by pattern name. Each has `{count, reason, files}`
-
-Sort pattern entries by `count` descending. If `violations == 0`: emit
-"No violations found." and stop: skip Steps 2-4.
+Count the diagnostics per rule ID in the table below. With `--claude`, also
+read `.claude/skills` and `.claude/agents` for code samples that break the
+same patterns. If no owned diagnostic remains, emit "No violations found." and
+stop: skip Steps 2-4.
 
 ### 2. Fix top mechanical categories (or --dry preview)
 
-For the top 3 patterns by count, apply the fix described in each pattern's
-`reason` field. These are mechanical, one-line substitutions:
+For the top 3 rule IDs by count, apply the fix. These are mechanical
+substitutions. Prefer the rule's code fix through Roslynk (`apply_code_fix`)
+when one exists:
 
-| Pattern           | Fix                                                                 |
-| ----------------- | ------------------------------------------------------------------- |
-| `datetime-now`    | Inject `TimeProvider` via DI. Use `timeProvider.GetUtcNow()`        |
-| `new-httpclient`  | Inject `IHttpClientFactory`. Use `factory.CreateClient()`           |
-| `async-void`      | Change return type to `async Task` (except event handlers)          |
-| `sync-over-async` | `await` the task instead of `.Result` / `.GetAwaiter().GetResult()` |
+| Rule    | Pattern         | Fix                                                                 |
+| ------- | --------------- | ------------------------------------------------------------------- |
+| E128003 | datetime-now    | Inject `TimeProvider` via DI. Use `timeProvider.GetUtcNow()`        |
+| E128004 | new-httpclient  | Inject `IHttpClientFactory`. Use `factory.CreateClient()`           |
+| E128007 | async-void      | Change return type to `async Task` (except event handlers)          |
+| E128008 | sync-over-async | `await` the task instead of `.Result` / `.GetAwaiter().GetResult()` |
 
-For each file in the pattern's `files` list: Read it, apply the fix with Edit.
+For each reported file: Read it, apply the fix with Edit.
 
 **If `--dry` was passed:** report the files and intended fix per pattern, then
 stop: skip Steps 3 and 4.

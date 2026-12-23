@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# PostToolUse hook - runs the cheap edit-time checks on the edited file only.
+# A hit returns as additional context for the agent. The hook never blocks.
+#
+# src/**/*.cs       a // or /* comment above the comment-baseline.txt count
+# lode/**/*.md      the 250-line limit, the *Updated:* line, and the style lint
+# tier prose files  the style lint that scripts/prose-gate.sh runs
+#
+# Triggered by: PostToolUse on Edit, MultiEdit, and Write
+
+script_dir=$(cd "$(dirname "$0")" && pwd)
+lint="$script_dir/../skills/tech-writing/scripts/tech-writing-lint.sh"
+
+command -v jq >/dev/null 2>&1 || exit 0
+input=$(cat)
+path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null) || exit 0
+[ -n "$path" ] || exit 0
+cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
+root=$(git -C "${cwd:-.}" rev-parse --show-toplevel 2>/dev/null) || root=$(cd "$script_dir/../.." && pwd)
+
+case "$path" in
+    /*) full=$path ;;
+    *) full="$root/$path" ;;
+esac
+rel=${full#"$root"/}
+[ -f "$full" ] || exit 0
+
+hits=""
+add_hit() {
+    hits+="$1"$'\n'
+}
+
+case "$rel" in
+    src/*.cs)
+        found=$(rg -n --no-heading '^\s*(//([^/]|$)|/\*)' "$full" 2>/dev/null)
+        if [ -n "$found" ]; then
+            count=$(printf '%s\n' "$found" | wc -l | tr -d ' ')
+            allowed=$(awk -F '\t' -v f="$rel" '$2 == f { print $1; exit }' "$root/comment-baseline.txt" 2>/dev/null)
+            allowed=${allowed:-0}
+            if [ "$count" -gt "$allowed" ]; then
+                add_hit "$rel has $count non-doc comment lines (baseline $allowed). Remove them, or record the constraint in lode/decisions/:"
+                add_hit "$(printf '%s\n' "$found" | head -n 5)"
+            fi
+        fi
+        ;;
+    lode/*.md)
+        lines=$(wc -l < "$full" | tr -d ' ')
+        if [ "$lines" -gt 250 ]; then
+            add_hit "$rel has $lines lines, above the 250-line lode limit. Split the file."
+        fi
+        if ! head -n 4 "$full" | rg -q '^\*Updated: '; then
+            add_hit "$rel has no *Updated:* timestamp line near the top."
+        fi
+        if [ -x "$lint" ]; then
+            out=$(bash "$lint" "$full" 2>&1 | head -n 10)
+            [ -n "$out" ] && add_hit "${out//$root\//}"
+        fi
+        ;;
+    AGENTS.md | CLAUDE.md | .claude/rules/*.md | prompts/SystemPrompt.txt)
+        if [ -x "$lint" ]; then
+            out=$(bash "$lint" "$full" 2>&1 | head -n 10)
+            [ -n "$out" ] && add_hit "${out//$root\//}"
+        fi
+        ;;
+esac
+
+[ -n "$hits" ] || exit 0
+jq -nc --arg text "Edit-time check hits:"$'\n'"$hits" \
+    '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$text}}'
+exit 0

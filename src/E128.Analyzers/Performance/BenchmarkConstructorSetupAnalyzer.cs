@@ -65,7 +65,7 @@ public sealed class BenchmarkConstructorSetupAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        foreach (var creation in TopLevelNodes(body).OfType<BaseObjectCreationExpressionSyntax>())
+        foreach (var creation in SyntaxBoundary.DescendantsOutsideNestedFunctions(body, includeSelf: true).OfType<BaseObjectCreationExpressionSyntax>())
         {
             AnalyzeCreation(context, creation, model, token);
         }
@@ -74,12 +74,6 @@ public sealed class BenchmarkConstructorSetupAnalyzer : DiagnosticAnalyzer
     private static SyntaxNode? GetBenchmarkBody(MethodDeclarationSyntax method)
     {
         return method.Body ?? (SyntaxNode?)method.ExpressionBody?.Expression;
-    }
-
-    private static IEnumerable<SyntaxNode> TopLevelNodes(SyntaxNode body)
-    {
-        return body.DescendantNodesAndSelf(
-            static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
     }
 
     private static bool HasBenchmarkAttribute(
@@ -204,7 +198,7 @@ public sealed class BenchmarkConstructorSetupAnalyzer : DiagnosticAnalyzer
         HashSet<IMethodSymbol> visited,
         CancellationToken cancellationToken)
     {
-        foreach (var node in TopLevelNodes(body))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(body, includeSelf: true))
         {
             if (node is InvocationExpressionSyntax invocation
                 && InvocationRunsSideEffect(invocation, ownerType, depth, model, visited, cancellationToken))

@@ -80,8 +80,7 @@ public sealed class ThrowHelperWithoutDoesNotReturnAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsYieldOrReturn(MethodDeclarationSyntax method)
     {
-        foreach (var node in method.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax
-                                                                     and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(method))
         {
             if (node is ReturnStatementSyntax or YieldStatementSyntax)
             {

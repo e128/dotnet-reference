@@ -25,7 +25,7 @@
 - **ArchUnitNET**: Architecture testing library for .NET. Used in `tests/Architecture.Tests/` to enforce project boundaries, layer dependencies, naming conventions, and sealed-class policies.
 - **Trusted Publishing**: OIDC-based NuGet publishing. The `publish.yml` workflow authenticates to NuGet via OIDC rather than long-lived API keys.
 - **OIDC**: OpenID Connect. The token protocol behind Trusted Publishing. It exchanges a short-lived token for a publish credential instead of a stored API key.
-- **Renovate**: Dependency management bot. Configured in `renovate.json` to group updates, auto-merge patch/minor, and flag majors for review.
+- **Renovate**: Dependency management bot. Configured in `renovate.json` to group updates and flag majors for review. Auto-merge is off.
 - **Kestrel**: ASP.NET Core's cross-platform web server.
 - **NativeAOT**: Ahead-of-time compilation with the ILC toolchain. The output is a native binary with no JIT. `Directory.Build.props` applies its defaults when a project sets `PublishAot`. See `lode/dotnet/performance.md`.
 - **TFM**: Target Framework Moniker. A string that names a project's target runtime, for example `net11.0` or `netstandard2.0`.

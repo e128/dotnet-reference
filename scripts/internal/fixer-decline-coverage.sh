@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Report code fixers that have no decline test.
 # A provider is covered when a test file that names it calls NoFixAsync.
+# The allowlist is a ratchet: its entry count may not rise against the merge
+# base (allowlist_ratchet in lib.sh). Fixtures: scripts/ratchet-gates-test.sh.
 # Usage: fixer-decline-coverage.sh [--json]
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -29,8 +31,7 @@ ALLOWLIST="$ROOT/scripts/internal/fixer-decline-allowlist.txt"
     exit 1
 }
 
-allowed=""
-[[ -f "$ALLOWLIST" ]] && allowed=$(rg -v '^#|^$' "$ALLOWLIST" | awk '{print $1}' || true)
+allowed="$(read_allowlist "$ALLOWLIST")"
 
 test_files=$(rg --files "$TESTS" -g '*CodeFix*Tests.cs' || true)
 [[ -n "$test_files" ]] || {
@@ -73,22 +74,21 @@ done < <(rg -l 'ExportCodeFixProvider' "$FIXERS" -g '*.cs' | sort)
 
 total=$((covered + noop + allowlisted + ${#missing[@]}))
 
+ratchet_ok=true
+allowlist_ratchet "$ALLOWLIST" || ratchet_ok=false
+
 if [[ "$JSON" == true ]]; then
-    list_json() {
-        if [[ "$#" -eq 0 ]]; then
-            printf '[]'
-        else
-            printf '%s\n' "$@" | jq -R -s 'split("\n") | map(select(length > 0))'
-        fi
-    }
     status=clean
     [[ "${#missing[@]}" -gt 0 ]] && status=missing
-    printf '{"status":"%s","total":%d,"covered":%d,"no_op":%d,"allowlisted":%d,"missing":%s,"stale":%s}\n' \
+    [[ "$ratchet_ok" == false ]] && status=ratchet
+    printf '{"status":"%s","total":%d,"covered":%d,"no_op":%d,"allowlisted":%d,"missing":%s,"stale":%s,"ratchet":"%s"}\n' \
         "$status" "$total" "$covered" "$noop" "$allowlisted" \
-        "$(list_json ${missing[@]+"${missing[@]}"})" \
-        "$(list_json ${stale[@]+"${stale[@]}"})"
+        "$(printf '%s\n' "${missing[@]+"${missing[@]}"}" | json_lines_array)" \
+        "$(printf '%s\n' "${stale[@]+"${stale[@]}"}" | json_lines_array)" \
+        "$RATCHET_TREND"
 else
     dim "$total providers: $covered with a decline test, $noop intentional no-op, $allowlisted allowlisted"
+    dim "$RATCHET_TREND"
     if [[ "${#stale[@]}" -gt 0 ]]; then
         warn "Allowlist entries that now have a decline test. Remove them:"
         printf '  %s\n' "${stale[@]}"
@@ -96,11 +96,15 @@ else
     if [[ "${#missing[@]}" -gt 0 ]]; then
         err "${#missing[@]} provider(s) have no decline test and no allowlist entry:"
         printf '  %s\n' "${missing[@]}"
-        printf '\nAdd a NoFixAsync case to the provider test file, or record the provider\n'
-        printf 'in %s with a reason.\n' "${ALLOWLIST#"$ROOT"/}"
-    else
+        printf '\nAdd a NoFixAsync case to the provider test file. The allowlist is a\n'
+        printf 'ratchet and takes no new entry without maintainer approval.\n'
+    elif [[ "$ratchet_ok" == true ]]; then
         ok "Every code fixer has a decline test or an allowlist entry"
+    fi
+    if [[ "$ratchet_ok" == false ]]; then
+        err "The decline allowlist grew. Add a NoFixAsync case instead. A maintainer-approved"
+        err "exception adds '# ratchet-approved: COUNT REASON' to ${ALLOWLIST#"$ROOT"/}."
     fi
 fi
 
-[[ "${#missing[@]}" -eq 0 ]] && exit 0 || exit 1
+[[ "${#missing[@]}" -eq 0 && "$ratchet_ok" == true ]] && exit 0 || exit 1

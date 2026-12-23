@@ -115,6 +115,18 @@ The Codex hooks file invokes the same hook scripts through its adapters.
 hooks file name exists.
 A wrapper path does not authorize a push, history rewrite, or protected deletion.
 
+`.claude/hooks/post-edit-check` runs after an `Edit`, `MultiEdit`, or `Write`
+call. It checks the edited file only: a non-doc comment above the baseline in
+`src/`, the 250-line limit and the timestamp line in `lode/`, and the style
+lint on the instruction tier. A hit returns as additional context and never
+blocks. Codex runs it through `.codex/hooks/post-tool-use`, and opencode
+through the guardrail plugin.
+
+`validate-agent-frontmatter --strict --all` checks every agent and skill: the
+required fields, a skill name that matches its directory, no `model:` pin, and
+no `effort:` field outside the `EFFORT_ALLOWED` list. It exits 1 on a finding.
+The hook mode on a commit only warns.
+
 `.claude/hooks/post-format-reread-reminder` fires only when the command runs a
 format, check, CI, or ship script. A script filename passed as a search argument
 does not fire it, so a repository search stays quiet.

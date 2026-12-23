@@ -104,56 +104,23 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static bool DerivesFromCryptographyType(ITypeSymbol? type, string name)
     {
-        return DerivesFromType(type, name, Cryptography);
+        return TypeSymbols.DerivesFromNamed(type, name, Cryptography);
     }
 
     /// <summary>
-    ///     Returns true when the type, or one of its base types, is the named top-level type.
-    /// </summary>
-    internal static bool DerivesFromType(ITypeSymbol? type, string name, string dottedNamespace)
-    {
-        return FindBaseType(type, name, dottedNamespace) is not null;
-    }
-
-    /// <summary>
-    ///     Returns the type or base type that is the named top-level type, or null.
-    /// </summary>
-    internal static ITypeSymbol? FindBaseType(ITypeSymbol? type, string name, string dottedNamespace)
-    {
-        return TypeSymbols.FindBaseType(type, current => IsType(current, name, dottedNamespace));
-    }
-
-    /// <summary>
-    ///     Returns the argument bound to the parameter at <paramref name="ordinal" />. The lookup uses the
-    ///     parameter, not the array position, because named arguments can reorder the source.
+    ///     Forwards to <see cref="ArgumentLookup.At" />. Kept for the code fix assembly.
     /// </summary>
     internal static IArgumentOperation? ArgumentAt(ImmutableArray<IArgumentOperation> arguments, int ordinal)
     {
-        foreach (var argument in arguments)
-        {
-            if (argument.Parameter?.Ordinal == ordinal)
-            {
-                return argument;
-            }
-        }
-
-        return null;
+        return ArgumentLookup.At(arguments, ordinal);
     }
 
     /// <summary>
-    ///     Returns the argument bound to the parameter with the given name, or null.
+    ///     Forwards to <see cref="ArgumentLookup.Named" />. Kept for the code fix assembly.
     /// </summary>
     internal static IArgumentOperation? ArgumentNamed(ImmutableArray<IArgumentOperation> arguments, string parameterName)
     {
-        foreach (var argument in arguments)
-        {
-            if (argument.Parameter is { } parameter && string.Equals(parameter.Name, parameterName, StringComparison.Ordinal))
-            {
-                return argument;
-            }
-        }
-
-        return null;
+        return ArgumentLookup.Named(arguments, parameterName);
     }
 
     /// <summary>
@@ -298,7 +265,7 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static IEnumerable<string> HashAlgorithmNames(IOperation? operation, int depth = 0)
     {
-        operation = UnwrapConversion(operation);
+        operation = OperationUnwrapper.Conversions(operation);
         if (operation is null || depth > MaxResolveDepth)
         {
             yield break;
@@ -566,11 +533,7 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static bool IsComparison(IOperation operation)
     {
-        var parent = operation.Parent;
-        while (parent is IConversionOperation)
-        {
-            parent = parent.Parent;
-        }
+        var parent = OperationUnwrapper.ParentPastConversions(operation);
 
         var receiverComparison = parent is IInvocationOperation comparisonCall &&
             IsEqualsOrHasFlag(comparisonCall.TargetMethod) &&
@@ -588,19 +551,6 @@ internal static partial class FipsSymbolHelpers
     {
         return string.Equals(method.Name, "Equals", StringComparison.Ordinal) ||
             string.Equals(method.Name, "HasFlag", StringComparison.Ordinal);
-    }
-
-    /// <summary>
-    ///     Removes conversion wrappers to reach the value an expression produces.
-    /// </summary>
-    internal static IOperation? UnwrapConversion(IOperation? operation)
-    {
-        while (operation is IConversionOperation conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
     }
 
     /// <summary>
@@ -628,7 +578,7 @@ internal static partial class FipsSymbolHelpers
     /// <typeparam name="T">The constant type.</typeparam>
     internal static bool TryGetResolvedConstant<T>(IOperation? operation, [MaybeNullWhen(false)] out T value, int depth = 0)
     {
-        operation = UnwrapConversion(operation);
+        operation = OperationUnwrapper.Conversions(operation);
 
         return TryGetConstant(operation, out value) ||
             (depth < MaxResolveDepth &&
@@ -644,7 +594,7 @@ internal static partial class FipsSymbolHelpers
     /// </summary>
     internal static IOperation? ResolveInitializer(IOperation? operation)
     {
-        operation = UnwrapConversion(operation);
+        operation = OperationUnwrapper.Conversions(operation);
 
         if (operation?.SemanticModel is not { } model)
         {
@@ -692,7 +642,7 @@ internal static partial class FipsSymbolHelpers
     internal static bool TryGetHashAlgorithmName(IOperation? operation, out string name, int depth = 0)
     {
         name = string.Empty;
-        operation = UnwrapConversion(operation);
+        operation = OperationUnwrapper.Conversions(operation);
 
         return TryGetDirectHashAlgorithmName(operation, out name) ||
             (depth < MaxResolveDepth &&
@@ -702,7 +652,7 @@ internal static partial class FipsSymbolHelpers
 
     private static bool TryGetDirectHashAlgorithmName(IOperation? operation, out string name)
     {
-        operation = UnwrapConversion(operation);
+        operation = OperationUnwrapper.Conversions(operation);
 
         return TryGetPropertyHashName(operation, out name) ||
             TryGetConstructedHashName(operation, out name) ||
@@ -745,7 +695,7 @@ internal static partial class FipsSymbolHelpers
         if (operation is not IInvocationOperation { TargetMethod: { IsStatic: true } fromOid } oidCall ||
             !string.Equals(fromOid.Name, "FromOid", StringComparison.Ordinal) ||
             !IsCryptographyType(fromOid.ContainingType, HashAlgorithmNameType) ||
-            !TryGetConstant<string>(ArgumentAt(oidCall.Arguments, 0)?.Value, out var oid) ||
+            !TryGetConstant<string>(ArgumentLookup.At(oidCall.Arguments, 0)?.Value, out var oid) ||
             HashNameFromOid(oid) is not { } oidName)
         {
             return false;

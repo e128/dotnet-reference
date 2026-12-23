@@ -30,7 +30,7 @@ public sealed class SemaphoreReleaseCodeFixProvider : E128CodeFixProviderBase
 
         if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax wait
             || wait.Expression is not MemberAccessExpressionSyntax access
-            || !IsSimpleReceiver(access.Expression)
+            || !FixSyntax.IsSimpleReceiver(access.Expression)
             || wait.FirstAncestorOrSelf<StatementSyntax>() is not { } acquisition
             || SyntaxBoundary.IsInsideNestedFunction(wait, acquisition)
             || !TryFinallyWrapHelper.TryGetWrapRegion(acquisition, out var block, out var index))
@@ -52,11 +52,6 @@ public sealed class SemaphoreReleaseCodeFixProvider : E128CodeFixProviderBase
             ct => FixAsync(context.Document, block, index, receiverText, ct));
 
         return Task.CompletedTask;
-    }
-
-    private static bool IsSimpleReceiver(ExpressionSyntax receiver)
-    {
-        return receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or ThisExpressionSyntax or BaseExpressionSyntax;
     }
 
     private static bool ReleasesReceiverAfter(BlockSyntax block, int index, string receiverText)

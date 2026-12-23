@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -44,29 +43,6 @@ internal static class UnionTypes
 
     private static bool IsCompilerUnionInterface(ITypeSymbol interfaceType)
     {
-        if (!string.Equals(interfaceType.Name, "IUnion", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var services = interfaceType.ContainingNamespace;
-        if (services is null || !string.Equals(services.Name, "CompilerServices", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var runtime = services.ContainingNamespace;
-        if (runtime is null || !string.Equals(runtime.Name, "Runtime", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        var system = runtime.ContainingNamespace;
-        if (system is null || !string.Equals(system.Name, "System", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return system.ContainingNamespace is { IsGlobalNamespace: true };
+        return TypeSymbols.IsNamed(interfaceType, "IUnion", "System.Runtime.CompilerServices");
     }
 }

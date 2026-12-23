@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -132,7 +131,7 @@ public sealed class AsyncFastPathTokenAnalyzer : DiagnosticAnalyzer
     private static ReturnStatementSyntax? FirstReturn(BlockSyntax body)
     {
         ReturnStatementSyntax? first = null;
-        foreach (var returnStatement in TopLevelNodes(body).OfType<ReturnStatementSyntax>())
+        foreach (var returnStatement in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<ReturnStatementSyntax>())
         {
             if (returnStatement.Expression is null
                 || returnStatement.Expression.IsKind(SyntaxKind.NullLiteralExpression))
@@ -156,7 +155,7 @@ public sealed class AsyncFastPathTokenAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        foreach (var name in TopLevelNodes(body).OfType<IdentifierNameSyntax>())
+        foreach (var name in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<IdentifierNameSyntax>())
         {
             if (name.Span.End > endPosition)
             {
@@ -171,11 +170,5 @@ public sealed class AsyncFastPathTokenAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static IEnumerable<SyntaxNode> TopLevelNodes(SyntaxNode body)
-    {
-        return body.DescendantNodes(
-            static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
     }
 }

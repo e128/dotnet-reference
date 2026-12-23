@@ -89,18 +89,7 @@ public sealed class IndexOfAnyLoopAnalyzer : DiagnosticAnalyzer
 
     internal static bool HasRemedy(Compilation compilation, string remedyName)
     {
-        foreach (var type in MetadataTypes.Find(compilation, MemoryExtensionsMetadataName))
-        {
-            foreach (var member in type.GetMembers(remedyName))
-            {
-                if (member is IMethodSymbol)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return MetadataTypes.HasMethod(compilation, MemoryExtensionsMetadataName, remedyName);
     }
 
     private static bool TryGetLoopShape(

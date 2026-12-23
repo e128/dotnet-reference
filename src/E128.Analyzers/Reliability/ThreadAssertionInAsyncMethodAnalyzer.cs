@@ -66,16 +66,6 @@ public sealed class ThreadAssertionInAsyncMethodAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, GetNameLocation(invocation), method.Name));
-    }
-
-    private static Location GetNameLocation(InvocationExpressionSyntax invocation)
-    {
-        return invocation.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
-            _ => invocation.Expression.GetLocation(),
-        };
+        context.ReportDiagnostic(Diagnostic.Create(Rule, InvokedCall.GetNameLocation(invocation), method.Name));
     }
 }

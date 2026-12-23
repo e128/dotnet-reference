@@ -87,7 +87,7 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
 
     private static string? Classify(SyntaxNode node, SemanticModel model, System.Threading.CancellationToken cancellationToken)
     {
-        if (IsInsideLoop(node))
+        if (LoopContext.IsWithinLoopInSameFunction(node))
         {
             return "it is inside a loop, and stack space is not reclaimed until the method returns";
         }
@@ -146,24 +146,6 @@ public sealed class StackAllocSafetyAnalyzer : DiagnosticAnalyzer
         return bytes > MaxStackBytes
             ? "its size is " + bytes.ToString(CultureInfo.InvariantCulture) + " bytes, above the 1024 byte limit"
             : null;
-    }
-
-    private static bool IsInsideLoop(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
-            {
-                return true;
-            }
-
-            if (IsScopeBoundary(ancestor))
-            {
-                return false;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsBounded(

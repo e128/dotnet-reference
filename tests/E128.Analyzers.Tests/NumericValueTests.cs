@@ -88,4 +88,36 @@ public sealed class NumericValueTests
         Assert.False(NumericValue.TryGetLiteralDouble(expression, out var result));
         Assert.Equal(0d, result);
     }
+
+    public static TheoryData<object?, bool, bool, bool> ZeroContracts => new()
+    {
+        { 0, true, true, true },
+        { 0L, true, false, true },
+        { 0u, true, false, true },
+        { (byte)0, true, false, true },
+        { 0d, true, false, true },
+        { -0d, true, false, true },
+        { 0f, true, false, true },
+        { 0m, true, false, true },
+        { 1, false, false, false },
+        { 1e-30d, false, false, false },
+        { double.NaN, false, false, false },
+        { double.PositiveInfinity, false, false, false },
+        { false, false, false, true },
+        { true, false, false, false },
+        { '\0', false, false, true },
+        { 'a', false, false, false },
+        { "0", false, false, false },
+        { null, false, false, false }
+    };
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [MemberData(nameof(ZeroContracts))]
+    public void ZeroTests_KeepTheirNamedContracts(object? value, bool numericZero, bool int32Zero, bool defaultValue)
+    {
+        Assert.Equal(numericZero, NumericValue.IsNumericZero(value));
+        Assert.Equal(int32Zero, NumericValue.IsInt32Zero(value));
+        Assert.Equal(defaultValue, NumericValue.IsDefaultValueConstant(value));
+    }
 }

@@ -17,7 +17,7 @@ public sealed partial class ComplexityCeilingAnalyzer
     /// </summary>
     private static bool IsFixedStaticSource(IOperation source, CancellationToken cancellationToken)
     {
-        return UnwrapImplicitConversion(source) is IFieldReferenceOperation field
+        return OperationUnwrapper.ImplicitConversions(source) is IFieldReferenceOperation field
                && IsFixedStaticArray(field.Field, cancellationToken);
     }
 
@@ -30,14 +30,14 @@ public sealed partial class ComplexityCeilingAnalyzer
 
     private static bool IsFixedStaticLength(IOperation operand, CancellationToken cancellationToken)
     {
-        if (UnwrapImplicitConversion(operand) is not IPropertyReferenceOperation length
+        if (OperationUnwrapper.ImplicitConversions(operand) is not IPropertyReferenceOperation length
             || !string.Equals(length.Property.Name, "Length", StringComparison.Ordinal)
             || length.Instance is not { } instance)
         {
             return false;
         }
 
-        return UnwrapImplicitConversion(instance) is IFieldReferenceOperation field
+        return OperationUnwrapper.ImplicitConversions(instance) is IFieldReferenceOperation field
                && IsFixedStaticArray(field.Field, cancellationToken);
     }
 
@@ -208,7 +208,7 @@ public sealed partial class ComplexityCeilingAnalyzer
 
     private static bool TryGetSymbol(IOperation operation, out ISymbol? symbol)
     {
-        symbol = UnwrapImplicitConversion(operation) switch
+        symbol = OperationUnwrapper.ImplicitConversions(operation) switch
         {
             ILocalReferenceOperation local => local.Local,
             IParameterReferenceOperation parameter => parameter.Parameter,
@@ -217,15 +217,5 @@ public sealed partial class ComplexityCeilingAnalyzer
         };
 
         return symbol is not null;
-    }
-
-    private static IOperation UnwrapImplicitConversion(IOperation operation)
-    {
-        while (operation is IConversionOperation { IsImplicit: true } conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
     }
 }

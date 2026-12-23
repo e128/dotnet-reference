@@ -358,6 +358,113 @@ case_json_reports_findings() {
     expect "json counts a finding" test "$(printf '%s' "$OUT" | jq -r '.findings >= 1')" = "true"
 }
 
+add_ratchet_files() {
+    write_file "comment-baseline.txt" <<'EOF'
+# Per-file comment counts.
+2	src/App.cs
+EOF
+    write_file ".claude/hooks/block-x" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+    write_file "scripts/hook-test.sh" <<'EOF'
+#!/usr/bin/env bash
+case_check block-x 0 "echo" "x"
+EOF
+    write_file "scripts/check.sh" <<'EOF'
+#!/usr/bin/env bash
+ALL_GATES="shell prose hook-test build test"
+DEFAULT_GATES="shell prose hook-test build"
+EOF
+    g add -A
+    g commit -q -m "ratchet files"
+}
+
+case_baseline_raised_fails() {
+    make_fixture
+    add_ratchet_files
+    printf '# Per-file comment counts.\n3\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
+    g add -A
+    run_guard --staged
+    expect_rc 1 "a raised baseline count fails"
+    expect_text "ratchet baseline raised" "the finding names the baseline"
+}
+
+case_baseline_new_entry_fails() {
+    make_fixture
+    add_ratchet_files
+    printf 'src/Other.cs 1\n' >> "$WORK/comment-baseline.txt"
+    g add -A
+    run_guard --staged
+    expect_rc 1 "a new baseline entry fails"
+}
+
+case_baseline_lowered_passes() {
+    make_fixture
+    add_ratchet_files
+    printf '# Per-file comment counts.\n1\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
+    g add -A
+    run_guard --staged
+    expect_rc 0 "a lowered baseline count passes"
+}
+
+case_baseline_approved_passes() {
+    make_fixture
+    add_ratchet_files
+    printf '# Per-file comment counts.\n# ratchet-approved: 3 maintainer approved the generated file\n3\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
+    g add -A
+    run_guard --staged
+    expect_rc 0 "an approved raise passes"
+}
+
+case_hook_without_fixture_fails() {
+    make_fixture
+    add_ratchet_files
+    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.claude/hooks/block-x"
+    g add -A
+    run_guard --staged --json
+    expect_rc 1 "a hook edit without a fixture change fails"
+    expect_text "hook-test.sh fixture" "the finding names the fixture file"
+    expect "the hook is a protected path" test "$(printf '%s' "$OUT" | jq -r '.protected_changed | index(".claude/hooks/block-x") != null')" = "true"
+}
+
+case_hook_with_fixture_passes() {
+    make_fixture
+    add_ratchet_files
+    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.claude/hooks/block-x"
+    printf 'case_check block-x 2 "echo" "x"\n' >> "$WORK/scripts/hook-test.sh"
+    g add -A
+    run_guard --staged
+    expect_rc 0 "a hook edit with a fixture change passes"
+}
+
+case_gate_removed_fails() {
+    make_fixture
+    add_ratchet_files
+    write_file "scripts/check.sh" <<'EOF'
+#!/usr/bin/env bash
+ALL_GATES="shell prose build test"
+DEFAULT_GATES="shell prose hook-test build"
+EOF
+    g add -A
+    run_guard --staged
+    expect_rc 1 "a gate removed from check.sh fails"
+    expect_text "ALL_GATES: hook-test" "the finding names the list and the gate"
+}
+
+case_gate_added_passes() {
+    make_fixture
+    add_ratchet_files
+    write_file "scripts/check.sh" <<'EOF'
+#!/usr/bin/env bash
+ALL_GATES="shell prose hook-test lode build test"
+DEFAULT_GATES="shell prose hook-test lode build"
+EOF
+    g add -A
+    run_guard --staged
+    expect_rc 0 "a gate added to check.sh passes"
+}
+
 run_case() {
     local name="$1" fn="$2"
     TESTS=$((TESTS + 1))
@@ -396,6 +503,14 @@ run_case "deny rule narrowing passes" case_deny_rule_narrowed_passes
 run_case "docs-only change passes" case_docs_only_passes
 run_case "base mode sees a commit" case_base_mode_detects_commit
 run_case "json output agrees" case_json_reports_findings
+run_case "raised baseline count fails" case_baseline_raised_fails
+run_case "new baseline entry fails" case_baseline_new_entry_fails
+run_case "lowered baseline count passes" case_baseline_lowered_passes
+run_case "approved baseline raise passes" case_baseline_approved_passes
+run_case "hook edit without fixture fails" case_hook_without_fixture_fails
+run_case "hook edit with fixture passes" case_hook_with_fixture_passes
+run_case "check.sh gate removal fails" case_gate_removed_fails
+run_case "check.sh gate addition passes" case_gate_added_passes
 
 echo
 if [[ $FAILED -eq 0 ]]; then

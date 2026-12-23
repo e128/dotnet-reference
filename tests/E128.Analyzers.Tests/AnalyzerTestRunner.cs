@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Testing;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Testing;
@@ -15,17 +13,17 @@ namespace E128.Analyzers.Tests;
 /// </summary>
 internal static class AnalyzerTestRunner
 {
-    internal static Task VerifyAsync<TAnalyzer>(
+    internal static async Task VerifyAsync<TAnalyzer>(
         string code,
         DiagnosticResult[]? expected = null,
         AnalyzerTestOptions? options = null)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
         options ??= new AnalyzerTestOptions();
-        var test = new CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>
+        var test = new MessageCheckedAnalyzerTest<TAnalyzer>
         {
             TestCode = code,
-            ReferenceAssemblies = options.References ?? ReferenceAssemblies.Net.Net100,
+            ReferenceAssemblies = options.References ?? TestReferences.Default,
             MarkupOptions = options.MarkupOptions
         };
 
@@ -36,7 +34,8 @@ internal static class AnalyzerTestRunner
             test.ExpectedDiagnostics.AddRange(expected);
         }
 
-        return test.RunAsync(Xunit.TestContext.Current.CancellationToken);
+        await test.RunAsync(Xunit.TestContext.Current.CancellationToken);
+        test.AssertMessageArguments(options.MessageArguments);
     }
 
     internal static Task VerifyAsync<TAnalyzer>(
@@ -84,11 +83,6 @@ internal static class AnalyzerTestRunner
             test.TestBehaviors = options.TestBehaviors;
         }
 
-        if (options.AllowUnsafe)
-        {
-            test.SolutionTransforms.Add(AllowUnsafe);
-        }
-
         if (options.AnalyzerConfig is { } config)
         {
             test.TestState.AnalyzerConfigFiles.Add((config.Name, config.Content));
@@ -100,18 +94,9 @@ internal static class AnalyzerTestRunner
         }
 
         AddAdditionalFiles(test.TestState, options.AdditionalFiles);
-        AddAdditionalReferences(test.TestState, options.AdditionalReferences);
-        AddCompilationSettings(test, options);
-        AddSources(test.TestState, options.Sources);
-    }
-
-    private static Solution AllowUnsafe(Solution solution, ProjectId projectId)
-    {
-        return solution.GetProject(projectId)?.CompilationOptions is CSharpCompilationOptions compilationOptions
-            ? solution.WithProjectCompilationOptions(
-                projectId,
-                compilationOptions.WithAllowUnsafe(true))
-            : solution;
+        CompilationSettings.AddAdditionalReferences(test.TestState, options.AdditionalReferences);
+        CompilationSettings.Configure(test, options.AllowUnsafe, options.LanguageVersion, options.SuppressedDiagnosticIds);
+        CompilationSettings.AddSources(test.TestState, options.Sources);
     }
 
     private static void AddAdditionalFiles(
@@ -129,49 +114,4 @@ internal static class AnalyzerTestRunner
         }
     }
 
-    private static void AddAdditionalReferences(
-        SolutionState state,
-        IEnumerable<MetadataReference>? additionalReferences)
-    {
-        if (additionalReferences is null)
-        {
-            return;
-        }
-
-        foreach (var reference in additionalReferences)
-        {
-            state.AdditionalReferences.Add(reference);
-        }
-    }
-
-    private static void AddCompilationSettings<TAnalyzer>(
-        CSharpAnalyzerTest<TAnalyzer, DefaultVerifier> test,
-        AnalyzerTestOptions options)
-        where TAnalyzer : DiagnosticAnalyzer, new()
-    {
-        if (options.LanguageVersion is null && options.SuppressedDiagnosticIds is null)
-        {
-            return;
-        }
-
-        test.SolutionTransforms.Add((solution, projectId) =>
-            CompilationSettings.Apply(
-                solution,
-                projectId,
-                options.LanguageVersion,
-                options.SuppressedDiagnosticIds));
-    }
-
-    private static void AddSources(SolutionState state, IEnumerable<string>? sources)
-    {
-        if (sources is null)
-        {
-            return;
-        }
-
-        foreach (var source in sources)
-        {
-            state.Sources.Add(source);
-        }
-    }
 }

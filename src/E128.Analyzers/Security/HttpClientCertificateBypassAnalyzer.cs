@@ -309,8 +309,7 @@ public sealed class HttpClientCertificateBypassAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        var returns = block.DescendantNodes(static node =>
-                node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+        var returns = SyntaxBoundary.DescendantsOutsideNestedFunctions(block)
             .OfType<ReturnStatementSyntax>()
             .ToList();
 

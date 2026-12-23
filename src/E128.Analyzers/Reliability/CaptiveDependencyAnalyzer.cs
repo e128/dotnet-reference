@@ -257,7 +257,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         foreach (var argument in operation.Arguments)
         {
             if (argument.Parameter is not null
-                && UnwrapConversions(argument.Value) is ITypeOfOperation typeOf
+                && OperationUnwrapper.Conversions(argument.Value) is ITypeOfOperation typeOf
                 && typeOf.TypeOperand is INamedTypeSymbol namedType
                 && efCore.DerivesFromDbContext(namedType))
             {
@@ -288,7 +288,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         }
 
         return contextLifetime is not null
-               && UnwrapConversions(contextLifetime.Value).ConstantValue is { HasValue: true } constant
+               && OperationUnwrapper.Conversions(contextLifetime.Value).ConstantValue is { HasValue: true } constant
                && Equals(constant.Value, efCore.SingletonValue);
     }
 
@@ -303,25 +303,13 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
         foreach (var argument in operation.Arguments)
         {
-            if (argument.Parameter is not null && UnwrapConversions(argument.Value) is ITypeOfOperation typeOf)
+            if (argument.Parameter is not null && OperationUnwrapper.Conversions(argument.Value) is ITypeOfOperation typeOf)
             {
                 return typeOf.Syntax.GetLocation();
             }
         }
 
         return invocation.GetLocation();
-    }
-
-    private static IOperation UnwrapConversions(IOperation operation)
-    {
-        var current = operation;
-
-        while (current is IConversionOperation conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
     }
 
     private static void CollectScopedServices(
@@ -418,7 +406,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            var value = UnwrapConversions(argument.Value);
+            var value = OperationUnwrapper.Conversions(argument.Value);
 
             if (value is ITypeOfOperation typeOf)
             {

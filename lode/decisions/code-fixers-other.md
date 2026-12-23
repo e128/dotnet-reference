@@ -20,6 +20,7 @@ Read this page before you change or delete the matching check.
 ## LowValueTestCodeFixProvider
 - Anchors on the test method. The rule reports the method name. As a result, a diagnostic on any other node, or on a method without an xUnit attribute, registers no action.
 - Cleans the blank line left by a deletion. A non-trailing deletion trims the next member's leading trivia. A trailing deletion trims the closing brace trivia. Both keep indentation and leave the trivia alone when it holds a comment or a directive.
+- Removes the method with `SyntaxRemoveOptions.KeepUnbalancedDirectives`. A method inside an `#if` block keeps the opening and closing directive paired. The fix test parses with `DEBUG` defined, so the guarded method exists in the syntax tree.
 - Uses LowValueTestFixAllProvider instead of the batch fixer. The batch fixer computes each deletion from the original document and merges the results. Two adjacent deletions edit the same blank line, so the merge drops one deletion.
 - Applies fix-all deletions one at a time in descending span order. Each deletion sees the document the previous one produced, so every span stays valid.
 

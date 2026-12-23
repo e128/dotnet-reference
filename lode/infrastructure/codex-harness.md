@@ -93,7 +93,9 @@ Codex keeps the three approval tiers in the same places as the other harnesses.
   `.claude/settings.json`. The file remains the single owner of the list.
 - The ask tier for shell commands lives in `.codex/rules/ask.rules` as
   `prefix_rule` entries with `decision = "prompt"`.
-- `block-settings-edit` blocks a file edit that targets `.claude/settings.json`.
+- `block-settings-edit` blocks a file edit that targets `.claude/settings.json`,
+  `.claude/hooks/`, or `.codex/hooks/`. `scripts/permission-parity.sh` fails
+  when a Claude `Edit(...)` ask path is missing from the hook.
   Codex has no ask response for `PreToolUse`, so the block message directs the
   agent to ask the maintainer.
 - The permissions profile denies reads of `.aws`, `.ssh`, and `.env` files.

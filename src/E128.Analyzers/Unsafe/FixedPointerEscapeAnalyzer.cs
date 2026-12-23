@@ -63,10 +63,7 @@ public sealed class FixedPointerEscapeAnalyzer : DiagnosticAnalyzer
         FixedStatementSyntax fixedStatement,
         ILocalSymbol pointer)
     {
-        var nodes = fixedStatement.Statement.DescendantNodesAndSelf(
-            static node => node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax);
-
-        foreach (var node in nodes)
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(fixedStatement.Statement, includeSelf: true))
         {
             var escaping = node switch
             {

@@ -2,7 +2,7 @@ name: Publish
 
 # Publish only after CI passes on a push to this repository's main branch.
 # GitHub reads this workflow from the default branch, so a change to this
-# trigger takes effect after the merge. CI also runs on pull requests, and
+# trigger takes effect after the merge. CI skips pull requests, and
 # workflow_run.branches matches the head branch name alone. The job guard
 # rejects every run that is not a push from this repository.
 on:

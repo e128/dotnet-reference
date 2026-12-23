@@ -1,5 +1,5 @@
 # Agent Worktree Builds
-*Updated: 2026-12-11T10:38:00Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 A subagent spawned with worktree isolation lands under
 `.claude/worktrees/agent-<id>/`. That worktree holds a full copy of the
@@ -65,7 +65,6 @@ The lock covers `check.sh` only. A separate `build.sh` or `test.sh` call still r
 
 Give each agent write access to its own new files only. The parent edits the
 shared surfaces: `src/E128.Analyzers/README.md`,
-`src/E128.Analyzers/PublicAPI.Unshipped.txt`,
 `src/E128.Analyzers/AnalyzerReleases.Unshipped.md`, and `lode/`.
 
 ## Stale Worktrees

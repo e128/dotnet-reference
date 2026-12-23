@@ -79,7 +79,7 @@ public sealed partial class UnzeroedSecretBufferAnalyzer
         if (!facts.IsFrameworkEncodingReceiver(invocation.Instance?.Type)
             || invocation.Arguments.Length is not 1
             || invocation.Arguments[0].Value is not { Type.SpecialType: SpecialType.System_String, ConstantValue.HasValue: false } text
-            || NameOf(Strip(text)) is not { } name
+            || NameOf(OperationUnwrapper.NonUserDefinedConversions(text)) is not { } name
             || !SecretNameMatcher.IsSecretName(name))
         {
             return null;

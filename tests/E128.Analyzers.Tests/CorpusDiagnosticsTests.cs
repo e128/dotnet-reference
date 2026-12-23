@@ -22,10 +22,8 @@ public sealed class CorpusDiagnosticsTests
 {
     private const string UpdateVariable = "UPDATE_CORPUS_SNAPSHOT";
     private const string SnapshotName = "diagnostics.expected.txt";
-    private const string SolutionName = "E128.Reference.slnx";
 
-    private static readonly string RepositoryRoot = FindRepositoryRoot();
-    private static readonly string CorpusDirectory = Path.Combine(RepositoryRoot, "tests", "Corpus");
+    private static readonly string CorpusDirectory = Path.Combine(RepositoryRoot.Path, "tests", "Corpus");
     private static readonly string SnapshotPath = Path.Combine(CorpusDirectory, SnapshotName);
 
     [Fact]
@@ -152,7 +150,7 @@ public sealed class CorpusDiagnosticsTests
     private static string Format(Diagnostic diagnostic)
     {
         var span = diagnostic.Location.GetLineSpan();
-        var path = Path.GetRelativePath(RepositoryRoot, span.Path)
+        var path = Path.GetRelativePath(RepositoryRoot.Path, span.Path)
             .Replace(Path.DirectorySeparatorChar, '/');
         var line = (span.StartLinePosition.Line + 1).ToString(CultureInfo.InvariantCulture);
         var column = (span.StartLinePosition.Character + 1).ToString(CultureInfo.InvariantCulture);
@@ -161,30 +159,6 @@ public sealed class CorpusDiagnosticsTests
 
     private static ImmutableArray<MetadataReference> References()
     {
-        var trusted = (string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? string.Empty;
-        var builder = ImmutableArray.CreateBuilder<MetadataReference>();
-
-        foreach (var path in trusted.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            builder.Add(MetadataReference.CreateFromFile(path));
-        }
-
-        return builder.ToImmutable();
-    }
-
-    private static string FindRepositoryRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, SolutionName)))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new InvalidOperationException($"Cannot find {SolutionName} above {AppContext.BaseDirectory}.");
+        return HostReferences.All;
     }
 }

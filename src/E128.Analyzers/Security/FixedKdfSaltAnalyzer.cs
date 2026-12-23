@@ -120,7 +120,7 @@ public sealed class FixedKdfSaltAnalyzer : DiagnosticAnalyzer
 
     private static bool IsFixedSalt(ExpressionSyntax expression, SyntaxNodeAnalysisContext context)
     {
-        var value = UnwrapParentheses(expression);
+        var value = ExpressionUnwrapper.Parentheses(expression);
 
         return IsConstantArray(value)
                || IsConstantDecoderCall(value, context)
@@ -182,16 +182,5 @@ public sealed class FixedKdfSaltAnalyzer : DiagnosticAnalyzer
         return string.Equals(method.ContainingType.ToDisplayString(), "System.Convert", StringComparison.Ordinal)
                && (string.Equals(method.Name, "FromHexString", StringComparison.Ordinal)
                    || string.Equals(method.Name, "FromBase64String", StringComparison.Ordinal));
-    }
-
-    private static ExpressionSyntax UnwrapParentheses(ExpressionSyntax expression)
-    {
-        var current = expression;
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
-        return current;
     }
 }

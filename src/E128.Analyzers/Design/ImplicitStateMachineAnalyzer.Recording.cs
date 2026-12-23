@@ -32,7 +32,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
             return;
         }
 
-        if (UnwrapConversion(assignment.Target) is ILocalReferenceOperation { Local.IsRef: true } localReference)
+        if (OperationUnwrapper.Conversions(assignment.Target) is ILocalReferenceOperation { Local.IsRef: true } localReference)
         {
             RecordLocalWrite(assignment, localReference.Local, body, containingType, aliases, deferredWrites);
             return;
@@ -226,7 +226,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         if (target is not IInvocationOperation invocation
             || !IsUnsafeRefInvocation(invocation, unsafeType)
             || invocation.Arguments.Length is 0
-            || UnwrapConversion(invocation.Arguments[0].Value) is not IFieldReferenceOperation fieldReference)
+            || OperationUnwrapper.Conversions(invocation.Arguments[0].Value) is not IFieldReferenceOperation fieldReference)
         {
             return null;
         }
@@ -313,7 +313,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         ConcurrentDictionary<ILocalSymbol, RefAlias> aliases,
         OperationAnalysisContext context)
     {
-        if (UnwrapConversion(assignment.Target) is not ILocalReferenceOperation { Local: { } local }
+        if (OperationUnwrapper.Conversions(assignment.Target) is not ILocalReferenceOperation { Local: { } local }
             || context.ContainingSymbol?.ContainingType is null)
         {
             return;
@@ -330,7 +330,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         ConcurrentDictionary<ILocalSymbol, RefAlias> aliases,
         System.Threading.CancellationToken cancellationToken)
     {
-        if (UnwrapConversion(value) is not IFieldReferenceOperation
+        if (OperationUnwrapper.Conversions(value) is not IFieldReferenceOperation
             {
                 Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance }
             } fieldReference
@@ -569,7 +569,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         nullable = null;
         nullWhenTrue = false;
 
-        switch (UnwrapConversion(condition))
+        switch (OperationUnwrapper.Conversions(condition))
         {
             case IBinaryOperation { OperatorKind: BinaryOperatorKind.Equals or BinaryOperatorKind.NotEquals } binary:
                 return TryGetComparisonNullTest(binary, evidence, out nullable, out nullWhenTrue);
@@ -618,7 +618,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
     private static bool TryGetNullableMember(IOperation operation, TypeEvidence evidence, out ISymbol? nullable)
     {
         nullable = null;
-        if (UnwrapConversion(operation) is not IMemberReferenceOperation
+        if (OperationUnwrapper.Conversions(operation) is not IMemberReferenceOperation
             {
                 Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance }
             } memberReference
@@ -666,7 +666,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
             IMemberReferenceOperation instance => SymbolEqualityComparer.Default.Equals(instance.Member, nullable),
             IConditionalAccessInstanceOperation accessInstance
                 when accessInstance.Parent is IConditionalAccessOperation access
-                     && UnwrapConversion(access.Operation) is IMemberReferenceOperation target =>
+                     && OperationUnwrapper.Conversions(access.Operation) is IMemberReferenceOperation target =>
                 SymbolEqualityComparer.Default.Equals(target.Member, nullable),
             _ => false
         };

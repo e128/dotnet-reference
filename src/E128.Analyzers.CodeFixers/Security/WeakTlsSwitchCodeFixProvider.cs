@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -39,7 +38,7 @@ public sealed class WeakTlsSwitchCodeFixProvider : E128CodeFixProviderBase
         if (semanticModel?.GetOperation(invocation, context.CancellationToken) is not IInvocationOperation operation
             || !IsWeakSwitch(operation)
             || invocation.Parent is not ExpressionStatementSyntax { } statement
-            || !CertificateValidationBypassCodeFixProvider.CanRemoveStatement(statement))
+            || !FixSyntax.CanRemoveStatement(statement))
         {
             return;
         }
@@ -49,7 +48,7 @@ public sealed class WeakTlsSwitchCodeFixProvider : E128CodeFixProviderBase
             diagnostic,
             "Remove the weak TLS switch",
             nameof(WeakTlsSwitchCodeFixProvider),
-            ct => RemoveStatementAsync(context.Document, statement, ct));
+            ct => FixSyntax.RemoveStatementAsync(context.Document, statement, ct));
     }
 
     private static bool IsWeakSwitch(IInvocationOperation operation)
@@ -72,21 +71,5 @@ public sealed class WeakTlsSwitchCodeFixProvider : E128CodeFixProviderBase
     {
         return string.Equals(name, StrongCryptoSwitch, StringComparison.Ordinal)
                || string.Equals(name, SystemDefaultSwitch, StringComparison.Ordinal);
-    }
-
-    private static async Task<Document> RemoveStatementAsync(
-        Document document,
-        ExpressionStatementSyntax statement,
-        CancellationToken cancellationToken)
-    {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null)
-        {
-            return document;
-        }
-
-        var newRoot = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia);
-
-        return newRoot is null ? document : document.WithSyntaxRoot(newRoot);
     }
 }

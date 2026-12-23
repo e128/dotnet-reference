@@ -3,6 +3,8 @@
 # Usage: coverage-areas.sh [--file PATH|GLOB] [--json] [--markdown]
 #        [--namespace PREFIX] [--source-file NAME] [--min-line PCT]
 #        [--min-branch PCT] [--min-assembly PCT]
+#        [--min-changed-class-branch PCT] [--min-security-branch PCT]
+#        [--changed-files FILE] [--base REF]
 #        [--self-test] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
@@ -30,6 +32,15 @@ SOURCE_FILE=""
 MIN_LINE="0"
 MIN_BRANCH="0"
 MIN_ASSEMBLY="0"
+MIN_CHANGED_BRANCH=""
+MIN_SECURITY_BRANCH=""
+CHANGED_FILES_PATH=""
+# CI passes the push base in COVERAGE_BASE_REF. A new branch push sends all zeros, so the
+# gate then compares with the parent commit.
+BASE_REF="${COVERAGE_BASE_REF:-}"
+if [[ "$BASE_REF" =~ ^0+$ ]]; then
+    BASE_REF="HEAD^1"
+fi
 SELF_TEST=false
 EXPECTED_JSON=""
 
@@ -51,7 +62,15 @@ Options:
   --min-line PCT       Fail when total line coverage sits below PCT (0 disables)
   --min-branch PCT     Fail when total branch coverage sits below PCT (0 disables)
   --min-assembly PCT   Fail when any measured assembly sits below PCT (0 disables)
-  --self-test          Run the built-in gate fixtures
+  --min-changed-class-branch PCT
+                       Fail when a source file changed against the merge base
+                       sits below PCT branch coverage. Default: 0 (off).
+  --min-security-branch PCT
+                       The same floor for a changed file under a Security
+                       folder. Default: 0 (off).
+  --changed-files FILE Read the changed source paths from FILE, not from git
+  --base REF           Diff against the merge base of REF (default: origin/HEAD)
+  --self-test         Run the built-in gate fixtures
   --help               Show this help
 
 A run with --namespace or --source-file uses that check only. The total-line
@@ -90,6 +109,10 @@ while [[ $# -gt 0 ]]; do
         --min-line)    MIN_LINE="$2"; shift ;;
         --min-branch)  MIN_BRANCH="$2"; shift ;;
         --min-assembly) MIN_ASSEMBLY="$2"; shift ;;
+        --min-changed-class-branch) MIN_CHANGED_BRANCH="$2"; shift ;;
+        --min-security-branch) MIN_SECURITY_BRANCH="$2"; shift ;;
+        --changed-files) CHANGED_FILES_PATH="$2"; shift ;;
+        --base)        BASE_REF="$2"; shift ;;
         --self-test)   SELF_TEST=true ;;
         --help)        usage; exit 0 ;;
         -*)            err "Unknown flag: $1"; exit 1 ;;
@@ -101,8 +124,15 @@ done
 parse_float "$MIN_LINE"
 parse_float "$MIN_BRANCH"
 parse_float "$MIN_ASSEMBLY"
+# The total floors hide a new class: 150 uncovered branches move the total by
+# about 0.3 points. --min-changed-class-branch and --min-security-branch floor each
+# changed source file. Both stay off until the files below 85 percent have tests.
+MIN_CHANGED_BRANCH="${MIN_CHANGED_BRANCH:-0}"
+MIN_SECURITY_BRANCH="${MIN_SECURITY_BRANCH:-0}"
+parse_float "$MIN_CHANGED_BRANCH"
+parse_float "$MIN_SECURITY_BRANCH"
 require_tool jq
-EXPECTED_JSON="$(printf '%s\n' "${EXPECTED_MODULES[@]}" | jq -R -s 'split("\n") | map(select(length > 0))')"
+EXPECTED_JSON="$(printf '%s\n' "${EXPECTED_MODULES[@]}" | json_lines_array)"
 
 # Resolve --file into a list of report paths, keeping one path per file name.
 resolve_reports() {
@@ -258,10 +288,37 @@ list_packages() {
     done | sort -u
 }
 
+# Print the changed C# source paths under src/ as a JSON array. The change set
+# runs from the merge base to the working tree, untracked files included.
+changed_sources_json() {
+    if [[ "$MIN_CHANGED_BRANCH" == "0" && "$MIN_SECURITY_BRANCH" == "0" ]]; then
+        printf '[]\n'
+        return
+    fi
+    if [[ -n "$CHANGED_FILES_PATH" ]]; then
+        { rg '^src/.*\.cs$' "$CHANGED_FILES_PATH" || true; } | json_lines_array
+        return
+    fi
+    local base
+    if [[ -n "$BASE_REF" ]]; then
+        base="$(git -C "$ROOT" merge-base "$BASE_REF" HEAD)" || {
+            err "Cannot resolve a coverage merge base for $BASE_REF. Fetch its history and retry."
+            return 1
+        }
+    else
+        base="$(merge_base_or_head "$(default_base_ref)")"
+    fi
+    {
+        git -C "$ROOT" diff --name-only --diff-filter=AM "$base" -- 'src/*.cs'
+        git -C "$ROOT" ls-files --others --exclude-standard -- 'src/*.cs'
+    } | sort -u | json_lines_array
+}
+
 # Print the feature-area report, and apply the total-line floor in area mode.
 report_areas() {
-    local present_json
-    present_json="$(list_packages | jq -R -s 'split("\n") | map(select(length > 0))')"
+    local present_json changed_json
+    present_json="$(list_packages | json_lines_array)"
+    changed_json="$(changed_sources_json)"
 
     local summary
     summary="$(jq -c \
@@ -270,10 +327,20 @@ report_areas() {
         --argjson min_line "$MIN_LINE" \
         --argjson min_branch "$MIN_BRANCH" \
         --argjson min_assembly "$MIN_ASSEMBLY" \
+        --argjson min_changed "$MIN_CHANGED_BRANCH" \
+        --argjson min_security "$MIN_SECURITY_BRANCH" \
+        --argjson changed "$changed_json" \
         --argjson gate_enabled "$([[ "$MARKDOWN" == true ]] && echo false || echo true)" \
         --argjson report_count "${#REPORTS[@]}" '
         def pct($hit; $total):
             if $total == 0 then 0 else (($hit / $total) * 10000 | round) / 100 end;
+
+        def is_changed($file):
+            any($changed[]; . as $c | $file == $c or ($file | endswith("/" + $c)));
+
+        def floor_for($file):
+            if ($file | test("/Security/")) and $min_security > $min_changed
+            then $min_security else $min_changed end;
 
         . as $recs
         | ($recs | length) as $lines_total
@@ -305,6 +372,18 @@ report_areas() {
         | ($gate_enabled and ($min_branch > 0) and ($branch_pct < $min_branch)) as $below_branch_floor
         | ($gate_enabled and ($min_assembly > 0)) as $assembly_gate
         | ([ $assemblies[] | select($assembly_gate and .line_pct < $min_assembly) ]) as $assemblies_below
+        | (if $gate_enabled and ($changed | length) > 0 then
+             [ $recs[] | select(.branch_total > 0 and is_changed(.file)) ]
+             | group_by(.file)
+             | map({
+                 file: .[0].file,
+                 classes: ([.[].class] | unique),
+                 branches_hit: (map(.branch_hit) | add),
+                 branches_total: (map(.branch_total) | add),
+                 floor: floor_for(.[0].file)
+               } | . + {branch_pct: pct(.branches_hit; .branches_total)})
+             | map(select(.floor > 0 and .branch_pct < .floor))
+           else [] end) as $changed_below
         | {
             classes: ([$recs[].class] | unique | length),
             lines_hit: $lines_hit,
@@ -328,9 +407,14 @@ report_areas() {
               min_assembly: $min_assembly,
               missing_modules: $missing,
               assemblies_below: $assemblies_below,
+              min_changed_class_branch: $min_changed,
+              min_security_branch: $min_security,
+              changed_files: ($changed | length),
+              changed_below: $changed_below,
               passed: (($no_lines | not) and ($below_floor | not)
                        and ($below_branch_floor | not)
-                       and ($missing | length == 0) and ($assemblies_below | length == 0))
+                       and ($missing | length == 0) and ($assemblies_below | length == 0)
+                       and ($changed_below | length == 0))
             }
           }
     ' "$TMP_DIR/records.json")"
@@ -417,6 +501,10 @@ report_areas() {
             printf 'Assemblies below the %s%% floor: %s.\n' \
                 "$(jq -r '.gate.min_assembly' <<<"$summary")" \
                 "$(jq -r '.gate.assemblies_below | map("\(.assembly) \(.line_pct)%") | join(", ")' <<<"$summary")"
+        fi
+        if jq -e '.gate.changed_below | length > 0' <<<"$summary" >/dev/null; then
+            printf 'Changed source files below their branch floor:\n'
+            jq -r '.gate.changed_below[] | "- \(.file | split("/src/") | last): branches \(.branches_hit)/\(.branches_total) (\(.branch_pct)%), floor \(.floor)%"' <<<"$summary"
         fi
     fi
 
@@ -564,7 +652,7 @@ write_fixture() {
         printf '    <package name="%s" line-rate="0.5">\n' "${EXPECTED_MODULES[0]}"
         printf '%s\n' '      <classes>'
         for cls in "${classes[@]}"; do
-            printf '        <class name="%s" filename="Fixture.cs">\n' "$cls"
+            printf '        <class name="%s" filename="%s">\n' "$cls" "${FIXTURE_FILENAME:-Fixture.cs}"
             printf '%s\n' '          <methods>'
             printf '%s\n' '            <method name="M">'
             printf '%s\n' '              <lines>'
@@ -610,6 +698,15 @@ run_self_test() {
     write_fixture "$b" "E128.Analyzers.Beta"
     write_empty_fixture "$empty"
 
+    local changed="$dir/changed.cov.xml"
+    local security="$dir/security.cov.xml"
+    local changed_list="$dir/changed.txt"
+    local none="$dir/none.txt"
+    FIXTURE_FILENAME="/repo/src/E128.Analyzers/Alpha.cs" write_fixture "$changed" "E128.Analyzers.Alpha"
+    FIXTURE_FILENAME="/repo/src/E128.Analyzers/Security/Gamma.cs" write_fixture "$security" "E128.Analyzers.Gamma"
+    printf '%s\n' "src/E128.Analyzers/Alpha.cs" "src/E128.Analyzers/Security/Gamma.cs" "README.md" > "$changed_list"
+    : > "$none"
+
     local failures=0
 
     run_case() {
@@ -633,8 +730,14 @@ run_self_test() {
     run_case "above-floor" 0 -1 --file "$a" --min-line 10 --json
     run_case "empty-report" 1 -1 --file "$empty" --json
     run_case "two-file-union" 0 2 --file "$glob" --min-line 10 --json
-    run_case "branch-below-floor" 1 -1 --file "$a" --min-branch 80 --json
-    run_case "branch-above-floor" 0 -1 --file "$a" --min-branch 40 --json
+    run_case "branch-below-floor" 1 -1 --file "$a" --min-branch 80 --changed-files "$none" --json
+    run_case "branch-above-floor" 0 -1 --file "$a" --min-branch 40 --changed-files "$none" --json
+    run_case "changed-class-below-floor" 1 -1 --file "$changed" --changed-files "$changed_list" --min-changed-class-branch 85 --json
+    run_case "changed-class-above-floor" 0 -1 --file "$changed" --changed-files "$changed_list" --min-changed-class-branch 40 --json
+    run_case "unchanged-class-skips-floor" 0 -1 --file "$changed" --changed-files "$none" --min-changed-class-branch 85 --json
+    run_case "branch-gate-leaves-changed-floor-off" 0 -1 --file "$changed" --changed-files "$changed_list" --min-branch 40 --json
+    run_case "security-floor-above-changed-floor" 1 -1 --file "$security" --changed-files "$changed_list" --min-changed-class-branch 40 --min-security-branch 60 --json
+    run_case "security-floor-passes" 0 -1 --file "$security" --changed-files "$changed_list" --min-changed-class-branch 40 --min-security-branch 45 --json
     run_case "assembly-below-floor" 1 -1 --file "$a" --min-assembly 60 --json
     run_case "assembly-above-floor" 0 -1 --file "$a" --min-assembly 40 --json
     run_case "source-file-below-floor" 1 -1 --file "$a" --source-file "Fixture.cs" --min-line 80 --json

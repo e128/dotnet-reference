@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse guard - blocks a file edit that targets .claude/settings.json.
+# PreToolUse guard - blocks a file edit that targets .claude/settings.json or a guard hook.
 # Harnesses with an approval prompt gate the file with an ask rule. This hook
 # carries the same barrier to a harness without an ask tier.
 if ! command -v jq >/dev/null 2>&1; then
@@ -35,6 +35,11 @@ while IFS= read -r path; do
         .claude/settings.json | ./.claude/settings.json | */.claude/settings.json)
             echo "BLOCKED: Editing .claude/settings.json needs human approval." >&2
             echo "Ask the user to edit the file." >&2
+            exit 2
+            ;;
+        .claude/hooks/* | ./.claude/hooks/* | */.claude/hooks/* | .codex/hooks/* | ./.codex/hooks/* | */.codex/hooks/*)
+            echo "BLOCKED: Editing a guard hook needs human approval." >&2
+            echo "Ask the user to approve the hook change." >&2
             exit 2
             ;;
     esac

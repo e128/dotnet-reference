@@ -181,7 +181,7 @@ public sealed class TaskWhenAllCancellationPropagationAnalyzer : DiagnosticAnaly
         });
     }
 
-    private static bool IsHttpClientOrPlaywrightMethod(InvocationExpressionSyntax invocation)
+    internal static bool IsHttpClientOrPlaywrightMethod(InvocationExpressionSyntax invocation)
     {
         if (invocation.Expression is not MemberAccessExpressionSyntax { Name: IdentifierNameSyntax name })
         {

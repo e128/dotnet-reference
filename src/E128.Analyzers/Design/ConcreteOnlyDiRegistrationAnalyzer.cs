@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -32,13 +31,6 @@ public sealed class ConcreteOnlyDiRegistrationAnalyzer : DiagnosticAnalyzer
         "when T implements a non-marker interface prevents consumers from resolving by interface. " +
         "Use Add{Lifetime}<IFoo, T>() instead.");
 
-    private static readonly HashSet<string> TargetMethodNames = new(StringComparer.Ordinal)
-    {
-        "AddSingleton",
-        "AddScoped",
-        "AddTransient"
-    };
-
     internal static readonly ImmutableHashSet<string> MarkerInterfaces =
         ImmutableHashSet.Create(StringComparer.Ordinal, "System.IDisposable", "System.IAsyncDisposable");
 
@@ -65,7 +57,7 @@ public sealed class ConcreteOnlyDiRegistrationAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!TargetMethodNames.Contains(nameNode.Identifier.Text))
+        if (!DiRegistrationNames.Lifetimes.Contains(nameNode.Identifier.Text))
         {
             return;
         }

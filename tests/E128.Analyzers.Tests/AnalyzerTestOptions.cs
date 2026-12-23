@@ -33,4 +33,10 @@ internal sealed record AnalyzerTestOptions
     internal OutputKind? OutputKind { get; init; }
 
     internal IEnumerable<string>? SuppressedDiagnosticIds { get; init; }
+
+    /// <summary>
+    ///     The message arguments of each diagnostic the analyzer under test reports, in source order.
+    ///     A markup expectation carries no message, so set this to assert the arguments too.
+    /// </summary>
+    internal IReadOnlyList<object[]>? MessageArguments { get; init; }
 }

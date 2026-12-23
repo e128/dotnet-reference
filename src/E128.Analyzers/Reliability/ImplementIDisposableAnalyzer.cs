@@ -19,11 +19,6 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
 
     private const string AsyncDisposableTypeName = "System.IAsyncDisposable";
 
-    private const string FileTypeName = "System.IO.File";
-
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Type with a disposable field should implement IDisposable",
@@ -56,7 +51,7 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var file = context.Compilation.GetTypeByMetadataName(FileTypeName);
+        var file = context.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
         context.RegisterSymbolStartAction(
             symbolStart => AnalyzeType(symbolStart, disposable, asyncDisposable, file),
             SymbolKind.NamedType);
@@ -111,7 +106,7 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
                     : root as IBlockOperation;
                 if (body is { Operations.Length: 1 } block
                     && block.Operations[0] is IReturnOperation { ReturnedValue: { } returned }
-                    && UnwrapConversions(returned) is IObjectCreationOperation creation
+                    && OperationUnwrapper.IdentityOrReferenceConversions(returned) is IObjectCreationOperation creation
                     && IsDisposable(creation.Type))
                 {
                     lock (_gate)
@@ -166,12 +161,12 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
             OperationAnalysisContext context,
             ISimpleAssignmentOperation assignment)
         {
-            if (assignment.Target is IFieldReferenceOperation field && IsThis(field.Instance))
+            if (assignment.Target is IFieldReferenceOperation field && DisposalSymbols.IsThis(field.Instance))
             {
                 Check(context, field.Field, field.Field.Type, assignment.Value, allowCreation: false);
             }
             else if (assignment.Target is IPropertyReferenceOperation { Property.SetMethod: null } property
-                && IsThis(property.Instance))
+                && DisposalSymbols.IsThis(property.Instance))
             {
                 Check(context, property.Property, property.Property.Type, assignment.Value, allowCreation: true);
             }
@@ -205,7 +200,7 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            var acquisition = UnwrapConversions(value);
+            var acquisition = OperationUnwrapper.IdentityOrReferenceConversions(value);
             if (!IsDisposable(acquisition.Type))
             {
                 return;
@@ -237,48 +232,12 @@ public sealed class ImplementIDisposableAnalyzer : DiagnosticAnalyzer
         private bool IsDirectAcquisition(IOperation acquisition, bool allowCreation)
         {
             return (allowCreation && acquisition is IObjectCreationOperation)
-                || (acquisition is IInvocationOperation framework && IsFileFactory(framework.TargetMethod));
+                || (acquisition is IInvocationOperation framework && DisposalSymbols.IsFileFactory(framework.TargetMethod, file));
         }
 
         private bool IsDisposable(ITypeSymbol? candidate)
         {
             return candidate is not null && DisposableTypes.IsDisposable(candidate, disposable, asyncDisposable);
-        }
-
-        private bool IsFileFactory(IMethodSymbol method)
-        {
-            return file is not null
-                && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
-                && FileFactoryNames.Contains(method.Name);
-        }
-
-        private static IOperation UnwrapConversions(IOperation operation)
-        {
-            var current = operation;
-            while (true)
-            {
-                switch (current)
-                {
-                    case IConversionOperation { OperatorMethod: null } conversion
-                        when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                        current = conversion.Operand;
-                        break;
-                    case IParenthesizedOperation parenthesized:
-                        current = parenthesized.Operand;
-                        break;
-                    default:
-                        return current;
-                }
-            }
-        }
-
-        private static bool IsThis(IOperation? operation)
-        {
-            return operation is not null
-                && UnwrapConversions(operation) is IInstanceReferenceOperation
-                {
-                    ReferenceKind: InstanceReferenceKind.ContainingTypeInstance
-                };
         }
     }
 }

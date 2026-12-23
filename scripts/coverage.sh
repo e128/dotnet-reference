@@ -95,7 +95,7 @@ fi
 
 if [[ "$GATE_ONLY" == true ]]; then
     if ! "$AREAS" --min-line 80 --min-branch 85 --min-assembly 80 > /dev/null 2>&1; then
-        fail_coverage "Coverage sits below the CI floors (line 80, branch 85, assembly 80)"
+        fail_coverage "Coverage sits below the CI floors (line 80, branch 85, assembly 80). Run scripts/coverage-areas.sh with the same flags for detail."
     fi
     if [[ "$JSON" == true ]]; then
         jq -nc --argjson reports "${#REPORTS[@]}" \

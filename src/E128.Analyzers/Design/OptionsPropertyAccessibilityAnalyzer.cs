@@ -126,12 +126,7 @@ public sealed class OptionsPropertyAccessibilityAnalyzer : DiagnosticAnalyzer
 
     private static bool MayBindNonPublic(IOperation value)
     {
-        var operation = value;
-        while (operation is IConversionOperation conversion)
-        {
-            operation = conversion.Operand;
-        }
-
+        var operation = OperationUnwrapper.Conversions(value);
         if (operation is not IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda })
         {
             return true;

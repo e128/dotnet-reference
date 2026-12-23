@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
@@ -41,7 +40,7 @@ internal static class UnlinkedTimeoutTokenAnalysis
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        foreach (var invocation in TopLevelNodes(body).OfType<InvocationExpressionSyntax>())
+        foreach (var invocation in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<InvocationExpressionSyntax>())
         {
             if (IsCreateLinkedTokenSource(invocation, model, cancellationToken)
                 && ArgumentsContainSourceToken(invocation.ArgumentList, source.Local, model, cancellationToken)
@@ -140,7 +139,7 @@ internal static class UnlinkedTimeoutTokenAnalysis
         CancellationToken cancellationToken)
     {
         var builder = ImmutableArray.CreateBuilder<ILocalSymbol>();
-        foreach (var variable in TopLevelNodes(body).OfType<VariableDeclaratorSyntax>())
+        foreach (var variable in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<VariableDeclaratorSyntax>())
         {
             if (variable.Initializer?.Value is InvocationExpressionSyntax invocation
                 && IsCreateLinkedTokenSource(invocation, model, cancellationToken)
@@ -162,7 +161,7 @@ internal static class UnlinkedTimeoutTokenAnalysis
         CancellationToken cancellationToken)
     {
         var builder = ImmutableArray.CreateBuilder<ILocalSymbol>();
-        foreach (var variable in TopLevelNodes(body).OfType<VariableDeclaratorSyntax>())
+        foreach (var variable in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<VariableDeclaratorSyntax>())
         {
             if (variable.Initializer?.Value is not ExpressionSyntax value
                 || model.GetDeclaredSymbol(variable, cancellationToken) is not ILocalSymbol local)
@@ -205,7 +204,7 @@ internal static class UnlinkedTimeoutTokenAnalysis
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        foreach (var awaitExpression in TopLevelNodes(body).OfType<AwaitExpressionSyntax>())
+        foreach (var awaitExpression in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<AwaitExpressionSyntax>())
         {
             var expression = awaitExpression.Expression;
             if (HasInvocation(expression)
@@ -280,11 +279,5 @@ internal static class UnlinkedTimeoutTokenAnalysis
         }
 
         return false;
-    }
-
-    internal static IEnumerable<SyntaxNode> TopLevelNodes(SyntaxNode node)
-    {
-        return node.DescendantNodes(
-            static candidate => candidate is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
     }
 }

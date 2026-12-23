@@ -319,9 +319,7 @@ public sealed class DisposableFieldInLoopAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        foreach (var node in scope.DescendantNodes(
-                     static child => child is not AnonymousFunctionExpressionSyntax
-                              and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(scope))
         {
             var inRange = node.SpanStart >= from.Span.End && node.SpanStart < to.SpanStart;
             if (inRange && IsExitStatement(node))

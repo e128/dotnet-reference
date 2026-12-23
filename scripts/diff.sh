@@ -5,7 +5,7 @@
 # --days N:    scope to commits newer than N days plus the working tree.
 # --max-lines [N]: warn when the branch changes more than N lines (default 400). Over the limit, it also
 #                  prints substantive, mechanical, and lode/plans lines apart. The count
-#                  spans the merge base with origin/main, main, or origin/HEAD through the working tree and untracked text files.
+#                  spans the merge base with the default branch (origin/HEAD, origin/main, or main) through the working tree and untracked text files.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 MAX_LINES=""; JSON=false; FULL=false; FILES_ONLY=false; STAGED_ONLY=false; COMMITS=""; DAYS=""
@@ -46,13 +46,7 @@ if [[ "$FILES_ONLY" == true ]]; then
 fi
 
 if [[ -n "$MAX_LINES" ]]; then
-    SIZE_BASE=""
-    for ref in origin/main main origin/HEAD; do
-        if git -C "$ROOT" rev-parse --verify -q "$ref^{commit}" > /dev/null; then
-            SIZE_BASE=$(git -C "$ROOT" merge-base "$ref" HEAD 2>/dev/null || true)
-            [[ -n "$SIZE_BASE" ]] && break
-        fi
-    done
+    SIZE_BASE="$(git -C "$ROOT" merge-base "$(default_base_ref)" HEAD 2>/dev/null || true)"
     SIZE_BASE="${SIZE_BASE:-$EMPTY_TREE}"
     TRACKED=$(git -C "$ROOT" diff --numstat "$SIZE_BASE" 2>/dev/null | awk '$1 != "-" { n += $1 + $2 } END { print n + 0 }')
     UNTRACKED=0

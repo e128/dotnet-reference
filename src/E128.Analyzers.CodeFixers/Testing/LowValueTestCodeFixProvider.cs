@@ -66,9 +66,9 @@ public sealed class LowValueTestCodeFixProvider : E128CodeFixProviderBase
     internal static SyntaxNode RemoveMethod(SyntaxNode root, MethodDeclarationSyntax method)
     {
         if (method.Parent is not TypeDeclarationSyntax type
-            || type.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) is not TypeDeclarationSyntax withoutMethod)
+            || type.RemoveNode(method, SyntaxRemoveOptions.KeepUnbalancedDirectives) is not TypeDeclarationSyntax withoutMethod)
         {
-            return root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia) ?? root;
+            return root.RemoveNode(method, SyntaxRemoveOptions.KeepUnbalancedDirectives) ?? root;
         }
 
         var index = type.Members.IndexOf(method);

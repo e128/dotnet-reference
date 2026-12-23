@@ -24,7 +24,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
 
     private static IOperation ResolveValue(IOperation value, IAssemblySymbol assembly)
     {
-        var current = Strip(value);
+        var current = OperationUnwrapper.NonUserDefinedConversions(value);
         var visited = new HashSet<ILocalSymbol>(SymbolEqualityComparer.Default);
         while (UnwrapOnce(current, assembly, visited) is { } next)
         {
@@ -48,7 +48,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
         return current is ILocalReferenceOperation local
                && visited.Add(local.Local)
                && SingleInitializer(local) is { } initializer
-            ? Strip(initializer)
+            ? OperationUnwrapper.NonUserDefinedConversions(initializer)
             : null;
     }
 
@@ -59,7 +59,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
             if (string.Equals(argument.Parameter?.Name, "uriString", StringComparison.Ordinal)
                 || string.Equals(argument.Parameter?.Name, "relativeUri", StringComparison.Ordinal))
             {
-                return Strip(argument.Value);
+                return OperationUnwrapper.NonUserDefinedConversions(argument.Value);
             }
         }
 
@@ -70,14 +70,14 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
     {
         if (join.TargetMethod is not { Name: "Join", IsStatic: true, ContainingType.SpecialType: SpecialType.System_String }
             || join.Arguments.Length < 2
-            || Strip(join.Arguments[join.Arguments.Length - 1].Value) is not IInvocationOperation { TargetMethod.Name: "Select" } select)
+            || OperationUnwrapper.NonUserDefinedConversions(join.Arguments[join.Arguments.Length - 1].Value) is not IInvocationOperation { TargetMethod.Name: "Select" } select)
         {
             return null;
         }
 
         for (var i = select.Arguments.Length - 1; i >= 0; i--)
         {
-            if (Strip(select.Arguments[i].Value) is IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda })
+            if (OperationUnwrapper.NonUserDefinedConversions(select.Arguments[i].Value) is IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda })
             {
                 return ReturnedExpression(lambda.Body);
             }
@@ -118,7 +118,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
 
     private static bool IsUnescapedHole(IOperation expression)
     {
-        var hole = ResolveLocals(Strip(expression));
+        var hole = ResolveLocals(OperationUnwrapper.NonUserDefinedConversions(expression));
         return !hole.ConstantValue.HasValue
             && hole.Type is not null and not { IsValueType: true }
             && !ContainsEscape(hole);
@@ -132,7 +132,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
                && visited.Add(local.Local)
                && SingleInitializer(local) is { } initializer)
         {
-            current = Strip(initializer);
+            current = OperationUnwrapper.NonUserDefinedConversions(initializer);
         }
 
         return current;
@@ -140,7 +140,7 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
 
     private static bool ContainsEscape(IOperation operation)
     {
-        return Strip(operation) is IInvocationOperation invocation && IsEscapeName(invocation.TargetMethod.Name);
+        return OperationUnwrapper.NonUserDefinedConversions(operation) is IInvocationOperation invocation && IsEscapeName(invocation.TargetMethod.Name);
     }
 
     private static bool IsEscapeName(string name)
@@ -196,24 +196,5 @@ public sealed partial class RemoteQueryInterpolationAnalyzer
                 && SymbolEqualityComparer.Default.Equals(incremented.Local, local))
             || (node is IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out, Value: ILocalReferenceOperation byRef }
                 && SymbolEqualityComparer.Default.Equals(byRef.Local, local));
-    }
-
-    private static IOperation Strip(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion:
-                    current = conversion.Operand;
-                    break;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    break;
-                default:
-                    return current;
-            }
-        }
     }
 }

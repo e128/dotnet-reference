@@ -69,4 +69,32 @@ public sealed class SealedByDefaultCodeFixTests
 
         return VerifyFixAsync(source, fixedCode);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialClassInTwoDocuments_FixSealsOnlyTheReportedPart()
+    {
+        const string secondPart = """
+                                  partial class Derived
+                                  {
+                                      void M() { }
+                                  }
+                                  """;
+
+        return CodeFixTestRunner.RunAsync<SealedByDefaultAnalyzer, SealedByDefaultCodeFixProvider>(
+            """
+            class Base { }
+            partial class {|E128005:Derived|} : Base { }
+            """,
+            """
+            class Base { }
+            sealed partial class Derived : Base { }
+            """,
+            behaviors: CodeFixTestBehaviors.SkipLocalDiagnosticCheck,
+            options: new CodeFixTestOptions
+            {
+                FixAllIterations = 1,
+                Documents = [("/0/Test1.cs", secondPart, secondPart)],
+            });
+    }
 }

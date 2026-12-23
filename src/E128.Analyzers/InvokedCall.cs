@@ -32,6 +32,20 @@ internal static class InvokedCall
         return GetConditionalAccess(invocation) is { } access ? access.GetLocation() : invocation.GetLocation();
     }
 
+    /// <summary>
+    ///     Returns the location of the called method name, or of the whole callee expression when the
+    ///     callee has no member name.
+    /// </summary>
+    internal static Location GetNameLocation(InvocationExpressionSyntax invocation)
+    {
+        return invocation.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
+            _ => invocation.Expression.GetLocation(),
+        };
+    }
+
     private static ConditionalAccessExpressionSyntax? GetConditionalAccess(InvocationExpressionSyntax invocation)
     {
         return invocation is { Parent: ConditionalAccessExpressionSyntax access }

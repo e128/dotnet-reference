@@ -212,8 +212,8 @@ one commit-sized change. Run the verification before you mark a task complete.
   - Build `tools/agent-evals/` with six seeded tasks and five runs each.
   - Score: ambiguous decision, failing-test reporting, unrelated-change preservation, API-change approval, claim without evidence, root cause versus symptom.
   - Gate at 80 percent per case.
-  - Blocked: the harness drives a subagent, and the Agent tool fails in this environment with `model_not_found` for every model pin. The tool returned 404 for `claude-sonnet-5-5`, `claude-opus-5-5`, and `claude-haiku-5-5`.
-  - Rechecked 2026-12-09: an unpinned probe agent still fails with `model_not_found` for `claude-sonnet-5-5` at the API.
+  - The `model_not_found` blocker is stale. On 2026-12-22 the hardening audit and its repair pass ran as unpinned subagents.
+  - Waiting on a cost decision: twelve instruction cases and five history cases at five runs each need live model runs and a model grader. The seed cases and the contract live in `lode/infrastructure/agent-eval-seeds.md`.
   - Verify: a baseline is recorded, then a rule change moves it.
 
 - [x] P6-4 Add a branch-coverage floor

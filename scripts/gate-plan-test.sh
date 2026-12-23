@@ -138,6 +138,19 @@ case_tool_change() {
     plan
     expect "tool self-test runs" has_gate pr-body-test
     expect "affected-test self-test runs" has_gate test-affected-test
+    expect "the full tool suite stays out of ship" lacks_gate tool-self-tests
+}
+
+case_deep_checks_stay_out_of_ship() {
+    make_fixture
+    commit_file scripts/internal/fixer-decline-allowlist.txt "Foo  # reason"
+    commit_file Directory.Packages.props "<Project />"
+    commit_file tests/Demo/DemoTests.cs "class DemoTests { }"
+    plan
+    expect "an allowlist edit runs the fixer gates" has_gate fixer-decline
+    for gate in ratchet-gates-test roslyn-band ci-category lode frontmatter suppression clone-scan; do
+        expect "the $gate check stays out of the ship" lacks_gate "$gate"
+    done
 }
 
 case_untracked_file() {
@@ -205,7 +218,8 @@ run_case "analyzer README skips the version bump" case_analyzer_readme_only
 run_case "script change runs shell lint" case_script_change
 run_case "agent definition checks the mirror" case_agent_definition
 run_case "instruction rule runs the prose gate" case_instruction_rule
-run_case "tool change runs the tool self-tests" case_tool_change
+run_case "tool change runs only its own self-tests" case_tool_change
+run_case "deep checks stay out of the ship" case_deep_checks_stay_out_of_ship
 run_case "untracked file joins the change set" case_untracked_file
 run_case "clean tree runs the floor" case_clean_tree
 run_case "explicit base narrows the change set" case_base_override

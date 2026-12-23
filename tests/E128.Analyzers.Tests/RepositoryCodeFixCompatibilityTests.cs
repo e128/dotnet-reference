@@ -37,7 +37,7 @@ public sealed class RepositoryCodeFixCompatibilityTests
     public async Task CodeFixes_ProduceOperations_OnExistingFixtureDiagnostics()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var samples = await AnalyzerFixtureCoexistenceTests.ReadSamplesAsync(cancellationToken);
+        var samples = await FixtureHarvest.ReadSamplesAsync(cancellationToken);
         var providers = CodeFixProviders();
         var actionCount = 0;
         foreach (var batch in samples.Chunk(96))
@@ -121,14 +121,7 @@ public sealed class RepositoryCodeFixCompatibilityTests
         return workspace.AddProject("CodeFixCompatibility", LanguageNames.CSharp)
             .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true))
             .WithParseOptions(new CSharpParseOptions(LanguageVersion.Preview))
-            .WithMetadataReferences(MetadataReferences());
-    }
-
-    private static IEnumerable<MetadataReference> MetadataReferences()
-    {
-        var trusted = Assert.IsType<string>(AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"));
-        return trusted.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(static path => MetadataReference.CreateFromFile(path));
+            .WithMetadataReferences(HostReferences.All);
     }
 
     private static Dictionary<string, ImmutableArray<CodeFixProvider>> CodeFixProviders()
@@ -143,20 +136,12 @@ public sealed class RepositoryCodeFixCompatibilityTests
 
     private static string[] SourceFiles(string projectPath)
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+        var sourceDirectory = projectPath switch
         {
-            if (File.Exists(Path.Combine(directory.FullName, "E128.Reference.slnx")))
-            {
-                var sourceDirectory = projectPath switch
-                {
-                    "src/E128.Analyzers" => Path.Combine(directory.FullName, "src", "E128.Analyzers"),
-                    "src/E128.Analyzers.CodeFixers" => Path.Combine(directory.FullName, "src", "E128.Analyzers.CodeFixers"),
-                    _ => throw new ArgumentOutOfRangeException(nameof(projectPath)),
-                };
-                return Directory.GetFiles(sourceDirectory, "*.cs", SearchOption.AllDirectories);
-            }
-        }
-
-        throw new InvalidOperationException("Cannot locate E128.Reference.slnx.");
+            "src/E128.Analyzers" => Path.Combine(RepositoryRoot.Path, "src", "E128.Analyzers"),
+            "src/E128.Analyzers.CodeFixers" => Path.Combine(RepositoryRoot.Path, "src", "E128.Analyzers.CodeFixers"),
+            _ => throw new ArgumentOutOfRangeException(nameof(projectPath)),
+        };
+        return Directory.GetFiles(sourceDirectory, "*.cs", SearchOption.AllDirectories);
     }
 }

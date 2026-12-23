@@ -121,7 +121,7 @@ public sealed class SensitiveLogArgumentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var value = StripConversions(argument.Value);
+        var value = OperationUnwrapper.Conversions(argument.Value);
 
         if (parameter.IsParams && value is IArrayCreationOperation { Initializer: { } initializer })
         {
@@ -186,18 +186,6 @@ public sealed class SensitiveLogArgumentAnalyzer : DiagnosticAnalyzer
         }
 
         return current.Parent is ArgumentSyntax argument ? argument.GetLocation() : current.GetLocation();
-    }
-
-    private static IOperation StripConversions(IOperation operation)
-    {
-        var current = operation;
-
-        while (current is IConversionOperation conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
     }
 
     private static bool HasLoggerMessageAttribute(IMethodSymbol method)

@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-12T15:08:16Z*
+*Updated: 2026-12-22T23:59:00Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -49,7 +49,7 @@ return Runner.Run(args);
 - A tool writes JSON with `Utf8JsonWriter`. Reflective serialization fights the trim and AOT analyzers.
 - `tools/Directory.Build.props` sets one artifacts path per app, keyed by the app directory name. Every file-based app shares the virtual project name, so a shared path makes `dotnet run` reuse the wrong binary.
 
-The repository holds seven file-based apps. `tools/analyzer-rule-count` is
+The repository holds eight file-based apps. `tools/analyzer-rule-count` is
 exposed as `scripts/rule-count.sh`. `tools/tdd-track` holds the TDD failure
 classifier, which `scripts/tdd-track.sh` calls for `classify` and `analyze`.
 `tools/comment-scan` holds the non-doc comment line rule, which
@@ -60,7 +60,8 @@ detection and repair for `Directory.Packages.props`, which
 `scripts/package-align.sh` calls for `check` and `fix`. `tools/test-affected`
 holds the change-to-test mapping, which `scripts/test-affected.sh` calls.
 `tools/pr-body` holds the pull request body renderer, which
-`scripts/pr-body.sh` calls. See
+`scripts/pr-body.sh` calls. `tools/clone-scan` holds the duplicate method body
+gate, which `scripts/clone-scan.sh` calls. See [Clone Scan](#clone-scan). See
 [Package Version Alignment](package-version-alignment.md) and
 [Agent Workflow Scripts](agent-workflow-scripts.md). The comment and
 semver apps carry `self-test` and `prop-test` modes, and the property mode uses
@@ -72,6 +73,18 @@ the Roslyn references that the analyzer app loads at run time. Each app sets
 `scripts/check.sh` runs the analyzer app with `--check`, so a broken tool or a
 stale snapshot fails the gate before a caller runs it. The classifier app outputs
 JSON through `JsonNode`, which needs no reflective serializer.
+
+## Clone Scan
+
+`tools/clone-scan` parses every C# file under `src/` and `tests/`. It hashes each method, constructor, accessor, and local function body of 40 tokens or more. A name that the body declares becomes a numbered placeholder. A copy with new names or a new access modifier keeps its hash. A different call or a different literal changes the hash.
+
+`tools/clone-scan/baseline.txt` holds the accepted groups as a hash and a member count. The baseline only shrinks:
+
+1. Run `scripts/clone-scan.sh --check` to fail on a new group or a grown group. The output names every member.
+2. Run `scripts/clone-scan.sh --update` after you remove a copy. It drops or lowers baseline lines and never adds one.
+3. `--init` writes the first baseline and refuses when one exists. `--self-test` runs the seeded rename and access-modifier cases.
+
+The 2026-12-22 baseline holds 57 groups. Most are analyzer `Initialize` bodies, which RS1025 and RS1026 keep inline.
 
 ## Related
 

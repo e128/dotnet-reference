@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Globalization;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -252,12 +251,7 @@ public sealed class ThreadStaticTypeInitializerWriteAnalyzer : DiagnosticAnalyze
 
     private static bool IsDefaultValue(IOperation value, ITypeSymbol memberType)
     {
-        var current = value;
-        while (current is IConversionOperation { IsImplicit: true } conversion)
-        {
-            current = conversion.Operand;
-        }
-
+        var current = OperationUnwrapper.ImplicitConversions(value);
         if (current is IDefaultValueOperation)
         {
             return true;
@@ -274,24 +268,12 @@ public sealed class ThreadStaticTypeInitializerWriteAnalyzer : DiagnosticAnalyze
             return true;
         }
 
-        return !IsNullableOrReference(memberType) && IsZeroConstant(constant);
+        return !IsNullableOrReference(memberType) && NumericValue.IsDefaultValueConstant(constant);
     }
 
     private static bool IsNullableOrReference(ITypeSymbol memberType)
     {
         return memberType.IsReferenceType
                || memberType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T };
-    }
-
-    private static bool IsZeroConstant(object constant)
-    {
-        return constant switch
-        {
-            bool flag => !flag,
-            char character => character is '\0',
-            string => false,
-            IConvertible number => Convert.ToDouble(number, CultureInfo.InvariantCulture) is 0d,
-            _ => false
-        };
     }
 }

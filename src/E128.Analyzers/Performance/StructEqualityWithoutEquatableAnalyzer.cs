@@ -138,8 +138,8 @@ public sealed class StructEqualityWithoutEquatableAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var first = UnwrapConversion(invocation.Arguments[0].Value).Type;
-        var second = UnwrapConversion(invocation.Arguments[1].Value).Type;
+        var first = OperationUnwrapper.NonUserDefinedConversions(invocation.Arguments[0].Value).Type;
+        var second = OperationUnwrapper.NonUserDefinedConversions(invocation.Arguments[1].Value).Type;
         if (first is null || !SymbolEqualityComparer.Default.Equals(first, second))
         {
             return false;
@@ -147,16 +147,6 @@ public sealed class StructEqualityWithoutEquatableAnalyzer : DiagnosticAnalyzer
 
         left = first;
         return true;
-    }
-
-    private static IOperation UnwrapConversion(IOperation operation)
-    {
-        while (operation is IConversionOperation { OperatorMethod: null } conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
     }
 
     private static void AnalyzeInstanceCollection(

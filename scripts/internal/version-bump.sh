@@ -65,14 +65,7 @@ if [[ -n "$BASE_REF" ]]; then
         || { err "Cannot resolve the base ref '$BASE_REF'"; exit 1; }
 else
     # Merge base with the main branch. Without one, fall back to HEAD.
-    BASE=""
-    for ref in origin/main main; do
-        if git rev-parse --verify -q "$ref^{commit}" > /dev/null; then
-            BASE=$(git merge-base "$ref" HEAD)
-            break
-        fi
-    done
-    [[ -z "$BASE" ]] && BASE=$(git rev-parse HEAD)
+    BASE="$(merge_base_or_head "$(default_base_ref)")"
 fi
 
 # The source scope. Keep this line identical to the one in analyzer-release-check.sh,

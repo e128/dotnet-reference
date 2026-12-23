@@ -140,7 +140,7 @@ internal static class UnnecessaryAsyncStateMachineShape
     {
         var awaits = 0;
         var returns = 0;
-        foreach (var node in scope.DescendantNodesAndSelf(static child => child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(scope, includeSelf: true))
         {
             if (node is AwaitExpressionSyntax)
             {
@@ -172,12 +172,7 @@ internal static class UnnecessaryAsyncStateMachineShape
 
     private static ExpressionSyntax UnwrapOperand(SemanticModel semanticModel, ExpressionSyntax operand, CancellationToken cancellationToken)
     {
-        var current = operand;
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
+        var current = ExpressionUnwrapper.Parentheses(operand);
         return current is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax access } invocation
                && semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol method
                && IsConfigureAwait(method)

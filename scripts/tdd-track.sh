@@ -86,31 +86,16 @@ ensure_layout() {
 
 lock_ledger() {
     local lock="$TDD_DIR/ledger.lock"
-    local owner=""
+    local status=0
 
-    if ! mkdir "$lock" 2>/dev/null; then
-        owner="$(cat "$lock/pid" 2>/dev/null || true)"
-        if [[ -z "$owner" ]]; then
-            # A crash between mkdir and the PID write can leave an empty lock.
-            sleep 0.2
-            owner="$(cat "$lock/pid" 2>/dev/null || true)"
-        fi
-        # Reclaim only when no process owns the lock. A killed run must not block
-        # every later writer until someone removes the directory by hand.
-        if [[ -n "$owner" ]] && ps -p "$owner" > /dev/null 2>&1; then
-            err "TDD ledger is locked by pid $owner: $lock"
-            return 1
-        fi
-        rm -f "$lock/pid"
-        rmdir "$lock" 2>/dev/null || true
-        if ! mkdir "$lock" 2>/dev/null; then
-            err "TDD ledger is locked: $lock"
-            return 1
-        fi
-    fi
+    acquire_dir_lock "$lock" || status=$?
+    case "$status" in
+        0) ;;
+        1) err "TDD ledger is locked by pid $DIR_LOCK_OWNER: $lock"; return 1 ;;
+        *) err "TDD ledger is locked: $lock"; return 1 ;;
+    esac
 
-    printf '%s\n' "$$" > "$lock/pid"
-    trap 'rm -f "$TDD_DIR/ledger.lock/pid"; rmdir "$TDD_DIR/ledger.lock" 2>/dev/null || true' EXIT
+    trap 'release_dir_lock "$TDD_DIR/ledger.lock"' EXIT
 }
 
 head_sha() {
@@ -162,7 +147,7 @@ partition_changes() {
 }
 
 list_file_to_json() {
-    jq -R -s 'split("\n") | map(select(length > 0))' "$1"
+    json_lines_array < "$1"
 }
 
 # Convert MTP TRX into one tab-separated record per test result:
@@ -482,7 +467,7 @@ cmd_register() {
         fi
         registry_tmp="$(mktemp "$REGISTRY.XXXXXX")"
         jq --arg origin "$origin" --arg ts "$ts" --arg head "$head" \
-            --argjson files "$(printf '%s\n' "${changed_tests[@]}" | jq -R -s 'split("\n") | map(select(length > 0))')" '
+            --argjson files "$(printf '%s\n' "${changed_tests[@]}" | json_lines_array)" '
             reduce $files[] as $path (.;
                 .files[$path] = (.files[$path] // {
                     origin: $origin,
@@ -890,7 +875,7 @@ cmd_report() {
     fi
     if ((${#requested_files[@]} > 0)); then
         files_json="$(printf '%s\n' "${requested_files[@]}" \
-            | jq -R -s 'split("\n") | map(select(length > 0))')"
+            | json_lines_array)"
     else
         files_json='[]'
     fi

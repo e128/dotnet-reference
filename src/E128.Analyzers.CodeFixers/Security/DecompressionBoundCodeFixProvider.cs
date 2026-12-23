@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -75,7 +74,7 @@ public sealed class DecompressionBoundCodeFixProvider : E128CodeFixProviderBase
             return;
         }
 
-        var capText = FormatCap(ReadCap(context.Document, root.SyntaxTree));
+        var capText = FixSyntax.FormatCap(ReadCap(context.Document, root.SyntaxTree));
 
         CodeFixRegistration.Register(
             context,
@@ -247,16 +246,7 @@ public sealed class DecompressionBoundCodeFixProvider : E128CodeFixProviderBase
     {
         var options = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(syntaxTree);
 
-        return options.TryGetValue(MaxOutputBytesOptionKey, out var rawValue)
-               && int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var capacity)
-               && capacity > 0
-            ? capacity
-            : DefaultMaxOutputBytes;
-    }
-
-    private static string FormatCap(int capacity)
-    {
-        return capacity.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '_');
+        return OptionReader.ReadInt(options, MaxOutputBytesOptionKey, DefaultMaxOutputBytes, 1);
     }
 
     private static async Task<Document> RewriteAsync(

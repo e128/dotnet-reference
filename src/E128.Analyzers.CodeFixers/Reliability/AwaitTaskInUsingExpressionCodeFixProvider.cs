@@ -134,25 +134,8 @@ public sealed class AwaitTaskInUsingExpressionCodeFixProvider : E128CodeFixProvi
             return document;
         }
 
-        var bare = expression.WithoutTrivia();
-        var operand = NeedsParentheses(expression)
-            ? SyntaxFactory.ParenthesizedExpression(bare)
-            : bare;
-
-        var awaited = FixSyntax.Await(operand).WithTriviaFrom(expression);
+        var awaited = FixSyntax.Await(FixSyntax.ParenthesizeIfNeeded(expression)).WithTriviaFrom(expression);
 
         return document.WithSyntaxRoot(root.ReplaceNode(expression, awaited));
-    }
-
-    private static bool NeedsParentheses(ExpressionSyntax expression)
-    {
-        var isPrimary = expression is IdentifierNameSyntax
-            or InvocationExpressionSyntax
-            or ElementAccessExpressionSyntax
-            or ParenthesizedExpressionSyntax
-            or ThisExpressionSyntax
-            || expression.IsKind(SyntaxKind.SimpleMemberAccessExpression);
-
-        return !isPrimary;
     }
 }

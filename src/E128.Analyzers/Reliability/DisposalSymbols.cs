@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -6,6 +7,11 @@ namespace E128.Analyzers.Reliability;
 
 internal sealed class DisposalSymbols
 {
+    internal const string FileMetadataName = "System.IO.File";
+
+    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
+        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
+
     private readonly INamedTypeSymbol _disposable;
     private readonly INamedTypeSymbol? _asyncDisposable;
     private readonly IMethodSymbol? _suppressFinalize;
@@ -54,7 +60,7 @@ internal sealed class DisposalSymbols
     internal bool IsValueTask(ITypeSymbol? type)
     {
         return SymbolEqualityComparer.Default.Equals(type, _valueTask)
-            || TypeHierarchy.IsConstructedFrom(type, _valueTaskOfT);
+            || TypeSymbols.MatchesOriginalDefinition(type, _valueTaskOfT);
     }
 
     internal bool ImplementsDispose(IMethodSymbol method, INamedTypeSymbol type)
@@ -65,10 +71,21 @@ internal sealed class DisposalSymbols
     internal static bool IsThis(IOperation? operation)
     {
         return operation is not null
-            && StripConversions(operation) is IInstanceReferenceOperation
+            && OperationUnwrapper.IdentityOrReferenceConversions(operation) is IInstanceReferenceOperation
             {
                 ReferenceKind: InstanceReferenceKind.ContainingTypeInstance,
             };
+    }
+
+    /// <summary>
+    ///     Returns true when <paramref name="method" /> is a <c lang="csharp">System.IO.File</c> factory
+    ///     that opens or creates a stream or writer. A null <paramref name="file" /> matches nothing.
+    /// </summary>
+    internal static bool IsFileFactory(IMethodSymbol method, INamedTypeSymbol? file)
+    {
+        return file is not null
+            && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
+            && FileFactoryNames.Contains(method.Name);
     }
 
     internal static bool CallsOwnDisposeBool(IInvocationOperation call, INamedTypeSymbol type)
@@ -109,26 +126,6 @@ internal sealed class DisposalSymbols
         }
 
         return false;
-    }
-
-    private static IOperation StripConversions(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion
-                    when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                    current = conversion.Operand;
-                    continue;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    continue;
-                default:
-                    return current;
-            }
-        }
     }
 
     private static bool ImplementsMember(IMethodSymbol method, INamedTypeSymbol type, IMethodSymbol? contract)

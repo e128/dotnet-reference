@@ -179,7 +179,7 @@ public sealed class DisposeResourceAsynchronouslyAnalyzer : DiagnosticAnalyzer
 
     private static bool ReturnsTask(IMethodSymbol? method)
     {
-        return method is not null && TaskTypes.IsTaskLike(method.ReturnType);
+        return method is not null && TaskTypes.IsTaskOrValueTask(method.ReturnType);
     }
 
     private static bool LambdaReturnsTask(
@@ -189,6 +189,6 @@ public sealed class DisposeResourceAsynchronouslyAnalyzer : DiagnosticAnalyzer
         var typeInfo = context.SemanticModel.GetTypeInfo(lambda, context.CancellationToken);
         var type = typeInfo.Type ?? typeInfo.ConvertedType;
         return type is INamedTypeSymbol { DelegateInvokeMethod: { } invoke }
-               && TaskTypes.IsTaskLike(invoke.ReturnType);
+               && TaskTypes.IsTaskOrValueTask(invoke.ReturnType);
     }
 }

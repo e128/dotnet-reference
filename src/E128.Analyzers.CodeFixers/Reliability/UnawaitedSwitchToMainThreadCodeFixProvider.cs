@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace E128.Analyzers.Reliability;
@@ -51,28 +50,7 @@ public sealed class UnawaitedSwitchToMainThreadCodeFixProvider : E128CodeFixProv
             return null;
         }
 
-        return IsInsideAsyncFunction(invocation) && !FixSyntax.IsAwaitBlockedAt(invocation) ? invocation : null;
-    }
-
-    private static bool IsInsideAsyncFunction(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            var isAsync = ancestor switch
-            {
-                AnonymousFunctionExpressionSyntax anonymous => AnonymousFunctions.HasAsyncModifier(anonymous),
-                LocalFunctionStatementSyntax localFunction => localFunction.Modifiers.Any(SyntaxKind.AsyncKeyword),
-                MethodDeclarationSyntax method => method.Modifiers.Any(SyntaxKind.AsyncKeyword),
-                BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or BasePropertyDeclarationSyntax => false,
-                _ => (bool?)null,
-            };
-            if (isAsync is { } value)
-            {
-                return value;
-            }
-        }
-
-        return false;
+        return FixSyntax.CanAwaitAt(invocation) ? invocation : null;
     }
 
     private static async Task<Document> ApplyFixAsync(

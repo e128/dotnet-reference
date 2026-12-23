@@ -78,18 +78,7 @@ public sealed class CommonPrefixLengthLoopAnalyzer : DiagnosticAnalyzer
 
     internal static bool HasRemedy(Compilation compilation)
     {
-        foreach (var type in MetadataTypes.Find(compilation, MemoryExtensionsMetadataName))
-        {
-            foreach (var member in type.GetMembers(CommonPrefixLengthName))
-            {
-                if (member is IMethodSymbol)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return MetadataTypes.HasMethod(compilation, MemoryExtensionsMetadataName, CommonPrefixLengthName);
     }
 
     private static PrefixMatch? TryMatchConjuncts(

@@ -146,11 +146,6 @@ public sealed class AsyncLambdaAtSyncOverloadAnalyzer : DiagnosticAnalyzer
         return type is INamedTypeSymbol { Arity: 0 } && TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks");
     }
 
-    private static bool IsTaskOrTaskOfT(ITypeSymbol type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks");
-    }
-
     private static int IndexOfParameter(IMethodSymbol method, string name)
     {
         for (var index = 0; index < method.Parameters.Length; index++)
@@ -172,7 +167,7 @@ public sealed class AsyncLambdaAtSyncOverloadAnalyzer : DiagnosticAnalyzer
         }
 
         if (candidate.Parameters[ordinal].Type is not INamedTypeSymbol { DelegateInvokeMethod: { } asyncInvoke }
-            || !IsTaskOrTaskOfT(asyncInvoke.ReturnType)
+            || !TaskTypes.IsTaskOrTaskOfT(asyncInvoke.ReturnType)
             || sync.Parameters[ordinal].Type is not INamedTypeSymbol { DelegateInvokeMethod: { } syncInvoke }
             || !HasSameParameterTypes(syncInvoke, asyncInvoke))
         {

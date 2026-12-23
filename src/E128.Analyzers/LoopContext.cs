@@ -14,7 +14,7 @@ namespace E128.Analyzers;
 ///     Loop membership queries shared by the loop-cost rules. A node in a loop
 ///     header runs once, so it is not inside the loop body for cost purposes.
 /// </summary>
-internal static class LoopContext
+internal static partial class LoopContext
 {
     private enum LoopPart
     {
@@ -126,10 +126,6 @@ internal static class LoopContext
     }
 
     /// <summary>
-    ///     Returns the nearest enclosing loop statement, or null when the node is not
-    ///     inside a loop body.
-    /// </summary>
-    /// <summary>
     ///     Returns true when a member call runs once per loop iteration with no constant bound and
     ///     no wait between iterations, and the receiver derives from <paramref name="targetType" />.
     /// </summary>
@@ -152,6 +148,10 @@ internal static class LoopContext
                && !ContainsWaitCall(body, context.SemanticModel, context.CancellationToken);
     }
 
+    /// <summary>
+    ///     Returns the nearest enclosing loop statement, or null when the node is not
+    ///     inside a loop body.
+    /// </summary>
     internal static StatementSyntax? FindEnclosingLoop(SyntaxNode node)
     {
         return FindLoopBody(node, stopAtAnonymousFunctions: true, countLoopConditions: false)?.Parent as StatementSyntax;
@@ -257,7 +257,7 @@ internal static class LoopContext
         return null;
     }
 
-    private static StatementSyntax? GetLoopBody(StatementSyntax statement)
+    private static StatementSyntax? GetLoopBody(StatementSyntax? statement)
     {
         return statement switch
         {

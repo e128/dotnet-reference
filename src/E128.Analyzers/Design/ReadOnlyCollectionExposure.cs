@@ -23,11 +23,7 @@ internal static class ReadOnlyCollectionExposure
             return null;
         }
 
-        while (returnedValue is IConversionOperation { IsImplicit: true } conversion)
-        {
-            returnedValue = conversion.Operand;
-        }
-
+        returnedValue = OperationUnwrapper.ImplicitConversions(returnedValue);
         if (returnedValue.Type is not { } returnedType
             || !MutableCollectionCatalog.IsMutable(kind, returnedType))
         {
