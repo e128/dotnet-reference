@@ -267,6 +267,11 @@ case_check block-raw-commands 2 "sd 'a' 'b' .claude/settings.json" "settings-sd-
 case_check block-raw-commands 0 "rg settings.json docs" "settings-name-allowed"
 case_check block-raw-commands 2 "cd .claude && jq . settings.json > out" "settings-relative-write"
 case_check block-raw-commands 0 "cd .claude && jq . settings.json" "settings-relative-read"
+case_check block-raw-commands 0 "wc -l .claude/settings.json 2>/dev/null" "settings-read-discard-redirect"
+case_check block-raw-commands 0 "cat .claude/settings.json > /dev/null" "settings-read-devnull-redirect"
+case_check block-raw-commands 0 "cat .claude/settings.json 2>&1" "settings-read-fd-dup"
+case_check block-raw-commands 2 "jq . .claude/settings.json > /tmp/x 2>/dev/null" "settings-write-with-discard"
+case_check block-raw-commands 2 "echo '{}' > .claude/settings.json" "settings-shell-redirect-write"
 
 # Session start context
 sb=$(git_sandbox)
@@ -293,6 +298,11 @@ if [[ "$clean_out" == *"Subagent model"* ]]; then
     verdict false "init-session-no-model-pin" "reported a pin in a tree with none"
 else
     verdict true "init-session-no-model-pin" ""
+fi
+if [[ "$clean_out" == *"ask: Run CI tests"* ]]; then
+    verdict false "init-session-no-ci-question" "printed the settled CI question"
+else
+    verdict true "init-session-no-ci-question" ""
 fi
 
 # Prompt hints and the exit-intent handoff

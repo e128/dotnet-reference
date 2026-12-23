@@ -79,8 +79,8 @@ one commit-sized change. Run the verification before you mark a task complete.
 - [x] P2-3 Delete `pre-tool-use-guard`
   - Delete the hook and its opencode plugin reference.
   - Keep the `ask` rule on `Edit(.claude/settings.json)` as the approval path.
-  - Block any shell segment that names `.claude/settings.json` in `block-raw-commands`.
-  - Verify: `cat .claude/settings.json` exits 2, and the Edit tool still asks.
+  - Block a shell write to `.claude/settings.json` in `block-raw-commands`. A read is allowed.
+  - Verify: `cat .claude/settings.json` exits 0, a write exits 2, and the Edit tool still asks.
 
 - [x] P2-4 Retire removed rule IDs in the release gate
   - Parse New, Changed, and Removed sections separately in `scripts/internal/analyzer-release-check.sh`.
