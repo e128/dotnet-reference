@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-23T00:33:48Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -112,7 +112,7 @@ A commit made outside the ship must run `scripts/check.sh --ship` first. [Commit
 
 ## Allowlist Ratchets
 
-Three allowlists freeze existing debt: `fixer-strict-warnings-allowlist.txt`, `fixer-decline-allowlist.txt`, and `non-ci-test-allowlist.txt` under `scripts/internal/`. `allowlist_ratchet` in `lib.sh` compares each entry count with the merge base. The count can fall. A rise fails the gate unless the file gains a new `# ratchet-approved: COUNT REASON` line whose count covers the new total. A marker that the base already holds approves nothing, so an old approval never covers a later rise.
+Three allowlists freeze existing debt: `fixer-strict-warnings-allowlist.txt`, `fixer-decline-allowlist.txt`, and `non-ci-test-allowlist.txt` under `scripts/internal/`. `allowlist_ratchet` in `lib.sh` compares each entry count with the merge base. The count can fall. A rise fails the gate unless the merge base already holds a `# ratchet-approved: COUNT REASON` line. That count must cover the new total. A marker added in the proposed change approves nothing, so the change cannot approve its own growth. The marker lands in the base branch before the growth.
 
 - `fixer-strict-warnings.sh` selects every test file that calls `CodeFixTestRunner.RunAsync` or `RunKeepDiagnosticAsync`, whatever its name.
 - `ci-category-guard.sh` fails on a non-CI `Category` trait that the allowlist does not name, so a retag out of CI needs approval. With `--trx DIR`, it fails when an assembly ran fewer CI tests than its floor in `ci-test-floor.txt`. A lower floor than the base needs the same approval marker. `--write-floor` raises the floors from a run.

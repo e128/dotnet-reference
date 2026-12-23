@@ -245,6 +245,11 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
             nodes.Add(argument);
         }
 
+        if (nodes.Count is not 0)
+        {
+            separators.Add(SyntaxFactory.Token(SyntaxKind.CommaToken).WithTrailingTrivia(SyntaxFactory.Space));
+        }
+
         nodes.Add(newArgument);
         return SyntaxFactory.SeparatedList(nodes, separators);
     }

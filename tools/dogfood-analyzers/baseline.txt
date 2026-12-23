@@ -2,10 +2,7 @@
 # Format: <count>|<rule>|<path>|<message>. Regenerate with scripts/internal/dogfood-check.sh --update.
 # Every row is a reviewed, accepted finding. Removing a row is a fix.
 1|E128009|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|Replace OrderBy/OrderByDescending + First/FirstOrDefault with MinBy/MaxBy for O(n) instead of O(n log n)
-1|E128027|src/E128.Analyzers.CodeFixers/Reliability/TaskWhenAllCancellationPropagationCodeFixProvider.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
-1|E128027|src/E128.Analyzers/Design/ConcreteOnlyDiRegistrationAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Performance/DllImportToLibraryImportAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.SpecialType>' should be 'FrozenSet<Microsoft.CodeAnalysis.SpecialType>' for optimized read performance
-1|E128027|src/E128.Analyzers/Reliability/ConcreteTypeDiDependencyAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.Dictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' should be 'FrozenDictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' for optimized read performance
 2|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
@@ -122,7 +119,6 @@
 1|E128066|src/E128.Analyzers.CodeFixers/Performance/SearchValuesHoistingCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers.CodeFixers/Reliability/EventUnsubscribeCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers.CodeFixers/Reliability/HardcodedTmpPathCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
-2|E128066|src/E128.Analyzers.CodeFixers/Reliability/UnawaitedSwitchToMainThreadCodeFixProvider.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers.CodeFixers/Unsafe/FixedBufferFieldCodeFixProvider.cs|'Any' on 'Locations' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 1|E128066|src/E128.Analyzers/Design/ClosedHierarchy.cs|'IndexOf' on 'modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
 3|E128066|src/E128.Analyzers/Design/ControllerStaticMutableStateAnalyzer.cs|'Any' on 'Modifiers' inside a loop is O(n) per iteration — use a HashSet<T> or Dictionary<K,V> for O(1) lookup
@@ -323,7 +319,6 @@
 2|E128217|src/E128.Analyzers.CodeFixers/Style/SequentialRenameFixAllProvider.cs|Large struct 'RenameInfo' (at least 32 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Large struct 'RuleTypes' (at least 48 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Design/OptionsValidationMissingAnalyzer.cs|Large struct 'RuleTypes' (at least 48 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
-2|E128217|src/E128.Analyzers/Performance/MultiStringEqualsOrChainAnalyzer.cs|Large struct 'StringEqualityInfo' (at least 24 bytes) is passed or returned by value: return value — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'left' — use 'in', a reference type, or a reference return
 1|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'read' — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
@@ -331,8 +326,6 @@
 2|E128217|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Large struct 'WriteOp' (at least 38 bytes) is passed or returned by value: parameter 'right' — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Reliability/DiskRoundtripAnalyzer.cs|Large struct 'ReadOp' (at least 22 bytes) is passed or returned by value: parameter 'read' — use 'in', a reference type, or a reference return
 2|E128217|src/E128.Analyzers/Security/ReceiverAssignments.cs|Large struct 'Receiver' (at least 16 bytes) is passed or returned by value: parameter 'receiver' — use 'in', a reference type, or a reference return
-1|E128226|src/E128.Analyzers.CodeFixers/Performance/ComplexityCeilingMembershipScanCodeFixProvider.cs|Set 'taken' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
-1|E128226|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Set 'registered' is created with a comparer and filled by a later loop. Build it with [with(comparer), .. items] instead.
 1|E128235|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.Model.cs|Readonly array field 'LifecycleStems' is read once per iteration — hoist it into a local before the loop
 1|E128235|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Readonly array field 'ReadNames' is read once per iteration — hoist it into a local before the loop
 1|E128235|src/E128.Analyzers/Security/DecompressionWithoutBoundAnalyzer.cs|Readonly array field 'ThrowIfNames' is read once per iteration — hoist it into a local before the loop
@@ -341,7 +334,6 @@
 1|E128235|src/E128.Analyzers/Security/LogPathLeakAnalyzer.cs|Readonly array field 'SanitizingPathMethods' is read once per iteration — hoist it into a local before the loop
 1|E128235|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Readonly array field 'SensitiveWholeWords' is read once per iteration — hoist it into a local before the loop
 1|E128235|src/E128.Analyzers/Style/UntrackedTodoAnalyzer.cs|Readonly array field 'Markers' is read once per iteration — hoist it into a local before the loop
-1|E128245|src/E128.Analyzers.CodeFixers/Performance/ComparerSetCollectionCodeFixProvider.cs|'LanguageVersion' has no member with value '1500'
 1|E128247|src/E128.Analyzers/Reliability/ReferenceTypeInFinalizerAnalyzer.cs|Readonly field '_safeSpan' holds a mutable struct and copies on every member call
 1|E128247|src/E128.Analyzers/TrackerReference.cs|Readonly field 'MatchTimeout' holds a mutable struct and copies on every member call
 1|E128269|src/E128.Analyzers/Reliability/BlockingTaskWaitAnalyzer.cs|'GetSyntax' on a declaring reference can return a node from another syntax tree: compare 'SyntaxTree' with the semantic model's tree first
@@ -379,7 +371,3 @@
 1|E128376|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 2|E128376|src/E128.Analyzers/Unsafe/FunctionPointerDelegateLifetimeAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 1|E128378|src/E128.Analyzers.CodeFixers/Performance/LoopHoistHelper.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
-1|E128378|src/E128.Analyzers.CodeFixers/Security/CertificateValidationBypassCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
-1|E128378|src/E128.Analyzers.CodeFixers/Security/ChainVerificationFlagsCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
-1|E128378|src/E128.Analyzers.CodeFixers/Security/WeakTlsSwitchCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives
-2|E128378|src/E128.Analyzers.CodeFixers/Testing/LowValueTestCodeFixProvider.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives

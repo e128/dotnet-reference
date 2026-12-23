@@ -173,7 +173,7 @@ jobs:
       - name: "Gate: Coverage"
         env:
           COVERAGE_BASE_REF: ${{ github.event.before }}
-        run: bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
+        run: bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80 --min-changed-class-branch 85 --min-security-branch 90
 
       - name: "Upload: Coverage"
         if: always()

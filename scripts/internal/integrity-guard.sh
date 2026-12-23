@@ -302,7 +302,21 @@ for path in "${PROTECTED_CHANGED[@]}"; do
     workflow_text="$("${DIFF[@]}" -U0 -- "$path" 2>/dev/null)" || workflow_text=""
     while IFS= read -r removed_line; do
         [[ -z "$removed_line" ]] && continue
-        if ! printf '%s\n' "$workflow_text" | grep -Fxq "+$removed_line"; then
+        retained=false
+        while IFS= read -r added_line; do
+            if [[ "$added_line" == "+$removed_line" ]]; then
+                retained=true
+                break
+            fi
+            if [[ "$added_line" == "+$removed_line"* ]]; then
+                suffix="${added_line#"+"$removed_line}"
+                if [[ "$suffix" =~ ^([[:space:]]+--[a-z0-9][a-z0-9-]*(=[0-9A-Za-z._/-]+)?([[:space:]]+[0-9A-Za-z._/]+)?)+[[:space:]]*$ ]]; then
+                    retained=true
+                    break
+                fi
+            fi
+        done < <(printf '%s\n' "$workflow_text" | grep -E '^\+' | grep -vE '^\+\+\+' || true)
+        if [[ "$retained" == false ]]; then
             add_finding "workflow gate removed in $path: $removed_line"
         fi
     done < <(printf '%s\n' "$workflow_text" | grep -E '^-' | grep -vE '^---' | sed 's/^-//' | grep -E "$CRITICAL_RE" || true)
@@ -316,9 +330,10 @@ done
 
 # A count baseline only falls. Each line holds one file count, as
 # "COUNT<TAB>PATH" (the comment-scan.sh form) or "PATH COUNT".
-# A raised or new count fails unless the change adds a
+# A raised or new count fails unless the base commit already holds a
 # "# ratchet-approved: TOTAL REASON" line whose TOTAL covers the new sum,
-# the marker contract of allowlist_ratchet in scripts/lib.sh.
+# the marker contract of allowlist_ratchet in scripts/lib.sh. A marker
+# added in the proposed change approves nothing.
 BASELINE_AWK='function kv() { if ($1 ~ /^[0-9]+$/) { k = $2; v = $1 } else { k = $1; v = $NF } }'
 check_baseline_growth() {
     local path="$1" old_text new_text grew="" approved=0 total=0 marker count
@@ -334,10 +349,9 @@ check_baseline_growth() {
     total="$(printf '%s\n' "$new_text" | awk "$BASELINE_AWK"' $0 !~ /^#/ && NF >= 2 { kv(); s += v } END { print s + 0 }')"
     while IFS= read -r marker; do
         [[ -n "$marker" ]] || continue
-        printf '%s\n' "$old_text" | grep -Fxq "$marker" && continue
         count="$(printf '%s\n' "$marker" | sed -E 's/^# ratchet-approved: ([0-9]+) .*/\1/')"
         if (( count > approved )); then approved="$count"; fi
-    done < <(printf '%s\n' "$new_text" | grep -E '^# ratchet-approved: [0-9]+ +[^ ]' || true)
+    done < <(printf '%s\n' "$old_text" | grep -E '^# ratchet-approved: [0-9]+ +[^ ]' || true)
     if (( approved >= total )); then return 0; fi
     while IFS= read -r line; do
         add_finding "ratchet baseline raised in $path: $line"

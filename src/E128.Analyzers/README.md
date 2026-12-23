@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.40.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.40.3" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -1040,7 +1040,7 @@ private static readonly string[] NotsSupportedExtensions = [];
 
 ### E128062 &mdash; Stale ReferenceAssemblies in tests
 
-Flags `ReferenceAssemblies.Net.Net80` / `Net90` usages in test code when the configured minimum framework version is higher. Tests that use older reference assemblies may miss API availability issues specific to the production target framework. Configurable via `e128_minimum_framework_version` in `.globalconfig` (default: 100 for net10.0). The known versions run from `Net60` to `Net110`.
+Flags `ReferenceAssemblies.Net.Net80` / `Net90` usages and explicit `new ReferenceAssemblies("net8.0", ...)` calls in test code when the configured minimum framework version is higher. Tests that use older reference assemblies may miss API availability issues specific to the production target framework. Consumer support starts at .NET 10, and .NET 8 and .NET 9 are end of life. Configurable via `e128_minimum_framework_version` in `.globalconfig` or a path-scoped `.editorconfig` section (default: 100 for net10.0). The known versions run from `Net60` to `Net110`. The code fix covers the member-access form.
 
 ```csharp
 // Before (warns — project targets net10.0)
@@ -3726,7 +3726,7 @@ Flags a `HashSet<T>` that a comparer constructor creates and a later loop fills.
 
 A collection initializer, a field declaration, a set that escapes to another method, and an `Add` call outside the loop keep the report silent. An `Add` call directly in the loop body whose result flows anywhere also stays silent. An `Add` result that gates control flow makes the set a dedup gate, and the collection expression cannot express it.
 
-The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable, and the loop is a later sibling of the declaration. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 15.
+The code fix rewrites the declaration and the fill loop into the collection expression. It applies when the loop body is exactly the `Add` call with the iteration variable, and the loop is a later sibling of the declaration. It declines an `Add` inside a lambda, a `while` or `for` fill, and a compiler below C# 15. The rule also registers only on C# 15 or later, because the suggested syntax is unavailable below C# 15.
 
 ```csharp
 // Before (warns)

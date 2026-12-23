@@ -1,5 +1,5 @@
 # Architecture Testing
-*Updated: 2026-12-09T14:29:12Z*
+*Updated: 2026-12-23T05:58:23Z*
 
 ## Overview
 
@@ -12,7 +12,7 @@
 The test project references every production project under `src/`. Two models exist:
 
 - `ArchitectureBaseline` loads only the Core assembly (`typeof(Greeter).Assembly`). The layer, naming, sealed, and service rules use it.
-- `ProjectReferenceBaseline` loads every production assembly by name. `ProjectBoundaryTests` uses it.
+- `ProjectReferenceBaseline` loads every production assembly by name. `ProjectBoundaryTests`, `DirectReferenceBoundaryTests`, and `CategoryDependencyTests` use it.
 
 ArchUnit loads some assemblies by name. A `ProjectReference` for such an assembly carries `TreatAsUsed="true"`, because the compiler sees no type use. The reference stays in the build, so `Assembly.Load` resolves it at runtime.
 
@@ -84,6 +84,21 @@ graph LR
 ```
 
 The allowed graph is a literal baseline. The tests never compute it from the current graph. A type dependency on an assembly outside the baseline closure fails a rule until a reviewer updates the baseline. A new `ProjectReference` without a type dependency does not fail a boundary rule. `ProjectReferenceGraphTests` catches that case. Compare the evaluated graph with the baseline when a project or reference file changes.
+
+### Direct Reference Boundaries (`DirectReferenceBoundaryTests`)
+
+Each production project may use only the assemblies in its direct `ProjectReference` list. The rule reads the frozen `ProjectReferenceGraphTests.DirectReferences` map and fails when a project uses a first-party production assembly that it reaches only through a transitive reference. A direct reference grants no access to its own dependencies.
+
+### Category Dependencies (`CategoryDependencyTests`)
+
+Each analyzer category folder is a namespace under `E128.Analyzers`. A type in one category must not depend on a type in a sibling category. The exception list names the shared helper types that cross a category boundary:
+
+- `Testing.XunitTestHelper` for the categories that skip test compilations.
+- `Testing.AssertionDelegates` for `Reliability`.
+- `Security.FipsSymbolHelpers` for `Performance` and `Reliability`.
+- `Reliability.AngleSharpCollections` for `Performance`.
+- `Reliability.AsyncContractGuard` and `Style.SequentialRenameFixAllProvider` for `Design`.
+- `Design.ConcreteOnlyDiRegistrationAnalyzer` and `Performance.LoopHoistHelper` for `Reliability`.
 
 ### Project Reference Graph (`ProjectReferenceGraphTests`)
 

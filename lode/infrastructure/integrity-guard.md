@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-21T18:19:04Z*
+*Updated: 2026-12-23T05:54:05Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -51,11 +51,12 @@ too. A protected edit shows in `protected_changed`, so the review guide names it
 ## Ratchet Rule
 
 A count baseline holds one `COUNT<TAB>PATH` line per file. A count may fall.
-A raised count or a new entry fails unless the same change adds a
+A raised count or a new entry fails unless the base commit already holds a
 `# ratchet-approved: TOTAL REASON` line whose TOTAL covers the new sum. The
 marker follows the `allowlist_ratchet` contract in `scripts/lib.sh`, which the
-allowlist gates use. A marker that the base already holds approves nothing.
-Only the maintainer adds a marker.
+allowlist gates use. A marker added in the proposed change approves nothing, so
+the change cannot approve its own growth. Only the maintainer adds a marker,
+and the marker lands before the growth.
 
 The Codex `block-denied` hook reads the Bash deny list from
 `.claude/settings.json`. A removed Codex hook therefore fails the permission
@@ -67,7 +68,7 @@ The guard blocks deletion and the named weakening shapes. A normal edit stays al
 
 The critical command list holds `dotnet test`, `scripts/check.sh`, `scripts/ci.sh`, `gitleaks`, `coverage-areas.sh`, `analyzer-release-check.sh`, `rule-count.sh`, `prose-gate.sh`, `lint-shell.sh`, `hook-test.sh`, `permission-parity.sh`, `harness-parity.sh`, `opencode-agents.sh`, `codex-agents.sh`, and `integrity-guard.sh`.
 
-A removed line fails when the same text is not added in the same workflow file. A step move keeps the text, so it passes. A move to another workflow file fails and needs review. The list includes the guard name, so a change cannot delete the gate from CI silently.
+A removed line fails when the same text is not added in the same workflow file. A step move keeps the text, so it passes. A move to another workflow file fails and needs review. A changed line keeps the gate when it keeps the old line and adds only long flags. Any other suffix fails. The list includes the guard name, so a change cannot delete the gate from CI silently.
 
 A narrower glob that keeps the removed rule's literal prefix counts as present. A policy can therefore split `git push --force*` into `git push --force` and `git push --force *`, which lets a `--force-with-lease` squash push pass the deny. A rule that vanishes with no prefix left still fails.
 

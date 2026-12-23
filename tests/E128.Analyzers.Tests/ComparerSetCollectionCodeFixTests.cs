@@ -251,9 +251,9 @@ public sealed class ComparerSetCollectionCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task NoFix_BelowCSharp15()
+    public Task Silent_BelowCSharp15()
     {
-        return CodeFixTestRunner.NoFixAsync<ComparerSetConstructionAnalyzer, ComparerSetCollectionCodeFixProvider>(
+        return AnalyzerTestRunner.VerifyAsync<ComparerSetConstructionAnalyzer>(
             """
             using System;
             using System.Collections.Generic;
@@ -261,7 +261,7 @@ public sealed class ComparerSetCollectionCodeFixTests
             {
                 void M(string[] items)
                 {
-                    var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                    var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     foreach (var item in items)
                     {
                         set.Add(item);
@@ -269,6 +269,6 @@ public sealed class ComparerSetCollectionCodeFixTests
                 }
             }
             """,
-            new CodeFixTestOptions { LanguageVersion = LanguageVersion.CSharp14 });
+            options: new AnalyzerTestOptions { LanguageVersion = LanguageVersion.CSharp14 });
     }
 }

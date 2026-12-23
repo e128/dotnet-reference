@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-22T17:06:03Z*
+*Updated: 2026-12-23T05:54:05Z*
 
 ## Overview
 
@@ -52,6 +52,8 @@ A Linux container run on 2026-12-22 compared base commit `b8ccce7f` with the bra
 - `XunitTestHelper.IsTestCompilation` and `MetadataTypes.Find` cache per-compilation results in `ConditionalWeakTable` and `ConcurrentDictionary` instances.
 - The committed baseline records the lowest-allocation sample from three short runs. The in-process toolchain shows occasional allocation outliers, so a single run is not reliable.
 - The base commit baseline was stale at 3.60 MB from 2026-12-15. The current base commit measured 4.83 MB, so the recorded baseline reflects the branch state.
+
+A 2026-12-23 rerun of `MultiStringEqualsOrChainAsync` compared `5b0c5100` with the hardening defect follow-up branch. The container used 4 CPUs and 4 GB, and seven base and branch runs alternated. The one-minute load average read 4.6 to 8.7, so the host was not quiet. The base mean was 741 us and the branch mean was 771 us, a difference inside the run noise. Allocation per operation stayed between 102,294 and 102,794 bytes, and Gen0 and Gen1 collected zero times. A sampled thread-time profile puts 0.15 percent inclusive time in `MultiStringEqualsOrChainAnalyzer.AnalyzeNode`. The branch changes no MultiString analyzer code.
 
 The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path, so the reference app keeps its captured baseline without a source change.
 

@@ -17,7 +17,7 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class ProjectReferenceGraphTests
 {
-    private static readonly FrozenDictionary<string, ImmutableArray<string>> DirectReferences =
+    internal static readonly FrozenDictionary<string, ImmutableArray<string>> DirectReferences =
         new Dictionary<string, ImmutableArray<string>>(StringComparer.Ordinal)
         {
             ["E128.Analyzers"] = [],

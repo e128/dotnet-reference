@@ -1,11 +1,58 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
+using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
 
 public sealed class ComparerSetConstructionAnalyzerTests
 {
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_OnCSharp15()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComparerSetConstructionAnalyzer>("""
+                           using System;
+                           using System.Collections.Generic;
+
+                           class C
+                           {
+                               void M(string[] items)
+                               {
+                                   var set = {|E128226:new HashSet<string>(StringComparer.OrdinalIgnoreCase)|};
+                                   foreach (var item in items)
+                                   {
+                                       set.Add(item);
+                                   }
+                               }
+                           }
+                           """,
+            options: new AnalyzerTestOptions { LanguageVersion = LanguageVersion.CSharp15 });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_BelowCSharp15()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ComparerSetConstructionAnalyzer>("""
+                           using System;
+                           using System.Collections.Generic;
+
+                           class C
+                           {
+                               void M(string[] items)
+                               {
+                                   var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                                   foreach (var item in items)
+                                   {
+                                       set.Add(item);
+                                   }
+                               }
+                           }
+                           """,
+            options: new AnalyzerTestOptions { LanguageVersion = LanguageVersion.CSharp14 });
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task Reports_WhenAForeachLoopFillsTheSet()

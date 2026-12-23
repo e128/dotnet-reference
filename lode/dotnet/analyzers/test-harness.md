@@ -1,5 +1,5 @@
 # Analyzer Test Harness
-*Updated: 2026-12-23T04:13:08Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 ## Repo Harness
 
@@ -83,11 +83,9 @@
   shared `ReferenceAssemblies` sets live in `tests/E128.Analyzers.Tests/TestReferences.cs`.
   A test takes its reference set from `TestReferences` instead of declaring a
   package list inline, so one version pin covers every consumer.
-- `TestReferences.Net80Consumer` and `TestReferences.Net90Consumer` model a consumer on an
-  older target framework. The constructor form stays outside the E128062 pattern, so a test
-  passes them as `AnalyzerTestOptions.References` or as the `references` argument of
-  `CodeFixTestRunner.RunAsync` with no suppression. `DownlevelConsumerTests` holds the rules that
-  suggest an API from a later .NET version. A rule stays silent when the API is absent, and a fix compiles there.
+- Consumer support starts at .NET 10. .NET 8 and .NET 9 are end of life, so the
+  test suite keeps no downlevel reference sets and no tests for those targets.
+  `TestReferences.Default` is the Net 10.0 set for every runner.
 - `AnalyzerTestRunner` runs `MessageCheckedAnalyzerTest`. It formats every message of the rule
   under test and fails when a format argument is missing. Roslyn then returns the raw format
   text with its placeholders.
@@ -108,7 +106,7 @@
   `diagnostics.expected.txt`. The snapshot is two-sided: a new report and a lost report both
   fail. `SharedHelpers.cs` holds reporting and silent pairs for rules that lean on the shared
   helpers. Run the class with `UPDATE_CORPUS_SNAPSHOT=1` to rewrite the snapshot, then read the
-  diff. The dogfood baseline stays one-sided: a stale row prints a note only.
+  diff. The dogfood baseline is two-sided: a new finding and a stale row both fail.
 - `AnalyzerFixtureCoexistenceTests` is the crash net. It runs every base and union analyzer over
   every harvested snippet and fails on an analyzer exception, with the analyzer name.
 - `BranchCoverageAssertionGuardTests` fails a test in a `*BranchCoverage*` file that reaches no

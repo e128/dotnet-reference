@@ -276,6 +276,61 @@ EOF
     expect_rc 0 "an added gate command passes"
 }
 
+case_workflow_gate_flags_added_passes() {
+    make_fixture
+    write_file ".github/workflows/ci.yml" <<'EOF'
+name: CI
+on: pull_request
+jobs:
+  ci:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: bash scripts/coverage-areas.sh --min-line 80
+EOF
+    g add -A
+    g commit -q -m "base gate"
+    write_file ".github/workflows/ci.yml" <<'EOF'
+name: CI
+on: pull_request
+jobs:
+  ci:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: bash scripts/coverage-areas.sh --min-line 80 --min-branch 85
+EOF
+    g add -A
+    run_guard --staged
+    expect_rc 0 "added gate flags pass"
+}
+
+case_workflow_gate_trailing_command_fails() {
+    make_fixture
+    write_file ".github/workflows/ci.yml" <<'EOF'
+name: CI
+on: pull_request
+jobs:
+  ci:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: bash scripts/coverage-areas.sh --min-line 80
+EOF
+    g add -A
+    g commit -q -m "base gate"
+    write_file ".github/workflows/ci.yml" <<'EOF'
+name: CI
+on: pull_request
+jobs:
+  ci:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: bash scripts/coverage-areas.sh --min-line 80 || true
+EOF
+    g add -A
+    run_guard --staged
+    expect_rc 1 "a trailing command on a gate fails"
+    expect_text "workflow gate removed" "the finding names the removed gate"
+}
+
 case_pull_request_target_fails() {
     make_fixture
     write_file ".github/workflows/ci.yml" <<'EOF'
@@ -414,7 +469,20 @@ case_baseline_approved_passes() {
     printf '# Per-file comment counts.\n# ratchet-approved: 3 maintainer approved the generated file\n3\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
     g add -A
     run_guard --staged
-    expect_rc 0 "an approved raise passes"
+    expect_rc 1 "a marker added in the same change approves nothing"
+    expect_text "ratchet baseline raised" "the self-approved raise still fails"
+}
+
+case_baseline_preapproved_passes() {
+    make_fixture
+    add_ratchet_files
+    printf '# Per-file comment counts.\n# ratchet-approved: 3 maintainer approved the generated file\n2\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
+    g add -A
+    g commit -q -m "pre-approve baseline raise"
+    printf '# Per-file comment counts.\n# ratchet-approved: 3 maintainer approved the generated file\n3\tsrc/App.cs\n' > "$WORK/comment-baseline.txt"
+    g add -A
+    run_guard --staged
+    expect_rc 0 "a raise approved in the base commit passes"
 }
 
 case_hook_without_fixture_fails() {
@@ -496,6 +564,8 @@ run_case "severity removal fails" case_severity_removed_fails
 run_case "severity strengthening passes" case_severity_strengthened_passes
 run_case "workflow gate removal fails" case_workflow_gate_removed_fails
 run_case "workflow addition passes" case_workflow_addition_passes
+run_case "workflow gate flags added passes" case_workflow_gate_flags_added_passes
+run_case "workflow gate trailing command fails" case_workflow_gate_trailing_command_fails
 run_case "pull_request_target fails" case_pull_request_target_fails
 run_case "deny rule removal fails" case_deny_rule_removed_fails
 run_case "deny rule addition passes" case_deny_rule_added_passes
@@ -506,7 +576,8 @@ run_case "json output agrees" case_json_reports_findings
 run_case "raised baseline count fails" case_baseline_raised_fails
 run_case "new baseline entry fails" case_baseline_new_entry_fails
 run_case "lowered baseline count passes" case_baseline_lowered_passes
-run_case "approved baseline raise passes" case_baseline_approved_passes
+run_case "self-approved baseline raise fails" case_baseline_approved_passes
+run_case "pre-approved baseline raise passes" case_baseline_preapproved_passes
 run_case "hook edit without fixture fails" case_hook_without_fixture_fails
 run_case "hook edit with fixture passes" case_hook_with_fixture_passes
 run_case "check.sh gate removal fails" case_gate_removed_fails

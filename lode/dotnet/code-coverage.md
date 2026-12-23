@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-12-23T00:34:36Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -89,7 +89,8 @@ needs. The gate needs `jq` and nothing else, so CI installs no XML tool.
 CI runs:
 
 ```bash
-bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
+bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80 \
+  --min-changed-class-branch 85 --min-security-branch 90
 ```
 
 The gate fails in six cases:
@@ -101,7 +102,7 @@ The gate fails in six cases:
 5. The reports hold no line data.
 6. A source file under `src/` that changed against the merge base sits below its branch floor.
 
-The changed-file floor stops a new rule from hiding in the totals: 150 uncovered branches move the total by about 0.3 points. Both floors are off by default, because 39 changed files sat below 85 percent when the option landed. `--min-changed-class-branch PCT` and `--min-security-branch PCT` turn them on, and 0 disables one. The change set comes from `git diff` against the merge base plus untracked files, so CI needs the merge base in its clone. The `COVERAGE_BASE_REF` variable or `--base REF` names the comparison point, and `--changed-files FILE` reads the paths from a file. Turn the floors on in CI after those files have tests.
+The changed-file floor stops a new rule from hiding in the totals: 150 uncovered branches move the total by about 0.3 points. CI turns both floors on with `--min-changed-class-branch 85` and `--min-security-branch 90`. The script defaults stay 0. `--min-changed-class-branch PCT` and `--min-security-branch PCT` set the floors, and 0 disables one. The change set comes from `git diff` against the merge base plus untracked files, so CI needs the merge base in its clone. The `COVERAGE_BASE_REF` variable or `--base REF` names the comparison point, and `--changed-files FILE` reads the paths from a file.
 
 The branch floor is 85, measured at 85.14 on the whole solution as of 2026-12-18. Raise it when the measured value holds above the new floor for two runs. `--min-line 0`, `--min-branch 0`, and `--min-assembly 0` disable the three floors. `--namespace`
 checks one namespace for any line or branch gap. `--source-file` checks one
