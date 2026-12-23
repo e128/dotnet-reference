@@ -86,10 +86,11 @@ The promote script refuses a version that already has a section at the top of
 see the counts before it writes.
 
 `version-bump.sh` bumps for any changed file in the analyzer source scope, and
-package metadata counts. A `.csproj` change alone therefore needs a patch bump,
-because the CI gate fails a push with a version equal to the base. Never leave
-the version on a number that nuget.org already carries, because the publish job
-skips an existing version.
+package metadata counts. The analyzer README is the exception: a bump rewrites
+its install version, so a README edit alone causes no bump. A `.csproj` change
+alone therefore needs a patch bump, because the CI gate fails a push with a
+version equal to the base. Never leave the version on a number that nuget.org
+already carries, because the publish job skips an existing version.
 
 The same gate runs locally in `scripts/internal/precommit.sh`. A staged change
 in the analyzer source scope with a version equal to the base fails the commit

@@ -125,7 +125,7 @@ The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-
 
 The CI job installs the SDK from `global.json` before the version gate. The gate runs the semver tool with `dotnet run`, so a runner image with an older SDK patch fails the tool. The gate then reports the tool error, not a bad version. A patch bump of the SDK pin can break this gate on the next push.
 
-The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump. Package metadata counts as a source change.
+The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump, and the bump script updates the README install version in the same change. Package metadata counts as a source change.
 
 ## Validation
 

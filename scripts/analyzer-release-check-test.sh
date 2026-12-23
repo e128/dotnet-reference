@@ -179,6 +179,18 @@ expect_version() {
     err "$desc (version $got, wanted $want, output: $OUT)"
 }
 
+expect_file_contains() {
+    local desc="$1" file="$2" needle="$3"
+    TESTS=$((TESTS + 1))
+    if grep -qF -- "$needle" "$file"; then
+        PASSED=$((PASSED + 1))
+        ok "$desc"
+        return
+    fi
+    FAILED=$((FAILED + 1))
+    err "$desc (missing '$needle' in $file)"
+}
+
 new_feature_repo() {
     seed_repo "$1"
     git -C "$1" checkout -q -b feature
@@ -374,8 +386,8 @@ expect_version "bumps_the_version_for_an_untracked_codefixers_file" "$BUMP_UNTRA
 
 BUMP_METADATA_AUTO="$SANDBOX/bump-metadata-auto"
 new_feature_repo "$BUMP_METADATA_AUTO"
-printf '# package readme\n' > "$BUMP_METADATA_AUTO/src/E128.Analyzers/README.md"
-commit_all "$BUMP_METADATA_AUTO" "add a package readme"
+printf 'E128.Analyzers.Example\n' > "$BUMP_METADATA_AUTO/src/E128.Analyzers/PublicAPI.Unshipped.txt"
+commit_all "$BUMP_METADATA_AUTO" "add a public API baseline row"
 run_bump "$BUMP_METADATA_AUTO"
 expect_version "bumps_the_version_for_a_package_metadata_change" "$BUMP_METADATA_AUTO" "1.0.1"
 run_case "$BUMP_METADATA_AUTO" "$(git -C "$BUMP_METADATA_AUTO" merge-base main HEAD)"
@@ -383,10 +395,30 @@ expect "the_gate_accepts_the_bump_for_a_metadata_change" 0 '"version_bump":"ok"'
 
 BUMP_METADATA_PATCH="$SANDBOX/bump-metadata-patch"
 new_feature_repo "$BUMP_METADATA_PATCH"
-printf '# package readme\n' > "$BUMP_METADATA_PATCH/src/E128.Analyzers/README.md"
-commit_all "$BUMP_METADATA_PATCH" "add a package readme"
+printf 'E128.Analyzers.Example\n' > "$BUMP_METADATA_PATCH/src/E128.Analyzers/PublicAPI.Unshipped.txt"
+commit_all "$BUMP_METADATA_PATCH" "add a public API baseline row"
 run_bump "$BUMP_METADATA_PATCH" patch
 expect_version "bumps_the_version_for_an_explicit_patch_on_a_metadata_change" "$BUMP_METADATA_PATCH" "1.0.1"
+
+BUMP_README_ONLY="$SANDBOX/bump-readme-only"
+new_feature_repo "$BUMP_README_ONLY"
+printf '# package readme\n' > "$BUMP_README_ONLY/src/E128.Analyzers/README.md"
+commit_all "$BUMP_README_ONLY" "edit the package readme"
+run_bump "$BUMP_README_ONLY"
+expect_version "skips_the_bump_for_an_analyzer_readme_change" "$BUMP_README_ONLY" "1.0.0"
+run_case "$BUMP_README_ONLY" "$(git -C "$BUMP_README_ONLY" rev-parse HEAD~1)"
+expect "accepts_an_analyzer_readme_change_without_a_bump" 0 '"version_bump":"skipped"'
+
+BUMP_README_SYNC="$SANDBOX/bump-readme-sync"
+new_feature_repo "$BUMP_README_SYNC"
+printf 'Install: `Include="E128.Analyzers" Version="1.0.0"`\n' \
+    > "$BUMP_README_SYNC/src/E128.Analyzers/README.md"
+commit_all "$BUMP_README_SYNC" "add the package readme"
+printf '\n' >> "$BUMP_README_SYNC/src/E128.Analyzers/Example.cs"
+run_bump "$BUMP_README_SYNC"
+expect_version "bumps_the_version_for_a_code_change" "$BUMP_README_SYNC" "1.0.1"
+expect_file_contains "the_bump_updates_the_readme_install_version" \
+    "$BUMP_README_SYNC/src/E128.Analyzers/README.md" 'Include="E128.Analyzers" Version="1.0.1"'
 
 BUMP_TWICE="$SANDBOX/bump-twice"
 new_feature_repo "$BUMP_TWICE"

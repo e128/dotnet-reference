@@ -26,6 +26,8 @@ done
 ROOT="$(find_repo_root)"
 # Rules ship from assemblies on different Roslyn bands. All three directories are analyzer source.
 ANALYZER_SOURCE_PATHS=(src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)
+# The package README follows a version bump. Editing it alone does not cause one.
+ANALYZER_README_PATH="src/E128.Analyzers/README.md"
 ANALYZER_DIR="$ROOT/${ANALYZER_SOURCE_PATHS[0]}"
 ANALYZER_SOURCE_DIRS=()
 for analyzer_path in "${ANALYZER_SOURCE_PATHS[@]}"; do
@@ -114,7 +116,7 @@ if $BASE_GIVEN; then
         git -C "$ROOT" diff --name-only "$BASE" -- "${ANALYZER_SOURCE_PATHS[@]}"
         git -C "$ROOT" diff --cached --name-only "$BASE" -- "${ANALYZER_SOURCE_PATHS[@]}"
         git -C "$ROOT" ls-files --others --exclude-standard -- "${ANALYZER_SOURCE_PATHS[@]}"
-    } | awk 'NF')"
+    } | awk 'NF' | awk -v skip="$ANALYZER_README_PATH" '$0 != skip')"
 
     if [[ -n "$source_changes" ]]; then
         if [[ -f "$ROOT/$VERSION_FILE" ]]; then
