@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-23T18:31:24Z*
+*Updated: 2026-12-23T20:23:12Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -27,6 +27,8 @@ A score of 3 or more merits consideration but does not override a reason to defe
 | `PipeReader.AsStream()` passed to `JsonSerializer.DeserializeAsync` | [JSON in .NET 10](https://quannguyen.substack.com/p/json-in-net-10-contracts-first-performance) | 3/5 | new | Require the matching .NET 10 reader overload. Hold the fix until tests verify reader ownership, completion, and cancellation. |
 | Linear `LinkedList<T>.Remove(value)` on an unbounded waiter list | [Telemetry hardening](telemetry-hotpath-hardening-fixes-2026-12-20.md) | 3/5 | new | Report `Remove(value)` on a field-backed list whose `AddLast` result the caller discards. A fix needs to save and use the node handle. |
 | Negated cancellation catch filter conflicts with RCS1236 | [Telemetry analyzer friction](telemetry-hotpath-friction-fixes-2026-12-20.md) | 3/5 | new | E128100 forbids the negated filter. RCS1236 rejects the body guard. Check the shared `ThrowIfCallerCanceled` helper as a fix candidate. |
+| Test method returns early when a fixture file is missing | pugworks Hardening 2026-12-23 (H36, F23) | 4/5 | new | Report an early `return` guarded by `File.Exists` or `Directory.Exists` in an xUnit test method. Skip `Skip.If`, conditional traits, and helpers that report the missing fixture. No fixer: removing the guard makes the fixture absence fail loudly, which changes test behavior. E128107 and E128108 own low-value test conditions. |
+| InternalsVisibleTo assembly name casing differs from the project AssemblyName | pugworks Phase 3 review 2026-12-23 (csproj IVT casing) | 4/5 | new | Report an `InternalsVisibleTo` attribute whose assembly name differs in casing from a referenced project's `AssemblyName`. Skip dynamic and non-project references. Fixer: rewrite the assembly name to the project's exact casing and keep the public key suffix. Exact-name tools can miss the mismatch. |
 
 ## Deferred Candidates
 
@@ -63,12 +65,13 @@ In this table, `Site` means a production call site that confirms the cost or def
 
 ## Working the Register
 
-1. Check the queue, shipped catalog, and declined decisions before you add a row.
+1. Check the queue, shipped catalog, and declined decisions with `scripts/candidate-register.sh search <terms>` before you add a row.
 2. Keep one row per pattern. Update it when you find another example.
 3. Record what reports, what stays silent, who owns adjacent shapes, and whether a fix preserves behavior.
 4. Keep detail in the row or link to focused evidence. Do not add dated research reports.
 5. Remove a completed or declined row and its queue-only details. Retain the outcome in the correct reference.
 6. Run `scripts/sweep-sources.sh check` when source rows change.
+7. Add a row with `scripts/candidate-register.sh add --section open --pattern ... --source ... --score ... --notes ...`. It rejects a duplicate pattern and stamps the file. Use `--section ledger` for an unscored capture.
 
 ### Captured: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip (1/3): score pending
 > **Key**: `treat-a-file-read-after-the-operation-under-test-as-a-state-a`
@@ -76,13 +79,6 @@ In this table, `Site` means a production call site that confirms the cost or def
 > **Pattern**: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip
 > **Why**: E128064 flagged rereads that detect mutation of occupied and invalid files. A fixture wrapper hid the write instead of resolving the false positive.
 > **Source**: `review 2026-12-21T20:04:58Z`, occurrence 1 of 3
-
-### Captured: Match InternalsVisibleTo assembly casing to the project AssemblyName (1/3): score pending
-> **Key**: `match-internalsvisibleto-assembly-casing-to-the-project-assem`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/Pug.HtmlToMarkdown.csproj`
-> **Pattern**: Match InternalsVisibleTo assembly casing to the project AssemblyName
-> **Why**: Harvest has AssemblyName harvest while the Pug.HtmlToMarkdown grant read Harvest; Roslyn accepts the case-insensitive match today but exact-name tools may not.
-> **Source**: `review 2026-12-23T16:24:14Z`, occurrence 1 of 3
 
 ### Captured: Drop an empty PropertyGroup from a new project file (1/3): score pending
 > **Key**: `drop-an-empty-propertygroup-from-a-new-project-file`

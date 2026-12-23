@@ -53,7 +53,9 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `suppression-scan-test.sh`       | Test the src/ suppression gate in temporary git repos                                               | none                                                                  |
 | `sweep-sources-test.sh`          | Test the sweep-sources ledger script in temporary fixture directories                               | none                                                                  |
 | `ratchet-gates-test.sh`          | Test the allowlist ratchet gates (fixer strict, fixer decline, CI category) in temporary git repos  | none                                                                  |
-| `tool-self-tests.sh`             | Run the tool self-tests and property tests (perf-gate, package-align, comment-scan, semver-compare) | none                                                                  |
+| `loop-test.sh`                   | Test loop.sh wait modes against child processes and a fixture repository                       | none                                                                  |
+| `readme-audit-test.sh`           | Test the README audit and its --fix pass in a throwaway repository fixture                       | none                                                                  |
+| `tool-self-tests.sh`             | Run the file-based tool self-tests, property tests, and script fixture suites                    | none                                                                  |
 | `fix-replay.sh`                  | Require a fix(analyzers) test that fails on the source before the fix, in a scratch worktree        | `--commit`, `--message`, `--force`, `--keep`, `--json`                |
 | `failure-class-report.sh`        | Count fix commits per Failure-Class trailer and rule ID, and flag the third occurrence              | `--since`, `--threshold`, `--json`                                    |
 
@@ -84,7 +86,8 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `ts.sh`                | ISO 8601 timestamp; optionally updates a file                 |
 | `help.sh`              | List all scripts with descriptions                            |
 | `context.sh`           | Combines status + diff + plans in one call                    |
-| `loop.sh`              | Poll-until-condition with timeout                             |
+| `loop.sh`              | Poll until a condition, command, PID exit, or process exit with timeout (`--pid`, `--process`, `--log`, `--json`) |
+| `candidate-register.sh`| Search or append rows in the analyzer candidate register (`search`, `add`, `--dry-run`, `--json`) |
 | `update.sh`            | Check or update outdated NuGet packages                       |
 | `dep-check.sh`         | Check NuGet dependencies for outdated and vulnerable packages |
 | `gh-actions-update.sh` | Check GitHub Actions for outdated versions                    |
@@ -180,7 +183,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/plan-path.sh`              | Resolve a plan's canonical path by partial name                                            |
 | `internal/port-rule.sh`              | Scaffold an E128 analyzer, code fixer, tests, port record, and release row                 |
 | `internal/precommit.sh`              | Shell lint, PII and secret scan, the analyzer release gate, and the change integrity guard on staged files |
-| `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source    |
+| `internal/readme-audit.sh`           | Compare README claims (version, SDK, project table, generated tables) with their source. `--fix` applies line-level findings |
 | `internal/review-findings.sh`        | Locate the latest review plan and parse its checklist findings, grouped by file with severity |
 | `internal/renumber-rule.sh`          | Renumber an unshipped E128 rule ID across tracked files and rename a file that carries it (`--dry-run`) |
 | `internal/rule-fixtures.sh`          | Extract C# code fences from a rule document into fixture files                              |
