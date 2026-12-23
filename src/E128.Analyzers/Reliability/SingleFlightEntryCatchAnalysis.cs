@@ -20,7 +20,7 @@ internal static class SingleFlightEntryCatchAnalysis
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        foreach (var node in SingleFlightEntryAnalysis.TopLevelNodes(catchClause.Block))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block))
         {
             if (node is InvocationExpressionSyntax invocation
                 && IsRemoveCall(invocation, map, model, cancellationToken))

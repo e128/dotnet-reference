@@ -16,7 +16,7 @@ internal static class DisposableTypes
         INamedTypeSymbol? disposable,
         INamedTypeSymbol? asyncDisposable)
     {
-        return !TaskTypes.IsTaskLike(type)
+        return !TaskTypes.IsTaskOrValueTask(type)
                && (TypeSymbols.Implements(type, disposable) || TypeSymbols.Implements(type, asyncDisposable));
     }
 }

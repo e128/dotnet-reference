@@ -52,12 +52,12 @@ public sealed class UnfilteredCancellationLoopExitAnalyzer : DiagnosticAnalyzer
         }
 
         var caught = context.SemanticModel.GetTypeInfo(declaration.Type, context.CancellationToken).Type;
-        if (!IsCancellationException(caught))
+        if (!TypeSymbols.DerivesFromNamed(caught, "OperationCanceledException", "System"))
         {
             return;
         }
 
-        var report = IsInsideLoop(catchClause)
+        var report = LoopContext.IsWithinLoopInSameFunction(catchClause)
             ? ExitsWithoutRethrow(catchClause)
             : SwallowsCallerCancellation(context, catchClause);
 
@@ -133,8 +133,7 @@ public sealed class UnfilteredCancellationLoopExitAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         CancellationToken cancellationToken)
     {
-        foreach (var node in catchClause.Block.DescendantNodes(
-                     static child => child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block))
         {
             if (node is ThrowStatementSyntax)
             {
@@ -213,7 +212,7 @@ public sealed class UnfilteredCancellationLoopExitAnalyzer : DiagnosticAnalyzer
         }
 
         var type = semanticModel.GetTypeInfo(declaration.Type, cancellationToken).Type;
-        return IsCancellationException(type)
+        return TypeSymbols.DerivesFromNamed(type, "OperationCanceledException", "System")
                || TypeSymbols.IsNamed(type, "Exception", "System")
                || TypeSymbols.IsNamed(type, "SystemException", "System");
     }
@@ -278,42 +277,10 @@ public sealed class UnfilteredCancellationLoopExitAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    private static bool IsCancellationException(ITypeSymbol? type)
-    {
-        for (var current = type; current is not null; current = current.BaseType)
-        {
-            if (TypeSymbols.IsNamed(current, "OperationCanceledException", "System"))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsInsideLoop(SyntaxNode node)
-    {
-        for (var current = node.Parent; current is not null; current = current.Parent)
-        {
-            if (current is ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
-            {
-                return true;
-            }
-
-            if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or MemberDeclarationSyntax)
-            {
-                return false;
-            }
-        }
-
-        return false;
-    }
-
     private static bool ExitsWithoutRethrow(CatchClauseSyntax catchClause)
     {
         var exits = false;
-        foreach (var node in catchClause.Block.DescendantNodes(
-                     static child => child is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block))
         {
             if (node is ThrowStatementSyntax { Expression: null })
             {

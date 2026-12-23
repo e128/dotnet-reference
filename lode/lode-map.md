@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 ## Generated Docs
 
@@ -34,6 +34,7 @@
 - [analyzer-package-adoption.md](decisions/analyzer-package-adoption.md): Eight adopted third-party packages and the local E128 analyzer projects, with licenses and dispositions
 - [analyzer-package-ports.md](decisions/analyzer-package-ports.md): Ported rules, source licenses, divergences, and the threading package decision
 - [analyzer-helpers.md](decisions/analyzer-helpers.md): Shared analyzer helpers and union types
+- [analyzer-severity.md](decisions/analyzer-severity.md): The rules that default to Error, and the reason for each
 - [code-fixers-design.md](decisions/code-fixers-design.md): Design code fix providers
 - [code-fixers-reliability.md](decisions/code-fixers-reliability.md): Reliability code fix providers
 - [code-fixers-performance.md](decisions/code-fixers-performance.md): Performance code fix providers
@@ -105,12 +106,14 @@
 
 - [summary.md](dotnet/analyzers/summary.md): Domain snapshot, reading order, shared invariants
 - [shared-helpers.md](dotnet/analyzers/shared-helpers.md): Shared analyzer and code fix helper inventory and contracts
+- [rule-local-helpers.md](dotnet/analyzers/rule-local-helpers.md): Helpers that serve one rule and its fix, with the owner rule
 - [new-analyzer-checklist.md](dotnet/analyzers/new-analyzer-checklist.md): Pre-flight checks, netstandard2.0 pitfalls, nullable Roslyn API surprises
 - [porting-third-party-rules.md](dotnet/analyzers/porting-third-party-rules.md): Clean-room workflow and tooling for porting a third-party rule into E128
 - [authoring.md](dotnet/analyzers/authoring.md): Analyzer registration, analysis APIs, code fixes, and test snippets
 - [configuration.md](dotnet/analyzers/configuration.md): Option surfaces, key naming, severity keys, MSBuild properties, additional files
 - [symbol-lookups.md](dotnet/analyzers/symbol-lookups.md): Documentation comment IDs, accessibility, interface implementation, data and control flow, scoped registration
 - [testing.md](dotnet/analyzers/testing.md): Markup forms, code fix assertions, option injection, Roslyn version alignment
+- [test-harness.md](dotnet/analyzers/test-harness.md): Test runners, reference sets, and regression checks
 - [redundant-rules.md](dotnet/analyzers/redundant-rules.md): E128 rules that overlap a third-party analyzer
 - [disabled-rules.md](dotnet/analyzers/disabled-rules.md): ConfigureAwait policy and every rule that stays below error, with the reason
 - [rule-counts.md](dotnet/analyzers/rule-counts.md): Generated per-package count of rules enabled at error, with the resolution method
@@ -161,6 +164,8 @@
 - [codex-harness.md](infrastructure/codex-harness.md): Codex project trust, configuration, hooks, permissions, skills, agents, and launcher
 - [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged analyzer package, the opt-in build switch, the local stage, and the CI baseline gate
 - [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
+- [agent-eval-seeds.md](infrastructure/agent-eval-seeds.md): Seed cases and the contract for the judgment eval harness (P6-3)
+- [branch-protection-runbook.md](infrastructure/branch-protection-runbook.md): Maintainer steps for the main ruleset, the pull request CI trigger, Renovate auto-merge, and image digest pins
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts
 - [roslynk-mcp.md](infrastructure/roslynk-mcp.md): Local Roslynk MCP server: tool manifest, harness config, skill and agent wiring, verification

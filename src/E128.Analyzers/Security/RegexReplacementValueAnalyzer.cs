@@ -87,7 +87,7 @@ public sealed class RegexReplacementValueAnalyzer : DiagnosticAnalyzer
 
         while (pending.Count > 0)
         {
-            var value = ReceiverAssignments.Strip(pending.Pop());
+            var value = OperationUnwrapper.NonUserDefinedConversions(pending.Pop());
             if (value is null || value.ConstantValue.HasValue)
             {
                 continue;

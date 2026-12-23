@@ -200,7 +200,7 @@ public sealed class FipsHmacKeyLengthAnalyzer : DiagnosticAnalyzer
         }
 
         if (FipsSymbolHelpers.DerivesFromCryptographyType(instanceType, "HMAC") &&
-            FipsSymbolHelpers.UnwrapConversion(FipsSymbolHelpers.ResolveInitializer(property.Instance)) is IObjectCreationOperation created)
+            OperationUnwrapper.Conversions(FipsSymbolHelpers.ResolveInitializer(property.Instance)) is IObjectCreationOperation created)
         {
             return created.Type;
         }
@@ -215,7 +215,7 @@ public sealed class FipsHmacKeyLengthAnalyzer : DiagnosticAnalyzer
         ImmutableArray<IArgumentOperation> arguments,
         SyntaxNode syntax)
     {
-        var argument = FipsSymbolHelpers.ArgumentNamed(arguments, "key");
+        var argument = ArgumentLookup.Named(arguments, "key");
         if (argument is null ||
             !FipsSymbolHelpers.TryGetConstantByteLength(argument.Value, out var keyBytes) ||
             keyBytes >= minimum)

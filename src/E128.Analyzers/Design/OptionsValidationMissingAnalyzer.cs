@@ -202,20 +202,7 @@ public sealed class OptionsValidationMissingAnalyzer : DiagnosticAnalyzer
         foreach (var attribute in optionsType.GetAttributes())
         {
             if (attribute.AttributeClass is { } attributeClass
-                && DerivesFromValidationAttribute(attributeClass, validationAttributeType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool DerivesFromValidationAttribute(INamedTypeSymbol attributeClass, INamedTypeSymbol validationAttributeType)
-    {
-        for (var current = attributeClass; current is not null; current = current.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(current, validationAttributeType))
+                && TypeSymbols.DerivesFrom(attributeClass, validationAttributeType))
             {
                 return true;
             }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -29,7 +28,40 @@ internal static class MetadataTypes
 
     internal static bool Contains(ImmutableArray<INamedTypeSymbol> types, ISymbol? candidate)
     {
-        return candidate is not null && types.Any(type => SymbolEqualityComparer.Default.Equals(type, candidate));
+        if (candidate is null)
+        {
+            return false;
+        }
+
+        foreach (var type in types)
+        {
+            if (SymbolEqualityComparer.Default.Equals(type, candidate))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    ///     Returns true when any type with the metadata name declares a method named
+    ///     <paramref name="methodName" />.
+    /// </summary>
+    internal static bool HasMethod(Compilation compilation, string metadataName, string methodName)
+    {
+        foreach (var type in Find(compilation, metadataName))
+        {
+            foreach (var member in type.GetMembers(methodName))
+            {
+                if (member is IMethodSymbol)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     internal static bool ContainsOriginalDefinition(ImmutableArray<INamedTypeSymbol> types, ITypeSymbol? candidate)

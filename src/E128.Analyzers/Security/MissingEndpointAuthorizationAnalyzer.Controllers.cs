@@ -47,7 +47,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         return symbol.DeclaredAccessibility is Accessibility.Public
                && !symbol.IsStatic
                && symbol.Name.EndsWith("Controller", StringComparison.Ordinal)
-               && !HasAttribute(symbol, types.NonController);
+               && !SymbolAttributes.Has(symbol, types.NonController);
     }
 
     private static void ReportUnauthorizedActions(
@@ -84,7 +84,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
                && symbol.DeclaredAccessibility is Accessibility.Public
                && !symbol.IsStatic
                && !symbol.IsAbstract
-               && !HasAttribute(symbol, types.NonAction)
+               && !SymbolAttributes.Has(symbol, types.NonAction)
                && !ExcludedActionNames.Contains(symbol.Name, StringComparer.Ordinal);
     }
 
@@ -128,7 +128,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
                || TypeSymbols.Implements(attributeType, types.AllowAnonymous)
                || TypeSymbols.Implements(attributeType, types.AuthorizationFilter)
                || TypeSymbols.Implements(attributeType, types.AsyncAuthorizationFilter)
-               || (TypeSymbols.DerivesFrom(attributeType, types.FilterAttribute)
+               || (TypeSymbols.Implements(attributeType, types.FilterMetadata)
                    && HasAuthorizationFilterName(attributeType.Name));
     }
 
@@ -137,24 +137,6 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         foreach (var word in AuthorizationFilterNames)
         {
             if (name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol? attributeType)
-    {
-        if (attributeType is null)
-        {
-            return false;
-        }
-
-        foreach (var attribute in symbol.GetAttributes())
-        {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
             {
                 return true;
             }

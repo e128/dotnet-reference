@@ -167,14 +167,8 @@ public sealed class PooledBufferLeakAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        var current = expression;
-        while (current is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized.Expression;
-        }
-
         return SymbolEqualityComparer.Default.Equals(
-            model.GetSymbolInfo(current, cancellationToken).Symbol,
+            model.GetSymbolInfo(ExpressionUnwrapper.Parentheses(expression), cancellationToken).Symbol,
             buffer);
     }
 }

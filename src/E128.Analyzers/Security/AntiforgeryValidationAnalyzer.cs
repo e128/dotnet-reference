@@ -135,43 +135,25 @@ public sealed class AntiforgeryValidationAnalyzer : DiagnosticAnalyzer
 
         internal bool IsStateChanging(IMethodSymbol method)
         {
-            return HasAttribute(method, HttpPost)
-                || HasAttribute(method, HttpPut)
-                || HasAttribute(method, HttpPatch)
-                || HasAttribute(method, HttpDelete);
+            return SymbolAttributes.Has(method, HttpPost)
+                || SymbolAttributes.Has(method, HttpPut)
+                || SymbolAttributes.Has(method, HttpPatch)
+                || SymbolAttributes.Has(method, HttpDelete);
         }
 
         internal bool HasAntiforgery(ISymbol symbol)
         {
-            return HasAttribute(symbol, Validate) || HasAttribute(symbol, AutoValidate);
+            return SymbolAttributes.Has(symbol, Validate) || SymbolAttributes.Has(symbol, AutoValidate);
         }
 
         internal bool HasExplicitOptOut(ISymbol symbol)
         {
-            return HasAttribute(symbol, Ignore);
+            return SymbolAttributes.Has(symbol, Ignore);
         }
 
         internal bool IsApiController(INamedTypeSymbol type)
         {
-            return HasAttribute(type, ApiController);
-        }
-
-        private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol? attributeType)
-        {
-            if (attributeType is null)
-            {
-                return false;
-            }
-
-            foreach (var attribute in symbol.GetAttributes())
-            {
-                if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return SymbolAttributes.Has(type, ApiController);
         }
     }
 }

@@ -28,6 +28,7 @@ public sealed class DeadFieldStoreCodeFixProvider : E128CodeFixProviderBase
         if (root.FindNode(diagnostic.Location.SourceSpan) is not AssignmentExpressionSyntax assignment
             || assignment.FirstAncestorOrSelf<ExpressionStatementSyntax>() is not { } statement
             || statement.Parent is not BlockSyntax block
+            || !FixSyntax.CanRemoveStatement(statement)
             || !DeadFieldStoreAnalyzer.IsOwnInstanceTarget(assignment.Left))
         {
             return;
@@ -46,7 +47,7 @@ public sealed class DeadFieldStoreCodeFixProvider : E128CodeFixProviderBase
             diagnostic,
             "Remove the dead assignment",
             nameof(DeadFieldStoreCodeFixProvider),
-            ct => RemoveStatementAsync(context.Document, statement, ct));
+            ct => FixSyntax.RemoveStatementAsync(context.Document, statement, ct));
     }
 
     private static bool IsOverwrittenLater(
@@ -103,29 +104,4 @@ public sealed class DeadFieldStoreCodeFixProvider : E128CodeFixProviderBase
         return true;
     }
 
-    private static async Task<Document> RemoveStatementAsync(
-        Document document,
-        ExpressionStatementSyntax statement,
-        CancellationToken cancellationToken)
-    {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null || statement.Parent is not BlockSyntax block)
-        {
-            return document;
-        }
-
-        var index = block.Statements.IndexOf(statement);
-        if (index < 0)
-        {
-            return document;
-        }
-
-        var newBlock = block.WithStatements(block.Statements.RemoveAt(index));
-        if (root.ReplaceNode(block, newBlock) is not { } newRoot)
-        {
-            return document;
-        }
-
-        return document.WithSyntaxRoot(newRoot);
-    }
 }

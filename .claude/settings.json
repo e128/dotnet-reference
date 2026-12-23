@@ -58,7 +58,6 @@
       "Edit(tests/**)",
       "Edit(scripts/**)",
       "Edit(.claude/tmp/**)",
-      "Edit(.claude/hooks/**)",
       "Edit(.claude/rules/**)",
       "Edit(.claude/skills/**)",
       "Edit(.claude/agents/**)",
@@ -71,16 +70,26 @@
       "Bash(gh release create *)",
       "Bash(git clean -fd *)",
       "Bash(git rebase *)",
-      "Edit(.claude/settings.json)"
+      "Edit(.claude/hooks/**)",
+      "Edit(.claude/settings.json)",
+      "Edit(.codex/hooks/**)"
     ],
     "deny": [
+      "Bash(gh api * --method DELETE*)",
+      "Bash(gh api * -X DELETE*)",
       "Bash(gh api --method DELETE*)",
       "Bash(gh api -X DELETE*)",
+      "Bash(gh pr merge * --admin*)",
       "Bash(gh release delete*)",
       "Bash(gh repo delete*)",
       "Bash(git branch -D *)",
       "Bash(git checkout -- *)",
+      "Bash(git push * *:main *)",
+      "Bash(git push * *:main)",
+      "Bash(git push * +*)",
       "Bash(git push * --delete*)",
+      "Bash(git push * main *)",
+      "Bash(git push * main)",
       "Bash(git push --force)",
       "Bash(git push --force *)",
       "Bash(git push -f*)",
@@ -143,6 +152,15 @@
         ]
       },
       {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check\""
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {
@@ -177,6 +195,15 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-raw-commands\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-denied\""
           }
         ]
       }

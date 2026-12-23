@@ -257,7 +257,7 @@ public sealed class CacheFileWrittenInPlaceCodeFixProvider : E128CodeFixProvider
     {
         return declaration.Variables.Count is 1
                && declarationStatement.UsingKeyword.IsKind(SyntaxKind.UsingKeyword)
-               && declarationStatement.Parent is BlockSyntax or SwitchSectionSyntax
+               && FixSyntax.IsInStatementList(declarationStatement)
                && !CacheFileAtomicWriteSupport.HasDirectiveOrComment(declarationStatement);
     }
 

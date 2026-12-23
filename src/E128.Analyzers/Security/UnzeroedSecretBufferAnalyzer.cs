@@ -82,7 +82,7 @@ public sealed partial class UnzeroedSecretBufferAnalyzer : DiagnosticAnalyzer
     {
         if (operation is IVariableDeclaratorOperation { Symbol.Type: IArrayTypeSymbol { Rank: 1, ElementType.SpecialType: SpecialType.System_Byte } } declarator
             && declarator.Initializer is { } initializer
-            && DescribeSource(Strip(initializer.Value), facts) is { } source)
+            && DescribeSource(OperationUnwrapper.NonUserDefinedConversions(initializer.Value), facts) is { } source)
         {
             declarations.Add((declarator, source.Text));
         }
@@ -283,32 +283,13 @@ public sealed partial class UnzeroedSecretBufferAnalyzer : DiagnosticAnalyzer
 
     private static IOperation StripViews(IOperation operation, SecurityCryptoFacts facts)
     {
-        var current = Strip(operation);
+        var current = OperationUnwrapper.NonUserDefinedConversions(operation);
         while (current is IInvocationOperation view && IsViewMethod(view.TargetMethod, facts) && !view.Arguments.IsEmpty)
         {
-            current = Strip(view.Arguments[0].Value);
+            current = OperationUnwrapper.NonUserDefinedConversions(view.Arguments[0].Value);
         }
 
         return current;
-    }
-
-    private static IOperation Strip(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion:
-                    current = conversion.Operand;
-                    break;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    break;
-                default:
-                    return current;
-            }
-        }
     }
 
     private static IOperation? EnclosingFunction(IOperation operation)

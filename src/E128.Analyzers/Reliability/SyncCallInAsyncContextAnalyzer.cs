@@ -293,7 +293,7 @@ public sealed class SyncCallInAsyncContextAnalyzer : DiagnosticAnalyzer
 
     private static bool HasMatchingReturn(IMethodSymbol method, IMethodSymbol sibling)
     {
-        if (!ThreadingRuleSymbols.IsTaskReturning(sibling.ReturnType)
+        if (!TaskTypes.IsTaskOrValueTask(sibling.ReturnType)
             || sibling.ReturnType is not INamedTypeSymbol returnType)
         {
             return false;

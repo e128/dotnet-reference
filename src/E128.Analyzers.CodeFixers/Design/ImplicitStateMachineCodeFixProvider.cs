@@ -113,9 +113,9 @@ public sealed class ImplicitStateMachineCodeFixProvider : E128CodeFixProviderBas
     {
         memberNames = [];
 
-        if (!diagnostic.Properties.TryGetValue("kind", out var kind)
-            || !string.Equals(kind, "bool-cluster", StringComparison.Ordinal)
-            || !diagnostic.Properties.TryGetValue("members", out var names)
+        if (!diagnostic.Properties.TryGetValue(ImplicitStateMachineAnalyzer.KindKey, out var kind)
+            || !string.Equals(kind, ImplicitStateMachineAnalyzer.BoolClusterKind, StringComparison.Ordinal)
+            || !diagnostic.Properties.TryGetValue(ImplicitStateMachineAnalyzer.MembersKey, out var names)
             || names is null
             || names.Length is 0)
         {

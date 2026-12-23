@@ -51,9 +51,9 @@ script list and `scripts/README.md` for the flags. A guard hook blocks a raw com
 | `type deps` / `who calls this type`                                 | `scripts/deps.sh <Type>`                     |
 | `bump lode timestamps` / `stale lode`                               | `scripts/lode-ts.sh --changed`               |
 | `capture to lode` / `save this to lode`                             | `/lode-capture`                              |
-| `mr sparkle` / `sparkle review` / `union review` / `code review`    | `/mr-sparkle`                                |
-| `review this pr` / `review branch` / `review my changes`            | `/mr-sparkle`                                |
+| `mr sparkle` / `code review` / `review this pr` / `review branch`   | `/mr-sparkle`                                |
 | `apply review findings` / `fix all findings`                        | `/review-apply`                              |
 | `sparklify` / `review and fix` / `review then fix everything`       | `/sparklify`                                 |
-| `ai sdlc readier` / `prepare repo for agents` / `harden repo`       | `/ai-sdlc-readier`                           |
+| `ai sdlc readier` / `prepare repo for agents` / `harden repo`       | `/ai-sdlc-readier` (configure and apply)     |
+| `hardening audit` / `agent mistake audit` (audit only)              | `hardening-auditor` agent                    |
 | `consolidate tests` / `organize tests` / `test cleanup`             | `/test-consolidation`                        |

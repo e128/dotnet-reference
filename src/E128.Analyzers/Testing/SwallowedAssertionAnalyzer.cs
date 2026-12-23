@@ -111,7 +111,7 @@ public sealed class SwallowedAssertionAnalyzer : DiagnosticAnalyzer
 
     private static IEnumerable<SyntaxNode> OwnNodes(CatchClauseSyntax catchClause)
     {
-        return catchClause.Block.DescendantNodes(static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
+        return SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block);
     }
 
     private sealed class KnownTypes

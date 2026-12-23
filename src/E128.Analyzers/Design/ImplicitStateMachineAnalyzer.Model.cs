@@ -105,7 +105,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
         CancellationToken cancellationToken)
     {
         return !member.IsStatic
-               && !HasAttribute(member, obsoleteAttribute)
+               && !SymbolAttributes.Has(member, obsoleteAttribute)
                && (member switch
                {
                    IFieldSymbol field => IsMutableBoolField(field),
@@ -116,7 +116,7 @@ public sealed partial class ImplicitStateMachineAnalyzer
 
     private static bool IsNullableCandidate(ISymbol member, INamedTypeSymbol? obsoleteAttribute)
     {
-        if (member.IsStatic || HasAttribute(member, obsoleteAttribute))
+        if (member.IsStatic || SymbolAttributes.Has(member, obsoleteAttribute))
         {
             return false;
         }
@@ -384,24 +384,6 @@ public sealed partial class ImplicitStateMachineAnalyzer
         yield return name.Substring(start);
     }
 
-    private static bool HasAttribute(ISymbol symbol, INamedTypeSymbol? attributeType)
-    {
-        if (attributeType is null)
-        {
-            return false;
-        }
-
-        foreach (var attribute in symbol.GetAttributes())
-        {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static bool? GetConstantBool(IOperation operation)
     {
         return operation.ConstantValue is { HasValue: true, Value: bool value } ? value : null;
@@ -409,28 +391,9 @@ public sealed partial class ImplicitStateMachineAnalyzer
 
     private static bool IsNullConstant(IOperation operation)
     {
-        var unwrapped = UnwrapConversion(operation);
+        var unwrapped = OperationUnwrapper.Conversions(operation);
         return unwrapped is IDefaultValueOperation
                || unwrapped.ConstantValue is { HasValue: true, Value: null };
-    }
-
-    private static IOperation UnwrapConversion(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation conversion:
-                    current = conversion.Operand;
-                    continue;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    continue;
-                default:
-                    return current;
-            }
-        }
     }
 
     private static int ReadMinFlags(AnalyzerConfigOptions options)

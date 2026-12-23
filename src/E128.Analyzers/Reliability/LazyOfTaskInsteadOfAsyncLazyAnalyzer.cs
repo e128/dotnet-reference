@@ -154,7 +154,7 @@ public sealed class LazyOfTaskInsteadOfAsyncLazyAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        foreach (var node in factory.Body.DescendantNodesAndSelf(IsNotNestedFunction))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(factory.Body, includeSelf: true))
         {
             if (node is InvocationExpressionSyntax invocation
                 && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
@@ -169,10 +169,5 @@ public sealed class LazyOfTaskInsteadOfAsyncLazyAnalyzer : DiagnosticAnalyzer
                 context.ReportDiagnostic(Diagnostic.Create(Rule, name.GetLocation()));
             }
         }
-    }
-
-    private static bool IsNotNestedFunction(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 }

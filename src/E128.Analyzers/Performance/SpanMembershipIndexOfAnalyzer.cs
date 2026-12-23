@@ -238,7 +238,7 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (StripConversions(argument.Value) is not IFieldReferenceOperation field)
+            if (OperationUnwrapper.Conversions(argument.Value) is not IFieldReferenceOperation field)
             {
                 return false;
             }
@@ -248,17 +248,6 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static IOperation StripConversions(IOperation operation)
-    {
-        var current = operation;
-        while (current is IConversionOperation conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
     }
 
     private static bool IsStringComparisonType(ITypeSymbol type)

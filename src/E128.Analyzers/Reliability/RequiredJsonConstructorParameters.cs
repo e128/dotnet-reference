@@ -97,7 +97,7 @@ internal static class RequiredJsonConstructorParameters
             return false;
         }
 
-        var unwrapped = UnwrapExpression(expression);
+        var unwrapped = ExpressionUnwrapper.ParenthesesAndCasts(expression);
         if (unwrapped is BaseObjectCreationExpressionSyntax creation)
         {
             return InitializerSetsRequiredConstructorParameters(creation, model, cancellationToken);
@@ -199,25 +199,6 @@ internal static class RequiredJsonConstructorParameters
                    cancellationToken);
     }
 
-    private static ExpressionSyntax UnwrapExpression(ExpressionSyntax expression)
-    {
-        var current = expression;
-        while (true)
-        {
-            switch (current)
-            {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    current = parenthesized.Expression;
-                    continue;
-                case CastExpressionSyntax cast:
-                    current = cast.Expression;
-                    continue;
-                default:
-                    return current;
-            }
-        }
-    }
-
     private static bool InitializerSetsRequiredConstructorParameters(
         BaseObjectCreationExpressionSyntax creation,
         SemanticModel model,
@@ -239,7 +220,7 @@ internal static class RequiredJsonConstructorParameters
                 continue;
             }
 
-            var constant = model.GetConstantValue(UnwrapExpression(assignment.Right), cancellationToken);
+            var constant = model.GetConstantValue(ExpressionUnwrapper.ParenthesesAndCasts(assignment.Right), cancellationToken);
             if (constant.HasValue && constant.Value is true)
             {
                 return true;

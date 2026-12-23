@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -40,7 +39,7 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
 
         var argument = invocation.ArgumentList.Arguments[0];
         var argumentText = argument.Expression.ToString();
-        var capText = FormatCapacity(ReadCapacity(context.Document, root.SyntaxTree));
+        var capText = FixSyntax.FormatCap(ReadCapacity(context.Document, root.SyntaxTree));
         var guardText = $"Math.Min({argumentText}, {capText})";
 
         CodeFixRegistration.Register(context, diagnostic, $"Guard with {guardText}", nameof(PoolRentCapacityGuardCodeFixProvider), ct => GuardAsync(context.Document, invocation, argument, guardText, ct));
@@ -52,16 +51,7 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
     {
         var options = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(syntaxTree);
 
-        return options.TryGetValue(MaxRentCapacityOptionKey, out var rawValue)
-               && int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var capacity)
-               && capacity > 0
-            ? capacity
-            : DefaultMaxRentCapacity;
-    }
-
-    private static string FormatCapacity(int capacity)
-    {
-        return capacity.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '_');
+        return OptionReader.ReadInt(options, MaxRentCapacityOptionKey, DefaultMaxRentCapacity, 1);
     }
 
     private static async Task<Document> GuardAsync(

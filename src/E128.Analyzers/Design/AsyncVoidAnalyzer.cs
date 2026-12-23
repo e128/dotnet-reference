@@ -77,23 +77,7 @@ public sealed class AsyncVoidAnalyzer : DiagnosticAnalyzer
         }
 
         var typeInfo = semanticModel.GetTypeInfo(secondParam.Type, cancellationToken);
-        return typeInfo.Type is INamedTypeSymbol paramType && DerivesFromEventArgs(paramType);
-    }
-
-    private static bool DerivesFromEventArgs(INamedTypeSymbol type)
-    {
-        var current = type;
-        while (current is not null)
-        {
-            if (string.Equals(current.Name, "EventArgs", StringComparison.Ordinal)
-                && Namespaces.Equals(current.ContainingNamespace, "System"))
-            {
-                return true;
-            }
-
-            current = current.BaseType;
-        }
-
-        return false;
+        return typeInfo.Type is INamedTypeSymbol paramType
+               && TypeSymbols.DerivesFromNamed(paramType, "EventArgs", "System");
     }
 }

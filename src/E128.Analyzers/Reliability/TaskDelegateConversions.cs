@@ -58,7 +58,7 @@ internal static class TaskDelegateConversions
             yield break;
         }
 
-        foreach (var node in block.DescendantNodes(ShouldDescend))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(block))
         {
             if (node is ReturnStatementSyntax { Expression: { } returned }
                 && IsGenericTaskExpression(returned, semanticModel, cancellationToken))
@@ -78,7 +78,7 @@ internal static class TaskDelegateConversions
             yield break;
         }
 
-        foreach (var node in block.DescendantNodes(ShouldDescend))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(block))
         {
             if (TryGetDiscardedAwait(node, out var awaited)
                 && IsGenericTaskExpression(awaited!.Expression, semanticModel, cancellationToken))
@@ -108,10 +108,5 @@ internal static class TaskDelegateConversions
                 awaited = null;
                 return false;
         }
-    }
-
-    private static bool ShouldDescend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 }

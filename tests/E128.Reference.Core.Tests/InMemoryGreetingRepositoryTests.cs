@@ -28,6 +28,20 @@ public sealed class InMemoryGreetingRepositoryTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public async Task SaveAsync_ThrowsAndStoresNothing_WhenTokenIsAlreadyCanceled()
+    {
+        using var source = new CancellationTokenSource();
+        await source.CancelAsync();
+
+        _ = await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            async () => await _repository.SaveAsync(new Greeting("Hello, World!", "World", BaseTime), source.Token));
+
+        var result = await _repository.GetRecentAsync(10, TestContext.Current.CancellationToken);
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public async Task GetRecentAsync_ReturnsEmpty_WhenNoGreetingsSaved()
     {
         var result = await _repository.GetRecentAsync(10, TestContext.Current.CancellationToken);

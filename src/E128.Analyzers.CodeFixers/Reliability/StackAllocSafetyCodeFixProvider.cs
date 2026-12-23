@@ -17,7 +17,7 @@ public sealed class StackAllocSafetyCodeFixProvider : E128CodeFixProviderBase
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [StackAllocSafetyAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
         var node = root.FindNode(diagnostic.Location.SourceSpan);
@@ -25,19 +25,18 @@ public sealed class StackAllocSafetyCodeFixProvider : E128CodeFixProviderBase
         if (node is not StackAllocArrayCreationExpressionSyntax stackAlloc
             || stackAlloc.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax variable }
             || variable.Parent is not VariableDeclarationSyntax { Type: PointerTypeSyntax pointerType, Variables.Count: 1 }
-            || IsInsideLoop(stackAlloc))
+            || LoopContext.IsWithinLoopInSameFunction(stackAlloc))
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        if (!IsIndexOnly(variable.Identifier.ValueText, stackAlloc))
+        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (semanticModel is null || !IsIndexOnly(semanticModel, variable.Identifier.ValueText, stackAlloc))
         {
-            return Task.CompletedTask;
+            return;
         }
 
         CodeFixRegistration.Register(context, diagnostic, "Assign the buffer to a Span", nameof(StackAllocSafetyCodeFixProvider), _ => Task.FromResult(ApplyFix(context.Document, root, pointerType)));
-
-        return Task.CompletedTask;
     }
 
     private static Document ApplyFix(
@@ -54,14 +53,10 @@ public sealed class StackAllocSafetyCodeFixProvider : E128CodeFixProviderBase
         return document.WithSyntaxRoot(UsingDirectives.AddIfMissing(newRoot, "System"));
     }
 
-    private static bool IsInsideLoop(SyntaxNode node)
+    private static bool IsIndexOnly(SemanticModel semanticModel, string variableName, SyntaxNode stackAlloc)
     {
-        return node.Ancestors().TakeWhile(static ancestor => ancestor is not MemberDeclarationSyntax)
-            .Any(static ancestor => ancestor is ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax);
-    }
+        var intType = semanticModel.Compilation.GetSpecialType(SpecialType.System_Int32);
 
-    private static bool IsIndexOnly(string variableName, SyntaxNode stackAlloc)
-    {
         var scope = stackAlloc
             .Ancestors()
             .FirstOrDefault(static ancestor => ancestor is BlockSyntax or ArrowExpressionClauseSyntax);
@@ -80,12 +75,21 @@ public sealed class StackAllocSafetyCodeFixProvider : E128CodeFixProviderBase
 
             if (identifier.Parent is not ElementAccessExpressionSyntax elementAccess
                 || elementAccess.Expression != identifier
-                || elementAccess.Parent is PrefixUnaryExpressionSyntax prefix && prefix.IsKind(SyntaxKind.AddressOfExpression))
+                || elementAccess.Parent is PrefixUnaryExpressionSyntax prefix && prefix.IsKind(SyntaxKind.AddressOfExpression)
+                || !IndexConvertsToInt(semanticModel, elementAccess, intType))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    private static bool IndexConvertsToInt(SemanticModel semanticModel, ElementAccessExpressionSyntax elementAccess, ITypeSymbol intType)
+    {
+        var arguments = elementAccess.ArgumentList.Arguments;
+
+        return arguments.Count is 1
+            && semanticModel.ClassifyConversion(arguments[0].Expression, intType).IsImplicit;
     }
 }

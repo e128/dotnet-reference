@@ -161,7 +161,7 @@ public sealed class ListSpanMutationAnalyzer : DiagnosticAnalyzer
         for (var later = index + 1; later < block.Statements.Count; later++)
         {
             var statement = block.Statements[later];
-            foreach (var invocation in statement.DescendantNodesAndSelf(Descend).OfType<InvocationExpressionSyntax>())
+            foreach (var invocation in SyntaxBoundary.DescendantsOutsideNestedFunctions(statement, includeSelf: true).OfType<InvocationExpressionSyntax>())
             {
                 if (!IsListMutation(invocation, listSymbol, types, context))
                 {
@@ -188,7 +188,7 @@ public sealed class ListSpanMutationAnalyzer : DiagnosticAnalyzer
     {
         for (var index = mutationStatementIndex; index < block.Statements.Count; index++)
         {
-            foreach (var node in block.Statements[index].DescendantNodesAndSelf(Descend))
+            foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(block.Statements[index], includeSelf: true))
             {
                 if (index == mutationStatementIndex && node.SpanStart <= mutationStart)
                 {
@@ -258,11 +258,6 @@ public sealed class ListSpanMutationAnalyzer : DiagnosticAnalyzer
                 invocation.ArgumentList.Arguments[0].Expression,
                 context.CancellationToken).Symbol,
             listSymbol);
-    }
-
-    private static bool Descend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 
     private sealed class SpanTypes

@@ -149,7 +149,7 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
 
     private static bool IsHotFunctionShape(SyntaxNode function)
     {
-        return !ContainsLoopOrSwitch(function) && CountStatements(function) <= MaxHotPathStatements;
+        return !ContainsLoopOrSwitch(function) && SyntaxBoundary.CountStatementsOutsideNestedFunctions(function) <= MaxHotPathStatements;
     }
 
     private static IMethodSymbol? GetFunctionSymbol(
@@ -213,8 +213,7 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
 
     private static bool ContainsLoopOrSwitch(SyntaxNode function)
     {
-        foreach (var node in function.DescendantNodes(static node =>
-                     node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(function))
         {
             if (node is ForStatementSyntax
                 or CommonForEachStatementSyntax
@@ -228,21 +227,6 @@ public sealed class GenericVirtualMethodCallAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static int CountStatements(SyntaxNode function)
-    {
-        var count = 0;
-        foreach (var node in function.DescendantNodes(static node =>
-                     node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
-        {
-            if (node is StatementSyntax)
-            {
-                count++;
-            }
-        }
-
-        return count;
     }
 
     private static bool IsVirtualMethod(IMethodSymbol method)

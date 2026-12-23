@@ -63,7 +63,7 @@ public sealed class ExceptionMessageLoggedWithoutExceptionAnalyzer : DiagnosticA
         var invocation = (IInvocationOperation)context.Operation;
         var target = invocation.TargetMethod;
         if (!IsLogMethod(target, loggerExtensions, loggerInterface, loggerMessage)
-            || target.Parameters.Any(parameter => DerivesFromException(parameter.Type, exceptions))
+            || target.Parameters.Any(parameter => TypeSymbols.DerivesFromAny(parameter.Type, exceptions))
             || PassesException(invocation, exceptions))
         {
             return;
@@ -145,14 +145,14 @@ public sealed class ExceptionMessageLoggedWithoutExceptionAnalyzer : DiagnosticA
     {
         foreach (var argument in invocation.Arguments)
         {
-            if (UnwrapConversions(argument.Value) is IArrayCreationOperation { Initializer: { } initializer })
+            if (OperationUnwrapper.Conversions(argument.Value) is IArrayCreationOperation { Initializer: { } initializer })
             {
-                if (initializer.ElementValues.Any(element => DerivesFromException(UnwrapConversions(element)?.Type, exceptions)))
+                if (initializer.ElementValues.Any(element => TypeSymbols.DerivesFromAny(OperationUnwrapper.Conversions(element)?.Type, exceptions)))
                 {
                     return true;
                 }
             }
-            else if (DerivesFromException(UnwrapConversions(argument.Value)?.Type, exceptions))
+            else if (TypeSymbols.DerivesFromAny(OperationUnwrapper.Conversions(argument.Value)?.Type, exceptions))
             {
                 return true;
             }
@@ -269,27 +269,12 @@ public sealed class ExceptionMessageLoggedWithoutExceptionAnalyzer : DiagnosticA
     {
         return string.Equals(property.Property.Name, "Message", StringComparison.Ordinal)
                && property.Property.Type.SpecialType is SpecialType.System_String
-               && DerivesFromException(property.Property.ContainingType, exceptions);
+               && TypeSymbols.DerivesFromAny(property.Property.ContainingType, exceptions);
     }
 
     private static bool IsCatchVariableOfEnclosingClause(ILocalSymbol local, SyntaxNode call, CancellationToken cancellationToken)
     {
         return local.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(cancellationToken) is CatchDeclarationSyntax { Parent: CatchClauseSyntax clause }
                && clause.Block.Span.Contains(call.Span);
-    }
-
-    private static bool DerivesFromException(ITypeSymbol? type, ImmutableArray<INamedTypeSymbol> exceptions)
-    {
-        return TypeHierarchy.DerivesFromAny(type, exceptions);
-    }
-
-    private static IOperation? UnwrapConversions(IOperation? operation)
-    {
-        while (operation is IConversionOperation conversion)
-        {
-            operation = conversion.Operand;
-        }
-
-        return operation;
     }
 }

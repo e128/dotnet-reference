@@ -337,24 +337,11 @@ public sealed class LogPathLeakAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return HasAttribute(method, loggerMessageAttribute)
+        return SymbolAttributes.Has(method, loggerMessageAttribute)
                || (method.PartialDefinitionPart is { } definition
-                   && HasAttribute(definition, loggerMessageAttribute))
+                   && SymbolAttributes.Has(definition, loggerMessageAttribute))
                || (method.PartialImplementationPart is { } implementation
-                   && HasAttribute(implementation, loggerMessageAttribute));
-    }
-
-    private static bool HasAttribute(IMethodSymbol method, INamedTypeSymbol attributeType)
-    {
-        foreach (var attribute in method.GetAttributes())
-        {
-            if (SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, attributeType))
-            {
-                return true;
-            }
-        }
-
-        return false;
+                   && SymbolAttributes.Has(implementation, loggerMessageAttribute));
     }
 
     private sealed class PathScan(INamedTypeSymbol? fileSystemInfo, INamedTypeSymbol? path)

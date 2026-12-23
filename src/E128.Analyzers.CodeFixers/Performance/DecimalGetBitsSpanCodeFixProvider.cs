@@ -122,7 +122,7 @@ public sealed class DecimalGetBitsSpanCodeFixProvider : E128CodeFixProviderBase
                && string.Equals(typeName.Identifier.ValueText, "var", System.StringComparison.Ordinal)
                && statement.Modifiers.Count is 0
                && statement.UsingKeyword.RawKind is 0
-               && statement.Parent is BlockSyntax or SwitchSectionSyntax;
+               && FixSyntax.IsInStatementList(statement);
     }
 
     private static bool IsAsyncOrIteratorContext(StatementSyntax statement)

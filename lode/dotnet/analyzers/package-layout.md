@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-21T18:19:04Z*
+*Updated: 2026-12-23T00:34:36Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -130,18 +130,31 @@ bump changes both.
 
 ## Roslyn Band Check
 
-`scripts/analyzer-package-test.sh` compares the base pin, the fixer pin, the
-lowest package folder, and the guard version. The check fails when a pin
-points above the folder that holds the built assembly.
+`scripts/internal/roslyn-band-check.sh` checks every `Microsoft.CodeAnalysis*`
+pin that loads into a compiler host. Its `PINS` table names each pin and its
+band source:
+
+| Project                     | Package                                   | Band source                         |
+| --------------------------- | ----------------------------------------- | ----------------------------------- |
+| `E128.Analyzers`            | `Microsoft.CodeAnalysis.CSharp`           | Lowest folder, equal                |
+| `E128.Analyzers.CodeFixers` | `Microsoft.CodeAnalysis.CSharp.Workspaces` | Lowest folder, equal               |
+| `E128.Analyzers.Union`      | `Microsoft.CodeAnalysis.CSharp`           | Folder that packs the union, equal  |
+| `E128.Analyzers`            | `Microsoft.CodeAnalysis.CSharp.CodeStyle` | SDK compiler from `global.json`, at or below |
+
+The `EXEMPT` list names the meta-analyzer and test-harness pins. A new
+`Microsoft.CodeAnalysis*` pin in neither list fails the check. The check also
+compares the lowest folder with the consumer host guard in the package targets.
+It resolves each pin with MSBuild evaluation, so it runs in about a second.
 
 The base build packs into `roslyn5.9`, so its `Microsoft.CodeAnalysis.CSharp`
 pin must stay on 5.9. The fixer build packs there too, so its Workspaces pin
 must match. A drifted pin ships a 5.12 assembly into the 5.9 folder, and a .NET
 SDK 10.0 host rejects it with CS9057. A Renovate bump caused that failure in
-versions 3.5.0 through 3.5.4.
+versions 3.5.0 through 3.5.4. A later drift hit the unchecked union pin.
 
-The check runs in three places: `scripts/check.sh --all`, `scripts/ci.sh`, and
-the CI `ci` job. A change to the base pins therefore fails before the push.
+The check runs in `scripts/check.sh` (the `roslyn-band` gate, also in the ship
+plan for a pin change) and in `scripts/analyzer-package-test.sh`. `--self-test`
+covers the band comparison. A change to a pin therefore fails before the push.
 A package pin raised to the current Roslyn band for a feature change is the
 usual cause. Restore the 5.9 pins in `Directory.Packages.props`.
 

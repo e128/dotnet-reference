@@ -47,12 +47,12 @@ internal static class ThreadingRuleScopes
         {
             case MethodDeclarationSyntax or LocalFunctionStatementSyntax:
                 return semanticModel.GetDeclaredSymbol(function, cancellationToken) is IMethodSymbol method
-                       && ThreadingRuleSymbols.IsTaskReturning(method.ReturnType);
+                       && TaskTypes.IsTaskOrValueTask(method.ReturnType);
             case AnonymousFunctionExpressionSyntax anonymous:
                 return semanticModel.GetTypeInfo(anonymous, cancellationToken).ConvertedType
                            is INamedTypeSymbol { TypeKind: TypeKind.Delegate } delegateType
                        && delegateType.DelegateInvokeMethod is { } invoke
-                       && ThreadingRuleSymbols.IsTaskReturning(invoke.ReturnType);
+                       && TaskTypes.IsTaskOrValueTask(invoke.ReturnType);
             default:
                 return false;
         }

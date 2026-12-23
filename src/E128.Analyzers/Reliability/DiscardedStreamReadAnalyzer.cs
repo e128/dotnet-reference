@@ -174,7 +174,7 @@ public sealed class DiscardedStreamReadAnalyzer : DiagnosticAnalyzer
 
     private static BufferUse Scan(SyntaxNode statement, ISymbol bufferSymbol, SyntaxNodeAnalysisContext context)
     {
-        foreach (var node in statement.DescendantNodesAndSelf(Descend))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(statement, includeSelf: true))
         {
             if (node is not IdentifierNameSyntax identifier)
             {
@@ -192,15 +192,6 @@ public sealed class DiscardedStreamReadAnalyzer : DiagnosticAnalyzer
         }
 
         return BufferUse.None;
-    }
-
-    /// <summary>
-    ///     Descends through every node except a lambda and a local function. The statement order
-    ///     does not describe when those bodies run.
-    /// </summary>
-    private static bool Descend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 
     /// <summary>

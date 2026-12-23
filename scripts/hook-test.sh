@@ -130,7 +130,8 @@ case_check block-raw-commands 2 "command -- dotnet test" "command-prefix-dotnet-
 case_check block-raw-commands 2 "(dotnet test)" "subshell-dotnet-test"
 
 # Raw git guard
-case_check block-raw-git 2 "git commit -m x" "git-commit"case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
+case_check block-raw-git 2 "git commit -m x" "git-commit"
+case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
 case_check block-raw-git 2 "git status" "git-status"
 case_check block-raw-git 2 "git status --short" "git-status-short"
 case_check block-raw-git 2 "git -C src status" "git-status-path"
@@ -147,6 +148,69 @@ case_check block-raw-git 2 "stdbuf -oL git status" "git-stdbuf-wrapper"
 case_check block-raw-git 2 "\\git status" "git-backslash-wrapper"
 case_check block-raw-commands 2 "eval dotnet test MyClass" "dotnet-test-eval-wrapper"
 case_check block-raw-commands 2 "nice -n 5 dotnet build" "dotnet-build-nice-wrapper"
+case_check block-raw-git 2 "env -i git status" "git-env-option-wrapper"
+case_check block-raw-git 2 "timeout 5 git status" "git-timeout-wrapper"
+
+# Default branch push guard. The sandboxes fix the current branch, so the
+# result does not depend on the branch that runs the suite.
+bash_payload() {
+    jq -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}'
+}
+main_sb=$(git_sandbox)
+git -C "$main_sb" symbolic-ref HEAD refs/heads/main
+feature_sb=$(git_sandbox)
+git -C "$feature_sb" symbolic-ref HEAD refs/heads/feature/demo
+for push_case in \
+    "git push origin main|push-main" \
+    "git push origin HEAD:main|push-head-main" \
+    "git push origin +HEAD:main|push-plus-head-main" \
+    "git push --force-with-lease origin main|push-lease-main" \
+    "git push origin HEAD:refs/heads/main|push-refs-heads-main" \
+    "git push origin +feature/demo|push-plus-refspec" \
+    "git push --mirror origin|push-mirror" \
+    "/usr/bin/git push origin main|push-absolute-git" \
+    "FOO=1 git push origin main|push-env-prefix" \
+    "env GIT_TRACE=1 git push origin main|push-env-wrapper" \
+    "git -C src push origin main|push-dash-c"; do
+    payload_check block-raw-git 2 "default branch" "$(bash_payload "${push_case%%|*}")" "${push_case##*|}" "$feature_sb"
+done
+payload_check block-raw-git 2 "default branch" "$(bash_payload "git push")" "push-implicit-on-main" "$main_sb"
+payload_check block-raw-git 2 "default branch" "$(bash_payload "git push -u origin HEAD")" "push-head-on-main" "$main_sb"
+for push_case in \
+    "git push -u origin feature/demo|push-feature-allowed" \
+    "git push --force-with-lease origin feature/demo|push-lease-feature-allowed" \
+    "git push origin HEAD|push-head-feature-allowed" \
+    "git push|push-implicit-feature-allowed" \
+    "git push origin feature/main-fix|push-main-substring-allowed"; do
+    silent_check block-raw-git "$(bash_payload "${push_case%%|*}")" "${push_case##*|}" "$feature_sb"
+done
+
+# GitHub CLI guard: admin merge, ruleset changes, and pull request text
+case_check block-raw-commands 2 "gh pr merge 1 --admin --squash" "gh-admin-merge"
+case_check block-raw-commands 0 "gh pr merge 1 --squash" "gh-merge-allowed"
+case_check block-raw-commands 2 "gh api -X PUT repos/o/r/rulesets/1 --input r.json" "gh-ruleset-put"
+case_check block-raw-commands 2 "gh api --method=PATCH repos/o/r/branches/main/protection" "gh-protection-patch"
+case_check block-raw-commands 2 "gh api repos/o/r/rulesets -f name=x" "gh-ruleset-field"
+case_check block-raw-commands 0 "gh api repos/o/r/rulesets/1" "gh-ruleset-read-allowed"
+case_check block-raw-commands 2 "gh pr create --title x --body 'Generated with Claude Code'" "gh-pr-attribution"
+# The address is split in source, so the precommit email scan stays quiet.
+fake_email="dev@contoso"".io"
+case_check block-raw-commands 2 "gh pr create --title x --body 'Contact $fake_email'" "gh-pr-email"
+case_check block-raw-commands 2 "gh pr edit 3 --body 'Co-Authored-By: someone'" "gh-pr-edit-trailer"
+case_check block-raw-commands 0 "gh pr create --title x --body 'Write to user@example.com'" "gh-pr-placeholder-email-allowed"
+pr_sb=$(new_sandbox)
+printf '## Tests and Tooling\n\nGenerated with Claude Code\n' > "$pr_sb/bad.md"
+printf '## Tests and Tooling\n\nRevision: abc123\n' > "$pr_sb/good.md"
+payload_check block-raw-commands 2 "body file" "$(bash_payload "gh pr create --title x --body-file bad.md")" "gh-pr-body-file-attribution" "$pr_sb"
+silent_check block-raw-commands "$(bash_payload "gh pr create --title x --body-file good.md")" "gh-pr-body-file-clean" "$pr_sb"
+
+# Interpreter spellings
+case_check block-raw-commands 2 "python3.12 -c 1" "python-versioned"
+case_check block-raw-commands 2 "/usr/bin/python3 -c 1" "python-absolute"
+case_check block-raw-commands 2 "uv run python -c 1" "python-uv-run"
+case_check block-raw-commands 2 "pipx run httpie" "python-pipx-run"
+case_check block-raw-commands 2 "FOO=1 python -c 1" "python-env-prefix"
+case_check block-raw-commands 0 "uv --version" "uv-version-allowed"
 
 # Denied permission list guard
 case_check block-denied 2 "rm -rf build" "denied-rm-rf"
@@ -155,6 +219,31 @@ case_check block-denied 2 "security find-generic-password -w" "denied-keychain"
 case_check block-denied 2 "echo ok && rm -rf build" "denied-chained"
 case_check block-denied 0 "echo ok" "denied-allow"
 case_check block-denied 0 "cat .claude/settings.json" "denied-settings-read"
+
+# Denied actions in alternate spellings
+case_check block-denied 2 "rm -r -f build" "denied-rm-split-flags"
+case_check block-denied 2 "rm -Rf build" "denied-rm-upper-r"
+case_check block-denied 2 "rm --recursive --force build" "denied-rm-long-flags"
+case_check block-denied 2 "FOO=1 rm -rf build" "denied-rm-env-prefix"
+case_check block-denied 2 "/bin/rm -rf build" "denied-rm-absolute"
+case_check block-denied 2 "git checkout ." "denied-checkout-dot"
+case_check block-denied 2 "git -C src restore Foo.cs" "denied-restore-dash-c"
+case_check block-denied 2 "/usr/bin/git reset --hard" "denied-reset-absolute"
+case_check block-denied 2 "git reset HEAD~1 --hard" "denied-reset-late-flag"
+case_check block-denied 2 "git push origin feature/x --force" "denied-push-late-force"
+case_check block-denied 2 "git branch -d -f old" "denied-branch-split-delete"
+case_check block-denied 2 "git branch --delete --force old" "denied-branch-long-delete"
+case_check block-denied 2 "gh api --method=DELETE repos/o/r/git/refs/heads/x" "denied-gh-method-equals"
+case_check block-denied 2 "gh api -XDELETE repos/o/r/git/refs/heads/x" "denied-gh-x-joined"
+case_check block-denied 2 "gh api repos/o/r/git/refs/heads/x -X DELETE" "denied-gh-late-method"
+case_check block-denied 2 "git push origin +HEAD:main" "denied-push-plus-refspec"
+case_check block-denied 2 "git push --force-with-lease origin main" "denied-push-lease-main"
+case_check block-denied 2 "gh pr merge 1 --admin --squash" "denied-admin-merge"
+case_check block-denied 0 "rm -r build" "denied-rm-recursive-allowed"
+case_check block-denied 0 "git checkout -b feature/x" "denied-checkout-branch-allowed"
+case_check block-denied 0 "git branch -d old" "denied-branch-safe-delete-allowed"
+case_check block-denied 0 "git push --force-with-lease origin feature/x" "denied-lease-feature-allowed"
+case_check block-denied 0 "gh api repos/o/r/pulls" "denied-gh-read-allowed"
 
 # Settings file edit guard
 payload_check block-settings-edit 2 "human approval" \
@@ -165,6 +254,10 @@ payload_check block-settings-edit 2 "human approval" \
     '{"tool_name":"Edit","tool_input":{"file_path":".claude/settings.json"}}' "settings-edit-tool-blocked"
 silent_check block-settings-edit \
     '{"tool_name":"Bash","tool_input":{"command":"cat .claude/settings.json"}}' "settings-edit-bash-ignored"
+payload_check block-settings-edit 2 "guard hook" \
+    '{"tool_name":"Edit","tool_input":{"file_path":".claude/hooks/block-denied"}}' "hook-edit-tool-blocked"
+payload_check block-settings-edit 2 "guard hook" \
+    '{"tool_name":"apply_patch","tool_input":{"command":"*** Update File: .codex/hooks/post-tool-use"}}' "hook-edit-patch-blocked"
 
 # Settings path through a shell command. A read is allowed; only a write is blocked.
 case_check block-raw-commands 0 "cat .claude/settings.json" "settings-shell-read"
@@ -360,6 +453,54 @@ AGENT
 git -C "$sb" add -A
 payload_check validate-agent-frontmatter 0 "pins a model" \
     '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' "frontmatter-model-pin-warns" "$sb"
+
+# Strict frontmatter gate over every agent and skill
+strict_frontmatter() {
+    local want=$1 name=$2 dir=$3 rc=0
+    (cd "$dir" && bash "$ROOT/.claude/hooks/validate-agent-frontmatter" --strict --all > /dev/null 2>&1) || rc=$?
+    if [[ "$rc" -eq "$want" ]]; then verdict true "$name" ""; else verdict false "$name" "want rc $want, got $rc"; fi
+}
+fm_sandbox() {
+    local d
+    d=$(git_sandbox) || return 1
+    mkdir -p "$d/.claude/agents" "$d/.claude/skills/demo"
+    printf '%s\n' '---' 'name: ok' 'description: does the work' 'tools: Read' 'maxTurns: 5' '---' > "$d/.claude/agents/ok.md"
+    printf '%s\n' '---' 'name: demo' 'description: demo skill' '---' > "$d/.claude/skills/demo/SKILL.md"
+    printf '%s' "$d"
+}
+sb=$(fm_sandbox)
+strict_frontmatter 0 "frontmatter-strict-clean" "$sb"
+sb=$(fm_sandbox)
+printf '%s\n' '---' 'name: pinned' 'description: x' 'tools: Read' 'maxTurns: 5' 'model: example-model' '---' > "$sb/.claude/agents/pinned.md"
+strict_frontmatter 1 "frontmatter-strict-model-pin" "$sb"
+sb=$(fm_sandbox)
+printf '%s\n' '---' 'name: demo' 'description: demo skill' 'effort: high' '---' > "$sb/.claude/skills/demo/SKILL.md"
+strict_frontmatter 1 "frontmatter-strict-skill-effort" "$sb"
+sb=$(fm_sandbox)
+printf '%s\n' '---' 'name: other' 'description: demo skill' '---' > "$sb/.claude/skills/demo/SKILL.md"
+strict_frontmatter 1 "frontmatter-strict-skill-name" "$sb"
+sb=$(fm_sandbox)
+printf '%s\n' '---' 'name: partial' '---' > "$sb/.claude/agents/partial.md"
+strict_frontmatter 1 "frontmatter-strict-missing-field" "$sb"
+
+# Edit-time checks on the edited file
+sb=$(git_sandbox)
+mkdir -p "$sb/src" "$sb/lode"
+printf '# header\n' > "$sb/comment-baseline.txt"
+printf 'namespace A;\n// x\npublic sealed class B;\n' > "$sb/src/Foo.cs"
+printf 'namespace A;\n/// <summary>Doc.</summary>\npublic sealed class C;\n' > "$sb/src/Clean.cs"
+{ printf '# Big\n'; seq 1 260; } > "$sb/lode/big.md"
+printf '# Small\n*Updated: 2026-01-01T00:00:00Z*\n\nThe tool reads the file.\n' > "$sb/lode/small.md"
+edit_payload() {
+    jq -nc --arg p "$1" --arg c "$2" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$p}}'
+}
+payload_check post-edit-check 0 "non-doc comment" "$(edit_payload src/Foo.cs "$sb")" "edit-check-src-comment" "$sb"
+payload_check post-edit-check 0 "250-line" "$(edit_payload "$sb/lode/big.md" "$sb")" "edit-check-lode-size" "$sb"
+payload_check post-edit-check 0 "timestamp" "$(edit_payload lode/big.md "$sb")" "edit-check-lode-timestamp" "$sb"
+silent_check post-edit-check "$(edit_payload src/Clean.cs "$sb")" "edit-check-doc-comment-silent" "$sb"
+silent_check post-edit-check "$(edit_payload lode/small.md "$sb")" "edit-check-clean-lode-silent" "$sb"
+silent_check post-edit-check "$(edit_payload notes.txt "$sb")" "edit-check-other-file-silent" "$sb"
+payload_check post-edit-check 0 "additionalContext" "$(edit_payload src/Foo.cs "$sb")" "edit-check-context-json" "$sb"
 
 # Session event log
 sb=$(new_sandbox)

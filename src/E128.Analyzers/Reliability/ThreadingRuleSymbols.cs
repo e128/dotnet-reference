@@ -32,11 +32,6 @@ internal static class ThreadingRuleSymbols
                && TypeSymbols.IsNamed(type.OriginalDefinition, "JoinableTask", ThreadingNamespace);
     }
 
-    internal static bool IsTaskReturning(ITypeSymbol? type)
-    {
-        return type is INamedTypeSymbol named && TaskTypes.IsTaskOrValueTask(named);
-    }
-
     internal static bool IsAwaitable(ITypeSymbol? type)
     {
         if (type is null || type.TypeKind is TypeKind.Error or TypeKind.TypeParameter)
@@ -44,7 +39,7 @@ internal static class ThreadingRuleSymbols
             return false;
         }
 
-        if (IsTaskReturning(type))
+        if (TaskTypes.IsTaskOrValueTask(type))
         {
             return true;
         }

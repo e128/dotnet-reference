@@ -615,6 +615,62 @@ case_close() {
     expect "the reclaimed lock is removed" test ! -d "$WORK/.tdd/ledger.lock"
 }
 
+# Run one acquire in a fresh interpreter. Print "RC OWNER".
+lock_probe() {
+    "$BASH" -c 'source "$1/lib.sh"; rc=0; acquire_dir_lock "$2" || rc=$?; printf "%s %s\n" "$rc" "$DIR_LOCK_OWNER"' \
+        _ "$SCRIPTS_DIR" "$1"
+}
+
+# check.sh and tdd-track.sh share acquire_dir_lock. The first holder pauses on a FIFO right after
+# it takes the lock, which is the moment the old mkdir-then-write scheme left an empty lock.
+case_lock_exclusion() {
+    local lock="$SANDBOX/race.lock" fifo="$SANDBOX/race.fifo" held="$SANDBOX/race.held"
+    mkfifo "$fifo"
+    "$BASH" -c 'source "$1/lib.sh"; rc=0; acquire_dir_lock "$2" || rc=$?; echo "$rc" > "$3"; read -r _ < "$4"; release_dir_lock "$2"' \
+        _ "$SCRIPTS_DIR" "$lock" "$held" "$fifo" &
+    local first=$! waited=0
+    while [[ ! -s "$held" && $waited -lt 100 ]]; do
+        sleep 0.1
+        waited=$((waited + 1))
+    done
+    expect "the paused first process holds the lock" test "$(cat "$held" 2>/dev/null)" = "0"
+    expect "the lock names its owner the moment it exists" test "$(readlink "$lock")" = "$first"
+
+    local out
+    out="$(lock_probe "$lock")"
+    expect "a second process is refused while the first is paused" test "$out" = "1 $first"
+    expect "the refusal leaves the live lock in place" test "$(readlink "$lock")" = "$first"
+    out="$(lock_probe "$lock")"
+    expect "a third process is refused too" test "$out" = "1 $first"
+
+    echo go > "$fifo"
+    wait "$first" 2>/dev/null || true
+    expect "the first process releases its lock" test ! -e "$lock" -a ! -L "$lock"
+    out="$(lock_probe "$lock")"
+    expect "a later process takes the free lock" test "${out%% *}" = "0"
+    rm -f "$lock" "$fifo"
+
+    sh -c 'exit 0' &
+    local dead=$!
+    wait "$dead" 2>/dev/null || true
+    ln -s "$dead" "$lock"
+    out="$(lock_probe "$lock")"
+    expect "a lock held by a dead process is reclaimed" test "${out%% *}" = "0"
+    rm -f "$lock"
+
+    mkdir "$lock"
+    out="$(lock_probe "$lock")"
+    expect "an empty lock directory from the old scheme is reclaimed" test "${out%% *}" = "0"
+    rm -f "$lock"
+
+    mkdir "$lock"
+    printf '%s\n' "$$" > "$lock/pid"
+    out="$(lock_probe "$lock")"
+    expect "an old-scheme lock directory with a live owner is refused" test "$out" = "1 $$"
+    rm -f "$lock/pid"
+    rmdir "$lock"
+}
+
 run_case() {
     local name="$1"
     shift
@@ -643,6 +699,7 @@ run_case "analyze keeps open events open for a non-Passed outcome" case_non_pass
 run_case "analyze prints a CI markdown summary" case_markdown_summary
 run_case "register records provenance and approvals" case_register
 run_case "close resolves an open event by hand" case_close
+run_case "the directory lock admits one holder at a time" case_lock_exclusion
 
 echo
 echo "tests=$TESTS passed=$PASSED failed=$FAILED assertions=$ASSERTS"

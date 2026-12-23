@@ -12,8 +12,6 @@ namespace E128.Analyzers.Performance;
 [Shared]
 public sealed class ThrowHelperDoesNotReturnCodeFixProvider : E128CodeFixProviderBase
 {
-    private const string AttributeSuffix = "Attribute";
-
     public override ImmutableArray<string> FixableDiagnosticIds => [ThrowHelperWithoutDoesNotReturnAnalyzer.DiagnosticId];
 
     protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
@@ -37,7 +35,7 @@ public sealed class ThrowHelperDoesNotReturnCodeFixProvider : E128CodeFixProvide
             return;
         }
 
-        var attributeName = TrimAttributeSuffix(attributeType.ToMinimalDisplayString(model, method.Identifier.SpanStart));
+        var attributeName = FixSyntax.TrimAttributeSuffix(attributeType.ToMinimalDisplayString(model, method.Identifier.SpanStart));
         var updatedMethod = AddAttribute(method, attributeName);
         var newRoot = root.ReplaceNode(method, updatedMethod);
         CodeFixRegistration.Register(
@@ -46,13 +44,6 @@ public sealed class ThrowHelperDoesNotReturnCodeFixProvider : E128CodeFixProvide
             "Add [DoesNotReturn]",
             nameof(ThrowHelperDoesNotReturnCodeFixProvider),
             _ => Task.FromResult(context.Document.WithSyntaxRoot(newRoot)));
-    }
-
-    private static string TrimAttributeSuffix(string name)
-    {
-        return name.EndsWith(AttributeSuffix, System.StringComparison.Ordinal)
-            ? name.Substring(0, name.Length - AttributeSuffix.Length)
-            : name;
     }
 
     private static MethodDeclarationSyntax AddAttribute(MethodDeclarationSyntax method, string attributeName)

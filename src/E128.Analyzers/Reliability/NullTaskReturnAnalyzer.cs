@@ -90,12 +90,7 @@ public sealed class NullTaskReturnAnalyzer : DiagnosticAnalyzer
 
     private static void CollectNullBranches(IOperation operation, List<IOperation> sink)
     {
-        var current = operation;
-        while (current is IConversionOperation { IsImplicit: true } conversion)
-        {
-            current = conversion.Operand;
-        }
-
+        var current = OperationUnwrapper.ImplicitConversions(operation);
         if (current is IConditionalOperation conditional)
         {
             CollectNullBranches(conditional.WhenTrue, sink);

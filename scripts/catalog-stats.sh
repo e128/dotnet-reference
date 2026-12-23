@@ -178,7 +178,7 @@ if [[ -d "$AGENTS_DIR" ]]; then
     while IFS= read -r f; do
         process_file "$f" "agent"
         agent_count=$((agent_count + 1))
-    done < <(fd -t f -g "*.md" "$AGENTS_DIR" 2>/dev/null | sort)
+    done < <(fd -t f -g "*.md" -E references "$AGENTS_DIR" 2>/dev/null | sort)
 fi
 
 # Discover skills

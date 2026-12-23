@@ -1,0 +1,2 @@
+# Per-file analyzer suppression counts allowed in src/ by suppression-scan.sh --check.
+# Lower a count by removing a suppression. A raised count needs maintainer approval.

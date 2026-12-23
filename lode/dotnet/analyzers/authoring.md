@@ -1,5 +1,5 @@
 # Analyzer Authoring
-*Updated: 2026-12-09T12:43:35Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 Rules for a new or changed rule in `src/E128.Analyzers`. Read
 [new-analyzer-checklist.md](new-analyzer-checklist.md) before you write the
@@ -102,7 +102,13 @@ that returns the document unchanged shows you a code action that does nothing.
 
 Inherit `E128CodeFixProviderBase`. The base owns the fix-all provider and the
 syntax root fetch. Override `RegisterFixesAsync(context, root)` for a fix that
-reads the root.
+reads the root. `AnalyzerStructureTests.EveryFixerDerivesFromTheBase` fails a
+fixer outside the base. Its allowlist holds only the additional-file fixer.
+
+Mark the fixer `[ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(T))]`
+and `[Shared]`. The IDE and `dotnet format` load a fixer through MEF, and the
+fixer tests build the type directly. `AnalyzerStructureTests.EveryFixerIsExportedAndShared`
+fails a missing attribute or an export name that differs from the type name.
 
 ```csharp
 protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)

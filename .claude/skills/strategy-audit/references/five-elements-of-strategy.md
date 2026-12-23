@@ -20,7 +20,7 @@ has two distinct components: a **definition of strategy** and the **Strategy Cho
 a companion tool for creating strategy.
 
 For the full cascade question breakdowns, product/tech application table, common mistakes,
-and why the definition changed, see [references/cascade.md](references/cascade.md).
+and why the definition changed, see [references/cascade.md](cascade.md).
 
 ## What Strategy Is NOT
 
@@ -95,4 +95,4 @@ Five interconnected questions, ordered most abstract to most concrete:
 
 **Toggle, do not sequence**, iterate back and forth. It is not one-way top-down.
 
-For detailed breakdown of each question with tests and examples, see [references/cascade.md](references/cascade.md).
+For detailed breakdown of each question with tests and examples, see [references/cascade.md](cascade.md).

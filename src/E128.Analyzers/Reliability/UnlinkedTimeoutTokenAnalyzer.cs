@@ -114,7 +114,7 @@ public sealed class UnlinkedTimeoutTokenAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken)
     {
         var sources = new List<UnlinkedTimeoutSource>();
-        foreach (var variable in UnlinkedTimeoutTokenAnalysis.TopLevelNodes(body).OfType<VariableDeclaratorSyntax>())
+        foreach (var variable in SyntaxBoundary.DescendantsOutsideNestedFunctions(body).OfType<VariableDeclaratorSyntax>())
         {
             if (variable.Initializer?.Value is not BaseObjectCreationExpressionSyntax creation
                 || !IsCancellationTokenSource(creation, model, cancellationToken)
@@ -153,7 +153,7 @@ public sealed class UnlinkedTimeoutTokenAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        return UnlinkedTimeoutTokenAnalysis.TopLevelNodes(body)
+        return SyntaxBoundary.DescendantsOutsideNestedFunctions(body)
             .OfType<InvocationExpressionSyntax>()
             .Any(invocation => IsCancelAfterOn(invocation, local, model, cancellationToken));
     }

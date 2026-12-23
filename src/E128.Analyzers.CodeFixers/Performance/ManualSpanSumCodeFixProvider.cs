@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -71,7 +69,7 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             return document;
         }
 
-        var sourceBinding = operation is SpanOperation.Average ? UniqueName(root, "__source") : null;
+        var sourceBinding = operation is SpanOperation.Average ? FixSyntax.UniqueName(root, "__source") : null;
         var call = BuildCall(operation, loop.Expression, sourceBinding);
 
         if (operation is not SpanOperation.Sum
@@ -134,30 +132,6 @@ public sealed class ManualSpanSumCodeFixProvider : E128CodeFixProviderBase
             accumulatorName + (operation is SpanOperation.Sum ? " += " : " = ") + call + ";");
     }
 
-    private static string UniqueName(SyntaxNode root, string baseName)
-    {
-        var taken = new HashSet<string>(
-            root.DescendantTokens()
-                .Where(static token => token.IsKind(SyntaxKind.IdentifierToken))
-                .Select(static token => token.ValueText),
-            StringComparer.Ordinal);
-
-        var name = baseName;
-        if (!taken.Contains(name))
-        {
-            return name;
-        }
-
-        var suffix = 2;
-        do
-        {
-            name = baseName + suffix.ToString(CultureInfo.InvariantCulture);
-            suffix++;
-        }
-        while (taken.Contains(name));
-
-        return name;
-    }
 
     private static SyntaxNode? ReplaceInitializer(
         SyntaxNode root,

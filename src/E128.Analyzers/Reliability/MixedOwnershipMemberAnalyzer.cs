@@ -20,11 +20,6 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
 
     private const string AsyncDisposableTypeName = "System.IAsyncDisposable";
 
-    private const string FileTypeName = "System.IO.File";
-
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Member mixes injected and created ownership",
@@ -57,7 +52,7 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var file = context.Compilation.GetTypeByMetadataName(FileTypeName);
+        var file = context.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
         context.RegisterSymbolStartAction(
             symbolStart => AnalyzeType(symbolStart, disposable, asyncDisposable, file),
             SymbolKind.NamedType);
@@ -186,27 +181,20 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
 
         private bool IsCreation(IOperation value)
         {
-            return UnwrapConversions(value) switch
+            return OperationUnwrapper.IdentityOrReferenceConversions(value) switch
             {
                 IObjectCreationOperation { Type: { } type } => IsDisposable(type),
-                IInvocationOperation call => IsFileFactory(call.TargetMethod) && IsDisposable(call.Type),
+                IInvocationOperation call => DisposalSymbols.IsFileFactory(call.TargetMethod, file) && IsDisposable(call.Type),
                 _ => false,
             };
         }
 
-        private bool IsFileFactory(IMethodSymbol method)
-        {
-            return file is not null
-                && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
-                && FileFactoryNames.Contains(method.Name);
-        }
-
         private static ISymbol? OwnMember(IOperation operation)
         {
-            return UnwrapConversions(operation) switch
+            return OperationUnwrapper.IdentityOrReferenceConversions(operation) switch
             {
-                IFieldReferenceOperation field when IsThis(field.Instance) => field.Field,
-                IPropertyReferenceOperation { Arguments.Length: 0 } property when IsThis(property.Instance) =>
+                IFieldReferenceOperation field when DisposalSymbols.IsThis(field.Instance) => field.Field,
+                IPropertyReferenceOperation { Arguments.Length: 0 } property when DisposalSymbols.IsThis(property.Instance) =>
                     property.Property,
                 _ => null,
             };
@@ -214,7 +202,7 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
 
         private static bool IsConstructorParameter(IOperation value, INamedTypeSymbol type)
         {
-            return UnwrapConversions(value) is IParameterReferenceOperation reference
+            return OperationUnwrapper.IdentityOrReferenceConversions(value) is IParameterReferenceOperation reference
                 && reference.Parameter is
                 {
                     RefKind: RefKind.None,
@@ -249,7 +237,7 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
 
         private static IEnumerable<IOperation> Leaves(IOperation value)
         {
-            var unwrapped = UnwrapConversions(value);
+            var unwrapped = OperationUnwrapper.IdentityOrReferenceConversions(value);
             return unwrapped switch
             {
                 ICoalesceOperation coalesce => Leaves(coalesce.Value).Concat(Leaves(coalesce.WhenNull)),
@@ -259,35 +247,6 @@ public sealed class MixedOwnershipMemberAnalyzer : DiagnosticAnalyzer
                         : Leaves(conditional.WhenTrue).Concat(Leaves(whenFalse)),
                 _ => [unwrapped],
             };
-        }
-
-        private static IOperation UnwrapConversions(IOperation operation)
-        {
-            var current = operation;
-            while (true)
-            {
-                switch (current)
-                {
-                    case IConversionOperation { OperatorMethod: null } conversion
-                        when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                        current = conversion.Operand;
-                        break;
-                    case IParenthesizedOperation parenthesized:
-                        current = parenthesized.Operand;
-                        break;
-                    default:
-                        return current;
-                }
-            }
-        }
-
-        private static bool IsThis(IOperation? operation)
-        {
-            return operation is not null
-                && UnwrapConversions(operation) is IInstanceReferenceOperation
-                {
-                    ReferenceKind: InstanceReferenceKind.ContainingTypeInstance,
-                };
         }
     }
 }

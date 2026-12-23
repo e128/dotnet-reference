@@ -74,7 +74,7 @@ public sealed class ThreadAssertionConditionalAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, GetNameLocation(invocation), method.Name));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, InvokedCall.GetNameLocation(invocation), method.Name));
     }
 
     private static bool IsFunctionBoundary(SyntaxNode ancestor)
@@ -145,15 +145,5 @@ public sealed class ThreadAssertionConditionalAnalyzer : DiagnosticAnalyzer
                    TypeSymbols.IsNamed(attribute.AttributeClass, "ConditionalAttribute", "System.Diagnostics"))
                || (string.Equals(method.Name, "Assert", StringComparison.Ordinal)
                    && TypeSymbols.IsNamed(method.ContainingType, "Debug", "System.Diagnostics"));
-    }
-
-    private static Location GetNameLocation(InvocationExpressionSyntax invocation)
-    {
-        return invocation.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            MemberBindingExpressionSyntax binding => binding.Name.GetLocation(),
-            _ => invocation.Expression.GetLocation(),
-        };
     }
 }

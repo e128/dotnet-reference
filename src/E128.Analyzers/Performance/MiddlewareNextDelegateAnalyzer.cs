@@ -26,7 +26,7 @@ public sealed class MiddlewareNextDelegateAnalyzer : DiagnosticAnalyzer
 
     private const string ApplicationBuilderTypeName = "Microsoft.AspNetCore.Builder.IApplicationBuilder";
 
-    private const string UseMiddlewareExtensionsTypeName = "Microsoft.AspNetCore.Builder.UseMiddlewareExtensions";
+    private const string UseExtensionsTypeName = "Microsoft.AspNetCore.Builder.UseExtensions";
 
     private const string HttpContextTypeName = "Microsoft.AspNetCore.Http.HttpContext";
 
@@ -70,7 +70,7 @@ public sealed class MiddlewareNextDelegateAnalyzer : DiagnosticAnalyzer
         {
             var compilation = start.Compilation;
             var applicationBuilder = compilation.GetTypeByMetadataName(ApplicationBuilderTypeName);
-            var useExtensions = compilation.GetTypeByMetadataName(UseMiddlewareExtensionsTypeName);
+            var useExtensions = compilation.GetTypeByMetadataName(UseExtensionsTypeName);
             var httpContext = compilation.GetTypeByMetadataName(HttpContextTypeName);
             var requestDelegate = compilation.GetTypeByMetadataName(RequestDelegateTypeName);
             var task = compilation.GetTypeByMetadataName(TaskTypeName);

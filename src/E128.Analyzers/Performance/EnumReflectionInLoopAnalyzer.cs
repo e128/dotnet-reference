@@ -65,29 +65,11 @@ public sealed class EnumReflectionInLoopAnalyzer : DiagnosticAnalyzer
             || !ReflectionNames.Contains(access.Name.Identifier.ValueText)
             || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
             || !SymbolEqualityComparer.Default.Equals(method.ContainingType, enumType)
-            || !IsInsideLoop(invocation))
+            || !LoopContext.IsWithinAnyLoop(invocation))
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
-    }
-
-    private static bool IsInsideLoop(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax)
-            {
-                return true;
-            }
-
-            if (ancestor is MethodDeclarationSyntax or LocalFunctionStatementSyntax or AccessorDeclarationSyntax)
-            {
-                return false;
-            }
-        }
-
-        return false;
     }
 }

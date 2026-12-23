@@ -294,6 +294,42 @@ public sealed class LowValueTestCodeFixTests
         Assert.Empty(await RegisterFixesAsync(code, "Zero"));
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public void CodeFix_KeepsConditionalDirectivesBalanced_WhenMethodSitsInsideAnIfBlock()
+    {
+        const string code = """
+                            using Xunit;
+
+                            public sealed class Subject
+                            {
+                                public static int Zero() => 0;
+
+                            #if DEBUG
+                                [Fact]
+                                public void Should_SumTwoValues()
+                                {
+                                    Assert.Equal(1, 1);
+                                }
+                            #endif
+                            }
+                            """;
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG");
+        var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(code, options, cancellationToken: cancellationToken)
+            .GetRoot(cancellationToken);
+        var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .Single(static m => string.Equals(m.Identifier.ValueText, "Should_SumTwoValues", StringComparison.Ordinal));
+
+        var fixedText = LowValueTestCodeFixProvider.RemoveMethod(root, method).ToFullString();
+
+        var reparsed = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(fixedText, cancellationToken: cancellationToken);
+        Assert.Empty(reparsed.GetDiagnostics(cancellationToken));
+        Assert.DoesNotContain("Should_SumTwoValues", fixedText, StringComparison.Ordinal);
+        Assert.Contains("#if DEBUG", fixedText, StringComparison.Ordinal);
+        Assert.Contains("#endif", fixedText, StringComparison.Ordinal);
+    }
+
     private static async Task<List<CodeAction>> RegisterFixesAsync(string code, string methodName)
     {
         using var workspace = new AdhocWorkspace();

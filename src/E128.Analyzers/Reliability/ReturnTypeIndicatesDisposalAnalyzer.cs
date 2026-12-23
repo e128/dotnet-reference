@@ -19,11 +19,6 @@ public sealed class ReturnTypeIndicatesDisposalAnalyzer : DiagnosticAnalyzer
 
     private const string AsyncDisposableTypeName = "System.IAsyncDisposable";
 
-    private const string FileTypeName = "System.IO.File";
-
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Return type does not indicate disposal",
@@ -56,7 +51,7 @@ public sealed class ReturnTypeIndicatesDisposalAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var file = context.Compilation.GetTypeByMetadataName(FileTypeName);
+        var file = context.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
         context.RegisterOperationAction(
             operationContext => AnalyzeReturn(operationContext, disposable, asyncDisposable, file),
             OperationKind.Return);
@@ -70,7 +65,7 @@ public sealed class ReturnTypeIndicatesDisposalAnalyzer : DiagnosticAnalyzer
     {
         var returned = (IReturnOperation)context.Operation;
         if (returned.ReturnedValue is not { } value
-            || !IsCreation(SkipImplicitConversions(value), disposable, asyncDisposable, file)
+            || !IsCreation(OperationUnwrapper.ImplicitNonUserDefinedConversions(value), disposable, asyncDisposable, file)
             || ReturnTypeOf(returned, context.ContainingSymbol) is not { } returnType
             || (returnType.SpecialType is not SpecialType.System_Object && returnType.TypeKind is not TypeKind.Dynamic))
         {
@@ -78,17 +73,6 @@ public sealed class ReturnTypeIndicatesDisposalAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, value.Syntax.GetLocation()));
-    }
-
-    private static IOperation SkipImplicitConversions(IOperation value)
-    {
-        var current = value;
-        while (current is IConversionOperation { IsImplicit: true, OperatorMethod: null } conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
     }
 
     private static ITypeSymbol? ReturnTypeOf(IReturnOperation returned, ISymbol containing)
@@ -145,42 +129,15 @@ public sealed class ReturnTypeIndicatesDisposalAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol? asyncDisposable,
         INamedTypeSymbol? file)
     {
-        return UnwrapConversions(value) switch
+        return OperationUnwrapper.IdentityOrReferenceConversions(value) switch
         {
             IObjectCreationOperation { Type: { } type } =>
                 DisposableTypes.IsDisposable(type, disposable, asyncDisposable),
             IInvocationOperation call =>
-                IsFileFactory(call.TargetMethod, file)
+                DisposalSymbols.IsFileFactory(call.TargetMethod, file)
                 && call.Type is { } invokedType
                 && DisposableTypes.IsDisposable(invokedType, disposable, asyncDisposable),
             _ => false,
         };
-    }
-
-    private static bool IsFileFactory(IMethodSymbol method, INamedTypeSymbol? file)
-    {
-        return file is not null
-            && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
-            && FileFactoryNames.Contains(method.Name);
-    }
-
-    private static IOperation UnwrapConversions(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion
-                    when conversion.Conversion.IsIdentity || conversion.Conversion.IsReference:
-                    current = conversion.Operand;
-                    break;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    break;
-                default:
-                    return current;
-            }
-        }
     }
 }

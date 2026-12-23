@@ -1,0 +1,12 @@
+# Tests that carry a Category trait other than CI. CI runs only Category=CI, so each line is a
+# test that CI never runs. scripts/internal/ci-category-guard.sh fails on any non-CI trait this
+# file does not name. One line per trait occurrence: path, two spaces, a reason.
+# The file is a ratchet. Remove a line when its test moves back to CI. Never add one without a
+# maintainer-approved "# ratchet-approved: COUNT REASON" line.
+# ratchet-approved: 5 initial inventory of the non-CI tests on 2026-12-22
+
+tests/E128.Analyzers.Tests/MissingTraitCategoryAnalyzerTests.cs  # inside a test snippet, not a test
+tests/E128.Analyzers.Tests/UnvalidatedJwtIdentityRealPackageTests.cs  # restores a real NuGet package
+tests/E128.Analyzers.Tests/UnvalidatedJwtIdentityRealPackageTests.cs  # restores a real NuGet package
+tests/E128.Reference.Tests/PodmanSmokeTests.cs  # needs a Podman machine
+tests/E128.Reference.Tests/PodmanSmokeTests.cs  # needs a Podman machine

@@ -1,7 +1,9 @@
 # Fixer test files that predate CodeFixTestRunner.StrictWarnings.
 # Remove an entry when the file becomes warning-clean. Never add one.
+# ratchet-approved: 243 A3-4 widened the gate from *CodeFix* file names to every file that runs a fixer. These 22 files predate the change.
 tests/E128.Analyzers.Tests/AbstractBaseWithMembersCodeFixTests.cs
 tests/E128.Analyzers.Tests/AesGcmTagSizeCodeFixTests.cs
+tests/E128.Analyzers.Tests/AggressiveOptimizationBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/AggressiveOptimizationCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/AggressiveOptimizationCodeFixTests.cs
 tests/E128.Analyzers.Tests/AlternateLookupCodeFixProviderBranchCoverageGapTests.cs
@@ -22,12 +24,16 @@ tests/E128.Analyzers.Tests/ByteSizeForDataSizeCodeFixProviderBranchCoverageTests
 tests/E128.Analyzers.Tests/ByteSizeForDataSizeE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/ByteSizeUnwrapViaCastE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/CatchFilterOceE128CodeFixTests.cs
+tests/E128.Analyzers.Tests/ChainedStringReplaceBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/ChainedStringReplaceCodeFixProviderBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/ChainedStringReplaceCodeFixTests.cs
+tests/E128.Analyzers.Tests/CollectionMutationInEnumerationBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/CollectionMutationInEnumerationCodeFixTests.cs
+tests/E128.Analyzers.Tests/CollectionPathBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/CollectionPathE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/CommandActionDiscardsExitCodeCodeFixTests.cs
 tests/E128.Analyzers.Tests/ComplexityCeilingCodeFixBranchCoverageTests.cs
+tests/E128.Analyzers.Tests/ComplexityCeilingTestHarness.cs
 tests/E128.Analyzers.Tests/ConcreteOnlyDiRegistrationCodeFixProviderBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/ConcreteOnlyDiRegistrationE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/ConcreteTypeDiDependencyCodeFixBranchCoverageTests.cs
@@ -47,6 +53,7 @@ tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixProviderBranchCov
 tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs
 tests/E128.Analyzers.Tests/DiskRoundtripCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/DisposableSingletonFactoryE128CodeFixTests.cs
+tests/E128.Analyzers.Tests/DllImportToLibraryImportAnalyzerBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/DllImportToLibraryImportCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/DllImportToLibraryImportCodeFixTests.cs
 tests/E128.Analyzers.Tests/DynamicallyAccessedMembersGuardE128CodeFixTests.cs
@@ -77,6 +84,7 @@ tests/E128.Analyzers.Tests/FipsDeprecatedRngCodeFixTests.cs
 tests/E128.Analyzers.Tests/FipsSha3CodeFixTests.cs
 tests/E128.Analyzers.Tests/FipsUnapprovedHashCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/FipsUnapprovedHashE128CodeFixTests.cs
+tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs
 tests/E128.Analyzers.Tests/FixedBufferFieldCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/FixedBufferFieldCodeFixProviderBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/FixedBufferFieldCodeFixTests.cs
@@ -84,6 +92,7 @@ tests/E128.Analyzers.Tests/FunctionPointerTypeCodeFixTests.cs
 tests/E128.Analyzers.Tests/GcHandleFreeCodeFixTests.cs
 tests/E128.Analyzers.Tests/GeneratedRegexCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/GeneratedRegexCompiledE128CodeFixTests.cs
+tests/E128.Analyzers.Tests/GeneratedRegexCompiledParenthesizedTests.cs
 tests/E128.Analyzers.Tests/GeneratedRegexNestedE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/GeneratedRegexOverlappingE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/GeneratedRegexTimeoutE128CodeFixTests.cs
@@ -95,32 +104,36 @@ tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/ImmutableArrayCreateToArrayCodeFixTests.cs
 tests/E128.Analyzers.Tests/ImmutableArrayDefaultCodeFixTests.cs
 tests/E128.Analyzers.Tests/ImplicitStateMachineCodeFixTests.cs
-tests/E128.Analyzers.Tests/InModifierCodeFixTests.cs
 tests/E128.Analyzers.Tests/IndexOfAnyToSearchValuesCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/IndexOfAnyToSearchValuesCodeFixTests.cs
+tests/E128.Analyzers.Tests/InModifierCodeFixTests.cs
 tests/E128.Analyzers.Tests/InsecureCookieBuilderCodeFixTests.cs
 tests/E128.Analyzers.Tests/InsecureRandomInCryptoContextCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/InsecureRandomInCryptoContextCodeFixProviderBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/InsecureRandomInCryptoContextE128CodeFixTests.cs
+tests/E128.Analyzers.Tests/InsecureRandomInCryptoContextOuterShadowTests.cs
 tests/E128.Analyzers.Tests/JoinableTaskContextNullSyncContextCodeFixProviderTests.cs
 tests/E128.Analyzers.Tests/LazyFieldThreadSafetyCodeFixTests.cs
 tests/E128.Analyzers.Tests/ListGetRangeCodeFixTests.cs
 tests/E128.Analyzers.Tests/LoggerArgumentGuardCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/LoggerArgumentGuardCodeFixTests.cs
+tests/E128.Analyzers.Tests/LogPathLeakAnalyzerTests.cs
 tests/E128.Analyzers.Tests/LowValueTestCodeFixProviderBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/LowValueTestCodeFixTests.cs
 tests/E128.Analyzers.Tests/ManualBitCountCodeFixTests.cs
 tests/E128.Analyzers.Tests/ManualSpanElementwiseCodeFixTests.cs
+tests/E128.Analyzers.Tests/ManualSpanElementwiseUnaryMathWideningTests.cs
 tests/E128.Analyzers.Tests/ManualSpanSumCodeFixTests.cs
 tests/E128.Analyzers.Tests/MemberlessAbstractBaseCodeFixTests.cs
 tests/E128.Analyzers.Tests/MemoryMarshalNonBlittableCodeFixTests.cs
+tests/E128.Analyzers.Tests/MiddlewareNextDelegateCodeFixTests.cs
 tests/E128.Analyzers.Tests/MidNameUnderscoreCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/MidNameUnderscoreCodeFixTests.cs
-tests/E128.Analyzers.Tests/MiddlewareNextDelegateCodeFixTests.cs
 tests/E128.Analyzers.Tests/MissingEndpointAuthorizationCodeFixTests.cs
 tests/E128.Analyzers.Tests/MissingTraitCategoryCodeFixTests.cs
 tests/E128.Analyzers.Tests/MultiStringEqualsOrChainCodeFixProviderBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/MultiStringEqualsOrChainCodeFixTests.cs
+tests/E128.Analyzers.Tests/MultiStringEqualsOrChainComparerSpellingTests.cs
 tests/E128.Analyzers.Tests/MutableCollectionExposureE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/MutableStaticReadonlyArrayCodeFixProviderBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/MutableStaticReadonlyArrayCodeFixProviderBranchCoverageTests.cs
@@ -136,7 +149,9 @@ tests/E128.Analyzers.Tests/OptionsValidationCodeFixTests.cs
 tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/ParallelForPerItemBodyCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/ParallelForPerItemBodyCodeFixTests.cs
+tests/E128.Analyzers.Tests/ParallelForPerItemBodyGapCoverageTests.cs
 tests/E128.Analyzers.Tests/PathCombineSegmentCodeFixTests.cs
+tests/E128.Analyzers.Tests/PathContainmentPrefixAnalyzerTests.cs
 tests/E128.Analyzers.Tests/PooledBufferLeakCodeFixTests.cs
 tests/E128.Analyzers.Tests/PooledBufferZeroingCodeFixTests.cs
 tests/E128.Analyzers.Tests/PragmaBundlingCodeFixProviderBranchCoverageMoreTests.cs
@@ -155,6 +170,7 @@ tests/E128.Analyzers.Tests/ReadonlyStructInitPropertyCodeFixTests.cs
 tests/E128.Analyzers.Tests/RedundantHashSetInFrozenSetCodeFixTests.cs
 tests/E128.Analyzers.Tests/ReflectionLookupHoistCodeFixTests.cs
 tests/E128.Analyzers.Tests/RegexInstanceHoistCodeFixTests.cs
+tests/E128.Analyzers.Tests/RuntimeRegexToGeneratedBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/RuntimeRegexToGeneratedCodeFixTests.cs
 tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs
 tests/E128.Analyzers.Tests/SearchValuesHoistingCodeFixProviderBranchCoverageMoreTests.cs
@@ -163,10 +179,12 @@ tests/E128.Analyzers.Tests/SelectManyToListCodeFixProviderBranchCoverageGapTests
 tests/E128.Analyzers.Tests/SelectManyToListCodeFixTests.cs
 tests/E128.Analyzers.Tests/SemaphoreSlimReleaseCodeFixTests.cs
 tests/E128.Analyzers.Tests/SequenceEqualLoopCodeFixTests.cs
+tests/E128.Analyzers.Tests/SequentialRenameFixAllProviderBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/Sha256CreateObsoleteCodeFixTests.cs
 tests/E128.Analyzers.Tests/SkipInitCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/SkipInitCodeFixTests.cs
 tests/E128.Analyzers.Tests/SplitEnumerationCodeFixTests.cs
+tests/E128.Analyzers.Tests/StackAllocSafetyBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/StackAllocSafetyCodeFixTests.cs
 tests/E128.Analyzers.Tests/StaleReferenceAssembliesCodeFixTests.cs
 tests/E128.Analyzers.Tests/StaticNumericIncrementCodeFixProviderBranchCoverageGapTests.cs
@@ -180,6 +198,7 @@ tests/E128.Analyzers.Tests/StringBuilderPoolCodeFixTests.cs
 tests/E128.Analyzers.Tests/StringConcatInLoopCodeFixBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/StringConcatInLoopCodeFixBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/StringConcatInLoopCodeFixTests.cs
+tests/E128.Analyzers.Tests/StringFormatToInterpolationBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/StringFormatToInterpolationCodeFixProviderBranchCoverageGapTests.cs
 tests/E128.Analyzers.Tests/StringFormatToInterpolationE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/SuppressionAuditE128CodeFixTests.cs
@@ -187,8 +206,10 @@ tests/E128.Analyzers.Tests/SwitchEnumExhaustivenessCodeFixTests.cs
 tests/E128.Analyzers.Tests/SyncLocalFunctionCallE128CodeFixTests.cs
 tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixProviderBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs
+tests/E128.Analyzers.Tests/TaskCompletionSourceOptionsBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/TaskCompletionSourceOptionsCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/TaskCompletionSourceOptionsCodeFixTests.cs
+tests/E128.Analyzers.Tests/TaskFromResultSyncIoBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/TaskFromResultSyncIoCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/TaskFromResultSyncIoCodeFixTests.cs
 tests/E128.Analyzers.Tests/TaskRunAsyncLambdaE128CodeFixTests.cs
@@ -216,8 +237,10 @@ tests/E128.Analyzers.Tests/UnsafeBooleanConversionsCodeFixTests.cs
 tests/E128.Analyzers.Tests/UnsafeReadWriteAlignmentCodeFixTests.cs
 tests/E128.Analyzers.Tests/UnsafeUnalignedNonBlittableCodeFixProviderBranchCoverageMoreTests.cs
 tests/E128.Analyzers.Tests/UnsafeUnalignedNonBlittableCodeFixTests.cs
+tests/E128.Analyzers.Tests/UntimedProcessExitBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/UntimedProcessExitCodeFixTests.cs
 tests/E128.Analyzers.Tests/UnusedInterfaceParamCodeFixProviderBranchCoverageTests.cs
+tests/E128.Analyzers.Tests/Utf8GetBytesLiteralBranchCoverageTests.cs
 tests/E128.Analyzers.Tests/Utf8GetBytesLiteralCodeFixTests.cs
 tests/E128.Analyzers.Tests/Utf8StringParseCodeFixTests.cs
 tests/E128.Analyzers.Tests/WeakTlsSwitchCodeFixTests.cs

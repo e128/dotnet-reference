@@ -129,17 +129,9 @@ public sealed class ExceptionMessageInControlFlowAnalyzer : DiagnosticAnalyzer
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol exceptionType)
     {
-        for (var type = context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type;
-             type is not null;
-             type = type.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(type, exceptionType))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return TypeSymbols.DerivesFrom(
+            context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type,
+            exceptionType);
     }
 
     private static bool IsInControlFlow(SyntaxNode node)

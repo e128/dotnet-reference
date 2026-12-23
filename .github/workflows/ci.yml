@@ -1,8 +1,6 @@
 name: CI
 
-# CI runs on a push to main, on a weekly schedule, and on a manual run. Branch
-# pushes and pull requests do not trigger CI. Every run packs the analyzer
-# package and checks its assets and both consumer bands.
+# CI runs on main only: after a push, on the weekly schedule, or on dispatch.
 on:
   push:
     branches: [main]
@@ -28,6 +26,7 @@ env:
 jobs:
   format:
     name: Format Check
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -48,6 +47,7 @@ jobs:
 
   release:
     name: Release Build + Gates
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -105,14 +105,14 @@ jobs:
 
   test:
     name: Build + Test + Coverage
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # TDD attribution compares HEAD~1 with HEAD, so one extra commit is
-          # enough for a main-branch run.
-          fetch-depth: 2
+          # The coverage gate compares the full push, including multi-commit pushes.
+          fetch-depth: 0
 
       - name: Install ripgrep
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
@@ -171,6 +171,8 @@ jobs:
           fi
 
       - name: "Gate: Coverage"
+        env:
+          COVERAGE_BASE_REF: ${{ github.event.before }}
         run: bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
 
       - name: "Upload: Coverage"
@@ -188,6 +190,7 @@ jobs:
 
   package:
     name: Analyzer Package Guidance
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -216,6 +219,7 @@ jobs:
 
   dogfood:
     name: Dogfood Analyzers
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
@@ -244,6 +248,7 @@ jobs:
   # and one full-history checkout instead of three separate spins.
   lint:
     name: Lint + Scan
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -339,6 +344,15 @@ jobs:
 
       - name: Gate source comments
         run: bash scripts/comment-scan.sh
+
+      - name: Gate analyzer suppressions
+        run: bash scripts/suppression-scan.sh --check
+
+      - name: Suppression gate fixtures
+        run: bash scripts/suppression-scan-test.sh
+
+      - name: Gate agent and skill frontmatter
+        run: bash .claude/hooks/validate-agent-frontmatter --strict --all
 
       - name: Gate analyzer README
         run: bash scripts/readme-table-diff.sh --analyzer

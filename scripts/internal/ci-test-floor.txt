@@ -1,0 +1,12 @@
+# Executed CI test count floor per test assembly, read by ci-category-guard.sh --trx.
+# The seed (2026-12-22) counts method-level [Fact] and [Theory] attributes, minus skipped and
+# non-CI tests. Each one runs at least one test, so the seed is a lower bound. Raise the floors
+# from a full CI run with: scripts/internal/ci-category-guard.sh --trx DIR --write-floor
+# A lower floor than the merge base fails unless this file gains a new
+# "# ratchet-approved: COUNT REASON" line.
+
+Architecture.Tests 45
+E128.Analyzers.Tests 8326
+E128.Reference.Cli.Tests 6
+E128.Reference.Core.Tests 32
+E128.Reference.Tests 11

@@ -20,7 +20,7 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer
         pending.Push(operand);
         while (pending.Count > 0)
         {
-            var value = ReceiverAssignments.Strip(pending.Pop());
+            var value = OperationUnwrapper.NonUserDefinedConversions(pending.Pop());
             if (value is IBinaryOperation { OperatorKind: BinaryOperatorKind.Add, Type.SpecialType: SpecialType.System_String } nested
                 && !nested.ConstantValue.HasValue)
             {
@@ -121,7 +121,7 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer
 
     private static bool IsEscaped(IOperation value)
     {
-        return ReceiverAssignments.Strip(value) is IInvocationOperation invocation
+        return OperationUnwrapper.NonUserDefinedConversions(value) is IInvocationOperation invocation
             && WordSplitter.Split(invocation.TargetMethod.Name, NameSeparators).Any(EscapeWords.Contains);
     }
 
@@ -171,7 +171,7 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer
 
         internal void AppendValue(IOperation boxed)
         {
-            var operation = ReceiverAssignments.Strip(boxed) ?? boxed;
+            var operation = OperationUnwrapper.NonUserDefinedConversions(boxed);
             if (operation.ConstantValue is { HasValue: true } constant)
             {
                 _text.Append(constant.Value as string ?? Convert.ToString(constant.Value, CultureInfo.InvariantCulture));

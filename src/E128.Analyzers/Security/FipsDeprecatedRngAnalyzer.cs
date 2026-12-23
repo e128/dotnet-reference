@@ -44,7 +44,7 @@ public sealed class FipsDeprecatedRngAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeObjectCreation(OperationAnalysisContext context)
     {
         var creation = (IObjectCreationOperation)context.Operation;
-        if (FipsSymbolHelpers.FindBaseType(creation.Type, "RNGCryptoServiceProvider", FipsSymbolHelpers.Cryptography) is not { } rng ||
+        if (TypeSymbols.FindBaseNamed(creation.Type, "RNGCryptoServiceProvider", FipsSymbolHelpers.Cryptography) is not { } rng ||
             !IsObsolete(rng))
         {
             return;

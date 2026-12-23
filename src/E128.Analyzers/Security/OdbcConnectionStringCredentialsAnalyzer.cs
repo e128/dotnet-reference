@@ -145,13 +145,7 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer : Diagnostic
 
     private static bool IsPartOfLongerConcatenation(IBinaryOperation binary)
     {
-        var parent = binary.Parent;
-        while (parent is IParenthesizedOperation or IConversionOperation)
-        {
-            parent = parent.Parent;
-        }
-
-        return parent is IBinaryOperation { OperatorKind: BinaryOperatorKind.Add, Type.SpecialType: SpecialType.System_String };
+        return OperationUnwrapper.ParentPastConversions(binary) is IBinaryOperation { OperatorKind: BinaryOperatorKind.Add, Type.SpecialType: SpecialType.System_String };
     }
 
     private static bool IsStringFormat(IMethodSymbol method)
@@ -219,7 +213,7 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer : Diagnostic
 
     private static IEnumerable<IOperation>? ArrayElements(IOperation operation)
     {
-        return ReceiverAssignments.Strip(operation) switch
+        return OperationUnwrapper.NonUserDefinedConversions(operation) switch
         {
             IArrayCreationOperation { Initializer: { } initializer } => initializer.ElementValues,
             ICollectionExpressionOperation collection => collection.Elements,
@@ -234,21 +228,17 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer : Diagnostic
             return false;
         }
 
-        var current = builder;
-        while (current.Parent is IParenthesizedOperation or IConversionOperation)
-        {
-            current = current.Parent;
-        }
+        var current = OperationUnwrapper.OutermostConversion(builder);
 
         switch (current.Parent)
         {
             case IArgumentOperation { Parent: IObjectCreationOperation creation }:
-                return DerivesFrom(creation.Type, odbcConnection);
+                return TypeSymbols.DerivesFrom(creation.Type, odbcConnection);
 
-            case ISimpleAssignmentOperation assignment when ReferenceEquals(ReceiverAssignments.Strip(assignment.Value), ReceiverAssignments.Strip(builder)):
+            case ISimpleAssignmentOperation assignment when ReferenceEquals(OperationUnwrapper.NonUserDefinedConversions(assignment.Value), OperationUnwrapper.NonUserDefinedConversions(builder)):
                 return assignment.Target switch
                 {
-                    IPropertyReferenceOperation { Property.Name: "ConnectionString" } property => DerivesFrom(property.Property.ContainingType, odbcConnection),
+                    IPropertyReferenceOperation { Property.Name: "ConnectionString" } property => TypeSymbols.DerivesFrom(property.Property.ContainingType, odbcConnection),
                     ILocalReferenceOperation local => LocalReachesConnection(local.Local, assignment, odbcConnection),
                     _ => false,
                 };
@@ -308,31 +298,13 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer : Diagnostic
 
     private static bool ReadReachesConnection(ILocalReferenceOperation read, INamedTypeSymbol odbcConnection)
     {
-        var current = (IOperation)read;
-        while (current.Parent is IParenthesizedOperation or IConversionOperation)
-        {
-            current = current.Parent;
-        }
-
+        var current = OperationUnwrapper.OutermostConversion(read);
         return current.Parent switch
         {
-            IArgumentOperation { Parent: IObjectCreationOperation creation } => DerivesFrom(creation.Type, odbcConnection),
+            IArgumentOperation { Parent: IObjectCreationOperation creation } => TypeSymbols.DerivesFrom(creation.Type, odbcConnection),
             ISimpleAssignmentOperation { Target: IPropertyReferenceOperation { Property.Name: "ConnectionString" } property } assignment
-                => ReferenceEquals(assignment.Value, current) && DerivesFrom(property.Property.ContainingType, odbcConnection),
+                => ReferenceEquals(assignment.Value, current) && TypeSymbols.DerivesFrom(property.Property.ContainingType, odbcConnection),
             _ => false,
         };
-    }
-
-    private static bool DerivesFrom(ITypeSymbol? type, INamedTypeSymbol baseType)
-    {
-        for (var current = type; current is not null; current = current.BaseType)
-        {
-            if (SymbolEqualityComparer.Default.Equals(current, baseType))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

@@ -99,7 +99,7 @@ public sealed class SwallowedAssertionCodeFixProvider : E128CodeFixProviderBase
     private static bool CanUnwrap(TryStatementSyntax tryStatement)
     {
         return tryStatement.Block.Statements.Count is not 0
-               && tryStatement.Parent is BlockSyntax or SwitchSectionSyntax
+               && FixSyntax.IsInStatementList(tryStatement)
                && !CollidesWithEnclosingScope(tryStatement);
     }
 

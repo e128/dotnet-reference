@@ -161,4 +161,72 @@ public sealed class SealedByDefaultAnalyzerTests
                            class {|E128005:Other|} : Root { }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialClassInTwoDocuments_FiresOnceOnTheFirstPart()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedByDefaultAnalyzer>(
+        [
+            """
+            class Base { }
+            partial class {|E128005:Derived|} : Base { }
+            """,
+            """
+            partial class Derived
+            {
+                void M() { }
+            }
+            """,
+        ]);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialClassSealedInTheSecondDocument_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedByDefaultAnalyzer>(
+        [
+            """
+            class Base { }
+            partial class Derived : Base { }
+            """,
+            """
+            sealed partial class Derived { }
+            """,
+        ]);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialClassWithTheBaseInTheSecondDocument_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedByDefaultAnalyzer>(
+        [
+            """
+            class Base { }
+            partial class {|E128005:Derived|} { }
+            """,
+            """
+            partial class Derived : Base { }
+            """,
+        ]);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialClassWithASubclassInTheSecondDocument_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedByDefaultAnalyzer>(
+        [
+            """
+            class Base { }
+            partial class Middle : Base { }
+            """,
+            """
+            partial class Middle { }
+            sealed class Leaf : Middle { }
+            """,
+        ]);
+    }
 }

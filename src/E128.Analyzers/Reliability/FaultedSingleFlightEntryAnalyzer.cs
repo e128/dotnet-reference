@@ -49,7 +49,7 @@ public sealed class FaultedSingleFlightEntryAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        foreach (var node in SingleFlightEntryAnalysis.TopLevelNodes(catchClause.Block))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block))
         {
             if (node is not InvocationExpressionSyntax invocation
                 || !string.Equals(
@@ -71,7 +71,7 @@ public sealed class FaultedSingleFlightEntryAnalyzer : DiagnosticAnalyzer
 
     private static bool Rethrows(CatchClauseSyntax catchClause)
     {
-        foreach (var node in SingleFlightEntryAnalysis.TopLevelNodes(catchClause.Block))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(catchClause.Block))
         {
             if (node is ThrowStatementSyntax)
             {

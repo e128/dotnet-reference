@@ -116,39 +116,7 @@ public sealed class DivisionGuardOrderAnalyzer : DiagnosticAnalyzer
     private static bool IsZeroConstant(ExpressionSyntax expression, SyntaxNodeAnalysisContext context)
     {
         var constant = context.SemanticModel.GetConstantValue(expression, context.CancellationToken);
-        return constant.HasValue && IsNumericZero(constant.Value);
-    }
-
-    /// <summary>
-    ///     True only for a numeric zero. A string, char, or bool constant is not a divisor check.
-    ///     Each numeric type compares with its own zero, so a NaN, an infinity, or a value outside
-    ///     the decimal range never throws. An enum member arrives as its underlying integral value.
-    /// </summary>
-    private static bool IsNumericZero(object? value)
-    {
-        return value switch
-        {
-            double number => number is 0d,
-            float number => number is 0f,
-            decimal number => number is 0m,
-            _ => IsIntegralZero(value)
-        };
-    }
-
-    private static bool IsIntegralZero(object? value)
-    {
-        return value switch
-        {
-            byte number => number is 0,
-            sbyte number => number is 0,
-            short number => number is 0,
-            ushort number => number is 0,
-            int number => number is 0,
-            uint number => number is 0,
-            long number => number is 0,
-            ulong number => number is 0,
-            _ => false
-        };
+        return constant.HasValue && NumericValue.IsNumericZero(constant.Value);
     }
 
     private static bool TryGetStorageSymbol(
@@ -172,7 +140,7 @@ public sealed class DivisionGuardOrderAnalyzer : DiagnosticAnalyzer
         ISymbol guarded,
         SyntaxNodeAnalysisContext context)
     {
-        foreach (var node in statement.DescendantNodesAndSelf(Descend))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(statement, includeSelf: true))
         {
             if (node is BinaryExpressionSyntax binary
                 && IsDivision(binary)
@@ -219,10 +187,5 @@ public sealed class DivisionGuardOrderAnalyzer : DiagnosticAnalyzer
     {
         return context.SemanticModel.GetTypeInfo(expression, context.CancellationToken).Type is { } type
             && IntegralTypes.Contains(type.SpecialType);
-    }
-
-    private static bool Descend(SyntaxNode node)
-    {
-        return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
     }
 }

@@ -272,4 +272,31 @@ public sealed class DuplicateJsonPropertyNameAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PartialTypeInTwoDocuments_FiresOnTheSecondPart()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DuplicateJsonPropertyNameAnalyzer>(
+        [
+            """
+            using System.Text.Json.Serialization;
+
+            public sealed partial class Widget
+            {
+                [JsonPropertyName("id")]
+                public int First { get; set; }
+            }
+            """,
+            """
+            using System.Text.Json.Serialization;
+
+            public sealed partial class Widget
+            {
+                [{|E128178:JsonPropertyName("id")|}]
+                public int Second { get; set; }
+            }
+            """,
+        ]);
+    }
 }

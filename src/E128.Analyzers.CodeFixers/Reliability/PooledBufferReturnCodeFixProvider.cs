@@ -37,7 +37,7 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
         if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax rent
             || rent.Expression is not MemberAccessExpressionSyntax access
             || !string.Equals(access.Name.Identifier.ValueText, RentName, StringComparison.Ordinal)
-            || !IsSimpleReceiver(access.Expression)
+            || !FixSyntax.IsSimpleReceiver(access.Expression)
             || rent.FirstAncestorOrSelf<StatementSyntax>() is not { } acquisition
             || !TryFinallyWrapHelper.TryGetWrapRegion(acquisition, out var block, out var index)
             || GetBufferName(rent) is not { } bufferName)
@@ -105,11 +105,6 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
 
         zeroStatement = $"CryptographicOperations.ZeroMemory({MemoryMarshalTypeMetadataName}.AsBytes(System.MemoryExtensions.AsSpan({bufferName})));";
         return true;
-    }
-
-    private static bool IsSimpleReceiver(ExpressionSyntax receiver)
-    {
-        return receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or ThisExpressionSyntax or BaseExpressionSyntax;
     }
 
     private static string? GetBufferName(InvocationExpressionSyntax rent)

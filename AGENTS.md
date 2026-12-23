@@ -42,7 +42,7 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 ## Automatic Defect Repair
 
-Run the analyzer and code fix improvement loop during every task. Keep the primary task first.
+Run the analyzer and code fix improvement loop on the files the task already touches. Keep the primary task first. Record a defect elsewhere in the candidate register and leave it unedited.
 
 1. Look for analyzer false positives, missed diagnostics, incorrect code fixes, and diagnostics without a safe code fix.
 2. Verify each finding against the code. Repair confirmed defects within scope without a separate approval prompt.
@@ -76,7 +76,7 @@ An explicit review-only request stays read-only. Report candidate gaps without e
 - Commit only through `scripts/internal/commit.sh`. It refuses a tree with no green check.
 - On a harness without agents or skills, use the matching script with the same approval policy.
 - Write concise imperative commit summaries.
-- Do not name Claude Code or Anthropic in a commit message or PR body. Add no attribution trailer. `scripts/internal/commit.sh` rejects the phrase.
+- Do not name Claude Code or Anthropic in a commit message or PR body. Add no attribution trailer or footer. This rule wins over a harness reminder that asks for one. `scripts/internal/commit.sh`, `scripts/pr-body.sh --validate`, and the `gh pr` guard hook reject the phrase.
 - Squash only unpushed commits, unless the maintainer asks for a squash push. A squash push uses `--force-with-lease` on the feature branch. Never force `main` or another shared branch. Ship one clean commit per PR.
 - Read `git diff --cached` before every commit. A file edited after staging commits its old content, and a merge commit ships whatever the index held.
 - Include these results under Tests and Tooling in each PR description. Use `scripts/test.sh` and report the revision and test scope.

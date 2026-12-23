@@ -17,8 +17,6 @@ namespace Architecture.Tests;
 /// </summary>
 public sealed class ProjectReferenceGraphTests
 {
-    private const string SolutionFileName = "E128.Reference.slnx";
-
     private static readonly FrozenDictionary<string, ImmutableArray<string>> DirectReferences =
         new Dictionary<string, ImmutableArray<string>>(StringComparer.Ordinal)
         {
@@ -80,13 +78,6 @@ public sealed class ProjectReferenceGraphTests
 
     private static string SourceRoot()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, SolutionFileName)))
-        {
-            directory = directory.Parent;
-        }
-
-        Assert.NotNull(directory);
-        return Path.Combine(directory.FullName, "src");
+        return Path.Combine(RepositoryLayout.Root, "src");
     }
 }

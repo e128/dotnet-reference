@@ -130,7 +130,7 @@ public sealed class PfxImportEphemeralKeySetAnalyzer : DiagnosticAnalyzer
 
         var flagsParameter = FindFlagsParameter(constructor, flagTypes);
         if (flagsParameter is null
-            || !OmitsEphemeralKeySet(FindArgument(creation.Arguments, flagsParameter), ephemeralKeySet))
+            || !OmitsEphemeralKeySet(ArgumentLookup.At(creation.Arguments, flagsParameter.Ordinal), ephemeralKeySet))
         {
             return;
         }
@@ -168,7 +168,7 @@ public sealed class PfxImportEphemeralKeySetAnalyzer : DiagnosticAnalyzer
 
         var flagsParameter = FindFlagsParameter(method, flagTypes);
         if (flagsParameter is null
-            || !OmitsEphemeralKeySet(FindArgument(invocation.Arguments, flagsParameter), ephemeralKeySet))
+            || !OmitsEphemeralKeySet(ArgumentLookup.At(invocation.Arguments, flagsParameter.Ordinal), ephemeralKeySet))
         {
             return;
         }
@@ -210,21 +210,6 @@ public sealed class PfxImportEphemeralKeySetAnalyzer : DiagnosticAnalyzer
             if (MetadataTypes.Contains(flagTypes, parameter.Type))
             {
                 return parameter;
-            }
-        }
-
-        return null;
-    }
-
-    private static IArgumentOperation? FindArgument(
-        ImmutableArray<IArgumentOperation> arguments,
-        IParameterSymbol parameter)
-    {
-        foreach (var argument in arguments)
-        {
-            if (argument.Parameter is { } candidate && candidate.Ordinal == parameter.Ordinal)
-            {
-                return argument;
             }
         }
 

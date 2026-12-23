@@ -150,7 +150,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        var constant = UnwrapConversion(argument.Value).ConstantValue;
+        var constant = OperationUnwrapper.Conversions(argument.Value).ConstantValue;
         return constant.HasValue && constant.Value is bool useAsync && !useAsync;
     }
 
@@ -165,7 +165,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
             return true;
         }
 
-        var constant = UnwrapConversion(argument.Value).ConstantValue;
+        var constant = OperationUnwrapper.Conversions(argument.Value).ConstantValue;
         return constant.HasValue
             && constant.Value is int options
             && (options & asynchronousMask) is 0;
@@ -194,26 +194,6 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
                 && SymbolEqualityComparer.Default.Equals(parameter.Type, fileOptionsType));
     }
 
-    private static IOperation UnwrapConversion(IOperation operation)
-    {
-        while (true)
-        {
-            if (operation is IConversionOperation conversion)
-            {
-                operation = conversion.Operand;
-                continue;
-            }
-
-            if (operation is IParenthesizedOperation parenthesized)
-            {
-                operation = parenthesized.Operand;
-                continue;
-            }
-
-            return operation;
-        }
-    }
-
     /// <summary>
     ///     True when the member that contains the creation awaits an asynchronous call on the
     ///     local that receives the creation. An awaited ReadAsync, WriteAsync, CopyToAsync, or
@@ -238,9 +218,7 @@ public sealed class FileStreamWithoutUseAsyncAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        foreach (var identifier in scope
-                     .DescendantNodes(static node =>
-                         node is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax)
+        foreach (var identifier in SyntaxBoundary.DescendantsOutsideNestedFunctions(scope)
                      .OfType<IdentifierNameSyntax>())
         {
             if (!SymbolEqualityComparer.Default.Equals(

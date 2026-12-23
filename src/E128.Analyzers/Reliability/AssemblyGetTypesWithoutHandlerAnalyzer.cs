@@ -69,7 +69,7 @@ public sealed class AssemblyGetTypesWithoutHandlerAnalyzer : DiagnosticAnalyzer
         if (semanticModel is null
             || !string.Equals(target.Name, "GetTypes", StringComparison.Ordinal)
             || target.Parameters.Length is not 0
-            || !TypeHierarchy.DerivesFrom(target.ContainingType, assembly)
+            || !TypeSymbols.DerivesFrom(target.ContainingType, assembly)
             || IsGuarded(invocation.Syntax, semanticModel, loadException, context.CancellationToken))
         {
             return;
@@ -145,7 +145,7 @@ public sealed class AssemblyGetTypesWithoutHandlerAnalyzer : DiagnosticAnalyzer
         }
 
         return type is not null
-               && TypeHierarchy.DerivesFrom(loadException, type as INamedTypeSymbol);
+               && TypeSymbols.DerivesFrom(loadException, type);
     }
 
     private static bool EndsInBareThrow(CatchClauseSyntax clause)

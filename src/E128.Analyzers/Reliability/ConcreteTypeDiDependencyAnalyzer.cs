@@ -21,6 +21,7 @@ namespace E128.Analyzers.Reliability;
 public sealed class ConcreteTypeDiDependencyAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128035";
+    internal const string ConcreteTypeKey = "ConcreteType";
 
     private const int InterfaceImplementationTypeArgumentCount = 2;
 
@@ -35,14 +36,6 @@ public sealed class ConcreteTypeDiDependencyAnalyzer : DiagnosticAnalyzer
         "an interface mapping (AddSingleton<IFoo, T>()), the DI container cannot resolve the " +
         "concrete type directly. Add a direct registration or use the interface type instead.",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
-
-    private static readonly HashSet<string> DiRegistrationMethods =
-        new(StringComparer.Ordinal)
-        {
-            "AddSingleton",
-            "AddScoped",
-            "AddTransient"
-        };
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
@@ -175,7 +168,7 @@ public sealed class ConcreteTypeDiDependencyAnalyzer : DiagnosticAnalyzer
             if (interfaceOnly.Contains(paramType))
             {
                 var properties = ImmutableDictionary.CreateRange(
-                    [new KeyValuePair<string, string?>("ConcreteType", paramType.Name)]);
+                    [new KeyValuePair<string, string?>(ConcreteTypeKey, paramType.Name)]);
                 context.ReportDiagnostic(Diagnostic.Create(
                     Rule,
                     location,
@@ -193,7 +186,7 @@ public sealed class ConcreteTypeDiDependencyAnalyzer : DiagnosticAnalyzer
             _ => null
         };
 
-        return methodName is not null && DiRegistrationMethods.Contains(methodName);
+        return methodName is not null && DiRegistrationNames.Lifetimes.Contains(methodName);
     }
 
     private static bool IsConcreteNonPrimitive(INamedTypeSymbol type)

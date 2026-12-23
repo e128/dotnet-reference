@@ -79,19 +79,13 @@ public sealed class JoinableTaskContextNullSyncContextAnalyzer : DiagnosticAnaly
 
     internal static bool IsNullConstant(IOperation operation)
     {
-        var current = UnwrapImplicit(operation);
+        var current = OperationUnwrapper.ImplicitConversions(operation);
         return current.ConstantValue.HasValue && current.ConstantValue.Value is null;
     }
 
     internal static IOperation UnwrapImplicit(IOperation operation)
     {
-        var current = operation;
-        while (current is IConversionOperation { IsImplicit: true } conversion)
-        {
-            current = conversion.Operand;
-        }
-
-        return current;
+        return OperationUnwrapper.ImplicitConversions(operation);
     }
 
     private static void AnalyzeCreation(
@@ -126,6 +120,6 @@ public sealed class JoinableTaskContextNullSyncContextAnalyzer : DiagnosticAnaly
             return;
         }
 
-        context.ReportDiagnostic(Diagnostic.Create(Rule, UnwrapImplicit(syncArgument.Value).Syntax.GetLocation()));
+        context.ReportDiagnostic(Diagnostic.Create(Rule, OperationUnwrapper.ImplicitConversions(syncArgument.Value).Syntax.GetLocation()));
     }
 }

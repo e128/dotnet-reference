@@ -1795,7 +1795,7 @@ The fix replaces the comparer with `Ordinal` or `OrdinalIgnoreCase`.
 
 Flags a lookup key of the form `new string(span)` on a string-keyed `Dictionary<TKey, TValue>`, `ConcurrentDictionary<TKey, TValue>`, or `HashSet<T>`. The construction allocates a string on every lookup.
 
-The fix uses `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the comparer is default or ordinal. Culture-aware comparers throw with alternate lookup.
+The fix uses `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the comparer is default or ordinal. Culture-aware comparers throw with alternate lookup. The analyzer stays silent when the compilation has no `IAlternateEqualityComparer<TAlternate, T>` type, as on a .NET 8 target, because `GetAlternateLookup` starts in .NET 9.
 
 The receiver must be a readonly field without constructor writes, or an unchanged local. A local is unchanged when no assignment, deconstruction, `ref` or `out` argument, writable `ref` alias, or address escape writes to it. A collection expression with a `with(...)` element must pass one ordinal comparer.
 

@@ -88,7 +88,7 @@ internal sealed class SecurityCryptoFacts
 
     internal bool DerivesFromRsa(ITypeSymbol? type)
     {
-        return TypeHierarchy.DerivesFromAny(type, _rsa);
+        return TypeSymbols.DerivesFromAny(type, _rsa);
     }
 
     internal bool IsFrameworkCryptography(ITypeSymbol? type)
@@ -114,38 +114,38 @@ internal sealed class SecurityCryptoFacts
             return false;
         }
 
-        return TypeHierarchy.DerivesFromAny(method.ContainingType, _encoding);
+        return TypeSymbols.DerivesFromAny(method.ContainingType, _encoding);
     }
 
     internal bool IsAuthenticatedCipher(ITypeSymbol? type)
     {
-        return TypeHierarchy.Contains(_aesGcm, type)
-            || TypeHierarchy.Contains(_aesCcm, type)
-            || TypeHierarchy.Contains(_chaCha20Poly1305, type);
+        return MetadataTypes.Contains(_aesGcm, type)
+            || MetadataTypes.Contains(_aesCcm, type)
+            || MetadataTypes.Contains(_chaCha20Poly1305, type);
     }
 
     internal bool IsRfc2898DeriveBytes(ITypeSymbol? type)
     {
-        return TypeHierarchy.Contains(_rfc2898DeriveBytes, type);
+        return MetadataTypes.Contains(_rfc2898DeriveBytes, type);
     }
 
     internal bool IsMemoryExtensions(ITypeSymbol? type)
     {
-        return TypeHierarchy.Contains(_memoryExtensions, type);
+        return MetadataTypes.Contains(_memoryExtensions, type);
     }
 
     internal bool IsSpan(ITypeSymbol? type)
     {
         return type is not null
-            && (TypeHierarchy.Contains(_span, type.OriginalDefinition)
-                || TypeHierarchy.Contains(_readOnlySpan, type.OriginalDefinition));
+            && (MetadataTypes.Contains(_span, type.OriginalDefinition)
+                || MetadataTypes.Contains(_readOnlySpan, type.OriginalDefinition));
     }
 
     internal bool IsMemory(ITypeSymbol? type)
     {
         return type is not null
-            && (TypeHierarchy.Contains(_memory, type.OriginalDefinition)
-                || TypeHierarchy.Contains(_readOnlyMemory, type.OriginalDefinition));
+            && (MetadataTypes.Contains(_memory, type.OriginalDefinition)
+                || MetadataTypes.Contains(_readOnlyMemory, type.OriginalDefinition));
     }
 
     private bool IsFrameworkDeclared(ITypeSymbol? type, ImmutableHashSet<string> assemblyNames)

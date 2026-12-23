@@ -133,8 +133,8 @@ internal static class ReceiverAssignments
 
     internal static bool SameReceiver(IOperation? left, IOperation? right)
     {
-        left = Strip(left);
-        right = Strip(right);
+        left = OperationUnwrapper.NonUserDefinedConversions(left);
+        right = OperationUnwrapper.NonUserDefinedConversions(right);
 
         switch (left)
         {
@@ -164,25 +164,6 @@ internal static class ReceiverAssignments
         }
     }
 
-    internal static IOperation? Strip(IOperation? operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            switch (current)
-            {
-                case IConversionOperation { OperatorMethod: null } conversion:
-                    current = conversion.Operand;
-                    break;
-                case IParenthesizedOperation parenthesized:
-                    current = parenthesized.Operand;
-                    break;
-                default:
-                    return current;
-            }
-        }
-    }
-
     private static Receiver ReceiverOf(IObjectCreationOperation creation)
     {
         for (var parent = creation.Parent; parent is not null; parent = parent.Parent)
@@ -195,7 +176,7 @@ internal static class ReceiverAssignments
             return parent switch
             {
                 IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator } => new Receiver(null, declarator.Symbol),
-                ISimpleAssignmentOperation stored when ReferenceEquals(Strip(stored.Value), creation) => new Receiver(stored.Target, null),
+                ISimpleAssignmentOperation stored when ReferenceEquals(OperationUnwrapper.NonUserDefinedConversions(stored.Value), creation) => new Receiver(stored.Target, null),
                 _ => default,
             };
         }
@@ -220,7 +201,7 @@ internal static class ReceiverAssignments
     private static IEnumerable<ISimpleAssignmentOperation> InitializerAssignments(IVariableDeclaratorOperation declarator, Receiver receiver)
     {
         if (declarator.Initializer is not { } variableInitializer
-            || Strip(variableInitializer.Value) is not IObjectCreationOperation { Initializer: { } creationInitializer }
+            || OperationUnwrapper.NonUserDefinedConversions(variableInitializer.Value) is not IObjectCreationOperation { Initializer: { } creationInitializer }
             || !receiver.IsDeclaredBy(declarator))
         {
             yield break;
@@ -265,7 +246,7 @@ internal static class ReceiverAssignments
         internal bool Matches(IOperation candidate)
         {
             return DeclaredLocal is not null
-                ? Strip(candidate) is ILocalReferenceOperation local && SymbolEqualityComparer.Default.Equals(local.Local, DeclaredLocal)
+                ? OperationUnwrapper.NonUserDefinedConversions(candidate) is ILocalReferenceOperation local && SymbolEqualityComparer.Default.Equals(local.Local, DeclaredLocal)
                 : SameReceiver(candidate, Operation);
         }
 
@@ -273,7 +254,7 @@ internal static class ReceiverAssignments
         {
             return DeclaredLocal is not null
                 ? SymbolEqualityComparer.Default.Equals(declarator.Symbol, DeclaredLocal)
-                : Strip(Operation) is ILocalReferenceOperation local && SymbolEqualityComparer.Default.Equals(declarator.Symbol, local.Local);
+                : OperationUnwrapper.NonUserDefinedConversions(Operation) is ILocalReferenceOperation local && SymbolEqualityComparer.Default.Equals(declarator.Symbol, local.Local);
         }
 
         public override bool Equals([NotNullWhen(true)] object? obj)

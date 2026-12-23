@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -30,13 +29,10 @@ public sealed class RepositoryAnalyzerCompatibilityTests
             var text = await File.ReadAllTextAsync(file, cancellationToken);
             trees.Add(CSharpSyntaxTree.ParseText(text, parseOptions, file, cancellationToken: cancellationToken));
         }
-        var paths = Assert.IsType<string>(AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"));
-        var references = paths.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-            .Select(static path => MetadataReference.CreateFromFile(path));
         var compilation = CSharpCompilation.Create(
             Path.GetFileName(projectPath),
             trees,
-            references,
+            HostReferences.All,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
         await AssertNoAnalyzerExceptionsAsync(compilation, cancellationToken);
         await AssertNoAnalyzerExceptionsAsync(compilation.RemoveAllReferences(), cancellationToken);
@@ -52,19 +48,6 @@ public sealed class RepositoryAnalyzerCompatibilityTests
 
     private static string[] SourceFiles(string projectPath)
     {
-        return Directory.GetFiles(Path.Combine(RepositoryRoot(), projectPath), "*.cs", SearchOption.AllDirectories);
-    }
-
-    private static string RepositoryRoot()
-    {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
-        {
-            if (File.Exists(Path.Combine(directory.FullName, "E128.Reference.slnx")))
-            {
-                return directory.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("Cannot locate E128.Reference.slnx.");
+        return Directory.GetFiles(Path.Combine(RepositoryRoot.Path, projectPath), "*.cs", SearchOption.AllDirectories);
     }
 }

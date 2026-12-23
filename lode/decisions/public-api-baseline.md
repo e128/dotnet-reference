@@ -1,5 +1,5 @@
 # Public API Baseline
-*Updated: 2026-12-09T14:45:00Z*
+*Updated: 2026-12-22T23:59:00Z*
 
 ## Context
 
@@ -29,6 +29,18 @@ surface.
 The author reviews a public API addition or removal. The build does not check
 it. The descriptor tests cover rule metadata. They do not cover the public type
 surface.
+
+## Status
+
+The 2026-12-22 hardening audit (finding A1-5) measured the baseline. 204 of 398 public analyzer types are absent from both files. The shipped file lists 132 code fix provider rows for types that moved to the fixer assembly. The 205 public fixer types have no baseline. No gate reads either file.
+
+The generation pass stays unscheduled. It needs a baseline in three assemblies, and every concurrent rule change adds public types that a generated file would miss. A half-regenerated file looks authoritative and proves nothing, so both rules stay off.
+
+Until the pass lands:
+
+- Treat `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` as stale. Do not edit them for a new rule, and do not add `*REMOVED*` rows.
+- Get maintainer approval before you rename or remove a shipped public type. `AGENTS.md` and `.claude/rules/auto-approvals.md` own that rule. No build step checks it.
+- The authoring docs no longer tell a contributor to add a PublicAPI row.
 
 ## Next Step
 

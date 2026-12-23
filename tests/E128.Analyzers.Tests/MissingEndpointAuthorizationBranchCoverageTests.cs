@@ -122,15 +122,15 @@ public sealed class MissingEndpointAuthorizationBranchCoverageTests
                 }
             }
 
-            public sealed class RequirePermissionAttribute : FilterAttribute
+            public sealed class RequirePermissionAttribute : Attribute, IFilterMetadata
             {
             }
 
-            public sealed class AccessGuardAttribute : FilterAttribute
+            public sealed class AccessGuardAttribute : Attribute, IFilterMetadata
             {
             }
 
-            public sealed class AuditAttribute : FilterAttribute
+            public sealed class AuditAttribute : Attribute, IFilterMetadata
             {
             }
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Operations;
@@ -120,11 +119,7 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
     private static IOperation? ParentStatement(IAwaitOperation awaitOperation)
     {
-        var parent = awaitOperation.Parent;
-        while (parent is IConversionOperation { Conversion.IsIdentity: true })
-        {
-            parent = parent.Parent;
-        }
+        var parent = OperationUnwrapper.ParentPastIdentityConversions(awaitOperation);
 
         return parent is IReturnOperation or IExpressionStatementOperation ? parent : null;
     }
@@ -200,12 +195,12 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
     private static bool IsPlaceholder(IOperation operand, TaskSymbols symbols, INamedTypeSymbol? timeSpan)
     {
-        var operation = Strip(operand);
+        var operation = OperationUnwrapper.Conversions(operand);
         if (operation is IInvocationOperation { Instance: { } instance } configured
             && string.Equals(configured.TargetMethod.Name, "ConfigureAwait", StringComparison.Ordinal)
             && IsSafeConfigureAwait(configured))
         {
-            operation = Strip(instance);
+            operation = OperationUnwrapper.Conversions(instance);
         }
 
         return operation switch
@@ -290,7 +285,7 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
     private static bool IsNoneCancellation(IOperation value)
     {
-        var operation = Strip(value);
+        var operation = OperationUnwrapper.Conversions(value);
         if (operation is IDefaultValueOperation)
         {
             return true;
@@ -310,7 +305,7 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
     private static bool IsZeroDelay(IOperation value, INamedTypeSymbol? timeSpan)
     {
-        var operation = Strip(value);
+        var operation = OperationUnwrapper.Conversions(value);
         if (IsZeroConstant(value) || IsZeroConstant(operation))
         {
             return true;
@@ -324,34 +319,8 @@ public sealed class PlaceholderAwaitAnalyzer : DiagnosticAnalyzer
 
     private static bool IsZeroConstant(IOperation operation)
     {
-        if (operation.ConstantValue is not { HasValue: true, Value: { } value })
-        {
-            return false;
-        }
-
-        var code = Convert.GetTypeCode(value);
-        return code is >= TypeCode.SByte and <= TypeCode.Decimal
-               && Convert.ToDecimal(value, CultureInfo.InvariantCulture) is 0m;
-    }
-
-    private static IOperation Strip(IOperation operation)
-    {
-        var current = operation;
-        while (true)
-        {
-            if (current is IConversionOperation conversion)
-            {
-                current = conversion.Operand;
-            }
-            else if (current is IParenthesizedOperation parenthesized)
-            {
-                current = parenthesized.Operand;
-            }
-            else
-            {
-                return current;
-            }
-        }
+        return operation.ConstantValue is { HasValue: true } constant
+               && NumericValue.IsNumericZero(constant.Value);
     }
 
     private sealed class AwaitCensus

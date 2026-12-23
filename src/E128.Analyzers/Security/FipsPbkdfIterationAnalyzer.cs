@@ -125,8 +125,8 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
         }
 
         var location = creation.Syntax.GetLocation();
-        var iterations = FipsSymbolHelpers.ArgumentNamed(creation.Arguments, "iterations");
-        var hash = FipsSymbolHelpers.ArgumentNamed(creation.Arguments, "hashAlgorithm");
+        var iterations = ArgumentLookup.Named(creation.Arguments, "iterations");
+        var hash = ArgumentLookup.Named(creation.Arguments, "hashAlgorithm");
 
         if (!FipsSymbolHelpers.IsCryptographyType(creation.Type, "Rfc2898DeriveBytes"))
         {
@@ -194,12 +194,12 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
     {
         var location = creation.Syntax.GetLocation();
 
-        if (FipsSymbolHelpers.ArgumentNamed(creation.Arguments, "hashAlgorithm") is { } hash)
+        if (ArgumentLookup.Named(creation.Arguments, "hashAlgorithm") is { } hash)
         {
             CheckHashAlgorithm(context, hash.Value, location);
         }
 
-        if (FipsSymbolHelpers.ArgumentNamed(creation.Arguments, "iterationCount") is not { } iterations)
+        if (ArgumentLookup.Named(creation.Arguments, "iterationCount") is not { } iterations)
         {
             return;
         }
@@ -220,13 +220,13 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
 
         if (FipsSymbolHelpers.IsCryptographyType(method.ContainingType, "Rfc2898DeriveBytes"))
         {
-            var iterations = FipsSymbolHelpers.ArgumentNamed(invocation.Arguments, "iterations");
+            var iterations = ArgumentLookup.Named(invocation.Arguments, "iterations");
             if (iterations is not null)
             {
                 CheckIterations(context, iterations.Value, location);
             }
 
-            var hash = FipsSymbolHelpers.ArgumentNamed(invocation.Arguments, "hashAlgorithm");
+            var hash = ArgumentLookup.Named(invocation.Arguments, "hashAlgorithm");
             if (hash is not null)
             {
                 CheckHashAlgorithm(context, hash.Value, location);
@@ -234,13 +234,13 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
         }
         else if (FipsSymbolHelpers.IsType(method.ContainingType, "KeyDerivation", KeyDerivationNamespace))
         {
-            var iterations = FipsSymbolHelpers.ArgumentNamed(invocation.Arguments, "iterationCount");
+            var iterations = ArgumentLookup.Named(invocation.Arguments, "iterationCount");
             if (iterations is not null)
             {
                 CheckIterations(context, iterations.Value, location);
             }
 
-            var prf = FipsSymbolHelpers.ArgumentNamed(invocation.Arguments, "prf");
+            var prf = ArgumentLookup.Named(invocation.Arguments, "prf");
             if (prf is not null)
             {
                 CheckPrf(context, prf.Value, location);
@@ -283,7 +283,7 @@ public sealed class FipsPbkdfIterationAnalyzer : DiagnosticAnalyzer
 
     private static void CheckPrf(OperationAnalysisContext context, IOperation value, Location location)
     {
-        var operation = FipsSymbolHelpers.UnwrapConversion(value);
+        var operation = OperationUnwrapper.Conversions(value);
 
         if (operation is IFieldReferenceOperation { Field: { } field } &&
             FipsSymbolHelpers.IsType(field.ContainingType, "KeyDerivationPrf", KeyDerivationNamespace))

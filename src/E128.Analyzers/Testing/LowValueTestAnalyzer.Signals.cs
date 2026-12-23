@@ -410,7 +410,7 @@ public sealed partial class LowValueTestAnalyzer
             }
             else if (node is MemberAccessExpressionSyntax member
                      && string.Equals(member.Name.Identifier.ValueText, "Message", StringComparison.Ordinal)
-                     && DerivesFromException(
+                     && TypeSymbols.DerivesFrom(
                          facts.Model.GetTypeInfo(member.Expression, facts.CancellationToken).Type,
                          facts.Model.Compilation.GetTypeByMetadataName("System.Exception")))
             {
@@ -498,11 +498,6 @@ public sealed partial class LowValueTestAnalyzer
     private static bool IsVerificationName(string name)
     {
         return name.StartsWith("Verify", StringComparison.Ordinal);
-    }
-
-    private static bool DerivesFromException(ITypeSymbol? type, ITypeSymbol? exceptionType)
-    {
-        return exceptionType is not null && TypeSymbols.DerivesFrom(type, exceptionType);
     }
 
     private static bool IsNullOnly(TestFacts facts)

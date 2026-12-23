@@ -53,31 +53,11 @@ public sealed class CertificateValidationBypassCodeFixProvider : E128CodeFixProv
         }
     }
 
-    internal static bool CanRemoveStatement(StatementSyntax statement)
-    {
-        return FixSyntax.IsInStatementList(statement)
-               && !HasDirectiveTrivia(statement.GetLeadingTrivia())
-               && !HasDirectiveTrivia(statement.GetTrailingTrivia());
-    }
-
-    private static bool HasDirectiveTrivia(SyntaxTriviaList trivia)
-    {
-        foreach (var item in trivia)
-        {
-            if (item.IsDirective)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static bool IsRemovableAssignment(AssignmentExpressionSyntax assignment)
     {
         return assignment.Parent switch
         {
-            ExpressionStatementSyntax statement => CanRemoveStatement(statement),
+            ExpressionStatementSyntax statement => FixSyntax.CanRemoveStatement(statement),
             InitializerExpressionSyntax => true,
             _ => false
         };
@@ -112,16 +92,15 @@ public sealed class CertificateValidationBypassCodeFixProvider : E128CodeFixProv
         AssignmentExpressionSyntax assignment,
         CancellationToken cancellationToken)
     {
+        if (assignment.Parent is ExpressionStatementSyntax statement)
+        {
+            return await FixSyntax.RemoveStatementAsync(document, statement, cancellationToken).ConfigureAwait(false);
+        }
+
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         if (root is null)
         {
             return document;
-        }
-
-        if (assignment.Parent is ExpressionStatementSyntax statement)
-        {
-            var newRoot = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia);
-            return newRoot is null ? document : document.WithSyntaxRoot(newRoot);
         }
 
         if (assignment.Parent is not InitializerExpressionSyntax initializer)

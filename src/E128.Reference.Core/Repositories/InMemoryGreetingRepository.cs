@@ -12,8 +12,9 @@ namespace E128.Reference.Core.Repositories;
 /// </summary>
 /// <remarks>
 ///     The list is a ring buffer. It holds the newest <c lang="csharp">Min(Count, capacity)</c> greetings.
-///     Before the list fills, <c lang="csharp">_next</c> is the append slot. Once full, <c lang="csharp">_next</c> is the
-///     oldest slot. The invariant <c lang="csharp">_next == Count % capacity</c> holds in both states.
+///     While <c lang="csharp">Count &lt; capacity</c>, <c lang="csharp">_next == Count</c> and it is the append slot.
+///     Once <c lang="csharp">Count == capacity</c>, <c lang="csharp">_next</c> is the index of the oldest entry
+///     and ranges over <c lang="csharp">[0, capacity)</c>.
 ///     <c lang="csharp">SaveAsync</c> appends until the list is full, then overwrites the oldest slot.
 ///     <c lang="csharp">GetRecentAsync</c> walks back from <c lang="csharp">_next - 1</c> and wraps at zero.
 /// </remarks>
@@ -43,6 +44,7 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
     public ValueTask SaveAsync(Greeting greeting, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(greeting);
+        cancellationToken.ThrowIfCancellationRequested();
 
         lock (_gate)
         {

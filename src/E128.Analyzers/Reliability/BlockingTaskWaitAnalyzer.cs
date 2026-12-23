@@ -24,7 +24,6 @@ public sealed class BlockingTaskWaitAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128302";
 
-    private const string TasksNamespace = "System.Threading.Tasks";
     private const string CompilerServicesNamespace = "System.Runtime.CompilerServices";
 
     private static readonly DiagnosticDescriptor Rule = new(
@@ -116,16 +115,11 @@ public sealed class BlockingTaskWaitAnalyzer : DiagnosticAnalyzer
         return kind switch
         {
             BlockingKind.None => false,
-            BlockingKind.Wait => !method.IsStatic && IsTask(method.ContainingType),
-            BlockingKind.WaitMany => method.IsStatic && IsTask(method.ContainingType),
+            BlockingKind.Wait => !method.IsStatic && TaskTypes.IsTaskOrTaskOfT(method.ContainingType),
+            BlockingKind.WaitMany => method.IsStatic && TaskTypes.IsTaskOrTaskOfT(method.ContainingType),
             BlockingKind.ConfiguredResult => IsConfiguredAwaiter(method.ContainingType),
             _ => false,
         };
-    }
-
-    private static bool IsTask(INamedTypeSymbol? type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", TasksNamespace);
     }
 
     private static bool IsConfiguredAwaiter(INamedTypeSymbol? type)
@@ -265,7 +259,7 @@ public sealed class BlockingTaskWaitAnalyzer : DiagnosticAnalyzer
 
         return model.GetSymbolInfo(call, cancellationToken).Symbol is IMethodSymbol method
                && string.Equals(method.Name, "ContinueWith", StringComparison.Ordinal)
-               && IsTask(method.ContainingType);
+               && TaskTypes.IsTaskOrTaskOfT(method.ContainingType);
     }
 
     private static bool HasCompletionGuard(
@@ -402,7 +396,7 @@ public sealed class BlockingTaskWaitAnalyzer : DiagnosticAnalyzer
 
         if (current is not InvocationExpressionSyntax call
             || model.GetSymbolInfo(call, cancellationToken).Symbol is not IMethodSymbol { Name: "WhenAll" } whenAll
-            || !IsTask(whenAll.ContainingType))
+            || !TaskTypes.IsTaskOrTaskOfT(whenAll.ContainingType))
         {
             return false;
         }

@@ -17,13 +17,13 @@
     <NoWarn>$(NoWarn);RS2007;NU5128;RSEXPERIMENTAL006</NoWarn>
     <!-- PolySharp: netstandard2.0 polyfill for nullable analysis attributes only -->
     <PolySharpIncludeGeneratedTypes>
-      System.Diagnostics.CodeAnalysis.NotNullWhenAttribute;System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute
+      System.Diagnostics.CodeAnalysis.NotNullWhenAttribute;System.Diagnostics.CodeAnalysis.MaybeNullWhenAttribute;System.Diagnostics.CodeAnalysis.NotNullIfNotNullAttribute
     </PolySharpIncludeGeneratedTypes>
   </PropertyGroup>
 
   <!-- NuGet Packaging -->
   <PropertyGroup>
-    <Version>3.40.1</Version>
+    <Version>3.40.2</Version>
     <IsPackable>true</IsPackable>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <DevelopmentDependency>true</DevelopmentDependency>

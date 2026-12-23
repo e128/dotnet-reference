@@ -20,6 +20,13 @@ internal static class PostQuantumImportSinks
         "System.Security.Cryptography.CompositeMLDsa"
     ];
 
+    /// <summary>
+    ///     The RSA and DSA method names that sign data. E128379 and the post-quantum migration rule read
+    ///     this one set.
+    /// </summary>
+    internal static readonly ImmutableHashSet<string> SigningMethods =
+        ImmutableHashSet.Create(StringComparer.Ordinal, "SignData", "TrySignData", "SignHash", "TrySignHash");
+
     internal static ImmutableArray<INamedTypeSymbol> Resolve(Compilation compilation)
     {
         var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();

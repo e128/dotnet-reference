@@ -25,7 +25,7 @@ public sealed class StaleReferenceAssembliesAnalyzer : DiagnosticAnalyzer
     /// <summary>
     ///     Default minimum framework version: 100 = net10.0.
     /// </summary>
-    private const int DefaultMinimumVersion = 100;
+    internal const int DefaultMinimumVersion = 100;
 
     private static readonly ImmutableDictionary<string, int> KnownVersions =
         ImmutableDictionary.CreateRange(StringComparer.Ordinal,

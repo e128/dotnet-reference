@@ -77,7 +77,7 @@ public sealed class ArithmeticWrapsBeforeWideningAnalyzer : DiagnosticAnalyzer
         var variables = 0;
         foreach (var operand in operands)
         {
-            if (!operand.ConstantValue.HasValue && IsInt32OrUInt32(Strip(operand).Type))
+            if (!operand.ConstantValue.HasValue && IsInt32OrUInt32(OperationUnwrapper.ImplicitConversions(operand).Type))
             {
                 variables++;
             }
@@ -123,16 +123,6 @@ public sealed class ArithmeticWrapsBeforeWideningAnalyzer : DiagnosticAnalyzer
         while (operation is IParenthesizedOperation parenthesized)
         {
             operation = parenthesized.Operand;
-        }
-
-        return operation;
-    }
-
-    private static IOperation Strip(IOperation operation)
-    {
-        while (operation is IConversionOperation { IsImplicit: true } conversion)
-        {
-            operation = conversion.Operand;
         }
 
         return operation;

@@ -30,7 +30,7 @@ public sealed class ConcreteTypeDiDependencyCodeFixProvider : E128CodeFixProvide
     {
         var diagnostic = context.Diagnostics[0];
 
-        var concreteTypeName = diagnostic.Properties.GetValueOrDefault("ConcreteType");
+        var concreteTypeName = diagnostic.Properties.GetValueOrDefault(ConcreteTypeDiDependencyAnalyzer.ConcreteTypeKey);
         if (concreteTypeName is null)
         {
             return Task.CompletedTask;
@@ -74,7 +74,7 @@ public sealed class ConcreteTypeDiDependencyCodeFixProvider : E128CodeFixProvide
             }
 
             var methodName = genericName.Identifier.Text;
-            if (methodName is not ("AddSingleton" or "AddScoped" or "AddTransient"))
+            if (!DiRegistrationNames.Lifetimes.Contains(methodName))
             {
                 continue;
             }

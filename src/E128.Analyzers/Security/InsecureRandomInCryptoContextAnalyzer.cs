@@ -130,7 +130,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool IsRandomType(ITypeSymbol? type)
     {
-        return FipsSymbolHelpers.DerivesFromType(type, "Random", "System");
+        return TypeSymbols.DerivesFromNamed(type, "Random", "System");
     }
 
     private static void AnalyzePropertyReference(OperationAnalysisContext context, CryptographyUse cryptography)
@@ -184,7 +184,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     /// </summary>
     private static bool IsCreationSite(IOperation? instance)
     {
-        return FipsSymbolHelpers.UnwrapConversion(instance) switch
+        return OperationUnwrapper.Conversions(instance) switch
         {
             IObjectCreationOperation creation => IsRandomType(creation.Type),
             IPropertyReferenceOperation { Property: { IsStatic: true, Name: "Shared" } property } => IsRandomType(property.ContainingType),
@@ -261,15 +261,11 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
             return call;
         }
 
-        var parent = site.Parent;
-        while (parent is IConversionOperation)
-        {
-            parent = parent.Parent;
-        }
+        var parent = OperationUnwrapper.ParentPastConversions(site);
 
         return parent is IInvocationOperation receiver &&
                string.Equals(receiver.TargetMethod.Name, NextBytesName, StringComparison.Ordinal) &&
-               FipsSymbolHelpers.UnwrapConversion(receiver.Instance) == site
+               OperationUnwrapper.Conversions(receiver.Instance) == site
             ? receiver
             : null;
     }
@@ -278,7 +274,7 @@ public sealed class InsecureRandomInCryptoContextAnalyzer : DiagnosticAnalyzer
     {
         while (true)
         {
-            switch (FipsSymbolHelpers.UnwrapConversion(buffer))
+            switch (OperationUnwrapper.Conversions(buffer))
             {
                 case IInvocationOperation { Instance: { } instance }:
                     buffer = instance;

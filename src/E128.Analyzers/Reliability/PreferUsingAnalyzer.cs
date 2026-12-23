@@ -18,9 +18,6 @@ public sealed partial class PreferUsingAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128358";
 
-    private static readonly ImmutableHashSet<string> FileFactoryNames = ImmutableHashSet.Create(
-        StringComparer.Ordinal, "Open", "OpenRead", "OpenWrite", "OpenText", "Create", "CreateText", "AppendText");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Prefer a using scope",
@@ -54,7 +51,7 @@ public sealed partial class PreferUsingAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            var file = start.Compilation.GetTypeByMetadataName("System.IO.File");
+            var file = start.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
             start.RegisterSyntaxNodeAction(
                 nodeContext => Analyze(nodeContext, disposable, file),
                 SyntaxKind.ExpressionStatement);
@@ -340,15 +337,8 @@ public sealed partial class PreferUsingAnalyzer : DiagnosticAnalyzer
         return current is InvocationExpressionSyntax invocation
                && context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
                is IMethodSymbol method
-               && IsFileFactory(method, file)
+               && DisposalSymbols.IsFileFactory(method, file)
                && DisposableTypes.IsDisposable(method.ReturnType, disposable, null);
-    }
-
-    private static bool IsFileFactory(IMethodSymbol method, INamedTypeSymbol? file)
-    {
-        return file is not null
-               && SymbolEqualityComparer.Default.Equals(method.ContainingType, file)
-               && FileFactoryNames.Contains(method.Name);
     }
 
     private static bool HasReference(

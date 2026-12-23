@@ -45,14 +45,24 @@ not exist. A renamed script cannot silently disable a guardrail.
 | -------------------- | ---------- | ------ | ------------------------------------ |
 | `block-raw-git`      | `shell`    | `Bash` | Raw git commands                     |
 | `block-raw-commands` | `shell`    | `Bash` | Raw build, test, and search commands |
+| `block-denied`       | `shell`    | `Bash` | Deny list in any common spelling     |
 
-`block-raw-git` blocks a raw `commit`, `status`, and `log --oneline`.
-`block-raw-commands` blocks raw `dotnet`, `python`, `perl -i`, shell `-c`,
-recursive `grep`, `find -delete`, `sed -i`, and command substitution.
+`block-raw-git` blocks a raw `commit`, `status`, and `log --oneline`. It also
+blocks a push to the default branch, a `+refspec`, `--all`, and `--mirror`.
+`block-raw-commands` blocks raw `dotnet`, a Python interpreter in any spelling
+(`python3.12`, `uv run python`, `pipx run`), `perl -i`, shell `-c`,
+recursive `grep`, `find -delete`, `sed -i`, and command substitution. It
+blocks `gh pr merge --admin`, a mutating `gh api` call on a ruleset, and a
+`gh pr create` or `gh pr edit` body with an email address or tool attribution.
 It also blocks any token that names `.claude/settings.json`, so a shell
 redirect cannot skip the approval tier.
-Both source `hook-segments.sh`. It splits a chained command into segments, so
-each part is checked. Parentheses also separate the parts. Both fail closed when `jq` or the payload is missing.
+`block-denied` folds an alternate spelling into the deny-list form before the
+glob match: no wrapper or `VAR=value` prefix, a bare command name, no git
+global option, `--opt=value` split, and `rm -r -f`, `git checkout .`,
+`gh api -XDELETE`, and a late `--force` or `--hard` folded. A native deny rule
+matches the literal glob only, so every harness runs this hook.
+All three source `hook-segments.sh`. It splits a chained command into segments,
+so each part is checked, and `hook_skip_wrappers` finds the real command word. Parentheses also separate the parts. Both fail closed when `jq` or the payload is missing.
 Blocking the tool call on a guard fault is deliberate: a silent pass would
 disable the gate.
 
@@ -62,6 +72,7 @@ disable the gate.
 | ----------------------------- | ------------------------------- | -------------------------------------- |
 | `post-tool-use-memory-sync`   | `tool.hook` after a write       | The script writes the event log itself |
 | `post-format-reread-reminder` | `tool.hook` after a shell call  | Stores a one-shot reminder string      |
+| `post-edit-check`             | `tool.hook` after a write/edit  | Stores the edit-time check hits        |
 | `init-session`                | `session.hook` on context       | Pushes stdout into the system prompt   |
 
 `init-session` runs once per session ID. A later context call in the same
@@ -72,10 +83,9 @@ request.
 
 | Hook                        | Reason                                                                              |
 | --------------------------- | ----------------------------------------------------------------------------------- |
-| `validate-agent-frontmatter` | It never blocks, only warns. Spawning it on every shell call costs more than the warning returns |
+| `validate-agent-frontmatter` | The hook mode only warns. Its `--strict --all` gate mode covers every harness |
 | `user-prompt-submit`         | The script reads raw prompt text and JSON from the same stdin, so its context hint never fires |
 | `stop-failure`               | opencode v2 has no stop failure event                                              |
-| `block-denied`               | Claude Code and opencode enforce the deny list natively. Codex runs this hook      |
 | `block-settings-edit`        | Claude Code and opencode use their native ask tier. Codex runs this hook           |
 | `session-instructions`       | Claude Code and opencode load the instructions natively. Codex runs this hook      |
 

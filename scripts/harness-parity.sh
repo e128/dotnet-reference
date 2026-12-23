@@ -100,7 +100,7 @@ if ! grep -Eq '^[[:space:]]*\[permissions\.' "$CODEX_CONFIG"; then
 fi
 
 if [[ "$JSON" == true ]]; then
-    issues_json=$(printf '%s\n' ${ISSUES[@]+"${ISSUES[@]}"} | jq -R -s 'split("\n") | map(select(length > 0))')
+    issues_json=$(printf '%s\n' ${ISSUES[@]+"${ISSUES[@]}"} | json_lines_array)
     printf '{"status":"%s","issues":%d,"details":%s}\n' \
         "$([[ ${#ISSUES[@]} -eq 0 ]] && echo clean || echo issues)" \
         "${#ISSUES[@]}" "$issues_json"

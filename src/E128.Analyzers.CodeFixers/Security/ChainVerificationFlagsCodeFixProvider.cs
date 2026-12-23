@@ -78,7 +78,7 @@ public sealed class ChainVerificationFlagsCodeFixProvider : E128CodeFixProviderB
         AssignmentExpressionSyntax assignment)
     {
         if (assignment.Parent is not ExpressionStatementSyntax { } statement
-            || !CertificateValidationBypassCodeFixProvider.CanRemoveStatement(statement))
+            || !FixSyntax.CanRemoveStatement(statement))
         {
             return;
         }
@@ -88,7 +88,7 @@ public sealed class ChainVerificationFlagsCodeFixProvider : E128CodeFixProviderB
             diagnostic,
             "Remove the weakened flags",
             nameof(ChainVerificationFlagsCodeFixProvider),
-            ct => RemoveStatementAsync(context.Document, statement, ct));
+            ct => FixSyntax.RemoveStatementAsync(context.Document, statement, ct));
     }
 
     private static bool TryResolveProperty(
@@ -125,21 +125,5 @@ public sealed class ChainVerificationFlagsCodeFixProvider : E128CodeFixProviderB
         var newRoot = UsingDirectives.AddIfMissing(replaced, PolicyTypeNamespace);
 
         return document.WithSyntaxRoot(newRoot);
-    }
-
-    private static async Task<Document> RemoveStatementAsync(
-        Document document,
-        ExpressionStatementSyntax statement,
-        CancellationToken cancellationToken)
-    {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null)
-        {
-            return document;
-        }
-
-        var newRoot = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia);
-
-        return newRoot is null ? document : document.WithSyntaxRoot(newRoot);
     }
 }

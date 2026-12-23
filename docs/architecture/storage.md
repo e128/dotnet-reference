@@ -55,12 +55,12 @@ None. The repository holds no `appsettings.json` connection string, no migration
 
 ## Schema Management for Analyzer Metadata
 
-The analyzer treats its public API and its rule set as schema, and Roslyn's own analyzers manage both.
+The analyzer treats its rule set as schema, and Roslyn's release-tracking analyzers manage it. The PublicAPI files are a stale baseline that no gate reads. The public API baseline decision in lode/decisions/public-api-baseline.md records why.
 
 | Artifact                        | Managed by                                  | Rules            |
 | ------------------------------- | ------------------------------------------- | ---------------- |
-| `PublicAPI.Shipped.txt`         | `Microsoft.CodeAnalysis.PublicApiAnalyzers` | RS0016, RS0017   |
-| `PublicAPI.Unshipped.txt`       | the same analyzer                           | RS0016, RS0017   |
+| `PublicAPI.Shipped.txt`         | not read: RS0016 and RS0017 are off         | none             |
+| `PublicAPI.Unshipped.txt`       | not read: RS0016 and RS0017 are off         | none             |
 | `AnalyzerReleases.Shipped.md`   | Roslyn release-tracking analyzers           | RS2000 to RS2008 |
 | `AnalyzerReleases.Unshipped.md` | the same analyzers                          | RS2000 to RS2008 |
 

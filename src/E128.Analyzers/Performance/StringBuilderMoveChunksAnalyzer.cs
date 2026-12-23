@@ -89,18 +89,7 @@ public sealed class StringBuilderMoveChunksAnalyzer : DiagnosticAnalyzer
 
     internal static bool HasRemedy(Compilation compilation)
     {
-        foreach (var type in MetadataTypes.Find(compilation, StringBuilderMetadataName))
-        {
-            foreach (var member in type.GetMembers(MoveChunksName))
-            {
-                if (member is IMethodSymbol)
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return MetadataTypes.HasMethod(compilation, StringBuilderMetadataName, MoveChunksName);
     }
 
     private static ExpressionSyntax? GetSource(

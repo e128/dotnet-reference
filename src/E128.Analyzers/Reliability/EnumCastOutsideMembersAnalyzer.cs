@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Globalization;
-using System.Linq;
 using E128.Analyzers.Testing;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -67,9 +65,9 @@ public sealed class EnumCastOutsideMembersAnalyzer : DiagnosticAnalyzer
         var constant = context.SemanticModel.GetConstantValue(cast.Expression, context.CancellationToken);
         if (context.SemanticModel.GetTypeInfo(cast, context.CancellationToken).Type
             is not INamedTypeSymbol { TypeKind: TypeKind.Enum } enumType
-            || IsFlags(enumType, flagsAttribute)
+            || EnumConstants.IsFlags(enumType, flagsAttribute)
             || !constant.HasValue
-            || !TryNormalize(constant.Value, enumType, out var value))
+            || !EnumConstants.TryNormalize(constant.Value, enumType, out var value))
         {
             return;
         }
@@ -77,7 +75,7 @@ public sealed class EnumCastOutsideMembersAnalyzer : DiagnosticAnalyzer
         foreach (var field in enumType.GetMembers().OfType<IFieldSymbol>())
         {
             if (field.HasConstantValue
-                && TryNormalize(field.ConstantValue, enumType, out var memberValue)
+                && EnumConstants.TryNormalize(field.ConstantValue, enumType, out var memberValue)
                 && memberValue == value)
             {
                 return;
@@ -85,50 +83,5 @@ public sealed class EnumCastOutsideMembersAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, cast.GetLocation(), enumType.Name, constant.Value));
-    }
-
-    private static bool IsFlags(INamedTypeSymbol enumType, INamedTypeSymbol? flagsAttribute)
-    {
-        return flagsAttribute is not null
-            && enumType.GetAttributes().Any(attribute =>
-                SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, flagsAttribute));
-    }
-
-    /// <summary>
-    ///     Converts a boxed integral constant to one bit pattern in the enum's underlying width.
-    ///     A signed value keeps its two's-complement pattern so an alias such as <c lang="csharp">-1</c> matches.
-    /// </summary>
-    private static bool TryNormalize(object? constant, INamedTypeSymbol enumType, out ulong value)
-    {
-        value = 0;
-        if (constant is not (IConvertible and not (string or char or bool)))
-        {
-            return false;
-        }
-
-        try
-        {
-            value = IsUnsigned(enumType.EnumUnderlyingType)
-                ? Convert.ToUInt64(constant, CultureInfo.InvariantCulture)
-                : unchecked((ulong)Convert.ToInt64(constant, CultureInfo.InvariantCulture));
-            return true;
-        }
-        catch (OverflowException)
-        {
-            return false;
-        }
-        catch (InvalidCastException)
-        {
-            return false;
-        }
-    }
-
-    private static bool IsUnsigned(INamedTypeSymbol? underlyingType)
-    {
-        return underlyingType?.SpecialType
-            is SpecialType.System_Byte
-            or SpecialType.System_UInt16
-            or SpecialType.System_UInt32
-            or SpecialType.System_UInt64;
     }
 }

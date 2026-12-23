@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.CodeAnalysis.Testing;
 
 namespace E128.Analyzers.Tests;
@@ -8,6 +9,35 @@ namespace E128.Analyzers.Tests;
 /// </summary>
 internal static class TestReferences
 {
+    /// <summary>
+    ///     The default reference set for every runner. It is Net 10.0 because the pinned
+    ///     analyzer testing package does not expose a Net 11.0 set.
+    /// </summary>
+    public static readonly ReferenceAssemblies Default = ReferenceAssemblies.Net.Net100;
+
+    /// <summary>
+    ///     A .NET 8 consumer reference set. The constructor form stays outside the E128062
+    ///     member-access pattern, so a test can model a consumer on an older target framework.
+    /// </summary>
+    public static readonly ReferenceAssemblies Net80Consumer = new(
+        "net8.0",
+        new PackageIdentity("Microsoft.NETCore.App.Ref", "8.0.0"),
+        Path.Combine("ref", "net8.0"));
+
+    /// <summary>
+    ///     A .NET 9 consumer reference set, built the same way as <see cref="Net80Consumer" />.
+    /// </summary>
+    public static readonly ReferenceAssemblies Net90Consumer = new(
+        "net9.0",
+        new PackageIdentity("Microsoft.NETCore.App.Ref", "9.0.0"),
+        Path.Combine("ref", "net9.0"));
+
+    /// <summary>
+    ///     Net 10.0 with the real ASP.NET Core shared framework reference assemblies.
+    /// </summary>
+    public static readonly ReferenceAssemblies Net100WithAspNetCore = ReferenceAssemblies.Net.Net100
+        .AddPackages([new PackageIdentity("Microsoft.AspNetCore.App.Ref", "10.0.0")]);
+
     /// <summary>
     ///     Net 10.0 with the Microsoft.Extensions.DependencyInjection assembly.
     /// </summary>

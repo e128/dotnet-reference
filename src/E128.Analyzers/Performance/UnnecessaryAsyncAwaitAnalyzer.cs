@@ -143,11 +143,7 @@ public sealed class UnnecessaryAsyncAwaitAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        var parent = awaitOperation.Parent;
-        while (parent is IConversionOperation { Conversion.IsIdentity: true })
-        {
-            parent = parent.Parent;
-        }
+        var parent = OperationUnwrapper.ParentPastIdentityConversions(awaitOperation);
 
         return parent is IReturnOperation or IExpressionStatementOperation ? parent : null;
     }

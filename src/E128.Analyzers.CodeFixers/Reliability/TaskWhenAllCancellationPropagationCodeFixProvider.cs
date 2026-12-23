@@ -20,17 +20,6 @@ namespace E128.Analyzers.Reliability;
 [Shared]
 public sealed class TaskWhenAllCancellationPropagationCodeFixProvider : E128CodeFixProviderBase
 {
-    private static readonly HashSet<string> TargetMethodNames = new(
-        [
-            "GetAsync", "PostAsync", "SendAsync", "PutAsync", "DeleteAsync",
-            "PatchAsync", "GetStringAsync", "GetStreamAsync", "GetByteArrayAsync",
-            "GotoAsync", "ClickAsync", "FillAsync", "TypeAsync", "TapAsync",
-            "CheckAsync", "UncheckAsync", "SelectOptionAsync", "HoverAsync",
-            "FocusAsync", "PressAsync", "DispatchEventAsync", "WaitForSelectorAsync",
-            "WaitForNavigationAsync", "WaitForURLAsync", "WaitForLoadStateAsync"
-        ],
-        StringComparer.Ordinal);
-
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [TaskWhenAllCancellationPropagationAnalyzer.DiagnosticId];
 
@@ -117,7 +106,7 @@ public sealed class TaskWhenAllCancellationPropagationCodeFixProvider : E128Code
         [
             .. lambdaArg.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
-                .Where(inv => IsHttpClientOrPlaywrightMethod(inv)
+                .Where(inv => TaskWhenAllCancellationPropagationAnalyzer.IsHttpClientOrPlaywrightMethod(inv)
                               && !HasCancellationTokenArgument(semanticModel, inv, cancellationToken)
                               && AcceptsTrailingCancellationToken(semanticModel, inv, cancellationToken))
         ];
@@ -143,16 +132,6 @@ public sealed class TaskWhenAllCancellationPropagationCodeFixProvider : E128Code
         }
 
         return null;
-    }
-
-    private static bool IsHttpClientOrPlaywrightMethod(InvocationExpressionSyntax invocation)
-    {
-        if (invocation.Expression is not MemberAccessExpressionSyntax { Name: IdentifierNameSyntax name })
-        {
-            return false;
-        }
-
-        return TargetMethodNames.Contains(name.Identifier.Text);
     }
 
     private static bool AcceptsTrailingCancellationToken(

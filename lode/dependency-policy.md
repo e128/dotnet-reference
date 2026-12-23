@@ -69,10 +69,10 @@ Renovate manages dependency PRs via `renovate.json`. Key rules:
 - Updates wait 3 days after release before Renovate proposes them (`minimumReleaseAge`). `internalChecksFilter` is `strict`, so a pending age check holds back the branch.
 - Runner image updates (`runs-on`) skip the age gate, because the images publish no release timestamp.
 - Renovate runs before 6am Central time on every day of the week.
-- Patch and minor updates group as `non-major` and auto-merge.
+- Patch and minor updates group as `non-major`.
 - Major version bumps require manual review.
-- Security updates bypass schedule and grouping and auto-merge. They still wait for the release age.
-- Renovate merges its own PRs directly (`platformAutomerge` is `false`). The `Renovate` GitHub App is a bypass actor on the `e128` ruleset, so main keeps the review requirement for human PRs.
+- Security updates bypass schedule and grouping. They still wait for the release age.
+- Auto-merge is off on every rule. A Renovate PR waits for a local check and a human merge, because CI runs on main only. See [Branch Protection Runbook](infrastructure/branch-protection-runbook.md).
 - Renovate limits PRs and branches to one concurrent each to keep the pipeline green.
 
 ## Supply Chain Security

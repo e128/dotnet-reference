@@ -18,9 +18,6 @@ public sealed class RsaPostQuantumStopgapAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableHashSet<string> EncryptionMethods =
         ImmutableHashSet.Create(StringComparer.Ordinal, "Encrypt", "TryEncrypt", "EncryptValue");
 
-    private static readonly ImmutableHashSet<string> SigningMethods =
-        ImmutableHashSet.Create(StringComparer.Ordinal, "SignData", "TrySignData", "SignHash", "TrySignHash");
-
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "RSA use where a post-quantum algorithm is available",
@@ -80,7 +77,7 @@ public sealed class RsaPostQuantumStopgapAnalyzer : DiagnosticAnalyzer
 
             (job, replacement) = (EncryptionJob, "MLKem");
         }
-        else if (SigningMethods.Contains(method.Name))
+        else if (PostQuantumImportSinks.SigningMethods.Contains(method.Name))
         {
             if (!facts.HasInBoxMLDsaFactory)
             {

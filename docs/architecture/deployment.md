@@ -1,6 +1,6 @@
 # Deployment and Delivery: E128.Reference
 
-> **One sentence:** Two GitHub Actions workflows drive delivery: `ci.yml` runs format, build, and test on every push and pull request, and `publish.yml` trusted-publishes the analyzer package to nuget.org when its source changes. The web service ships as a multi-stage Resolute container built with Podman.
+> **One sentence:** Two GitHub Actions workflows drive delivery: `ci.yml` runs format, build, and test on every push to `main`, on a weekly schedule, and on manual dispatch, and `publish.yml` trusted-publishes the analyzer package to nuget.org when its source changes. The web service ships as a multi-stage Resolute container built with Podman.
 
 *Updated: 2026-12-16T18:11:46Z*
 
@@ -10,7 +10,7 @@
 
 ```mermaid
 graph TB
-  dev["developer push or pull request"] --> gh["GitHub"]
+  dev["push to main, schedule, or dispatch"] --> gh["GitHub"]
   gh --> ci["ci.yml<br/>ubuntu-26.04"]
   gh --> fmtjob["ci.yml format job<br/>ubuntu-26.04"]
   gh --> reljob["ci.yml release job<br/>ubuntu-26.04"]
@@ -53,7 +53,7 @@ No cloud infrastructure as code is present. There is no Terraform, Bicep, or ARM
 
 - Trunk-based on `main`. Work happens on `feature/`, `fix/`, or `refactor/` branches.
 - One squashed commit per pull request.
-- `ci.yml` triggers on a push to `main` and on a pull request targeting `main`.
+- `ci.yml` triggers on a push to `main`, a weekly schedule, and manual dispatch. A pull request gets no hosted CI run by design, so the local `scripts/check.sh` gate is the only check before the merge.
 
 ### The CI jobs on `ubuntu-26.04`
 
@@ -70,7 +70,7 @@ flowchart LR
   cache --> pkg["package guidance fixtures"]
 ```
 
-The `format` job runs `dotnet format ... --verify-no-changes`. The `release` job runs the integrity gate, the version-bump gate, a Release build, and the rule-count snapshot. The `test` job builds Debug, runs the CI-category tests with coverage, and fails when line coverage or per-assembly coverage falls below 80 percent. The `package` job runs the package guidance fixtures on non-PR runs. Locally, the same gate is `scripts/check.sh`, and `scripts/ci.sh` adds the shell lint.
+The `format` job runs `dotnet format ... --verify-no-changes`. The `release` job runs the integrity gate, the version-bump gate, a Release build, and the rule-count snapshot. The `test` job builds Debug, runs the CI-category tests with coverage, and fails when line coverage or per-assembly coverage falls below 80 percent. The `package` job runs the package guidance fixtures on main. Locally, the same gate is `scripts/check.sh`, and `scripts/ci.sh` adds the shell lint.
 
 ### The `lint` job on `ubuntu-26.04`
 

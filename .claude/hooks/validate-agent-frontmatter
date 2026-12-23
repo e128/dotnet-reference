@@ -1,41 +1,68 @@
 #!/bin/bash
-# PreToolUse hook — validates .claude/agents/*.md frontmatter before git commit.
+# Agent and skill frontmatter validator.
 #
-# Checks that staged agent files have all required YAML frontmatter fields:
-#   name, description, tools, maxTurns
+# Hook mode (no arguments): PreToolUse on a git commit. Checks the staged
+# .claude/agents/*.md files and prints a warning. It never blocks.
 #
-# Hook behavior: exit 0 always (warning only, never blocks). Claude sees the
-# output and can fix missing fields before proceeding.
+# Gate mode (--strict --all): checks every agent and every skill, and exits 1
+# on a finding. scripts/check.sh and CI run this mode.
+#
+# Rules (owner: .claude/rules/agent-vs-skill-routing.md):
+#   agents need name, description, tools, maxTurns; skills need name and description
+#   a skill name matches its directory name
+#   no model: pin
+#   no effort: field unless the path is in EFFORT_ALLOWED (set only on an explicit request)
 
-input=$(cat)
+EFFORT_ALLOWED=""
 
-# Only check Bash tool calls
-if ! echo "$input" | grep -q '"tool_name".*"Bash"'; then
-    exit 0
+strict=false
+all=false
+for arg in "$@"; do
+    case "$arg" in
+        --strict) strict=true ;;
+        --all) all=true ;;
+        --help)
+            echo "Usage: validate-agent-frontmatter [--strict --all]"
+            echo "  Without arguments: PreToolUse hook mode, warns on staged agent files."
+            echo "  --all     Check every agent and skill file"
+            echo "  --strict  Exit 1 on a finding"
+            exit 0
+            ;;
+    esac
+done
+
+root=$(git rev-parse --show-toplevel 2>/dev/null) || root=$(pwd)
+cd "$root" || exit 0
+
+files=""
+if [ "$all" = true ]; then
+    files=$(ls .claude/agents/*.md .claude/skills/*/SKILL.md 2>/dev/null)
+else
+    input=$(cat)
+    if ! echo "$input" | grep -q '"tool_name".*"Bash"'; then
+        exit 0
+    fi
+    if ! echo "$input" | grep -q 'git commit'; then
+        exit 0
+    fi
+    files=$(git diff --cached --name-only -- '.claude/agents/*.md' '.claude/skills/*/SKILL.md' 2>/dev/null)
 fi
+[ -z "$files" ] && exit 0
 
-# Only check git commit commands
-if ! echo "$input" | grep -q 'git commit'; then
-    exit 0
-fi
-
-# Get staged .claude/agents/*.md files
-staged_agents=$(git diff --cached --name-only -- '.claude/agents/*.md' 2>/dev/null)
-if [ -z "$staged_agents" ]; then
-    exit 0
-fi
-
-required_fields="name description tools maxTurns"
 warnings=""
 
-while IFS= read -r agent_file; do
-    [ -z "$agent_file" ] && continue
-    [ ! -f "$agent_file" ] && continue
+while IFS= read -r file; do
+    [ -z "$file" ] && continue
+    [ ! -f "$file" ] && continue
+    case "$file" in
+        .claude/agents/*/*) continue ;;
+        .claude/skills/*) required_fields="name description"; kind=skill ;;
+        *) required_fields="name description tools maxTurns"; kind=agent ;;
+    esac
 
-    # Extract frontmatter (between first --- and second ---)
-    frontmatter=$(sed -n '/^---$/,/^---$/p' "$agent_file" | sed '1d;$d')
+    frontmatter=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 { print }' "$file")
     if [ -z "$frontmatter" ]; then
-        warnings="${warnings}\n  ${agent_file}: no YAML frontmatter found"
+        warnings="${warnings}\n  ${file}: no YAML frontmatter found"
         continue
     fi
 
@@ -45,46 +72,60 @@ while IFS= read -r agent_file; do
             missing="${missing} ${field}"
         fi
     done
-
     if [ -n "$missing" ]; then
-        warnings="${warnings}\n  ${agent_file}: missing${missing}"
+        warnings="${warnings}\n  ${file}: missing${missing}"
     fi
 
-    # Semantic invariant 1: maxTurns must be a positive integer
-    maxturns_val=$(echo "$frontmatter" | grep "^maxTurns:" | sed 's/maxTurns:[[:space:]]*//')
-    if [ -n "$maxturns_val" ]; then
-        if ! echo "$maxturns_val" | grep -qE '^[0-9]+$' || [ "$maxturns_val" -le 0 ] 2>/dev/null; then
-            warnings="${warnings}\n  ${agent_file}: maxTurns must be a positive integer (got: $maxturns_val)"
+    if [ "$kind" = agent ]; then
+        maxturns_val=$(echo "$frontmatter" | grep "^maxTurns:" | sed 's/maxTurns:[[:space:]]*//')
+        if [ -n "$maxturns_val" ]; then
+            if ! echo "$maxturns_val" | grep -qE '^[0-9]+$' || [ "$maxturns_val" -le 0 ] 2>/dev/null; then
+                warnings="${warnings}\n  ${file}: maxTurns must be a positive integer (got: $maxturns_val)"
+            fi
+        fi
+        tools_val=$(echo "$frontmatter" | grep "^tools:" | sed 's/tools:[[:space:]]*//')
+        if echo "$frontmatter" | grep -q "^tools:" && [ -z "$(echo "$tools_val" | tr -d ' \t')" ]; then
+            tools_block=$(echo "$frontmatter" | sed -n '/^tools:/,/^[a-zA-Z]/p' | sed '1d' | grep -E '^[[:space:]]*-' | head -1)
+            [ -z "$tools_block" ] && warnings="${warnings}\n  ${file}: tools list is empty"
+        fi
+    else
+        name_val=$(echo "$frontmatter" | grep "^name:" | sed 's/name:[[:space:]]*//; s/["'\'']//g')
+        dir_name=$(basename "$(dirname "$file")")
+        if [ -n "$name_val" ] && [ "$name_val" != "$dir_name" ]; then
+            warnings="${warnings}\n  ${file}: name '$name_val' does not match the directory '$dir_name'"
         fi
     fi
 
-    # Semantic invariant 2: tools list must be non-empty
-    tools_val=$(echo "$frontmatter" | grep "^tools:" | sed 's/tools:[[:space:]]*//')
-    if [ -z "$(echo "$tools_val" | tr -d ' \t')" ]; then
-        warnings="${warnings}\n  ${agent_file}: tools list is empty"
-    fi
-
-    # Semantic invariant 3: description must be non-empty
     desc_val=$(echo "$frontmatter" | grep "^description:" | sed 's/description:[[:space:]]*//')
-    if [ -z "$(echo "$desc_val" | tr -d ' \t>')" ]; then
+    if echo "$frontmatter" | grep -q "^description:" && [ -z "$(echo "$desc_val" | tr -d ' \t>|-')" ]; then
         desc_block=$(echo "$frontmatter" | sed -n '/^description:/,/^[a-z]/p' | tail -n +2 | head -3 | tr -d ' \t')
         if [ -z "$desc_block" ]; then
-            warnings="${warnings}\n  ${agent_file}: description is empty"
+            warnings="${warnings}\n  ${file}: description is empty"
         fi
     fi
 
-    # Semantic invariant 4: no model pin, so the agent inherits the session model
     if echo "$frontmatter" | grep -q "^model:"; then
-        warnings="${warnings}\n  ${agent_file}: pins a model; remove the pin so the agent inherits the session model"
+        warnings="${warnings}\n  ${file}: pins a model; remove the pin so the ${kind} inherits the session model"
     fi
-done <<< "$staged_agents"
+
+    if echo "$frontmatter" | grep -q "^effort:"; then
+        case " $EFFORT_ALLOWED " in
+            *" $file "*) ;;
+            *) warnings="${warnings}\n  ${file}: sets effort: without an explicit request; add the path to EFFORT_ALLOWED only on request" ;;
+        esac
+    fi
+done <<< "$files"
 
 if [ -n "$warnings" ]; then
-    echo "WARNING: Staged agent files with missing frontmatter fields:"
+    if [ "$strict" = true ]; then
+        echo "FAIL: agent or skill frontmatter breaks the routing rules:"
+    else
+        echo "WARNING: Staged agent or skill files with frontmatter problems:"
+    fi
     echo -e "$warnings"
     echo ""
-    echo "Required fields: ${required_fields}"
-    echo "Fix the frontmatter before committing."
+    echo "Rules: .claude/rules/agent-vs-skill-routing.md"
+    [ "$strict" = true ] && exit 1
 fi
 
 exit 0

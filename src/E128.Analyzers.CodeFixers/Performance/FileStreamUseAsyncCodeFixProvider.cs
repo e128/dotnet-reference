@@ -78,7 +78,7 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
                 return AppendNamedTrue(creation, "useAsync");
             }
 
-            if (UnwrapParens(useAsyncArgument.Expression) is LiteralExpressionSyntax literal
+            if (ExpressionUnwrapper.Parentheses(useAsyncArgument.Expression) is LiteralExpressionSyntax literal
                 && literal.IsKind(SyntaxKind.FalseLiteralExpression))
             {
                 var replacement = SyntaxFactory
@@ -150,6 +150,11 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
         return SyntaxFactory.ParseExpression(text).WithTriviaFrom(expression);
     }
 
+    /// <summary>
+    ///     Precedence contract: true when the expression binds looser than the <c lang="csharp">|</c>
+    ///     operator and needs parentheses as its left operand. This differs from
+    ///     <see cref="FixSyntax.ParenthesizeIfNeeded" />, which is a primary-expression whitelist for a receiver.
+    /// </summary>
     internal static bool NeedsParentheses(ExpressionSyntax expression)
     {
         return expression switch
@@ -297,15 +302,5 @@ public sealed class FileStreamUseAsyncCodeFixProvider : E128CodeFixProviderBase
     {
         return constructor.Parameters.FirstOrDefault(
             parameter => string.Equals(parameter.Name, name, StringComparison.Ordinal));
-    }
-
-    private static ExpressionSyntax UnwrapParens(ExpressionSyntax expression)
-    {
-        while (expression is ParenthesizedExpressionSyntax parenthesized)
-        {
-            expression = parenthesized.Expression;
-        }
-
-        return expression;
     }
 }

@@ -121,7 +121,7 @@ public sealed class PerNodeTypeResolutionAnalyzer : DiagnosticAnalyzer
     {
         return (string.Equals(method.Name, GetTypeName, StringComparison.Ordinal)
                 || string.Equals(method.Name, GetTypesName, StringComparison.Ordinal))
-               && TypeSymbols.IsOrDerivesFrom(method.ContainingType, types.CompilationType);
+               && TypeSymbols.DerivesFrom(method.ContainingType, types.CompilationType);
     }
 
     private static bool IsResolvingHelper(

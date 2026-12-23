@@ -27,7 +27,7 @@
       "matchCategories": ["security"],
       "schedule": ["at any time"],
       "groupName": null,
-      "automerge": true
+      "automerge": false
     },
     {
       "description": "Runner images (runs-on) publish no release timestamp, so age gating would block them forever",
@@ -40,10 +40,10 @@
       "automerge": false
     },
     {
-      "description": "Patch and minor updates grouped and auto-merged",
+      "description": "Patch and minor updates grouped. Auto-merge stays off because CI runs on main only (lode/infrastructure/branch-protection-runbook.md)",
       "matchUpdateTypes": ["patch", "minor"],
       "groupName": "non-major",
-      "automerge": true
+      "automerge": false
     },
     {
       "description": "The base analyzer and fixer builds hold the lowest Roslyn band, and the union build holds the SDK compiler band. Bump the 5.9.0 and 5.12.0 pins by hand with the package layout.",

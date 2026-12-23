@@ -12,7 +12,7 @@ namespace E128.Analyzers;
 /// <summary>
 ///     Small syntax predicates and builders that more than one code fix provider needs.
 /// </summary>
-internal static class FixSyntax
+internal static partial class FixSyntax
 {
     /// <summary>
     ///     True when the statement sits in a statement list. The insert and remove APIs need a

@@ -260,7 +260,7 @@ public sealed class TimingSafeComparisonAnalyzer : DiagnosticAnalyzer
         SemanticModel model,
         CancellationToken cancellationToken)
     {
-        return model.GetConstantValue(expression, cancellationToken) is { HasValue: true, Value: 0 };
+        return NumericValue.IsInt32Zero(model.GetConstantValue(expression, cancellationToken).Value);
     }
 
     private static bool TryGetCompareOrdinalArguments(

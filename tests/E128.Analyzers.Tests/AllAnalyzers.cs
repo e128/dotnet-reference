@@ -26,27 +26,15 @@ internal static class AllAnalyzers
             Assembly.Load("E128.Analyzers.Union"),
         ];
 
-        var analyzers = ImmutableArray.CreateBuilder<DiagnosticAnalyzer>();
-        foreach (var type in assemblies.SelectMany(LoadTypes))
-        {
-            if (type is not { IsAbstract: false, IsInterface: false }
-                || !typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
-            {
-                continue;
-            }
-
-            if (Create(type) is DiagnosticAnalyzer analyzer)
-            {
-                analyzers.Add(analyzer);
-            }
-        }
-
-        return analyzers.ToImmutable();
-    }
-
-    private static object? Create(Type type)
-    {
-        return Activator.CreateInstance(type);
+        return
+        [
+            .. assemblies
+                .SelectMany(LoadTypes)
+                .Where(static type => type is { IsAbstract: false, IsInterface: false }
+                    && typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
+                .Select(Activator.CreateInstance)
+                .OfType<DiagnosticAnalyzer>()
+        ];
     }
 
     private static IEnumerable<Type> LoadTypes(Assembly assembly)

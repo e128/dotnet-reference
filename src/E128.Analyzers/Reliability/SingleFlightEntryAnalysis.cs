@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -12,8 +11,6 @@ internal static class SingleFlightEntryAnalysis
     private const string ConcurrentDictionaryName = "ConcurrentDictionary";
 
     private const string ConcurrentDictionaryNamespace = "System.Collections.Concurrent";
-
-    private const string TaskName = "Task";
 
     private const string TaskNamespace = "System.Threading.Tasks";
 
@@ -154,7 +151,7 @@ internal static class SingleFlightEntryAnalysis
             return null;
         }
 
-        foreach (var node in TopLevelNodes(body))
+        foreach (var node in SyntaxBoundary.DescendantsOutsideNestedFunctions(body))
         {
             if (LocalOrigin(node, local, model, cancellationToken) is { } origin)
             {
@@ -334,7 +331,7 @@ internal static class SingleFlightEntryAnalysis
 
     private static bool IsSingleFlightValue(ITypeSymbol type)
     {
-        if (IsTask(type) || IsTaskCompletionSource(type))
+        if (TaskTypes.IsTaskOrTaskOfT(type) || IsTaskCompletionSource(type))
         {
             return true;
         }
@@ -353,7 +350,7 @@ internal static class SingleFlightEntryAnalysis
                 _ => null,
             };
 
-            if (IsTask(memberType) || IsTaskCompletionSource(memberType))
+            if (TaskTypes.IsTaskOrTaskOfT(memberType) || IsTaskCompletionSource(memberType))
             {
                 return true;
             }
@@ -362,19 +359,8 @@ internal static class SingleFlightEntryAnalysis
         return false;
     }
 
-    private static bool IsTask(ITypeSymbol? type)
-    {
-        return TypeSymbols.IsNamed(type, TaskName, TaskNamespace);
-    }
-
     private static bool IsTaskCompletionSource(ITypeSymbol? type)
     {
         return TypeSymbols.IsNamed(type, TaskCompletionSourceName, TaskNamespace);
-    }
-
-    internal static IEnumerable<SyntaxNode> TopLevelNodes(SyntaxNode node)
-    {
-        return node.DescendantNodes(
-            static candidate => candidate is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax));
     }
 }

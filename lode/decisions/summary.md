@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-12-14T03:39:01Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. The ban covers a comment at the start of a line and a trailing comment after code. A `//` inside a string or character literal stays allowed, because it is data. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -19,6 +19,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 - [analyzer-package-adoption.md](analyzer-package-adoption.md): Eight adopted third-party packages and the local E128 analyzer projects, with licenses and dispositions.
 - [analyzer-package-ports.md](analyzer-package-ports.md): Rules ported from third-party packages, including the 26 VSTHRD ports and the decision to keep the threading package, with source licenses and divergences.
 - [analyzer-helpers.md](analyzer-helpers.md): Shared analyzer helpers and union types.
+- [analyzer-severity.md](analyzer-severity.md): The rules that default to Error, and the reason for each.
 - [code-fixers-design.md](code-fixers-design.md): Design code fix providers.
 - [code-fixers-reliability.md](code-fixers-reliability.md): Reliability code fix providers.
 - [code-fixers-performance.md](code-fixers-performance.md): Performance code fix providers.

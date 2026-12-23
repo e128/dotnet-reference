@@ -138,4 +138,49 @@ public sealed class ImplementIDisposableAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenThePartialPartsSplitTheFieldAndTheConstructor()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ImplementIDisposableAnalyzer>(
+        [
+            """
+            partial class Owner
+            {
+                private readonly System.IO.Stream _stream;
+            }
+            """,
+            """
+            partial class Owner
+            {
+                public Owner()
+                {
+                    _stream = {|E128351:System.IO.File.OpenRead("a")|};
+                }
+            }
+            """,
+        ]);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAnotherPartialPartImplementsIDisposable()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ImplementIDisposableAnalyzer>(
+        [
+            """
+            partial class Owner
+            {
+                private readonly System.IO.Stream _stream = System.IO.File.OpenRead("a");
+            }
+            """,
+            """
+            partial class Owner : System.IDisposable
+            {
+                public void Dispose() => _stream.Dispose();
+            }
+            """,
+        ]);
+    }
 }

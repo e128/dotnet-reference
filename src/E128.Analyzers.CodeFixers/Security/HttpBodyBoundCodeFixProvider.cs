@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -54,7 +53,7 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
             return Task.CompletedTask;
         }
 
-        var capText = FormatCap(ReadCap(context.Document, root.SyntaxTree));
+        var capText = FixSyntax.FormatCap(ReadCap(context.Document, root.SyntaxTree));
 
         CodeFixRegistration.Register(
             context,
@@ -101,7 +100,7 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
         {
             if (current is StatementSyntax statement)
             {
-                return statement.Parent is BlockSyntax or SwitchSectionSyntax ? statement : null;
+                return FixSyntax.IsInStatementList(statement) ? statement : null;
             }
 
             if (current is MemberDeclarationSyntax or AnonymousFunctionExpressionSyntax
@@ -118,16 +117,7 @@ public sealed class HttpBodyBoundCodeFixProvider : E128CodeFixProviderBase
     {
         var options = document.Project.AnalyzerOptions.AnalyzerConfigOptionsProvider.GetOptions(syntaxTree);
 
-        return options.TryGetValue(MaxBodyBytesOptionKey, out var rawValue)
-               && int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var capacity)
-               && capacity > 0
-            ? capacity
-            : DefaultMaxBodyBytes;
-    }
-
-    private static string FormatCap(int capacity)
-    {
-        return capacity.ToString("N0", CultureInfo.InvariantCulture).Replace(',', '_');
+        return OptionReader.ReadInt(options, MaxBodyBytesOptionKey, DefaultMaxBodyBytes, 1);
     }
 
     private static async Task<Document> InsertBoundAsync(

@@ -18,7 +18,7 @@ namespace Architecture.Tests;
 ///     wrong assembly, skips its Initialize setup, or names an undeclared
 ///     diagnostic, and every rule test still passes. These tests close that gap.
 /// </summary>
-public sealed class AnalyzerStructureTests
+public sealed partial class AnalyzerStructureTests
 {
     private static readonly Assembly AnalyzerAssembly = ProjectReferenceBaseline.Load("E128.Analyzers");
     private static readonly Assembly UnionAssembly = ProjectReferenceBaseline.Load("E128.Analyzers.Union");

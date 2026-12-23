@@ -10,14 +10,23 @@ internal static class TaskTypes
 {
     /// <summary>
     ///     Returns true for <c lang="csharp">Task</c> and <c lang="csharp">ValueTask</c>, including
-    ///     their generic forms.
+    ///     their generic forms. A null or non-named type returns false.
     /// </summary>
-    internal static bool IsTaskOrValueTask(INamedTypeSymbol type)
+    internal static bool IsTaskOrValueTask(ITypeSymbol? type)
     {
-        var definition = type.OriginalDefinition;
-        return (string.Equals(definition.Name, "Task", StringComparison.Ordinal)
-                || string.Equals(definition.Name, "ValueTask", StringComparison.Ordinal))
-               && Namespaces.Equals(definition.ContainingNamespace, "System.Threading.Tasks");
+        return type is INamedTypeSymbol { ContainingType: null } named
+               && (string.Equals(named.Name, "Task", StringComparison.Ordinal)
+                   || string.Equals(named.Name, "ValueTask", StringComparison.Ordinal))
+               && Namespaces.Equals(named.ContainingNamespace, "System.Threading.Tasks");
+    }
+
+    /// <summary>
+    ///     Returns true for <c lang="csharp">Task</c> and <c lang="csharp">Task&lt;TResult&gt;</c>. The
+    ///     match uses the name and namespace.
+    /// </summary>
+    internal static bool IsTaskOrTaskOfT(ITypeSymbol? type)
+    {
+        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks");
     }
 
     /// <summary>
@@ -38,15 +47,5 @@ internal static class TaskTypes
         return type is INamedTypeSymbol { Arity: 1 } named
                && string.Equals(named.Name, "Task", StringComparison.Ordinal)
                && Namespaces.Equals(named.ContainingNamespace, "System.Threading.Tasks");
-    }
-
-    /// <summary>
-    ///     Returns true for <c lang="csharp">Task</c> and <c lang="csharp">ValueTask</c>,
-    ///     including their generic forms.
-    /// </summary>
-    internal static bool IsTaskLike(ITypeSymbol type)
-    {
-        return TypeSymbols.IsNamed(type, "Task", "System.Threading.Tasks")
-               || TypeSymbols.IsNamed(type, "ValueTask", "System.Threading.Tasks");
     }
 }

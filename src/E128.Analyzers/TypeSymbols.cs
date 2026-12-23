@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 
 namespace E128.Analyzers;
@@ -82,24 +83,36 @@ internal static class TypeSymbols
     }
 
     /// <summary>
-    ///     Walks <paramref name="type" /> and its base types. Returns true when a type equals
-    ///     <paramref name="target" />. When <paramref name="includeSelf" /> is false, the walk
-    ///     starts at the direct base type.
+    ///     Returns true when <paramref name="type" /> or one of its base types is any of the
+    ///     <paramref name="candidates" />.
     /// </summary>
-    internal static bool IsOrDerivesFrom(
-        ITypeSymbol? type,
-        ITypeSymbol target,
-        bool includeSelf = true)
+    internal static bool DerivesFromAny(ITypeSymbol? type, ImmutableArray<INamedTypeSymbol> candidates)
     {
-        for (var current = includeSelf ? type : type?.BaseType; current is not null; current = current.BaseType)
+        for (var current = type; current is not null; current = current.BaseType)
         {
-            if (SymbolEqualityComparer.Default.Equals(current, target))
+            if (MetadataTypes.Contains(candidates, current))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    ///     Returns the type or base type that is the named top-level type, or null.
+    /// </summary>
+    internal static ITypeSymbol? FindBaseNamed(ITypeSymbol? type, string name, string dottedNamespace)
+    {
+        return FindBaseType(type, current => IsNamed(current, name, dottedNamespace));
+    }
+
+    /// <summary>
+    ///     Returns true when the type, or one of its base types, is the named top-level type.
+    /// </summary>
+    internal static bool DerivesFromNamed(ITypeSymbol? type, string name, string dottedNamespace)
+    {
+        return FindBaseNamed(type, name, dottedNamespace) is not null;
     }
 
     /// <summary>

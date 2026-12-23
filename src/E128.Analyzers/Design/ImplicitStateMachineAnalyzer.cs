@@ -20,7 +20,6 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
     internal const string DiagnosticId = "E128218";
     internal const string OptionKey = "e128_min_state_flags";
     internal const string MinTransitionBodiesOptionKey = "e128_state_min_transition_bodies";
-
     private const int DefaultMinFlags = 2;
     private const int DefaultMinTransitionBodies = 1;
     private const int MinClusterMembersPerSite = 2;
@@ -416,7 +415,7 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
     private static StateFinding CreateFinding(List<ISymbol> cluster, Location? coWrite, Location? coRead)
     {
         return new StateFinding(
-            "bool-cluster",
+            BoolClusterKind,
             [.. cluster.Select(static member => member.Name).OrderBy(static name => name, StringComparer.Ordinal)],
             cluster.Count,
             coWrite,
@@ -445,8 +444,8 @@ public sealed partial class ImplicitStateMachineAnalyzer : DiagnosticAnalyzer
         }
 
         var properties = ImmutableDictionary<string, string?>.Empty
-            .Add("kind", finding.Kind)
-            .Add("members", string.Join(",", finding.Names));
+            .Add(KindKey, finding.Kind)
+            .Add(MembersKey, string.Join(",", finding.Names));
 
         context.ReportDiagnostic(Diagnostic.Create(
             Rule,

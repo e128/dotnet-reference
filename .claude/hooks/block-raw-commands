@@ -55,6 +55,92 @@ block() {
     exit 2
 }
 
+# Print the first pull request rule the text breaks: a real email address or a
+# tool attribution line. The phrases match scripts/internal/commit.sh.
+pr_text_violation() {
+    local text=$1 email
+    email=$(printf '%s' "$text" | grep -oE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}' \
+        | grep -viE '@example\.(com|org|net)$' | head -n 1)
+    if [ -n "$email" ]; then
+        printf 'an email address (%s)' "$email"
+        return 0
+    fi
+    if printf '%s' "$text" | grep -qiE 'claude[ -]code|generated with \[?claude|co-authored-by|anthropic'; then
+        printf 'a tool attribution line'
+        return 0
+    fi
+    return 1
+}
+
+check_gh() {
+    local -a a=("$@")
+    local argument reason next="" file="" method="" target="" mutating=false
+    case "${a[0]:-} ${a[1]:-}" in
+        "pr merge")
+            for argument in "${a[@]}"; do
+                if [ "$argument" = "--admin" ]; then
+                    block "'gh pr merge --admin' bypasses branch protection." \
+                        "Merge a pull request after its required checks pass."
+                fi
+            done
+            ;;
+        "pr create" | "pr edit")
+            if reason=$(pr_text_violation "$SEGMENT_TEXT"); then
+                block "The pull request text contains $reason." \
+                    "AGENTS.md bans an email address and tool attribution in a PR body. See scripts/pr-body.sh --validate."
+            fi
+            for argument in "${a[@]}"; do
+                if [ "$next" = file ]; then
+                    file=$argument
+                    next=""
+                    continue
+                fi
+                case "$argument" in
+                    --body-file | -F) next=file ;;
+                    --body-file=*) file=${argument#--body-file=} ;;
+                esac
+            done
+            file=${file//[\"\']/}
+            if [ -n "$file" ] && [ "$file" != "-" ] && [ -f "$file" ]; then
+                if reason=$(pr_text_violation "$(cat "$file")"); then
+                    block "The pull request body file contains $reason." \
+                        "Run: bash scripts/pr-body.sh --validate $file"
+                fi
+            fi
+            ;;
+        api\ *)
+            for argument in "${a[@]:1}"; do
+                argument=${argument//[\"\']/}
+                if [ "$next" = method ]; then
+                    method=$argument
+                    next=""
+                    continue
+                fi
+                case "$argument" in
+                    --method | -X) next=method ;;
+                    --method=*) method=${argument#--method=} ;;
+                    -X?*) method=${argument#-X} ;;
+                    -f | -F | --field | --raw-field | --input | -f?* | -F?* | --field=* | --raw-field=* | --input=*) mutating=true ;;
+                    -*) ;;
+                    *) [ -z "$target" ] && target=$argument ;;
+                esac
+            done
+            case "$method" in
+                "" | GET | get) ;;
+                *) mutating=true ;;
+            esac
+            case "$target" in
+                *rulesets* | */protection*)
+                    if [ "$mutating" = true ]; then
+                        block "Changing a ruleset or branch protection is a maintainer action." \
+                            "Follow lode/infrastructure/branch-protection-runbook.md by hand."
+                    fi
+                    ;;
+            esac
+            ;;
+    esac
+}
+
 check_tokens() {
     local -a tokens=("$@")
     local index=0
@@ -89,51 +175,8 @@ check_tokens() {
             "Use the Edit tool, which asks for approval, or edit the file by hand."
     fi
 
-    while [ $index -lt ${#tokens[@]} ]; do
-        case "${tokens[$index]}" in
-            sudo | time | nohup | exec | builtin | eval | busybox) index=$((index + 1)) ;;
-            command)
-                index=$((index + 1))
-                case "${tokens[$index]:-}" in
-                    -p | -v | -V | --) index=$((index + 1)) ;;
-                esac
-                ;;
-            env)
-                index=$((index + 1))
-                while [ $index -lt ${#tokens[@]} ]; do
-                    case "${tokens[$index]}" in
-                        -u | -C | -S) index=$((index + 2)) ;;
-                        -*) index=$((index + 1)) ;;
-                        *=*) index=$((index + 1)) ;;
-                        *) break ;;
-                    esac
-                done
-                ;;
-            timeout)
-                index=$((index + 1))
-                while [ $index -lt ${#tokens[@]} ]; do
-                    case "${tokens[$index]}" in
-                        -s | -k) index=$((index + 2)) ;;
-                        -*) index=$((index + 1)) ;;
-                        *) break ;;
-                    esac
-                done
-                [ $index -lt ${#tokens[@]} ] && index=$((index + 1))
-                ;;
-            nice | ionice | stdbuf)
-                index=$((index + 1))
-                while [ $index -lt ${#tokens[@]} ]; do
-                    case "${tokens[$index]}" in
-                        -n | -p | -i | -o | -e) index=$((index + 2)) ;;
-                        -*) index=$((index + 1)) ;;
-                        *) break ;;
-                    esac
-                done
-                ;;
-            *=*) index=$((index + 1)) ;;
-            *) break ;;
-        esac
-    done
+    hook_skip_wrappers "${tokens[@]}"
+    index=$HOOK_INDEX
     [ $index -ge ${#tokens[@]} ] && return 0
 
     base=${tokens[$index]##*/}
@@ -141,8 +184,22 @@ check_tokens() {
     args=("${tokens[@]:index+1}")
 
     case "$base" in
-        python | python2 | python3)
+        python | python[0-9]* | pypy*)
             block "Do not use python directly. Use jq for JSON, WebFetch for URLs."
+            ;;
+        uv | uvx | pipx)
+            for argument in "${args[@]}"; do
+                case "$argument" in
+                    python* | run)
+                        [ "$base" = "uv" ] && [ "$argument" = "run" ] && continue
+                        block "Do not run Python through $base. Use jq for JSON, WebFetch for URLs."
+                        ;;
+                esac
+            done
+            [ "$base" = "uvx" ] && block "Do not run Python tools through uvx." "Use a repository script."
+            ;;
+        gh)
+            check_gh "${args[@]}"
             ;;
         perl)
             for argument in "${args[@]}"; do
@@ -243,6 +300,7 @@ while IFS= read -r segment; do
         *[![:space:]]*) ;;
         *) continue ;;
     esac
+    SEGMENT_TEXT=$segment
     read -ra tokens <<< "$segment"
     if [ ${#tokens[@]} -gt 0 ]; then
         check_tokens "${tokens[@]}"

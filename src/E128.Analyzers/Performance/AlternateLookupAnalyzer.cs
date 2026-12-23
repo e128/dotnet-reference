@@ -64,7 +64,8 @@ public sealed class AlternateLookupAnalyzer : DiagnosticAnalyzer
 
             if (stringType.TypeKind is TypeKind.Error
                 || charType.TypeKind is TypeKind.Error
-                || readOnlySpan is null)
+                || readOnlySpan is null
+                || start.Compilation.GetTypeByMetadataName("System.Collections.Generic.IAlternateEqualityComparer`2") is null)
             {
                 return;
             }

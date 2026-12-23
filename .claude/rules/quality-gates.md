@@ -20,7 +20,7 @@ The rule, the rationale, and the add-a-decision steps live in [Decision Records]
 After a shell edit, run `scripts/lint-shell.sh` and the affected behavior checks.
 Do not call raw `shellcheck` in a gate.
 Shell authoring details live in `lode/infrastructure/shell-authoring.md`.
-After a Lode edit, run `scripts/lode-check.sh` on the changed files.
+After a Lode edit, run `scripts/lode-check.sh` on the changed files. `scripts/lode-gate.sh` also checks the timestamps and the lode map.
 
 ## Code Fixes
 
@@ -50,7 +50,7 @@ The integrity guard blocks a deleted test, a protected-file deletion, and a weak
 
 ## Diagnostic Safety
 
-Get explicit approval before using `#pragma warning disable`, `[SuppressMessage]`, or an editorconfig severity downgrade.
+Get explicit approval before using `#pragma warning disable`, `[SuppressMessage]`, or an editorconfig severity downgrade. `scripts/suppression-scan.sh --check` fails a new one in `src/`.
 Do not weaken a gate to make it pass.
 Never use the null-forgiving operator to silence CS8600 through CS8604.
 When fixing a diagnostic pattern, search the whole file for the same pattern.

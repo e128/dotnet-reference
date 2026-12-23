@@ -1,5 +1,5 @@
 # Code Fix Failure Modes
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-23T00:28:21Z*
 
 Each failure mode below came from a real fixer defect in this repository.
 Read this page before you write or change a code fix provider. Every rule
@@ -60,6 +60,14 @@ try under a braceless body cannot be unwrapped either.
 
 Rule: test the target with `FixSyntax.IsInStatementList`, or insert into the
 enclosing list, or add braces as part of the fix.
+
+`FixerStatementEditTests` enforces the rule. A fixer file that calls a raw
+remove or insert needs a `FixSyntax` guard or a reviewed allowlist row with a
+reason. A call to `FixSyntax.RemoveStatementAsync` needs
+`FixSyntax.CanRemoveStatement`, and a private `RemoveStatementAsync` copy fails.
+`StatementListMetamorphicTests` places each removal fixer's accept case in a
+braceless `if`, `else`, `while`, and `foreach` body and in an `#if` region, and
+expects no fix.
 
 Test: one braceless body shape asserts no fix, or asserts the braced rewrite. A
 loop under a braceless body counts as one of these shapes.

@@ -1,9 +1,11 @@
 using System;
+using E128.Reference.Core.Models;
 
 namespace E128.Reference.Core;
 
 /// <summary>
-///     Greeting service — demonstrates a simple injectable service pattern.
+///     Formats greeting messages. It owns the default recipient name, the rule that a null name
+///     means the default, and the greeting template.
 /// </summary>
 public sealed class Greeter
 {
@@ -12,6 +14,7 @@ public sealed class Greeter
     /// </summary>
     public static string DefaultGreetingName => "World";
 
+    private readonly string _defaultName;
     private readonly string _defaultGreeting;
 
     public Greeter()
@@ -22,11 +25,9 @@ public sealed class Greeter
     public Greeter(string defaultName)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(defaultName);
-        DefaultName = defaultName;
-        _defaultGreeting = $"Hello, {defaultName}!";
+        _defaultName = defaultName;
+        _defaultGreeting = Format(defaultName);
     }
-
-    internal string DefaultName { get; }
 
     public string Greet()
     {
@@ -41,6 +42,16 @@ public sealed class Greeter
         }
 
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return Format(name);
+    }
+
+    internal Greeting Create(string? name, DateTimeOffset createdAt)
+    {
+        return new Greeting(Greet(name), name ?? _defaultName, createdAt);
+    }
+
+    private static string Format(string name)
+    {
         return $"Hello, {name}!";
     }
 }

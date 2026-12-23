@@ -77,7 +77,7 @@ scripts/test.sh E128064DiskRoundtripAnalyzerTests   # green
 
 ```text
 write the failing test, then implement the analyzer and the fix
-add the README rule row and the PublicAPI.Unshipped entry
+add the README rule row
 add the AnalyzerReleases.Unshipped row
 ```
 
