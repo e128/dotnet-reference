@@ -6,13 +6,13 @@
 # --skip-precommit reuses a precommit scan only when its stamp matches the staged
 # tree. Otherwise the scan runs.
 # --skip-tests waives the build, build-release, and test gates, for a ship run
-# with --skip-tests. Every other gate must still be stamped.
+# with --skip-tests. --base REF names the pending change base for gate-plan.sh.
 # A fix commit must carry a "Failure-Class: <class>" trailer from
 # scripts/internal/failure-classes.txt.
 # Usage: commit.sh [--skip-precommit] [--checked] [--skip-tests] [--amend] MESSAGE
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-SKIP_PRECOMMIT=false; SKIP_TESTS=false; AMEND=false; MSG=""
+SKIP_PRECOMMIT=false; SKIP_TESTS=false; AMEND=false; MSG=""; BASE_REF=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -21,6 +21,7 @@ while [[ $# -gt 0 ]]; do
         --skip-tests)     SKIP_TESTS=true ;;
         --amend)          AMEND=true ;;
         --msg)            MSG="$2"; shift ;;
+        --base)           BASE_REF="$2"; shift ;;
         -*)               err "Unknown flag: $1"; exit 1 ;;
         *)                [[ -z "$MSG" ]] && MSG="$1" ;;
     esac
@@ -97,7 +98,11 @@ while IFS= read -r gate; do
         continue
     fi
     missing+=("$gate")
-done < <("$SCRIPTS/internal/gate-plan.sh" --list)
+done < <(if [[ -n "$BASE_REF" ]]; then
+    "$SCRIPTS/internal/gate-plan.sh" --list --base "$BASE_REF"
+else
+    "$SCRIPTS/internal/gate-plan.sh" --list
+fi)
 if [[ ${#missing[@]} -gt 0 ]]; then
     err "The green check skipped gates this change needs: ${missing[*]}. Run scripts/check.sh --ship, then commit."
     exit 1

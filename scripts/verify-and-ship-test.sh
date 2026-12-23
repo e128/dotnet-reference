@@ -413,6 +413,7 @@ case_ships_one_commit_over_existing_upstream() {
     expect "gates run in order, bump before check" test "$(steps)" = "format bump rule-count check precommit"
     expect "bump receives the final message" has_text "$LOG" "bump E128.Analyzers --message feat: ship it"
     expect "check runs the proportional ship gate" has_text "$LOG" "check --ship"
+    expect "check scopes to the pending base" has_text "$LOG" "check --ship --base $pushed"
     expect "check keeps the format step" lacks_text "$LOG" "--no-format"
     expect "check sees the bumped version" has_text "$LOG" "version=2"
     expect "precommit sees the bumped file" has_text "$LOG" "version.txt"

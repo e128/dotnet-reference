@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-23T05:41:27Z*
+*Updated: 2026-12-23T17:44:40Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -80,7 +80,7 @@ The worktree sits under `$TMPDIR/e128-fix-replay/`, outside the checkout. The SD
 
 ## Gate Plan
 
-`scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. The change set runs from the merge base with the default branch to the working tree. It covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point.
+`scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. From the merge base with the default branch to the working tree, it covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point. `verify-and-ship.sh` passes the pending base: the upstream commit when the branch has one, or the merge base before the first push. A follow-up ship therefore gates only its pending files. `check.sh` and `commit.sh` accept the same `--base REF`.
 
 The plan always starts with the floor. It holds `format`, `commit-identity`, and `integrity`. A path prefix adds its gate.
 
