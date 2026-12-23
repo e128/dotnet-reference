@@ -1,8 +1,8 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-23T23:09:29Z*
 
-The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md). The 2026-12-06 batch decisions live in [skipped-decisions-batch-2.md](skipped-decisions-batch-2.md), the November 2026 decisions live in [skipped-decisions-2026-11.md](skipped-decisions-2026-11.md), and the Web research declines live in [web-research-decisions.md](web-research-decisions.md).
+The settled side of the open register. A skipped row keeps `/analyzer` from reporting the same idea twice. Each decision names the reason and the installed rule or the site count that settled it. The open side lives in [index.md](index.md), and the shipped rules live in [catalog.md](catalog.md). The 2026-12-06 batch decisions live in [skipped-decisions-batch-2.md](skipped-decisions-batch-2.md), the November 2026 decisions live in [skipped-decisions-2026-11.md](skipped-decisions-2026-11.md), and the Web research declines live in [web-research-decisions.md](web-research-decisions.md). The 2026-12-23 capture-ledger triage lives in [skipped-decisions-2026-12-23.md](skipped-decisions-2026-12-23.md).
 
 ## SharpSource SS066: Disposable Field Not Disposed
 

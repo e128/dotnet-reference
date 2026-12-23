@@ -1,5 +1,5 @@
 # Reviewed Sources
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-23T22:59:52Z*
 
 This ledger is the single source of truth for pages checked during analyzer candidate research.
 Record each page once, even if it yields no candidate. Keep findings in the [candidate queue](index.md).
@@ -98,3 +98,30 @@ Run `scripts/sweep-sources.sh hosts` to count pages by host.
 |https://nippysoft.com/en/blog/net-development/dotnet-concurrency-exceptions-cancellation|Concurrency in .NET 10: exceptions, cancellation and limits|Team Nippysoft|2026-11-05|read|
 |https://quannguyen.substack.com/p/json-in-net-10-contracts-first-performance|JSON in .NET 10: Contracts First, Performance Second|Quan|2026-06-27|read|
 |https://razvanmares.com/blog/c-14-in-practice-cleaner-apis-safer-state-less-ceremony|C# 14 in Practice: Cleaner APIs, Safer State, Less Ceremony|Razvan Mares|unknown|unverified|
+|https://anhtu.dev/dotnet-10-memory-gc-optimization-span-arraypool-datas-zero-allocation-patterns-2195|.NET 10 Memory & GC Optimization: Span<T>, ArrayPool, DATAS and Zero-Allocation Patterns|AnhTu.dev|2026-04-26|read|
+|https://launchbase.dev/blog/dotnet-10-escape-analysis-stack-allocation|What .NET 10 escape analysis stack-allocates, and what it doesn't|Raphael Lopes|2026-10-29|read| <!-- prose-lint-exempt: article title -->
+|https://mertozen.com/en/blog/dotnet-11-aspnet-core-guvenligi-otomatik-csrf-fetch-metadata-dbsc|ASP.NET Core Security in .NET 11: Automatic CSRF Protection with Fetch Metadata, Device Bound Session Credentials and TLS Channel Binding|Mert Özen|2026-11-08|read|
+|https://duendesoftware.com/blog/20260901-understanding-dotnet-11-automatic-csrf-protection|Understanding .NET 11 Automatic CSRF Protection: A Guide for Identity Developers|Khalid Abuhakmeh|2026-09-01|read|
+|https://startdebugging.net/2026/07/how-to-propagate-a-cancellationtoken-through-async-methods-in-dotnet-11|How to propagate a CancellationToken through async methods in .NET 11|Start Debugging|2026-07-01|read|
+|https://devinside.cloud/async-in-dotnet-10-and-11-from-the-inside|Async in .NET 10 and 11 from the Inside: From await to Thread Pool|Marcin Borecki|2026-11-17|read|
+|https://csharp-coder.com/2026/07/c-collections-performance-list-vs.html|HashSet vs Dictionary vs List in C#: Measured on .NET 10|CSharp-Coder Lab|2026-07-17|read|
+|https://montelli.dev/en/blog/progettare/system-design/02-benchmark-net8|What Does LINQ Actually Cost? Real Benchmarks on .NET 8|Francesco Montelli|2026-02-28|read|
+|https://blog.ercanopak.com/c-fix-an-iasyncdisposable-object-whose-disposeasync-never-runs-because-it-was-disposed-synchronously-by-mistake|C#: Fix an IAsyncDisposable Object Whose DisposeAsync Never Runs Because It Was Disposed Synchronously by Mistake|unknown|unknown|unreachable|
+|https://devleader.ca/2026/05/03/c-regex-performance-generatedregex-compiled-nonbacktracking-and-timeout|C# Regex Performance: GeneratedRegex, Compiled, NonBacktracking, and Timeout|unknown|2026-07-13|read|
+|https://granit-fx.dev/blog/generated-regex-is-not-optional|[GeneratedRegex] Is Not Optional: Compiled Regex Is Dead|JF Meyers|2026-02-21|read|
+|https://mertozen.com/en/blog/dotnette-regex-generatedregex-nonbacktracking-timeout-span|Regex in .NET: GeneratedRegex, RegexOptions, Timeouts, NonBacktracking and Span APIs|Mert Özen|2026-11-15|read|
+|https://csharp-coder.com/2026/06/c-frozen-collections-high-performance.html|C# FrozenDictionary vs Dictionary: Benchmarks and FrozenSet|CSharp-Coder Lab|2026-06-18|read|
+|https://meziantou.net/sync-vs-async-file-i-o-in-dotnet-raw-throughput-scalability-and-buffer-size.htm|Sync vs Async File I/O in .NET: Raw Throughput, Scalability, and Buffer Size|Gérald Barré|2026-11-04|read|
+|https://meziantou.net/runtime-async-benchmarks-dotnet-10-vs-dotnet-11.htm|Runtime async benchmarks: .NET 10 vs .NET 11|Gérald Barré|2026-10-30|read|
+|https://tutorialshub.ai/tutorials/csharp-channels-with-system-threading-channels/01a27af3-8ee6-7892-b77d-881513be60b9/pitfalls-and-best-practices|Pitfalls and best practices: C# channels with System.Threading.Channels|unknown|unknown|unreachable| <!-- prose-lint-exempt: article title -->
+|https://velikececi.com/en/blog/2026-11-19-dotnet-channels-backpressure|Producer-consumer in .NET with Channels: bounded queues and backpressure|Veli Keçeci|2026-11-19|read|
+|https://deanamite.dev/json-serialization-performance|Tips: JSON Serialization Performance in .NET|unknown|2026-03-02|read|
+|https://tayyabshahid.com/blog/csharp-exception-handling|C# Exceptions: throw vs throw ex and Other Ways to Lose a Stack Trace|Tayyab Shahid|2026-08-25|read|
+|https://expona.dev/blog/exception-handling-anti-patterns|Exception handling anti-patterns: a practical .NET guide|Expona Admin|2026-10-27|read|
+|https://blog.ndepend.com/csharp-unions|C# 15 Unions|unknown|2026-11-05|read|
+|https://jonathas.net/csharp-15-union-types.html|C# 15 Union Types in Practice: Results the Compiler Checks|Jonathas Costa|2026-10-16|read|
+|https://daily-devops.net/posts/dotnet-async-evolution-3-runtime-async|Runtime Async in .NET 11: The Runtime Learns to await|Martin Stühmer|2026-11-26|read|
+|https://brunovt.be/blog/dotnet-runtime-async|Goodbye MoveNext(): .NET 11 Takes Over Your Awaits|Bruno Van Thournout|2026-10-29|read|
+|https://codewithmukesh.com/blog/anti-patterns-to-avoid-dotnet-apis|10 .NET 10 API Anti-Patterns That Break Production (And How to Fix Them)|Mukesh Murugan|2026-05-20|read|
+|https://mertozen.com/en/blog/system-text-json-derinlemesine-source-generation-jsonnode-streaming|System.Text.Json in Depth 2: Source Generation, JsonNode/Utf8JsonReader and Streaming Large JSON|Mert Özen|2026-11-14|read|
+|https://startdebugging.net/2026/09/how-to-disable-antiforgery-validation-for-a-single-minimal-api-endpoint-in-aspnetcore-11|How to disable antiforgery validation for a single minimal API form endpoint in ASP.NET Core 11|Start Debugging|2026-09-22|read|
