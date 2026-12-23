@@ -1,5 +1,5 @@
 # Web Research Decisions
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-23T22:59:52Z*
 
 This file records decisions that keep web research from reopening the same shapes without evidence.
 See the [candidate queue](index.md) for items to consider or revisit.
@@ -95,3 +95,14 @@ Reopen a shape below only with a production call site and evidence that a safe r
 | `JsonSerializerOptions.Strict` for external input | Contract policy |
 | Unsigned bounds guard rewrite | Not equivalent when the index expression overflows |
 | Collection expression `with(capacity:)` | No measured defect, and the compiler already sizes spreads of sized sources |
+| `AsParallel()` over a small or lightweight workload | Speed depends on the workload and hardware. No static size or cost signal separates the two |
+| `[GeneratedRegex]` with `RegexOptions.NonBacktracking` | The generator fallback keeps the NonBacktracking runtime option, and SYSLIB1044 reports the fallback at Info severity |
+| `ToFrozenDictionary` over random integer or `Guid` keys | Key distribution is a runtime property, and dense integer ranges benefit while random keys lose |
+| Mutable object inserted as a hashed collection key | Mutation follows the insert. A rule cannot prove the key changes |
+| A cookie-authenticated JSON endpoint with no antiforgery metadata | Trust policy and test surfaces are not separable statically |
+| Sync versus async file I/O selection | Depends on latency or concurrency, so no blanket rule exists |
+| `FileOptions.SequentialScan` and buffer-size tuning | Effect depends on file system and size, and no universal value exists |
+| `JsonSourceGenerationMode.Serialization` | Fast-path eligibility depends on options and overloads across the assembly |
+| Catch-log-rethrow at every layer | Logging boundaries are application design |
+| Large JSON payload deserialized into `List<T>` | Payload size and memory budget are deployment policy |
+| `Utf8JsonReader` as a default parser | The reader fits only measured bottlenecks on very large input |

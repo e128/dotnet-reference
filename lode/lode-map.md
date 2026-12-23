@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-23T20:10:00Z*
+*Updated: 2026-12-23T23:09:29Z*
 
 ## Generated Docs
 
@@ -74,6 +74,7 @@
 - [catalog-history.md](dotnet/analyzer-candidates/catalog-history.md): Release, sweep, and narrowing notes that the catalog outgrew
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
 - [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
+- [skipped-decisions-2026-12-23.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-23.md): 2026-12-23 capture-ledger triage outcomes and installed owners
 - [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
 - [skipped-decisions-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
 - [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
