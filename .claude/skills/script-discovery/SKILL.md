@@ -9,11 +9,15 @@ description: >
   hook + optional keyword shortcut). Scores candidates on token-savings potential
   and builds the top N if approved. Supports --scan-skills mode to statically
   analyze agent/skill files for inline bash that should be extracted.
-  Triggers on requests to find repeated behavior worth a script, or to extract inline
-  bash from agents and skills.
+  Supports --cli-chains mode to audit this repository's session history for
+  repeated chains over existing CLI tools (awk, rg, fd, sed, cut, sort, uniq,
+  xargs, jq) and propose 5 named combined tools to build.
+  Triggers on requests to find repeated behavior worth a script, to extract inline
+  bash from agents and skills, or to audit session history for repeated CLI
+  command chains and name candidate tools.
   Not for: token optimization plans, weekly session analysis, or single-session
   review (use weekly-learner).
-argument-hint: "[--days N] [--top N] [--report-only] [--scan-skills]"
+argument-hint: "[--days N] [--top N] [--report-only] [--scan-skills] [--cli-chains]"
 ---
 
 # Script Discovery
@@ -26,8 +30,9 @@ Parse `$ARGUMENTS`, stripping each flag before processing remaining text:
 - `--top N`: candidates to detail and optionally build (default 3)
 - `--report-only`: produce report, skip approval gate and build (Phases 4-5)
 - `--scan-skills`: static analysis mode → run Phase 1b instead of 1a (reads agent/skill files for inline bash to extract, then updates those files to reference the new scripts after building)
+- `--cli-chains`: chain-mining mode → run Phase 1c instead of 1a or 1b. Audits session history in this repository for repeated command chains built from existing CLI tools and proposes 5 named combined tools. Set `TOP` to 5 unless `--top N` is given.
 
-Default (no `--scan-skills`) is session-mining mode (Phase 1a).
+Default (no `--scan-skills` or `--cli-chains`) is session-mining mode (Phase 1a).
 
 ---
 
@@ -112,6 +117,60 @@ Use the Phase 2 scoring rubric. After approval, Phase 5 builds the scripts AND u
 
 ---
 
+## Phase 1c: CLI Chain Mining (--cli-chains mode)
+
+Skip Phase 1a and 1b. Audit session history in this repository on this computer for repeated command chains built from existing CLI tools. Propose 5 named combined tools that replace those chains.
+
+### 1c.1 Extract the commands
+
+Read every Bash command from the repository session transcripts inside the `--days` window. The session directory lives under `~/.claude/projects/` and matches the repository path with slashes and dots replaced by dashes.
+
+Find the session directory:
+
+```bash
+fd -t d 'dotnet-reference$' "$HOME/.claude/projects"
+```
+
+Then replace `<session-dir>` with the returned path. The repository's Bash guard blocks command substitution, so keep the lookup as a separate command.
+
+```bash
+mkdir -p .claude/tmp/script-discovery
+jq -r 'select(.type == "assistant") | .message.content[]? | select(.type == "tool_use" and .name == "Bash") | .input.command' <session-dir>/*.jsonl 2>/dev/null > .claude/tmp/script-discovery/commands.txt
+```
+
+Use this raw jq output for chain analysis. `session-health.sh bash-commands` stops at the first escaped quote, so it drops later pipeline stages. `session-mine.sh repeated-commands` shows exact repeats only.
+
+### 1c.2 Find repeated chains
+
+Reduce each command to stages split on `|`, `&&`, `;`, and newlines. Record the first executable token of each stage, such as `awk`, `rg`, `fd`, `sed`, `cut`, `sort`, `uniq`, `xargs`, `wc`, `jq`, `tr`, `grep`, `head`, or `tail`. Group commands by stage tool sequence, not by literal arguments. A shape repeats when the same sequence appears in 2 or more commands, in 2 or more sessions, or with 2 or more stages. Count the occurrences and keep one representative command per shape.
+
+Weight these shapes:
+
+- Pipelines of two or more tools, for example `fd ... | xargs wc -l` or `rg ... | sort | uniq -c`.
+- Chains that repeat with different paths, patterns, or filters.
+- Long `awk`, `sed`, or `jq` one-liners that do several operations in one command.
+
+### 1c.3 Form the tool candidates
+
+For each repeated chain shape:
+
+1. Name the combined operation with a short kebab-case tool name. Check `scripts/help.sh` and `tools/` first. Exclude a candidate that an existing script covers by 80% or more.
+2. Define the input, flags, and JSON output of one combined operation that replaces the whole chain.
+3. Choose the artifact with [Artifact Choice](#artifact-choice). The default is a C# file-based app at `tools/<name>/Program.cs`.
+4. Score the candidate with the Phase 2 rubric using the chain frequency and the tokens the chain costs.
+
+### 1c.4 Report 5 named candidates
+
+Select the top 5 candidates by score, or `TOP` candidates when `--top N` is set. Present this table:
+
+```
+| Tool name | Chain replaced | Evidence (count, sessions) | Artifact | Score |
+```
+
+Detail each candidate with the observed chains, the new flags and subcommands, and the artifact. Write the report to `.claude/tmp/script-discovery/cli-chains.md` and show the 5 named tools in the conversation. Continue to the Phase 4 approval gate unless `--report-only` is set.
+
+---
+
 ## Phase 2: Identify & Score Candidates
 
 ### Candidate identification patterns (session-mining mode)
@@ -121,6 +180,7 @@ Use the Phase 2 scoring rubric. After approval, Phase 5 builds the scripts AND u
 3. **Error pattern clusters**: `write-before-read` / `path-not-found` spikes indicate a missing invalidation/pre-read script.
 4. **Hook block workarounds**: repeated blocks suggest a missing "right way".
 5. **Lode-documented manual workflows**: lode files describing multi-step processes with no corresponding script.
+6. **Repeated CLI chains**: multi-stage pipelines over existing CLI tools (`awk`, `rg`, `fd`, `sed`, `cut`, `sort`, `uniq`, `xargs`, `jq`) that repeat with different arguments. Use Phase 1c when the request asks for a list of named tools built from CLI chains.
 
 ### Deduplication gate
 

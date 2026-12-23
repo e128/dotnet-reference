@@ -17,3 +17,7 @@ Each candidate scores 0-3 on four dimensions. Primary signal is estimated token 
 
 For `--scan-skills` mode, the Frequency dimension measures how many agents/skills
 contain the pattern: 1 file = 0, 2 files = 1, 3-4 files = 2, 5+ files = 3.
+
+For `--cli-chains` mode, the Frequency dimension measures how many commands and
+sessions contain the chain shape: 1 command in 1 session = 0, 2-3 occurrences = 1,
+4-6 occurrences = 2, 7 or more occurrences = 3.
