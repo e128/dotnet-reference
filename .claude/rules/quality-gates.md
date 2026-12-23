@@ -3,7 +3,7 @@
 ## Format and Build
 
 `scripts/check.sh` owns the C# verification gate: shell lint, comment scan, format check, build, and tests.
-Run it after the final C# edit. Do not bypass its format step with `--no-format`.
+Run it after the final C# edit without asking. Do not bypass its format step with `--no-format`.
 If format fails, run `scripts/format.sh --changed`, then rerun the gate.
 Run `scripts/format-invalidate.sh` after format changes. Follow `read-before-edit.md` before further edits.
 

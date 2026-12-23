@@ -154,8 +154,12 @@ check_tokens() {
 
     local settings_name=false
     local settings_write=false
+    local token_index=0
+    local next_token
 
-    for token in "${tokens[@]}"; do
+    while [ $token_index -lt ${#tokens[@]} ]; do
+        token=${tokens[$token_index]}
+        next_token=${tokens[$((token_index + 1))]:-}
         case "$token" in
             *.claude/settings.json | *.claude/settings.local.json | \
                 settings.json | settings.local.json)
@@ -164,10 +168,22 @@ check_tokens() {
         esac
 
         case "$token" in
-            *'>'* | tee | cp | mv | install | dd | rm | sd | truncate)
+            *'/dev/null' | *'>&'[0-9])
+                ;;
+            '>' | '>>' | [0-9]*'>' | [0-9]*'>>')
+                case "$next_token" in
+                    "" | /dev/null) ;;
+                    *) settings_write=true ;;
+                esac
+                ;;
+            *'>'*)
+                settings_write=true
+                ;;
+            tee | cp | mv | install | dd | rm | sd | truncate)
                 settings_write=true
                 ;;
         esac
+        token_index=$((token_index + 1))
     done
 
     if [ "$settings_name" = true ] && [ "$settings_write" = true ]; then

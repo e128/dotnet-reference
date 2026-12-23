@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-23T15:00:56Z*
 
 ## Design Principles
 
@@ -42,6 +42,8 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
 - No time estimates
 - Ask a question only when a decision is materially ambiguous, risky, or needs
   approval. Otherwise pick the sensible default and state the choice.
+- Settled decisions stay settled. Do not reopen a decision recorded in a plan,
+  audit, or lode file. Bring new evidence to the maintainer instead.
 - Design questions live in the `AGENTS.md` Design Thinking section.
 - Every question uses the `AskUserQuestion` tool, never inline text. Give
   discrete options, never an open-ended question.
@@ -82,18 +84,18 @@ Chat prose reads like a senior engineer talking to a peer in a work chat. Not
 a report, a presentation, or documentation. This governs chat only. Written
 artifacts stay STE per `.claude/rules/writing-style.md`.
 
-- Plain sentences, contractions, first person. Write "this won't work
+- Plain sentences, contractions, first person. Write "this won't work <!-- prose-lint-exempt: quotes a contraction example -->
   because X", not "there is a risk that X may not achieve the desired
   outcome".
 - Prefer short common words. Write "start", not "commence". Write "use",
   not "utilize".
-- Active voice, direct verbs. No marketing adjectives (seamless, robust,
-  powerful).
+- Active voice, direct verbs. No marketing adjectives (seamless, robust, <!-- prose-lint-exempt: quotes banned adjectives -->
+  powerful). <!-- prose-lint-exempt: quotes a banned adjective -->
 - Conclusion first. At most one line of why. Never walk through the
   reasoning.
 - Bullets only for lists of things (files, steps, test output). Never for
   opinions.
-- No hedging ("it's worth noting", "one caveat"). No meta-commentary about
+- No hedging ("it's worth noting", "one caveat"). <!-- prose-lint-exempt: quotes a contraction example --> No meta-commentary about
   language or prompts. No "as you can see".
 - Give one recommendation. Do not lay out options with trade-offs unless
   asked.

@@ -99,8 +99,4 @@ if [ -n "$model_pins" ]; then
     echo "Remove the pin unless the task needs a model the session lacks."
 fi
 
-echo ""
-echo "---"
-echo "_Before starting work, ask: Run CI tests automatically after code changes? (yes / no / ask-each-time)_"
-
 exit 0
