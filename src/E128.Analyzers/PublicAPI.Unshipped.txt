@@ -9,20 +9,14 @@ E128.Analyzers.Reliability.GetAttributeElementTypeAnalyzer
 E128.Analyzers.Reliability.GetAttributeElementTypeAnalyzer.GetAttributeElementTypeAnalyzer() -> void
 E128.Analyzers.Reliability.QuerySelectorAllMaterializationAnalyzer
 E128.Analyzers.Reliability.QuerySelectorAllMaterializationAnalyzer.QuerySelectorAllMaterializationAnalyzer() -> void
-E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider
-E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider.QuerySelectorAllMaterializationCodeFixProvider() -> void
 E128.Analyzers.Reliability.TextContentGuardAnalyzer
 E128.Analyzers.Reliability.TextContentGuardAnalyzer.TextContentGuardAnalyzer() -> void
 E128.Analyzers.Design.ByteSizeForDataSizeAnalyzer
 E128.Analyzers.Design.ByteSizeForDataSizeAnalyzer.ByteSizeForDataSizeAnalyzer() -> void
-E128.Analyzers.Design.ByteSizeForDataSizeCodeFixProvider
-E128.Analyzers.Design.ByteSizeForDataSizeCodeFixProvider.ByteSizeForDataSizeCodeFixProvider() -> void
 E128.Analyzers.Design.ByteSizeUnwrapViaCastAnalyzer
 E128.Analyzers.Design.ByteSizeUnwrapViaCastAnalyzer.ByteSizeUnwrapViaCastAnalyzer() -> void
 E128.Analyzers.Design.StaticNumericIncrementAnalyzer
 E128.Analyzers.Design.StaticNumericIncrementAnalyzer.StaticNumericIncrementAnalyzer() -> void
-E128.Analyzers.Design.StaticNumericIncrementCodeFixProvider
-E128.Analyzers.Design.StaticNumericIncrementCodeFixProvider.StaticNumericIncrementCodeFixProvider() -> void
 E128.Analyzers.Performance.StringBuilderPoolAnalyzer
 E128.Analyzers.Performance.StringBuilderPoolAnalyzer.StringBuilderPoolAnalyzer() -> void
 E128.Analyzers.Reliability.BareParseAnalyzer
@@ -31,72 +25,40 @@ E128.Analyzers.Maintainability.TestMethodReflectionAnalyzer
 E128.Analyzers.Maintainability.TestMethodReflectionAnalyzer.TestMethodReflectionAnalyzer() -> void
 E128.Analyzers.Reliability.SyncLocalFunctionCallAnalyzer
 E128.Analyzers.Reliability.SyncLocalFunctionCallAnalyzer.SyncLocalFunctionCallAnalyzer() -> void
-E128.Analyzers.Reliability.SyncLocalFunctionCallCodeFixProvider
-E128.Analyzers.Reliability.SyncLocalFunctionCallCodeFixProvider.SyncLocalFunctionCallCodeFixProvider() -> void
 E128.Analyzers.Testing.LowValueTestAnalyzer
 E128.Analyzers.Testing.LowValueTestAnalyzer.LowValueTestAnalyzer() -> void
-E128.Analyzers.Testing.LowValueTestCodeFixProvider
-E128.Analyzers.Testing.LowValueTestCodeFixProvider.LowValueTestCodeFixProvider() -> void
 E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer
 E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer.PooledBufferZeroingAnalyzer() -> void
 E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer
 E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer.CorePackageVersionAlignmentAnalyzer() -> void
-E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider
-E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.CorePackageVersionAlignmentCodeFixProvider() -> void
 E128.Analyzers.Reliability.StackAllocSafetyAnalyzer
 E128.Analyzers.Reliability.StackAllocSafetyAnalyzer.StackAllocSafetyAnalyzer() -> void
 E128.Analyzers.Unsafe.UnsafeAsToBitCastAnalyzer
 E128.Analyzers.Unsafe.UnsafeAsToBitCastAnalyzer.UnsafeAsToBitCastAnalyzer() -> void
-E128.Analyzers.Unsafe.UnsafeAsToBitCastCodeFixProvider
-E128.Analyzers.Unsafe.UnsafeAsToBitCastCodeFixProvider.UnsafeAsToBitCastCodeFixProvider() -> void
 E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer
 E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer.UnsafeReadWriteAlignmentAnalyzer() -> void
-E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentCodeFixProvider
-E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentCodeFixProvider.UnsafeReadWriteAlignmentCodeFixProvider() -> void
 E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceAnalyzer
 E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceAnalyzer.UnsafeAddArrayDataReferenceAnalyzer() -> void
-E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceCodeFixProvider
-E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceCodeFixProvider.UnsafeAddArrayDataReferenceCodeFixProvider() -> void
 E128.Analyzers.Unsafe.UnsafeBooleanConversionsAnalyzer
 E128.Analyzers.Unsafe.UnsafeBooleanConversionsAnalyzer.UnsafeBooleanConversionsAnalyzer() -> void
-E128.Analyzers.Unsafe.UnsafeBooleanConversionsCodeFixProvider
-E128.Analyzers.Unsafe.UnsafeBooleanConversionsCodeFixProvider.UnsafeBooleanConversionsCodeFixProvider() -> void
 E128.Analyzers.Performance.AggressiveOptimizationAnalyzer
 E128.Analyzers.Performance.AggressiveOptimizationAnalyzer.AggressiveOptimizationAnalyzer() -> void
-E128.Analyzers.Performance.AggressiveOptimizationCodeFixProvider
-E128.Analyzers.Performance.AggressiveOptimizationCodeFixProvider.AggressiveOptimizationCodeFixProvider() -> void
 E128.Analyzers.Performance.DllImportToLibraryImportAnalyzer
 E128.Analyzers.Performance.DllImportToLibraryImportAnalyzer.DllImportToLibraryImportAnalyzer() -> void
-E128.Analyzers.Performance.DllImportToLibraryImportCodeFixProvider
-E128.Analyzers.Performance.DllImportToLibraryImportCodeFixProvider.DllImportToLibraryImportCodeFixProvider() -> void
 E128.Analyzers.Unsafe.MemoryMarshalNonBlittableAnalyzer
 E128.Analyzers.Unsafe.MemoryMarshalNonBlittableAnalyzer.MemoryMarshalNonBlittableAnalyzer() -> void
-E128.Analyzers.Unsafe.MemoryMarshalNonBlittableCodeFixProvider
-E128.Analyzers.Unsafe.MemoryMarshalNonBlittableCodeFixProvider.MemoryMarshalNonBlittableCodeFixProvider() -> void
 E128.Analyzers.Unsafe.FixedBufferFieldAnalyzer
 E128.Analyzers.Unsafe.FixedBufferFieldAnalyzer.FixedBufferFieldAnalyzer() -> void
-E128.Analyzers.Unsafe.FixedBufferFieldCodeFixProvider
-E128.Analyzers.Unsafe.FixedBufferFieldCodeFixProvider.FixedBufferFieldCodeFixProvider() -> void
 E128.Analyzers.Unsafe.SkipInitAnalyzer
 E128.Analyzers.Unsafe.SkipInitAnalyzer.SkipInitAnalyzer() -> void
-E128.Analyzers.Unsafe.SkipInitCodeFixProvider
-E128.Analyzers.Unsafe.SkipInitCodeFixProvider.SkipInitCodeFixProvider() -> void
 E128.Analyzers.Performance.SequenceEqualLoopAnalyzer
 E128.Analyzers.Performance.SequenceEqualLoopAnalyzer.SequenceEqualLoopAnalyzer() -> void
-E128.Analyzers.Performance.SequenceEqualLoopCodeFixProvider
-E128.Analyzers.Performance.SequenceEqualLoopCodeFixProvider.SequenceEqualLoopCodeFixProvider() -> void
 E128.Analyzers.Performance.LoggerArgumentGuardAnalyzer
 E128.Analyzers.Performance.LoggerArgumentGuardAnalyzer.LoggerArgumentGuardAnalyzer() -> void
-E128.Analyzers.Performance.LoggerArgumentGuardCodeFixProvider
-E128.Analyzers.Performance.LoggerArgumentGuardCodeFixProvider.LoggerArgumentGuardCodeFixProvider() -> void
 E128.Analyzers.Performance.RuntimeRegexToGeneratedAnalyzer
 E128.Analyzers.Performance.RuntimeRegexToGeneratedAnalyzer.RuntimeRegexToGeneratedAnalyzer() -> void
-E128.Analyzers.Performance.RuntimeRegexToGeneratedCodeFixProvider
-E128.Analyzers.Performance.RuntimeRegexToGeneratedCodeFixProvider.RuntimeRegexToGeneratedCodeFixProvider() -> void
 E128.Analyzers.Performance.SearchValuesHoistingAnalyzer
 E128.Analyzers.Performance.SearchValuesHoistingAnalyzer.SearchValuesHoistingAnalyzer() -> void
-E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider
-E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider.SearchValuesHoistingCodeFixProvider() -> void
 E128.Analyzers.Unsafe.UnsafeAsPointerEscapeAnalyzer
 E128.Analyzers.Unsafe.UnsafeAsPointerEscapeAnalyzer.UnsafeAsPointerEscapeAnalyzer() -> void
 E128.Analyzers.Unsafe.FixedStringMutationAnalyzer
@@ -107,28 +69,16 @@ E128.Analyzers.Unsafe.FunctionPointerDelegateLifetimeAnalyzer
 E128.Analyzers.Unsafe.FunctionPointerDelegateLifetimeAnalyzer.FunctionPointerDelegateLifetimeAnalyzer() -> void
 E128.Analyzers.Unsafe.UnsafeCopyReferenceTypeAnalyzer
 E128.Analyzers.Unsafe.UnsafeCopyReferenceTypeAnalyzer.UnsafeCopyReferenceTypeAnalyzer() -> void
-E128.Analyzers.Reliability.StackAllocSafetyCodeFixProvider
-E128.Analyzers.Reliability.StackAllocSafetyCodeFixProvider.StackAllocSafetyCodeFixProvider() -> void
 E128.Analyzers.Performance.AlternateLookupAnalyzer
 E128.Analyzers.Performance.AlternateLookupAnalyzer.AlternateLookupAnalyzer() -> void
-E128.Analyzers.Performance.AlternateLookupCodeFixProvider
-E128.Analyzers.Performance.AlternateLookupCodeFixProvider.AlternateLookupCodeFixProvider() -> void
 E128.Analyzers.Performance.CultureStringComparerAnalyzer
 E128.Analyzers.Performance.CultureStringComparerAnalyzer.CultureStringComparerAnalyzer() -> void
-E128.Analyzers.Performance.CultureStringComparerCodeFixProvider
-E128.Analyzers.Performance.CultureStringComparerCodeFixProvider.CultureStringComparerCodeFixProvider() -> void
 E128.Analyzers.Performance.ManualBitCountAnalyzer
 E128.Analyzers.Performance.ManualBitCountAnalyzer.ManualBitCountAnalyzer() -> void
-E128.Analyzers.Performance.ManualBitCountCodeFixProvider
-E128.Analyzers.Performance.ManualBitCountCodeFixProvider.ManualBitCountCodeFixProvider() -> void
 E128.Analyzers.Performance.ManualSpanSumAnalyzer
 E128.Analyzers.Performance.ManualSpanSumAnalyzer.ManualSpanSumAnalyzer() -> void
-E128.Analyzers.Performance.ManualSpanSumCodeFixProvider
-E128.Analyzers.Performance.ManualSpanSumCodeFixProvider.ManualSpanSumCodeFixProvider() -> void
 E128.Analyzers.Performance.Utf8StringParseAnalyzer
 E128.Analyzers.Performance.Utf8StringParseAnalyzer.Utf8StringParseAnalyzer() -> void
-E128.Analyzers.Performance.Utf8StringParseCodeFixProvider
-E128.Analyzers.Performance.Utf8StringParseCodeFixProvider.Utf8StringParseCodeFixProvider() -> void
 E128.Analyzers.Unsafe.NonPublicBclReflectionAnalyzer
 E128.Analyzers.Unsafe.NonPublicBclReflectionAnalyzer.NonPublicBclReflectionAnalyzer() -> void
 E128.Analyzers.Unsafe.PointerAndLengthParameterAnalyzer
@@ -137,16 +87,10 @@ E128.Analyzers.Unsafe.RawIlEmitAnalyzer
 E128.Analyzers.Unsafe.RawIlEmitAnalyzer.RawIlEmitAnalyzer() -> void
 E128.Analyzers.Performance.ElementLoopToBulkSpanAnalyzer
 E128.Analyzers.Performance.ElementLoopToBulkSpanAnalyzer.ElementLoopToBulkSpanAnalyzer() -> void
-E128.Analyzers.Performance.ElementLoopToBulkSpanCodeFixProvider
-E128.Analyzers.Performance.ElementLoopToBulkSpanCodeFixProvider.ElementLoopToBulkSpanCodeFixProvider() -> void
 E128.Analyzers.Performance.Utf8GetBytesLiteralAnalyzer
 E128.Analyzers.Performance.Utf8GetBytesLiteralAnalyzer.Utf8GetBytesLiteralAnalyzer() -> void
-E128.Analyzers.Performance.Utf8GetBytesLiteralCodeFixProvider
-E128.Analyzers.Performance.Utf8GetBytesLiteralCodeFixProvider.Utf8GetBytesLiteralCodeFixProvider() -> void
 E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer
 E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer.UnsafeUnalignedNonBlittableAnalyzer() -> void
-E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableCodeFixProvider
-E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableCodeFixProvider.UnsafeUnalignedNonBlittableCodeFixProvider() -> void
 E128.Analyzers.Performance.ComplexityCeilingAnalyzer
 E128.Analyzers.Performance.ComplexityCeilingAnalyzer.ComplexityCeilingAnalyzer() -> void
 E128.Analyzers.Performance.EfQueryInLoopAnalyzer
@@ -237,38 +181,20 @@ E128.Analyzers.Performance.UnboundedChannelAnalyzer
 E128.Analyzers.Performance.UnboundedChannelAnalyzer.UnboundedChannelAnalyzer() -> void
 E128.Analyzers.Performance.LargeStructByValueAnalyzer
 E128.Analyzers.Performance.LargeStructByValueAnalyzer.LargeStructByValueAnalyzer() -> void
-E128.Analyzers.Performance.PresizeCollectionCodeFixProvider
-E128.Analyzers.Performance.PresizeCollectionCodeFixProvider.PresizeCollectionCodeFixProvider() -> void
-E128.Analyzers.Performance.EncodeInLoopCodeFixProvider
-E128.Analyzers.Performance.EncodeInLoopCodeFixProvider.EncodeInLoopCodeFixProvider() -> void
 E128.Analyzers.Design.ImplicitStateMachineAnalyzer
 E128.Analyzers.Design.ImplicitStateMachineAnalyzer.ImplicitStateMachineAnalyzer() -> void
 E128.Analyzers.Security.UncontainedRootJoinAnalyzer
 E128.Analyzers.Security.UncontainedRootJoinAnalyzer.UncontainedRootJoinAnalyzer() -> void
-E128.Analyzers.Security.UncontainedRootJoinCodeFixProvider
-E128.Analyzers.Security.UncontainedRootJoinCodeFixProvider.UncontainedRootJoinCodeFixProvider() -> void
 E128.Analyzers.Design.MemberlessAbstractBaseAnalyzer
 E128.Analyzers.Design.MemberlessAbstractBaseAnalyzer.MemberlessAbstractBaseAnalyzer() -> void
-E128.Analyzers.Design.MemberlessAbstractBaseCodeFixProvider
-E128.Analyzers.Design.MemberlessAbstractBaseCodeFixProvider.MemberlessAbstractBaseCodeFixProvider() -> void
-E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer
-E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.UnionSwitchDiscardArmAnalyzer() -> void
-E128.Analyzers.Design.UnionSwitchDiscardArmCodeFixProvider
-E128.Analyzers.Design.UnionSwitchDiscardArmCodeFixProvider.UnionSwitchDiscardArmCodeFixProvider() -> void
-E128.Analyzers.Design.UnionValueReadAnalyzer
-E128.Analyzers.Design.UnionValueReadAnalyzer.UnionValueReadAnalyzer() -> void
 E128.Analyzers.Design.DynamicKeywordAnalyzer
 E128.Analyzers.Design.DynamicKeywordAnalyzer.DynamicKeywordAnalyzer() -> void
 E128.Analyzers.Performance.ParallelForPerItemBodyAnalyzer
 E128.Analyzers.Performance.ParallelForPerItemBodyAnalyzer.ParallelForPerItemBodyAnalyzer() -> void
-E128.Analyzers.Performance.ParallelForPerItemBodyCodeFixProvider
-E128.Analyzers.Performance.ParallelForPerItemBodyCodeFixProvider.ParallelForPerItemBodyCodeFixProvider() -> void
 E128.Analyzers.Reliability.FileStreamParallelCaptureAnalyzer
 E128.Analyzers.Reliability.FileStreamParallelCaptureAnalyzer.FileStreamParallelCaptureAnalyzer() -> void
 E128.Analyzers.Performance.ReadonlyFieldLoopHoistAnalyzer
 E128.Analyzers.Performance.ReadonlyFieldLoopHoistAnalyzer.ReadonlyFieldLoopHoistAnalyzer() -> void
-E128.Analyzers.Performance.ReadonlyFieldLoopHoistCodeFixProvider
-E128.Analyzers.Performance.ReadonlyFieldLoopHoistCodeFixProvider.ReadonlyFieldLoopHoistCodeFixProvider() -> void
 E128.Analyzers.Testing.UnconditionalTestDelayAnalyzer
 E128.Analyzers.Testing.UnconditionalTestDelayAnalyzer.UnconditionalTestDelayAnalyzer() -> void
 E128.Analyzers.Testing.ForeignTestDisableAnalyzer
@@ -279,8 +205,6 @@ E128.Analyzers.Design.OptionsPropertyAccessibilityAnalyzer
 E128.Analyzers.Design.OptionsPropertyAccessibilityAnalyzer.OptionsPropertyAccessibilityAnalyzer() -> void
 E128.Analyzers.Security.LogPathLeakAnalyzer
 E128.Analyzers.Security.LogPathLeakAnalyzer.LogPathLeakAnalyzer() -> void
-E128.Analyzers.Security.LogPathLeakCodeFixProvider
-E128.Analyzers.Security.LogPathLeakCodeFixProvider.LogPathLeakCodeFixProvider() -> void
 E128.Analyzers.Reliability.ServiceLookupWithoutKeyAnalyzer
 E128.Analyzers.Reliability.ServiceLookupWithoutKeyAnalyzer.ServiceLookupWithoutKeyAnalyzer() -> void
 E128.Analyzers.Design.PluralTwinTypeNameAnalyzer
@@ -293,8 +217,6 @@ E128.Analyzers.Design.HttpContextAccessorInServiceAnalyzer
 E128.Analyzers.Design.HttpContextAccessorInServiceAnalyzer.HttpContextAccessorInServiceAnalyzer() -> void
 E128.Analyzers.Security.PathContainmentPrefixAnalyzer
 E128.Analyzers.Security.PathContainmentPrefixAnalyzer.PathContainmentPrefixAnalyzer() -> void
-E128.Analyzers.Security.PathContainmentPrefixCodeFixProvider
-E128.Analyzers.Security.PathContainmentPrefixCodeFixProvider.PathContainmentPrefixCodeFixProvider() -> void
 E128.Analyzers.Security.DynamicRegexPatternAnalyzer
 E128.Analyzers.Security.DynamicRegexPatternAnalyzer.DynamicRegexPatternAnalyzer() -> void
 E128.Analyzers.Security.CertificateChainBypassAnalyzer
@@ -311,8 +233,6 @@ E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer
 E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer.DiscardedAuthorizationResultAnalyzer() -> void
 E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer
 E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer.EventArgsEmptyAllocationAnalyzer() -> void
-E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider
-E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider.EventArgsEmptyCodeFixProvider() -> void
 E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer
 E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer.HttpClientBaseAddressTrailingSlashAnalyzer() -> void
 *REMOVED*E128.Analyzers.Design.InCancellationTokenE128Analyzer
@@ -369,3 +289,1241 @@ E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer
 E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer.AsyncFastPathTokenAnalyzer() -> void
 E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer
 E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer.FaultedSingleFlightEntryAnalyzer() -> void
+E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer
+E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer.AbstractBaseWithMembersAnalyzer() -> void
+E128.Analyzers.Design.AsyncVoidEventOrLocalFunctionAnalyzer
+E128.Analyzers.Design.AsyncVoidEventOrLocalFunctionAnalyzer.AsyncVoidEventOrLocalFunctionAnalyzer() -> void
+E128.Analyzers.Design.ConstructorDependencyCeilingAnalyzer
+E128.Analyzers.Design.ConstructorDependencyCeilingAnalyzer.ConstructorDependencyCeilingAnalyzer() -> void
+E128.Analyzers.Design.ControllerStaticMutableStateAnalyzer
+E128.Analyzers.Design.ControllerStaticMutableStateAnalyzer.ControllerStaticMutableStateAnalyzer() -> void
+E128.Analyzers.Design.RawConfigurationReadAnalyzer
+E128.Analyzers.Design.RawConfigurationReadAnalyzer.RawConfigurationReadAnalyzer() -> void
+E128.Analyzers.Maintainability.SwitchEnumExhaustivenessAnalyzer
+E128.Analyzers.Maintainability.SwitchEnumExhaustivenessAnalyzer.SwitchEnumExhaustivenessAnalyzer() -> void
+E128.Analyzers.Performance.ArrayGrowthInLoopAnalyzer
+E128.Analyzers.Performance.ArrayGrowthInLoopAnalyzer.ArrayGrowthInLoopAnalyzer() -> void
+E128.Analyzers.Performance.AsyncValueTaskMethodAnalyzer
+E128.Analyzers.Performance.AsyncValueTaskMethodAnalyzer.AsyncValueTaskMethodAnalyzer() -> void
+E128.Analyzers.Performance.BigInteger128BitConversionAnalyzer
+E128.Analyzers.Performance.BigInteger128BitConversionAnalyzer.BigInteger128BitConversionAnalyzer() -> void
+E128.Analyzers.Performance.CertificateRawDataCopyAnalyzer
+E128.Analyzers.Performance.CertificateRawDataCopyAnalyzer.CertificateRawDataCopyAnalyzer() -> void
+E128.Analyzers.Performance.ChainedStringReplaceAnalyzer
+E128.Analyzers.Performance.ChainedStringReplaceAnalyzer.ChainedStringReplaceAnalyzer() -> void
+E128.Analyzers.Performance.ComparerSetConstructionAnalyzer
+E128.Analyzers.Performance.ComparerSetConstructionAnalyzer.ComparerSetConstructionAnalyzer() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer
+E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.ConcurrentDictionaryGetOrAddClosureAnalyzer() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer
+E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer.ConcurrentDictionaryKeysValuesEnumerationAnalyzer() -> void
+E128.Analyzers.Performance.ConvertChangeTypeInLoopAnalyzer
+E128.Analyzers.Performance.ConvertChangeTypeInLoopAnalyzer.ConvertChangeTypeInLoopAnalyzer() -> void
+E128.Analyzers.Performance.DecimalGetBitsAllocationAnalyzer
+E128.Analyzers.Performance.DecimalGetBitsAllocationAnalyzer.DecimalGetBitsAllocationAnalyzer() -> void
+E128.Analyzers.Performance.EnumReflectionInLoopAnalyzer
+E128.Analyzers.Performance.EnumReflectionInLoopAnalyzer.EnumReflectionInLoopAnalyzer() -> void
+E128.Analyzers.Performance.ExpressionCompileInGenericCodeAnalyzer
+E128.Analyzers.Performance.ExpressionCompileInGenericCodeAnalyzer.ExpressionCompileInGenericCodeAnalyzer() -> void
+E128.Analyzers.Performance.GenericSwitchBoxingAnalyzer
+E128.Analyzers.Performance.GenericSwitchBoxingAnalyzer.GenericSwitchBoxingAnalyzer() -> void
+E128.Analyzers.Performance.GenericVirtualMethodCallAnalyzer
+E128.Analyzers.Performance.GenericVirtualMethodCallAnalyzer.GenericVirtualMethodCallAnalyzer() -> void
+E128.Analyzers.Performance.GrpcMetadataKeyCasingAnalyzer
+E128.Analyzers.Performance.GrpcMetadataKeyCasingAnalyzer.GrpcMetadataKeyCasingAnalyzer() -> void
+E128.Analyzers.Performance.ImmutableArrayCreateToArrayAnalyzer
+E128.Analyzers.Performance.ImmutableArrayCreateToArrayAnalyzer.ImmutableArrayCreateToArrayAnalyzer() -> void
+E128.Analyzers.Performance.IndexOfAnyToSearchValuesAnalyzer
+E128.Analyzers.Performance.IndexOfAnyToSearchValuesAnalyzer.IndexOfAnyToSearchValuesAnalyzer() -> void
+E128.Analyzers.Performance.InlineInterpolatedThrowAnalyzer
+E128.Analyzers.Performance.InlineInterpolatedThrowAnalyzer.InlineInterpolatedThrowAnalyzer() -> void
+E128.Analyzers.Performance.LargeTemporaryArrayPoolingAnalyzer
+E128.Analyzers.Performance.LargeTemporaryArrayPoolingAnalyzer.LargeTemporaryArrayPoolingAnalyzer() -> void
+E128.Analyzers.Performance.ListGetRangeAnalyzer
+E128.Analyzers.Performance.ListGetRangeAnalyzer.ListGetRangeAnalyzer() -> void
+E128.Analyzers.Performance.ManualSpanElementwiseAnalyzer
+E128.Analyzers.Performance.ManualSpanElementwiseAnalyzer.ManualSpanElementwiseAnalyzer() -> void
+E128.Analyzers.Performance.MemoryStreamRoundTripCopyAnalyzer
+E128.Analyzers.Performance.MemoryStreamRoundTripCopyAnalyzer.MemoryStreamRoundTripCopyAnalyzer() -> void
+E128.Analyzers.Performance.MiddlewareNextDelegateAnalyzer
+E128.Analyzers.Performance.MiddlewareNextDelegateAnalyzer.MiddlewareNextDelegateAnalyzer() -> void
+E128.Analyzers.Performance.NonGenericEnumeratorBoxingAnalyzer
+E128.Analyzers.Performance.NonGenericEnumeratorBoxingAnalyzer.NonGenericEnumeratorBoxingAnalyzer() -> void
+E128.Analyzers.Performance.ParallelCollectionIndexAnalyzer
+E128.Analyzers.Performance.ParallelCollectionIndexAnalyzer.ParallelCollectionIndexAnalyzer() -> void
+E128.Analyzers.Performance.ParamsArrayReadOnlyAnalyzer
+E128.Analyzers.Performance.ParamsArrayReadOnlyAnalyzer.ParamsArrayReadOnlyAnalyzer() -> void
+E128.Analyzers.Performance.PerNodeTypeResolutionAnalyzer
+E128.Analyzers.Performance.PerNodeTypeResolutionAnalyzer.PerNodeTypeResolutionAnalyzer() -> void
+E128.Analyzers.Performance.ReadOnlyMemoryStreamAnalyzer
+E128.Analyzers.Performance.ReadOnlyMemoryStreamAnalyzer.ReadOnlyMemoryStreamAnalyzer() -> void
+E128.Analyzers.Performance.ReadonlyMutableStructFieldAnalyzer
+E128.Analyzers.Performance.ReadonlyMutableStructFieldAnalyzer.ReadonlyMutableStructFieldAnalyzer() -> void
+E128.Analyzers.Performance.RedundantMaterializationAnalyzer
+E128.Analyzers.Performance.RedundantMaterializationAnalyzer.RedundantMaterializationAnalyzer() -> void
+E128.Analyzers.Performance.RedundantQuerySelectorAllMaterializationAnalyzer
+E128.Analyzers.Performance.RedundantQuerySelectorAllMaterializationAnalyzer.RedundantQuerySelectorAllMaterializationAnalyzer() -> void
+E128.Analyzers.Performance.RuntimeStaticFilesAnalyzer
+E128.Analyzers.Performance.RuntimeStaticFilesAnalyzer.RuntimeStaticFilesAnalyzer() -> void
+E128.Analyzers.Performance.SelectManyToListAnalyzer
+E128.Analyzers.Performance.SelectManyToListAnalyzer.SelectManyToListAnalyzer() -> void
+E128.Analyzers.Performance.SmallFixedBufferStackallocAnalyzer
+E128.Analyzers.Performance.SmallFixedBufferStackallocAnalyzer.SmallFixedBufferStackallocAnalyzer() -> void
+E128.Analyzers.Performance.SpanMembershipIndexOfAnalyzer
+E128.Analyzers.Performance.SpanMembershipIndexOfAnalyzer.SpanMembershipIndexOfAnalyzer() -> void
+E128.Analyzers.Performance.SplitEnumerationAnalyzer
+E128.Analyzers.Performance.SplitEnumerationAnalyzer.SplitEnumerationAnalyzer() -> void
+E128.Analyzers.Performance.StackAllocBitConverterRoundTripAnalyzer
+E128.Analyzers.Performance.StackAllocBitConverterRoundTripAnalyzer.StackAllocBitConverterRoundTripAnalyzer() -> void
+E128.Analyzers.Performance.StructEqualityWithoutEquatableAnalyzer
+E128.Analyzers.Performance.StructEqualityWithoutEquatableAnalyzer.StructEqualityWithoutEquatableAnalyzer() -> void
+E128.Analyzers.Performance.ThrowHelperWithoutDoesNotReturnAnalyzer
+E128.Analyzers.Performance.ThrowHelperWithoutDoesNotReturnAnalyzer.ThrowHelperWithoutDoesNotReturnAnalyzer() -> void
+E128.Analyzers.Performance.ToArrayCopyToSpanOverloadAnalyzer
+E128.Analyzers.Performance.ToArrayCopyToSpanOverloadAnalyzer.ToArrayCopyToSpanOverloadAnalyzer() -> void
+E128.Analyzers.Performance.UnnecessaryAsyncAwaitAnalyzer
+E128.Analyzers.Performance.UnnecessaryAsyncAwaitAnalyzer.UnnecessaryAsyncAwaitAnalyzer() -> void
+E128.Analyzers.Reliability.AddIDisposableInterfaceAnalyzer
+E128.Analyzers.Reliability.AddIDisposableInterfaceAnalyzer.AddIDisposableInterfaceAnalyzer() -> void
+E128.Analyzers.Reliability.ArithmeticWrapsBeforeWideningAnalyzer
+E128.Analyzers.Reliability.ArithmeticWrapsBeforeWideningAnalyzer.ArithmeticWrapsBeforeWideningAnalyzer() -> void
+E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeAnalyzer
+E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeAnalyzer.ArrayPoolSqliteParameterSizeAnalyzer() -> void
+E128.Analyzers.Reliability.ArrayReferenceComparisonAnalyzer
+E128.Analyzers.Reliability.ArrayReferenceComparisonAnalyzer.ArrayReferenceComparisonAnalyzer() -> void
+E128.Analyzers.Reliability.AssemblyGetTypesWithoutHandlerAnalyzer
+E128.Analyzers.Reliability.AssemblyGetTypesWithoutHandlerAnalyzer.AssemblyGetTypesWithoutHandlerAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncDbIoAnalyzer
+E128.Analyzers.Reliability.AsyncDbIoAnalyzer.AsyncDbIoAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncEventHandlerInvokedDirectlyAnalyzer
+E128.Analyzers.Reliability.AsyncEventHandlerInvokedDirectlyAnalyzer.AsyncEventHandlerInvokedDirectlyAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncFileIoAnalyzer
+E128.Analyzers.Reliability.AsyncFileIoAnalyzer.AsyncFileIoAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadAnalyzer
+E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadAnalyzer.AsyncLambdaAtSyncOverloadAnalyzer() -> void
+E128.Analyzers.Reliability.AsyncLambdaVoidDelegateAnalyzer
+E128.Analyzers.Reliability.AsyncLambdaVoidDelegateAnalyzer.AsyncLambdaVoidDelegateAnalyzer() -> void
+E128.Analyzers.Reliability.AwaitTaskInUsingExpressionAnalyzer
+E128.Analyzers.Reliability.AwaitTaskInUsingExpressionAnalyzer.AwaitTaskInUsingExpressionAnalyzer() -> void
+E128.Analyzers.Reliability.BitConverterByteOrderAnalyzer
+E128.Analyzers.Reliability.BitConverterByteOrderAnalyzer.BitConverterByteOrderAnalyzer() -> void
+E128.Analyzers.Reliability.BlockingCallInLockAnalyzer
+E128.Analyzers.Reliability.BlockingCallInLockAnalyzer.BlockingCallInLockAnalyzer() -> void
+E128.Analyzers.Reliability.BlockingTaskWaitAnalyzer
+E128.Analyzers.Reliability.BlockingTaskWaitAnalyzer.BlockingTaskWaitAnalyzer() -> void
+E128.Analyzers.Reliability.BlockingWaitInSynchronousFunctionAnalyzer
+E128.Analyzers.Reliability.BlockingWaitInSynchronousFunctionAnalyzer.BlockingWaitInSynchronousFunctionAnalyzer() -> void
+E128.Analyzers.Reliability.CallDisposeFalseAnalyzer
+E128.Analyzers.Reliability.CallDisposeFalseAnalyzer.CallDisposeFalseAnalyzer() -> void
+E128.Analyzers.Reliability.CallDisposeTrueAnalyzer
+E128.Analyzers.Reliability.CallDisposeTrueAnalyzer.CallDisposeTrueAnalyzer() -> void
+E128.Analyzers.Reliability.CancellationThroughBroadCatchAnalyzer
+E128.Analyzers.Reliability.CancellationThroughBroadCatchAnalyzer.CancellationThroughBroadCatchAnalyzer() -> void
+E128.Analyzers.Reliability.CaptiveDependencyAnalyzer
+E128.Analyzers.Reliability.CaptiveDependencyAnalyzer.CaptiveDependencyAnalyzer() -> void
+E128.Analyzers.Reliability.CollectionMutationInEnumerationAnalyzer
+E128.Analyzers.Reliability.CollectionMutationInEnumerationAnalyzer.CollectionMutationInEnumerationAnalyzer() -> void
+E128.Analyzers.Reliability.CommandActionDiscardsExitCodeAnalyzer
+E128.Analyzers.Reliability.CommandActionDiscardsExitCodeAnalyzer.CommandActionDiscardsExitCodeAnalyzer() -> void
+E128.Analyzers.Reliability.CreatedDisposableNotDisposedAnalyzer
+E128.Analyzers.Reliability.CreatedDisposableNotDisposedAnalyzer.CreatedDisposableNotDisposedAnalyzer() -> void
+E128.Analyzers.Reliability.DeadFieldStoreAnalyzer
+E128.Analyzers.Reliability.DeadFieldStoreAnalyzer.DeadFieldStoreAnalyzer() -> void
+E128.Analyzers.Reliability.DelegateInvocationInLockAnalyzer
+E128.Analyzers.Reliability.DelegateInvocationInLockAnalyzer.DelegateInvocationInLockAnalyzer() -> void
+E128.Analyzers.Reliability.DiscardedDisposableCreationAnalyzer
+E128.Analyzers.Reliability.DiscardedDisposableCreationAnalyzer.DiscardedDisposableCreationAnalyzer() -> void
+E128.Analyzers.Reliability.DiscardedStreamReadAnalyzer
+E128.Analyzers.Reliability.DiscardedStreamReadAnalyzer.DiscardedStreamReadAnalyzer() -> void
+E128.Analyzers.Reliability.DisplayStringIdentityAnalyzer
+E128.Analyzers.Reliability.DisplayStringIdentityAnalyzer.DisplayStringIdentityAnalyzer() -> void
+E128.Analyzers.Reliability.DisposePreviousBeforeReassignmentAnalyzer
+E128.Analyzers.Reliability.DisposePreviousBeforeReassignmentAnalyzer.DisposePreviousBeforeReassignmentAnalyzer() -> void
+E128.Analyzers.Reliability.DisposeResourceAsynchronouslyAnalyzer
+E128.Analyzers.Reliability.DisposeResourceAsynchronouslyAnalyzer.DisposeResourceAsynchronouslyAnalyzer() -> void
+E128.Analyzers.Reliability.DivisionGuardOrderAnalyzer
+E128.Analyzers.Reliability.DivisionGuardOrderAnalyzer.DivisionGuardOrderAnalyzer() -> void
+E128.Analyzers.Reliability.DoNotUseFinalizerAnalyzer
+E128.Analyzers.Reliability.DoNotUseFinalizerAnalyzer.DoNotUseFinalizerAnalyzer() -> void
+E128.Analyzers.Reliability.EnumCastOutsideMembersAnalyzer
+E128.Analyzers.Reliability.EnumCastOutsideMembersAnalyzer.EnumCastOutsideMembersAnalyzer() -> void
+E128.Analyzers.Reliability.EnumParseResultNotValidatedAnalyzer
+E128.Analyzers.Reliability.EnumParseResultNotValidatedAnalyzer.EnumParseResultNotValidatedAnalyzer() -> void
+E128.Analyzers.Reliability.EqualsWithoutNotNullWhenAnalyzer
+E128.Analyzers.Reliability.EqualsWithoutNotNullWhenAnalyzer.EqualsWithoutNotNullWhenAnalyzer() -> void
+E128.Analyzers.Reliability.ExceptionMessageInControlFlowAnalyzer
+E128.Analyzers.Reliability.ExceptionMessageInControlFlowAnalyzer.ExceptionMessageInControlFlowAnalyzer() -> void
+E128.Analyzers.Reliability.ExceptionMessageLoggedWithoutExceptionAnalyzer
+E128.Analyzers.Reliability.ExceptionMessageLoggedWithoutExceptionAnalyzer.ExceptionMessageLoggedWithoutExceptionAnalyzer() -> void
+E128.Analyzers.Reliability.FireAndForgetCallInUsingBlockAnalyzer
+E128.Analyzers.Reliability.FireAndForgetCallInUsingBlockAnalyzer.FireAndForgetCallInUsingBlockAnalyzer() -> void
+E128.Analyzers.Reliability.FlagsMemberValueAnalyzer
+E128.Analyzers.Reliability.FlagsMemberValueAnalyzer.FlagsMemberValueAnalyzer() -> void
+E128.Analyzers.Reliability.FloatingPointLoopCounterAnalyzer
+E128.Analyzers.Reliability.FloatingPointLoopCounterAnalyzer.FloatingPointLoopCounterAnalyzer() -> void
+E128.Analyzers.Reliability.ForeignTaskAwaitAnalyzer
+E128.Analyzers.Reliability.ForeignTaskAwaitAnalyzer.ForeignTaskAwaitAnalyzer() -> void
+E128.Analyzers.Reliability.GuardPredicateReturnsTrueAnalyzer
+E128.Analyzers.Reliability.GuardPredicateReturnsTrueAnalyzer.GuardPredicateReturnsTrueAnalyzer() -> void
+E128.Analyzers.Reliability.HandRolledProcessCaptureAnalyzer
+E128.Analyzers.Reliability.HandRolledProcessCaptureAnalyzer.HandRolledProcessCaptureAnalyzer() -> void
+E128.Analyzers.Reliability.HealthCheckWithoutRegistrationAnalyzer
+E128.Analyzers.Reliability.HealthCheckWithoutRegistrationAnalyzer.HealthCheckWithoutRegistrationAnalyzer() -> void
+E128.Analyzers.Reliability.HttpClientTimeoutVsPipelineAnalyzer
+E128.Analyzers.Reliability.HttpClientTimeoutVsPipelineAnalyzer.HttpClientTimeoutVsPipelineAnalyzer() -> void
+E128.Analyzers.Reliability.ImmutableArrayDefaultAnalyzer
+E128.Analyzers.Reliability.ImmutableArrayDefaultAnalyzer.ImmutableArrayDefaultAnalyzer() -> void
+E128.Analyzers.Reliability.ImplementIDisposableAnalyzer
+E128.Analyzers.Reliability.ImplementIDisposableAnalyzer.ImplementIDisposableAnalyzer() -> void
+E128.Analyzers.Reliability.ImplicitTaskSchedulerCurrentAnalyzer
+E128.Analyzers.Reliability.ImplicitTaskSchedulerCurrentAnalyzer.ImplicitTaskSchedulerCurrentAnalyzer() -> void
+E128.Analyzers.Reliability.InfiniteLoopAnalyzer
+E128.Analyzers.Reliability.InfiniteLoopAnalyzer.InfiniteLoopAnalyzer() -> void
+E128.Analyzers.Reliability.InjectedDisposableDisposedAnalyzer
+E128.Analyzers.Reliability.InjectedDisposableDisposedAnalyzer.InjectedDisposableDisposedAnalyzer() -> void
+E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextAnalyzer
+E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextAnalyzer.JoinableTaskContextNullSyncContextAnalyzer() -> void
+E128.Analyzers.Reliability.JoinableTaskFactoryOverloadOmittedAnalyzer
+E128.Analyzers.Reliability.JoinableTaskFactoryOverloadOmittedAnalyzer.JoinableTaskFactoryOverloadOmittedAnalyzer() -> void
+E128.Analyzers.Reliability.JoinableTaskRunInNonPublicMemberAnalyzer
+E128.Analyzers.Reliability.JoinableTaskRunInNonPublicMemberAnalyzer.JoinableTaskRunInNonPublicMemberAnalyzer() -> void
+E128.Analyzers.Reliability.JoinableTaskRunWithoutAsyncOptionAnalyzer
+E128.Analyzers.Reliability.JoinableTaskRunWithoutAsyncOptionAnalyzer.JoinableTaskRunWithoutAsyncOptionAnalyzer() -> void
+E128.Analyzers.Reliability.JsonElementParseAnalyzer
+E128.Analyzers.Reliability.JsonElementParseAnalyzer.JsonElementParseAnalyzer() -> void
+E128.Analyzers.Reliability.KeepNoTriviaStatementAnalyzer
+E128.Analyzers.Reliability.KeepNoTriviaStatementAnalyzer.KeepNoTriviaStatementAnalyzer() -> void
+E128.Analyzers.Reliability.LazyOfTaskInsteadOfAsyncLazyAnalyzer
+E128.Analyzers.Reliability.LazyOfTaskInsteadOfAsyncLazyAnalyzer.LazyOfTaskInsteadOfAsyncLazyAnalyzer() -> void
+E128.Analyzers.Reliability.LegacyThreadSwitchingAnalyzer
+E128.Analyzers.Reliability.LegacyThreadSwitchingAnalyzer.LegacyThreadSwitchingAnalyzer() -> void
+E128.Analyzers.Reliability.ListSpanMutationAnalyzer
+E128.Analyzers.Reliability.ListSpanMutationAnalyzer.ListSpanMutationAnalyzer() -> void
+E128.Analyzers.Reliability.MainThreadTypeUsageWithoutGuardAnalyzer
+E128.Analyzers.Reliability.MainThreadTypeUsageWithoutGuardAnalyzer.MainThreadTypeUsageWithoutGuardAnalyzer() -> void
+E128.Analyzers.Reliability.MixedOwnershipMemberAnalyzer
+E128.Analyzers.Reliability.MixedOwnershipMemberAnalyzer.MixedOwnershipMemberAnalyzer() -> void
+E128.Analyzers.Reliability.NestedTaskFromStartNewAnalyzer
+E128.Analyzers.Reliability.NestedTaskFromStartNewAnalyzer.NestedTaskFromStartNewAnalyzer() -> void
+E128.Analyzers.Reliability.NullTaskReturnAnalyzer
+E128.Analyzers.Reliability.NullTaskReturnAnalyzer.NullTaskReturnAnalyzer() -> void
+E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableAnalyzer
+E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableAnalyzer.ObsoleteVsThreadingAsyncDisposableAnalyzer() -> void
+E128.Analyzers.Reliability.OceWhenTokenFilterAnalyzer
+E128.Analyzers.Reliability.OceWhenTokenFilterAnalyzer.OceWhenTokenFilterAnalyzer() -> void
+E128.Analyzers.Reliability.PathCombineSegmentAnalyzer
+E128.Analyzers.Reliability.PathCombineSegmentAnalyzer.PathCombineSegmentAnalyzer() -> void
+E128.Analyzers.Reliability.PlaceholderAwaitAnalyzer
+E128.Analyzers.Reliability.PlaceholderAwaitAnalyzer.PlaceholderAwaitAnalyzer() -> void
+E128.Analyzers.Reliability.PooledBufferLeakAnalyzer
+E128.Analyzers.Reliability.PooledBufferLeakAnalyzer.PooledBufferLeakAnalyzer() -> void
+E128.Analyzers.Reliability.PreferUsingAnalyzer
+E128.Analyzers.Reliability.PreferUsingAnalyzer.PreferUsingAnalyzer() -> void
+E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer
+E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.ProcessOutputValidatorAnalyzer() -> void
+E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer
+E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer.ProcessWaitWithoutKillAnalyzer() -> void
+E128.Analyzers.Reliability.PropertyReturnsCreatedDisposableAnalyzer
+E128.Analyzers.Reliability.PropertyReturnsCreatedDisposableAnalyzer.PropertyReturnsCreatedDisposableAnalyzer() -> void
+E128.Analyzers.Reliability.PublicInstanceLockAnalyzer
+E128.Analyzers.Reliability.PublicInstanceLockAnalyzer.PublicInstanceLockAnalyzer() -> void
+E128.Analyzers.Reliability.RedirectedStreamNeverReadAnalyzer
+E128.Analyzers.Reliability.RedirectedStreamNeverReadAnalyzer.RedirectedStreamNeverReadAnalyzer() -> void
+E128.Analyzers.Reliability.ReferenceTypeInFinalizerAnalyzer
+E128.Analyzers.Reliability.ReferenceTypeInFinalizerAnalyzer.ReferenceTypeInFinalizerAnalyzer() -> void
+E128.Analyzers.Reliability.RequiredJsonConstructorParameterAnalyzer
+E128.Analyzers.Reliability.RequiredJsonConstructorParameterAnalyzer.RequiredJsonConstructorParameterAnalyzer() -> void
+E128.Analyzers.Reliability.ReturnCreatedAndCachedAnalyzer
+E128.Analyzers.Reliability.ReturnCreatedAndCachedAnalyzer.ReturnCreatedAndCachedAnalyzer() -> void
+E128.Analyzers.Reliability.ReturnedDisposedInstanceAnalyzer
+E128.Analyzers.Reliability.ReturnedDisposedInstanceAnalyzer.ReturnedDisposedInstanceAnalyzer() -> void
+E128.Analyzers.Reliability.ReturnTypeIndicatesDisposalAnalyzer
+E128.Analyzers.Reliability.ReturnTypeIndicatesDisposalAnalyzer.ReturnTypeIndicatesDisposalAnalyzer() -> void
+E128.Analyzers.Reliability.RuntimeHashCodeBoundaryAnalyzer
+E128.Analyzers.Reliability.RuntimeHashCodeBoundaryAnalyzer.RuntimeHashCodeBoundaryAnalyzer() -> void
+E128.Analyzers.Reliability.SealAsyncDisposableAnalyzer
+E128.Analyzers.Reliability.SealAsyncDisposableAnalyzer.SealAsyncDisposableAnalyzer() -> void
+E128.Analyzers.Reliability.SearchResultIndexGuardAnalyzer
+E128.Analyzers.Reliability.SearchResultIndexGuardAnalyzer.SearchResultIndexGuardAnalyzer() -> void
+E128.Analyzers.Reliability.SignedAbsBeforeModuloAnalyzer
+E128.Analyzers.Reliability.SignedAbsBeforeModuloAnalyzer.SignedAbsBeforeModuloAnalyzer() -> void
+E128.Analyzers.Reliability.StoredExceptionRethrowAnalyzer
+E128.Analyzers.Reliability.StoredExceptionRethrowAnalyzer.StoredExceptionRethrowAnalyzer() -> void
+E128.Analyzers.Reliability.SuppressFinalizeOnSealedTypeAnalyzer
+E128.Analyzers.Reliability.SuppressFinalizeOnSealedTypeAnalyzer.SuppressFinalizeOnSealedTypeAnalyzer() -> void
+E128.Analyzers.Reliability.SyncCallInAsyncContextAnalyzer
+E128.Analyzers.Reliability.SyncCallInAsyncContextAnalyzer.SyncCallInAsyncContextAnalyzer() -> void
+E128.Analyzers.Reliability.SyncDirectoryEnumerationAnalyzer
+E128.Analyzers.Reliability.SyncDirectoryEnumerationAnalyzer.SyncDirectoryEnumerationAnalyzer() -> void
+E128.Analyzers.Reliability.TaskCompletionSourceOptionsAnalyzer
+E128.Analyzers.Reliability.TaskCompletionSourceOptionsAnalyzer.TaskCompletionSourceOptionsAnalyzer() -> void
+E128.Analyzers.Reliability.TaskResultDiscardedByDelegateAnalyzer
+E128.Analyzers.Reliability.TaskResultDiscardedByDelegateAnalyzer.TaskResultDiscardedByDelegateAnalyzer() -> void
+E128.Analyzers.Reliability.TaskReturnedFromUsingAnalyzer
+E128.Analyzers.Reliability.TaskReturnedFromUsingAnalyzer.TaskReturnedFromUsingAnalyzer() -> void
+E128.Analyzers.Reliability.TaskRunSynchronousLogCallAnalyzer
+E128.Analyzers.Reliability.TaskRunSynchronousLogCallAnalyzer.TaskRunSynchronousLogCallAnalyzer() -> void
+E128.Analyzers.Reliability.ThreadAssertionConditionalAnalyzer
+E128.Analyzers.Reliability.ThreadAssertionConditionalAnalyzer.ThreadAssertionConditionalAnalyzer() -> void
+E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodAnalyzer
+E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodAnalyzer.ThreadAssertionInAsyncMethodAnalyzer() -> void
+E128.Analyzers.Reliability.ThreadStaticInstanceMemberAnalyzer
+E128.Analyzers.Reliability.ThreadStaticInstanceMemberAnalyzer.ThreadStaticInstanceMemberAnalyzer() -> void
+E128.Analyzers.Reliability.ThreadStaticTypeInitializerWriteAnalyzer
+E128.Analyzers.Reliability.ThreadStaticTypeInitializerWriteAnalyzer.ThreadStaticTypeInitializerWriteAnalyzer() -> void
+E128.Analyzers.Reliability.TimerOutsideTimeProviderAnalyzer
+E128.Analyzers.Reliability.TimerOutsideTimeProviderAnalyzer.TimerOutsideTimeProviderAnalyzer() -> void
+E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadAnalyzer
+E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadAnalyzer.UnawaitedSwitchToMainThreadAnalyzer() -> void
+E128.Analyzers.Reliability.UnfilteredCancellationLoopExitAnalyzer
+E128.Analyzers.Reliability.UnfilteredCancellationLoopExitAnalyzer.UnfilteredCancellationLoopExitAnalyzer() -> void
+E128.Analyzers.Reliability.UnguardedSplitIndexAnalyzer
+E128.Analyzers.Reliability.UnguardedSplitIndexAnalyzer.UnguardedSplitIndexAnalyzer() -> void
+E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineAnalyzer
+E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineAnalyzer.UnnecessaryAsyncStateMachineAnalyzer() -> void
+E128.Analyzers.Reliability.UnobservedAwaitableCallAnalyzer
+E128.Analyzers.Reliability.UnobservedAwaitableCallAnalyzer.UnobservedAwaitableCallAnalyzer() -> void
+E128.Analyzers.Reliability.UnobservedTaskResultAnalyzer
+E128.Analyzers.Reliability.UnobservedTaskResultAnalyzer.UnobservedTaskResultAnalyzer() -> void
+E128.Analyzers.Reliability.UnorderedCollectionPositionalSelectionAnalyzer
+E128.Analyzers.Reliability.UnorderedCollectionPositionalSelectionAnalyzer.UnorderedCollectionPositionalSelectionAnalyzer() -> void
+E128.Analyzers.Reliability.UnregisteredServiceResolveAnalyzer
+E128.Analyzers.Reliability.UnregisteredServiceResolveAnalyzer.UnregisteredServiceResolveAnalyzer() -> void
+E128.Analyzers.Reliability.UntimedProcessExitAnalyzer
+E128.Analyzers.Reliability.UntimedProcessExitAnalyzer.UntimedProcessExitAnalyzer() -> void
+E128.Analyzers.Reliability.UseAfterDisposeAnalyzer
+E128.Analyzers.Reliability.UseAfterDisposeAnalyzer.UseAfterDisposeAnalyzer() -> void
+E128.Analyzers.Reliability.VsThreadingAsyncDisposableCheckAnalyzer
+E128.Analyzers.Reliability.VsThreadingAsyncDisposableCheckAnalyzer.VsThreadingAsyncDisposableCheckAnalyzer() -> void
+E128.Analyzers.Security.AntiforgeryValidationAnalyzer
+E128.Analyzers.Security.AntiforgeryValidationAnalyzer.AntiforgeryValidationAnalyzer() -> void
+E128.Analyzers.Security.AppSettingsSecretAnalyzer
+E128.Analyzers.Security.AppSettingsSecretAnalyzer.AppSettingsSecretAnalyzer() -> void
+E128.Analyzers.Security.CorsWildcardWithCredentialsAnalyzer
+E128.Analyzers.Security.CorsWildcardWithCredentialsAnalyzer.CorsWildcardWithCredentialsAnalyzer() -> void
+E128.Analyzers.Security.DatabaseTransportSecurityAnalyzer
+E128.Analyzers.Security.DatabaseTransportSecurityAnalyzer.DatabaseTransportSecurityAnalyzer() -> void
+E128.Analyzers.Security.FipsAesGcmTagSizeAnalyzer
+E128.Analyzers.Security.FipsAesGcmTagSizeAnalyzer.FipsAesGcmTagSizeAnalyzer() -> void
+E128.Analyzers.Security.FipsCipherModeAnalyzer
+E128.Analyzers.Security.FipsCipherModeAnalyzer.FipsCipherModeAnalyzer() -> void
+E128.Analyzers.Security.FipsDeprecatedRngAnalyzer
+E128.Analyzers.Security.FipsDeprecatedRngAnalyzer.FipsDeprecatedRngAnalyzer() -> void
+E128.Analyzers.Security.FipsDirectInstantiationAnalyzer
+E128.Analyzers.Security.FipsDirectInstantiationAnalyzer.FipsDirectInstantiationAnalyzer() -> void
+E128.Analyzers.Security.FipsForbiddenAlgorithmNameAnalyzer
+E128.Analyzers.Security.FipsForbiddenAlgorithmNameAnalyzer.FipsForbiddenAlgorithmNameAnalyzer() -> void
+E128.Analyzers.Security.FipsHmacKeyLengthAnalyzer
+E128.Analyzers.Security.FipsHmacKeyLengthAnalyzer.FipsHmacKeyLengthAnalyzer() -> void
+E128.Analyzers.Security.FipsPbkdfIterationAnalyzer
+E128.Analyzers.Security.FipsPbkdfIterationAnalyzer.FipsPbkdfIterationAnalyzer() -> void
+E128.Analyzers.Security.FipsRsaKeySizeAnalyzer
+E128.Analyzers.Security.FipsRsaKeySizeAnalyzer.FipsRsaKeySizeAnalyzer() -> void
+E128.Analyzers.Security.FipsSha3Analyzer
+E128.Analyzers.Security.FipsSha3Analyzer.FipsSha3Analyzer() -> void
+E128.Analyzers.Security.FipsTlsVersionAnalyzer
+E128.Analyzers.Security.FipsTlsVersionAnalyzer.FipsTlsVersionAnalyzer() -> void
+E128.Analyzers.Security.FixedKdfSaltAnalyzer
+E128.Analyzers.Security.FixedKdfSaltAnalyzer.FixedKdfSaltAnalyzer() -> void
+E128.Analyzers.Security.ForwardedHeadersTrustRemovedAnalyzer
+E128.Analyzers.Security.ForwardedHeadersTrustRemovedAnalyzer.ForwardedHeadersTrustRemovedAnalyzer() -> void
+E128.Analyzers.Security.GrpcCallCredentialsOverPlaintextAnalyzer
+E128.Analyzers.Security.GrpcCallCredentialsOverPlaintextAnalyzer.GrpcCallCredentialsOverPlaintextAnalyzer() -> void
+E128.Analyzers.Security.GrpcDetailedErrorsAnalyzer
+E128.Analyzers.Security.GrpcDetailedErrorsAnalyzer.GrpcDetailedErrorsAnalyzer() -> void
+E128.Analyzers.Security.HardcodedJwtSigningKeyAnalyzer
+E128.Analyzers.Security.HardcodedJwtSigningKeyAnalyzer.HardcodedJwtSigningKeyAnalyzer() -> void
+E128.Analyzers.Security.HardcodedPasswordArgumentAnalyzer
+E128.Analyzers.Security.HardcodedPasswordArgumentAnalyzer.HardcodedPasswordArgumentAnalyzer() -> void
+E128.Analyzers.Security.HardcodedSecretAnalyzer
+E128.Analyzers.Security.HardcodedSecretAnalyzer.HardcodedSecretAnalyzer() -> void
+E128.Analyzers.Security.HardcodedUrlAnalyzer
+E128.Analyzers.Security.HardcodedUrlAnalyzer.HardcodedUrlAnalyzer() -> void
+E128.Analyzers.Security.HttpBodyReadWithoutSizeBoundAnalyzer
+E128.Analyzers.Security.HttpBodyReadWithoutSizeBoundAnalyzer.HttpBodyReadWithoutSizeBoundAnalyzer() -> void
+E128.Analyzers.Security.HttpClientCertificateBypassAnalyzer
+E128.Analyzers.Security.HttpClientCertificateBypassAnalyzer.HttpClientCertificateBypassAnalyzer() -> void
+E128.Analyzers.Security.InsecureCookieBuilderAnalyzer
+E128.Analyzers.Security.InsecureCookieBuilderAnalyzer.InsecureCookieBuilderAnalyzer() -> void
+E128.Analyzers.Security.MissingEndpointAuthorizationAnalyzer
+E128.Analyzers.Security.MissingEndpointAuthorizationAnalyzer.MissingEndpointAuthorizationAnalyzer() -> void
+E128.Analyzers.Security.OdbcConnectionStringCredentialsAnalyzer
+E128.Analyzers.Security.OdbcConnectionStringCredentialsAnalyzer.OdbcConnectionStringCredentialsAnalyzer() -> void
+E128.Analyzers.Security.ProcessStartInfoArgumentAnalyzer
+E128.Analyzers.Security.ProcessStartInfoArgumentAnalyzer.ProcessStartInfoArgumentAnalyzer() -> void
+E128.Analyzers.Security.RecordSecretMemberAnalyzer
+E128.Analyzers.Security.RecordSecretMemberAnalyzer.RecordSecretMemberAnalyzer() -> void
+E128.Analyzers.Security.RegexReplacementValueAnalyzer
+E128.Analyzers.Security.RegexReplacementValueAnalyzer.RegexReplacementValueAnalyzer() -> void
+E128.Analyzers.Security.RemoteQueryInterpolationAnalyzer
+E128.Analyzers.Security.RemoteQueryInterpolationAnalyzer.RemoteQueryInterpolationAnalyzer() -> void
+E128.Analyzers.Security.RsaPostQuantumStopgapAnalyzer
+E128.Analyzers.Security.RsaPostQuantumStopgapAnalyzer.RsaPostQuantumStopgapAnalyzer() -> void
+E128.Analyzers.Security.RuntimeTypeActivationAnalyzer
+E128.Analyzers.Security.RuntimeTypeActivationAnalyzer.RuntimeTypeActivationAnalyzer() -> void
+E128.Analyzers.Security.SensitiveDiagnosticsEnabledAnalyzer
+E128.Analyzers.Security.SensitiveDiagnosticsEnabledAnalyzer.SensitiveDiagnosticsEnabledAnalyzer() -> void
+E128.Analyzers.Security.SensitiveLogArgumentAnalyzer
+E128.Analyzers.Security.SensitiveLogArgumentAnalyzer.SensitiveLogArgumentAnalyzer() -> void
+E128.Analyzers.Security.StaticIvOrNonceAnalyzer
+E128.Analyzers.Security.StaticIvOrNonceAnalyzer.StaticIvOrNonceAnalyzer() -> void
+E128.Analyzers.Security.TimingSafeComparisonAnalyzer
+E128.Analyzers.Security.TimingSafeComparisonAnalyzer.TimingSafeComparisonAnalyzer() -> void
+E128.Analyzers.Security.TokenValidationFlagFalseAnalyzer
+E128.Analyzers.Security.TokenValidationFlagFalseAnalyzer.TokenValidationFlagFalseAnalyzer() -> void
+E128.Analyzers.Security.UnzeroedSecretBufferAnalyzer
+E128.Analyzers.Security.UnzeroedSecretBufferAnalyzer.UnzeroedSecretBufferAnalyzer() -> void
+E128.Analyzers.Style.AsyncMethodSuffixAnalyzer
+E128.Analyzers.Style.AsyncMethodSuffixAnalyzer.AsyncMethodSuffixAnalyzer() -> void
+E128.Analyzers.Style.MethodTooLongAnalyzer
+E128.Analyzers.Style.MethodTooLongAnalyzer.MethodTooLongAnalyzer() -> void
+E128.Analyzers.Style.ObsoleteWithoutMessageAnalyzer
+E128.Analyzers.Style.ObsoleteWithoutMessageAnalyzer.ObsoleteWithoutMessageAnalyzer() -> void
+E128.Analyzers.Style.PragmaFileScopedNamespaceAnalyzer
+E128.Analyzers.Style.PragmaFileScopedNamespaceAnalyzer.PragmaFileScopedNamespaceAnalyzer() -> void
+E128.Analyzers.Style.UnderscoreVariableAnalyzer
+E128.Analyzers.Style.UnderscoreVariableAnalyzer.UnderscoreVariableAnalyzer() -> void
+E128.Analyzers.Style.UnjustifiedSuppressionAttributeAnalyzer
+E128.Analyzers.Style.UnjustifiedSuppressionAttributeAnalyzer.UnjustifiedSuppressionAttributeAnalyzer() -> void
+E128.Analyzers.Style.UntrackedTodoAnalyzer
+E128.Analyzers.Style.UntrackedTodoAnalyzer.UntrackedTodoAnalyzer() -> void
+E128.Analyzers.Style.WallClockElapsedAnalyzer
+E128.Analyzers.Style.WallClockElapsedAnalyzer.WallClockElapsedAnalyzer() -> void
+E128.Analyzers.Testing.CommittedRedStubAnalyzer
+E128.Analyzers.Testing.CommittedRedStubAnalyzer.CommittedRedStubAnalyzer() -> void
+E128.Analyzers.Testing.ConstantOperandAssertionAnalyzer
+E128.Analyzers.Testing.ConstantOperandAssertionAnalyzer.ConstantOperandAssertionAnalyzer() -> void
+E128.Analyzers.Testing.OutOfRepoResolverAssertionAnalyzer
+E128.Analyzers.Testing.OutOfRepoResolverAssertionAnalyzer.OutOfRepoResolverAssertionAnalyzer() -> void
+E128.Analyzers.Testing.SealedClassSubstituteAnalyzer
+E128.Analyzers.Testing.SealedClassSubstituteAnalyzer.SealedClassSubstituteAnalyzer() -> void
+E128.Analyzers.Testing.SwallowedAssertionAnalyzer
+E128.Analyzers.Testing.SwallowedAssertionAnalyzer.SwallowedAssertionAnalyzer() -> void
+E128.Analyzers.Testing.TestCaseSourceNameofAnalyzer
+E128.Analyzers.Testing.TestCaseSourceNameofAnalyzer.TestCaseSourceNameofAnalyzer() -> void
+E128.Analyzers.Testing.TestCodeCommentAnalyzer
+E128.Analyzers.Testing.TestCodeCommentAnalyzer.TestCodeCommentAnalyzer() -> void
+E128.Analyzers.Testing.UntrackedSkipAnalyzer
+E128.Analyzers.Testing.UntrackedSkipAnalyzer.UntrackedSkipAnalyzer() -> void
+E128.Analyzers.Unsafe.FixedPointerEscapeAnalyzer
+E128.Analyzers.Unsafe.FixedPointerEscapeAnalyzer.FixedPointerEscapeAnalyzer() -> void
+E128.Analyzers.Unsafe.StaticReadonlyReflectionWriteAnalyzer
+E128.Analyzers.Unsafe.StaticReadonlyReflectionWriteAnalyzer.StaticReadonlyReflectionWriteAnalyzer() -> void
+override E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.AsyncDisposableWithoutDisposableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.AsyncDisposableWithoutDisposableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.AsyncVoidAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.AsyncVoidAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.AsyncVoidEventOrLocalFunctionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.AsyncVoidEventOrLocalFunctionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.BoundOptionsPropertyTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.BoundOptionsPropertyTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ByteSizeForDataSizeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ByteSizeForDataSizeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ByteSizeUnwrapViaCastAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ByteSizeUnwrapViaCastAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ConcreteOnlyDiRegistrationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ConcreteOnlyDiRegistrationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ConsoleDirectUseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ConsoleDirectUseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ConstructorDependencyCeilingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ConstructorDependencyCeilingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ControllerStaticMutableStateAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ControllerStaticMutableStateAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.DateTimeDirectUseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.DateTimeDirectUseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.DictionaryAsReadOnlyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.DictionaryAsReadOnlyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.DirectHttpClientInstantiationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.DirectHttpClientInstantiationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.DynamicallyAccessedMembersGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.DynamicallyAccessedMembersGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.DynamicKeywordAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.DynamicKeywordAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.EnumIfElseChainAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.EnumIfElseChainAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ExcessiveInheritanceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ExcessiveInheritanceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ExecuteScalarNullGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ExecuteScalarNullGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.FileSystemInfoEqualityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.FileSystemInfoEqualityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.HttpContextAccessorInServiceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.HttpContextAccessorInServiceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ImplicitStateMachineAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ImplicitStateMachineAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.InCancellationTokenAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.InCancellationTokenAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.InRefStructAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.InRefStructAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ListAsReadOnlyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ListAsReadOnlyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.MemberlessAbstractBaseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.MemberlessAbstractBaseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.MutableCollectionExposureAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.MutableCollectionExposureAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.MutableStaticReadonlyArrayAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.MutableStaticReadonlyArrayAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.NullableErrorTupleAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.NullableErrorTupleAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.OptionsPropertyAccessibilityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.OptionsPropertyAccessibilityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.OptionsValidationMissingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.OptionsValidationMissingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.PluralTwinTypeNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.PluralTwinTypeNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.PrimaryConstructorBackingFieldAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.PrimaryConstructorBackingFieldAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.RawConfigurationReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.RawConfigurationReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.ReadonlyStructInitPropertyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ReadonlyStructInitPropertyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.SealedByDefaultAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.SealedByDefaultAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.StaticNumericIncrementAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.StaticNumericIncrementAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.SyncOverAsyncAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.SyncOverAsyncAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.TaskRunAsyncLambdaAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.TaskRunAsyncLambdaAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.TimeSpanForDurationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.TimeSpanForDurationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.UnusedInterfaceParamAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.UnusedInterfaceParamAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.FileSystem.CollectionPathAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.FileSystem.CollectionPathAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.FileSystem.FileSystemPathAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.FileSystem.FileSystemPathAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Maintainability.ConditionalDirectiveCeilingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Maintainability.ConditionalDirectiveCeilingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Maintainability.DirectRecursionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Maintainability.DirectRecursionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Maintainability.SwitchEnumExhaustivenessAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Maintainability.SwitchEnumExhaustivenessAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Maintainability.TestMethodReflectionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Maintainability.TestMethodReflectionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ActivatorInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ActivatorInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.AggressiveOptimizationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.AggressiveOptimizationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.AlternateLookupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.AlternateLookupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ArrayGrowthInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ArrayGrowthInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.AsyncValueTaskMethodAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.AsyncValueTaskMethodAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.BenchmarkConstructorSetupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.BenchmarkConstructorSetupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.BigInteger128BitConversionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.BigInteger128BitConversionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.CertificateRawDataCopyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.CertificateRawDataCopyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ChainedStringReplaceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ChainedStringReplaceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.CommonPrefixLengthLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.CommonPrefixLengthLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ComparerSetConstructionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ComparerSetConstructionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ComplexityCeilingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ComplexityCeilingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ConcurrentDictionaryDoubleLookupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ConcurrentDictionaryDoubleLookupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ConvertChangeTypeInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ConvertChangeTypeInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.CultureStringComparerAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.CultureStringComparerAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.DbCommandInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.DbCommandInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.DecimalGetBitsAllocationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.DecimalGetBitsAllocationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.DllImportToLibraryImportAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.DllImportToLibraryImportAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.EfQueryInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.EfQueryInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ElementLoopToBulkSpanAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ElementLoopToBulkSpanAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.EmptySpinLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.EmptySpinLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.EncodeInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.EncodeInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.EnumReflectionInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.EnumReflectionInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.EventArgsEmptyAllocationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ExpressionCompileInGenericCodeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ExpressionCompileInGenericCodeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.FileStreamWithoutUseAsyncAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.FileStreamWithoutUseAsyncAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.GenericSwitchBoxingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.GenericSwitchBoxingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.GenericVirtualMethodCallAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.GenericVirtualMethodCallAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.GrpcMetadataKeyCasingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.GrpcMetadataKeyCasingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.HandlerNoDecompressionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.HandlerNoDecompressionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.HttpClientResponseHeadersReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.HttpClientResponseHeadersReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.HttpRequestInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.HttpRequestInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ImmutableArrayCreateToArrayAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ImmutableArrayCreateToArrayAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.IndexOfAnyLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.IndexOfAnyLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.IndexOfAnyToSearchValuesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.IndexOfAnyToSearchValuesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.InlineInterpolatedThrowAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.InlineInterpolatedThrowAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.IpAddressIsValidAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.IpAddressIsValidAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.LargeStructByValueAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.LargeStructByValueAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.LargeTemporaryArrayPoolingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.LargeTemporaryArrayPoolingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.LinearLookupInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.LinearLookupInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ListGetRangeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ListGetRangeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.LoggerArgumentGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.LoggerArgumentGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ManualBitCountAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ManualBitCountAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ManualSpanElementwiseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ManualSpanElementwiseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ManualSpanSumAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ManualSpanSumAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.MemoryStreamRoundTripCopyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.MemoryStreamRoundTripCopyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.MiddlewareNextDelegateAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.MiddlewareNextDelegateAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.MultiStringEqualsOrChainAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.MultiStringEqualsOrChainAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.NonGenericEnumeratorBoxingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.NonGenericEnumeratorBoxingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.OrderByFirstAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.OrderByFirstAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ParallelCollectionIndexAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ParallelCollectionIndexAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ParallelForEachAsyncCapAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ParallelForEachAsyncCapAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ParallelForPerItemBodyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ParallelForPerItemBodyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ParamsArrayReadOnlyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ParamsArrayReadOnlyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.PerNodeTypeResolutionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.PerNodeTypeResolutionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.PollingLoopNoTokenAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.PollingLoopNoTokenAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.PresizeCollectionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.PresizeCollectionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ReadonlyFieldLoopHoistAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ReadonlyFieldLoopHoistAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ReadOnlyMemoryStreamAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ReadOnlyMemoryStreamAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ReadonlyMutableStructFieldAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ReadonlyMutableStructFieldAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RedundantHashSetInFrozenSetAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RedundantHashSetInFrozenSetAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RedundantMaterializationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RedundantMaterializationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RedundantQuerySelectorAllMaterializationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RedundantQuerySelectorAllMaterializationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ReflectionLookupInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ReflectionLookupInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RegexInstanceInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RegexInstanceInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RuntimeRegexToGeneratedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RuntimeRegexToGeneratedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.RuntimeStaticFilesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RuntimeStaticFilesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SaveChangesInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SaveChangesInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SearchValuesHoistingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SearchValuesHoistingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SelectManyToListAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SelectManyToListAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SequenceEqualLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SequenceEqualLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.Sha256CreateObsoleteAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.Sha256CreateObsoleteAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SmallFixedBufferStackallocAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SmallFixedBufferStackallocAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SortInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SortInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SpanMembershipIndexOfAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SpanMembershipIndexOfAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.SplitEnumerationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.SplitEnumerationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StackAllocBitConverterRoundTripAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StackAllocBitConverterRoundTripAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StaticReadonlyFrozenCollectionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StaticReadonlyFrozenCollectionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StringBuilderCapacityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StringBuilderCapacityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StringBuilderMoveChunksAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StringBuilderMoveChunksAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StringBuilderPoolAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StringBuilderPoolAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StringConcatInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StringConcatInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StringFormatToInterpolationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StringFormatToInterpolationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StructEqualityWithoutEquatableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StructEqualityWithoutEquatableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.StructKeyWithoutEquatableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.StructKeyWithoutEquatableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ThrowHelperWithoutDoesNotReturnAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ThrowHelperWithoutDoesNotReturnAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ToArrayCopyToSpanOverloadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ToArrayCopyToSpanOverloadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ToCharArrayCopyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ToCharArrayCopyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ToListInForeachAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ToListInForeachAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.UnboundedChannelAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.UnboundedChannelAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.UnnecessaryAsyncAwaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.UnnecessaryAsyncAwaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.Utf8GetBytesLiteralAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.Utf8GetBytesLiteralAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.Utf8StringParseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.Utf8StringParseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AddIDisposableInterfaceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AddIDisposableInterfaceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ArithmeticWrapsBeforeWideningAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ArithmeticWrapsBeforeWideningAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ArrayReferenceComparisonAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ArrayReferenceComparisonAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AssemblyGetTypesWithoutHandlerAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AssemblyGetTypesWithoutHandlerAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncDbIoAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncDbIoAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncEnumerableConsumedTwiceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncEnumerableConsumedTwiceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncEventHandlerInvokedDirectlyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncEventHandlerInvokedDirectlyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncFileIoAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncFileIoAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AsyncLambdaVoidDelegateAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AsyncLambdaVoidDelegateAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AwaitInFinallyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AwaitInFinallyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.AwaitTaskInUsingExpressionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.AwaitTaskInUsingExpressionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.BareParseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.BareParseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.BitConverterByteOrderAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.BitConverterByteOrderAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.BlockingCallInLockAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.BlockingCallInLockAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.BlockingTaskWaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.BlockingTaskWaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.BlockingWaitInSynchronousFunctionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.BlockingWaitInSynchronousFunctionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CacheFileWrittenInPlaceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CacheFileWrittenInPlaceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CallDisposeFalseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CallDisposeFalseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CallDisposeTrueAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CallDisposeTrueAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CancellationThroughBroadCatchAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CancellationThroughBroadCatchAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CaptiveDependencyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CaptiveDependencyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CatchFilterMessageAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CatchFilterMessageAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CatchFilterOceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CatchFilterOceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CollectionMutationInEnumerationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CollectionMutationInEnumerationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CommandActionDiscardsExitCodeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CommandActionDiscardsExitCodeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CompositeDetectionSpecificityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CompositeDetectionSpecificityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ConcreteTypeDiDependencyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ConcreteTypeDiDependencyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ConcurrencyLimitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ConcurrencyLimitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ConfigurationKeyMissingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ConfigurationKeyMissingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ConstructorNewDiRegisteredAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ConstructorNewDiRegisteredAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CorePackageVersionAlignmentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CreatedDisposableNotDisposedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CreatedDisposableNotDisposedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.CrossTreeSemanticModelAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DateTimeParseRoundtripAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DateTimeParseRoundtripAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DeadFieldStoreAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DeadFieldStoreAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DelegateInvocationInLockAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DelegateInvocationInLockAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DiscardedDisposableCreationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DiscardedDisposableCreationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DiscardedStreamReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DiscardedStreamReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DiskRoundtripAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DiskRoundtripAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DisplayStringIdentityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DisplayStringIdentityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DisposableFieldInLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DisposableFieldInLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DisposableSingletonFactoryAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DisposableSingletonFactoryAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DisposePreviousBeforeReassignmentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DisposePreviousBeforeReassignmentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DisposeResourceAsynchronouslyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DisposeResourceAsynchronouslyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DivisionGuardOrderAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DivisionGuardOrderAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DoNotUseFinalizerAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DoNotUseFinalizerAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.DuplicateJsonPropertyNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DuplicateJsonPropertyNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.EnumCastOutsideMembersAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.EnumCastOutsideMembersAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.EnumParseResultNotValidatedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.EnumParseResultNotValidatedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.EqualsWithoutNotNullWhenAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.EqualsWithoutNotNullWhenAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.EventSubscriptionLeakAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.EventSubscriptionLeakAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ExceptionMessageInControlFlowAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ExceptionMessageInControlFlowAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ExceptionMessageLoggedWithoutExceptionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ExceptionMessageLoggedWithoutExceptionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FileInfoToctouAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FileInfoToctouAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FileStreamParallelCaptureAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FileStreamParallelCaptureAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FinallyBlockCleanupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FinallyBlockCleanupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FindNodeTieBreakAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FindNodeTieBreakAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FireAndForgetCallInUsingBlockAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FireAndForgetCallInUsingBlockAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FlagsMemberValueAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FlagsMemberValueAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.FloatingPointLoopCounterAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.FloatingPointLoopCounterAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ForeignTaskAwaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ForeignTaskAwaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.GcHandleFreeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.GcHandleFreeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.GeneratedRegexAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.GeneratedRegexAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.GetAttributeElementTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.GetAttributeElementTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.GetBufferNotVisibleAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.GetBufferNotVisibleAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.GuardPredicateReturnsTrueAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.GuardPredicateReturnsTrueAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HandRolledProcessCaptureAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HandRolledProcessCaptureAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HardcodedTmpPathAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HardcodedTmpPathAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HealthCheckWithoutRegistrationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HealthCheckWithoutRegistrationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HttpClientBaseAddressTrailingSlashAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HttpClientInfiniteTimeoutAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HttpClientInfiniteTimeoutAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HttpClientMissingOceCatchAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HttpClientMissingOceCatchAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HttpClientTimeoutVsPipelineAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HttpClientTimeoutVsPipelineAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.HybridCacheOptionsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ImmutableArrayDefaultAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ImmutableArrayDefaultAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ImplementIDisposableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ImplementIDisposableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ImplicitTaskSchedulerCurrentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ImplicitTaskSchedulerCurrentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.InferClosedTypePolymorphismAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.InfiniteLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.InfiniteLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.InjectedDisposableDisposedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.InjectedDisposableDisposedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.InMutableStructAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.InMutableStructAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JoinableTaskFactoryOverloadOmittedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JoinableTaskFactoryOverloadOmittedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JoinableTaskRunInNonPublicMemberAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JoinableTaskRunInNonPublicMemberAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JoinableTaskRunWithoutAsyncOptionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JoinableTaskRunWithoutAsyncOptionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JsonDocumentLifetimeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JsonDocumentLifetimeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JsonElementParseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JsonElementParseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.JsonSerializerOptionsMutationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JsonSerializerOptionsMutationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.KeepNoTriviaStatementAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.KeepNoTriviaStatementAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.LazyFieldThreadSafetyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.LazyFieldThreadSafetyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.LazyOfTaskInsteadOfAsyncLazyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.LazyOfTaskInsteadOfAsyncLazyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.LegacyThreadSwitchingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.LegacyThreadSwitchingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ListSpanMutationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ListSpanMutationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.MainThreadTypeUsageWithoutGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.MainThreadTypeUsageWithoutGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.MixedOwnershipMemberAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.MixedOwnershipMemberAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.MonthTimeSpanAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.MonthTimeSpanAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.NestedTaskFromStartNewAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.NestedTaskFromStartNewAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.NullTaskReturnAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.NullTaskReturnAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.OceWhenTokenFilterAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.OceWhenTokenFilterAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.OptionsBindInitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.OptionsBindInitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PathCombineSegmentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PathCombineSegmentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PlaceholderAwaitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PlaceholderAwaitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PooledBufferLeakAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PooledBufferLeakAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PooledBufferZeroingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PoolRentCapacityGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PoolRentCapacityGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PreferUsingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PreferUsingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PropertyReturnsCreatedDisposableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PropertyReturnsCreatedDisposableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.PublicInstanceLockAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.PublicInstanceLockAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.QuerySelectorAllMaterializationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.QuerySelectorAllMaterializationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.RecordMutableCollectionEqualityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.RecordMutableCollectionEqualityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.RedirectedStreamNeverReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.RedirectedStreamNeverReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ReferenceTypeInFinalizerAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ReferenceTypeInFinalizerAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.RequiredJsonConstructorParameterAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.RequiredJsonConstructorParameterAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.RetainedMemoryAfterDisposeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.RetainedMemoryAfterDisposeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ReturnCreatedAndCachedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ReturnCreatedAndCachedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ReturnedDisposedInstanceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ReturnedDisposedInstanceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ReturnTypeIndicatesDisposalAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ReturnTypeIndicatesDisposalAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.RuntimeHashCodeBoundaryAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.RuntimeHashCodeBoundaryAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SealAsyncDisposableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SealAsyncDisposableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SearchResultIndexGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SearchResultIndexGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SemaphoreSlimReleaseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SemaphoreSlimReleaseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ServiceLookupWithoutKeyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ServiceLookupWithoutKeyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SignedAbsBeforeModuloAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SignedAbsBeforeModuloAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.StackAllocSafetyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.StackAllocSafetyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.StoredExceptionRethrowAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.StoredExceptionRethrowAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SubstringLengthUnderflowAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SubstringLengthUnderflowAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SuppressFinalizeOnSealedTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SuppressFinalizeOnSealedTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SyncCallInAsyncContextAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SyncCallInAsyncContextAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SyncDirectoryEnumerationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SyncDirectoryEnumerationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.SyncLocalFunctionCallAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.SyncLocalFunctionCallAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskCompletionSourceOptionsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskCompletionSourceOptionsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskFromResultSyncIoAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskFromResultSyncIoAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskResultDiscardedByDelegateAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskResultDiscardedByDelegateAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskReturnedFromUsingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskReturnedFromUsingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskRunSynchronousLogCallAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskRunSynchronousLogCallAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TaskWhenAllCancellationPropagationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TaskWhenAllCancellationPropagationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TextContentGuardAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TextContentGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ThreadAssertionConditionalAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ThreadAssertionConditionalAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ThreadStaticInstanceMemberAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ThreadStaticInstanceMemberAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ThreadStaticTypeInitializerWriteAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ThreadStaticTypeInitializerWriteAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.TimerOutsideTimeProviderAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.TimerOutsideTimeProviderAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnboundedTaskWhenAllAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnboundedTaskWhenAllAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnfilteredCancellationLoopExitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnfilteredCancellationLoopExitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnguardedSplitIndexAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnguardedSplitIndexAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnlinkedTimeoutTokenAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnlinkedTimeoutTokenAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnobservedAwaitableCallAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnobservedAwaitableCallAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnobservedTaskResultAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnobservedTaskResultAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnorderedCollectionPositionalSelectionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnorderedCollectionPositionalSelectionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UnregisteredServiceResolveAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnregisteredServiceResolveAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UntimedProcessExitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UntimedProcessExitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.UseAfterDisposeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UseAfterDisposeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.VsThreadingAsyncDisposableCheckAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.VsThreadingAsyncDisposableCheckAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.WhenAnyResultUnobservedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.WhenAnyResultUnobservedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.AntiforgeryValidationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.AntiforgeryValidationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.AppSettingsSecretAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.AppSettingsSecretAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.CertificateChainBypassAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.CertificateChainBypassAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.CorsWildcardWithCredentialsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.CorsWildcardWithCredentialsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.DatabaseTransportSecurityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.DatabaseTransportSecurityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.DecompressionWithoutBoundAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.DecompressionWithoutBoundAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.DiscardedAuthorizationResultAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.DynamicRegexPatternAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.DynamicRegexPatternAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsAesGcmTagSizeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsAesGcmTagSizeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsCipherModeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsCipherModeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsDeprecatedRngAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsDeprecatedRngAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsDirectInstantiationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsDirectInstantiationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsForbiddenAlgorithmNameAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsForbiddenAlgorithmNameAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsHmacKeyLengthAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsHmacKeyLengthAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsPbkdfIterationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsPbkdfIterationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsRsaKeySizeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsRsaKeySizeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsSha3Analyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsSha3Analyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsTlsVersionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsTlsVersionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FipsUnapprovedHashAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FipsUnapprovedHashAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.FixedKdfSaltAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.FixedKdfSaltAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.ForwardedHeadersTrustRemovedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.ForwardedHeadersTrustRemovedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.GrpcCallCredentialsOverPlaintextAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.GrpcCallCredentialsOverPlaintextAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.GrpcDetailedErrorsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.GrpcDetailedErrorsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HardcodedJwtSigningKeyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HardcodedJwtSigningKeyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HardcodedPasswordArgumentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HardcodedPasswordArgumentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HardcodedSecretAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HardcodedSecretAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HardcodedUrlAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HardcodedUrlAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HttpBodyReadWithoutSizeBoundAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HttpBodyReadWithoutSizeBoundAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.HttpClientCertificateBypassAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.HttpClientCertificateBypassAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.InsecureCookieBuilderAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.InsecureCookieBuilderAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.InsecureRandomInCryptoContextAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.InsecureRandomInCryptoContextAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.LogPathLeakAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.LogPathLeakAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.MissingEndpointAuthorizationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.MissingEndpointAuthorizationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.OdbcConnectionStringCredentialsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.OdbcConnectionStringCredentialsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.PathContainmentPrefixAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.PathContainmentPrefixAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.PfxImportEphemeralKeySetAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.PfxImportEphemeralKeySetAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.PostQuantumMigrationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.PostQuantumMigrationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.ProcessStartInfoArgumentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.ProcessStartInfoArgumentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RecordSecretMemberAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RecordSecretMemberAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RecursiveDeleteRootAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RecursiveDeleteRootAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RegexReplacementValueAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RegexReplacementValueAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RemoteQueryInterpolationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RemoteQueryInterpolationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RsaPostQuantumStopgapAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RsaPostQuantumStopgapAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.RuntimeTypeActivationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.RuntimeTypeActivationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.SensitiveDiagnosticsEnabledAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.SensitiveDiagnosticsEnabledAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.SensitiveLogArgumentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.SensitiveLogArgumentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.StaticIvOrNonceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.StaticIvOrNonceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.TimingSafeComparisonAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.TimingSafeComparisonAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.TokenValidationFlagFalseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.TokenValidationFlagFalseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.UncontainedRootJoinAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.UncontainedRootJoinAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.UnvalidatedJwtIdentityAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.UnvalidatedJwtIdentityAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.UnzeroedSecretBufferAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.UnzeroedSecretBufferAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Security.WeakSymmetricKeySourceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.AsyncMethodSuffixAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.AsyncMethodSuffixAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.EmptyStringLiteralAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.EmptyStringLiteralAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.EncodingDefaultAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.EncodingDefaultAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.GuidNewGuidTempPathAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.MethodTooLongAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.MethodTooLongAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.MidNameUnderscoreAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.MidNameUnderscoreAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.NonXmlDocCommentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.NonXmlDocCommentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.NullForgivingOperatorAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.NullForgivingOperatorAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.ObsoleteWithoutMessageAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.ObsoleteWithoutMessageAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.PragmaBalanceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.PragmaBalanceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.PragmaBundlingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.PragmaBundlingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.PragmaFileScopedNamespaceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.PragmaFileScopedNamespaceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.SuppressionAuditAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.SuppressionAuditAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.UnderscoreVariableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.UnderscoreVariableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.UnjustifiedSuppressionAttributeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.UnjustifiedSuppressionAttributeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.UntrackedTodoAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.UntrackedTodoAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Style.WallClockElapsedAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Style.WallClockElapsedAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.CommittedRedStubAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.CommittedRedStubAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.ConstantOperandAssertionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.ConstantOperandAssertionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.ForeignTestDisableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.ForeignTestDisableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.LowValueTestAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.LowValueTestAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.MissingTraitCategoryAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.MissingTraitCategoryAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.OutOfRepoResolverAssertionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.OutOfRepoResolverAssertionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.SealedClassSubstituteAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.SealedClassSubstituteAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.StaleReferenceAssembliesAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.StaleReferenceAssembliesAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.SwallowedAssertionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.SwallowedAssertionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.TempDirCleanupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.TempDirCleanupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.TestCaseSourceNameofAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.TestCaseSourceNameofAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.TestCodeCommentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.TestCodeCommentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.UnconditionalTestDelayAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.UnconditionalTestDelayAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.UntrackedSkipAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.UntrackedSkipAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.FixedBufferFieldAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.FixedBufferFieldAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.FixedPointerEscapeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.FixedPointerEscapeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.FixedStringMutationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.FixedStringMutationAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.FunctionPointerDelegateLifetimeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.FunctionPointerDelegateLifetimeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.FunctionPointerTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.FunctionPointerTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.MemoryMarshalNonBlittableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.MemoryMarshalNonBlittableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.NonPublicBclReflectionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.NonPublicBclReflectionAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.NullByRefAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.NullByRefAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.PaddedStructMarshalCopyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.PaddedStructMarshalCopyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.PointerAndLengthParameterAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.PointerAndLengthParameterAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.RawIlEmitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.RawIlEmitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.SkipInitAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.SkipInitAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.StaticReadonlyReflectionWriteAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.StaticReadonlyReflectionWriteAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeAsPointerEscapeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeAsPointerEscapeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeAsToBitCastAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeAsToBitCastAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeBooleanConversionsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeBooleanConversionsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeCopyReferenceTypeAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeCopyReferenceTypeAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

@@ -1,0 +1,9 @@
+#nullable enable
+E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer
+E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.UnionSwitchDiscardArmAnalyzer() -> void
+E128.Analyzers.Design.UnionValueReadAnalyzer
+E128.Analyzers.Design.UnionValueReadAnalyzer.UnionValueReadAnalyzer() -> void
+override E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Design.UnionValueReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.UnionValueReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

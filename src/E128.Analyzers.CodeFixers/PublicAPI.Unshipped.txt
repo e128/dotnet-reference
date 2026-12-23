@@ -1,0 +1,648 @@
+#nullable enable
+E128.Analyzers.Design.AsyncDisposableWithoutDisposableCodeFixProvider
+E128.Analyzers.Design.AsyncDisposableWithoutDisposableCodeFixProvider.AsyncDisposableWithoutDisposableCodeFixProvider() -> void
+E128.Analyzers.Design.AsyncVoidCodeFixProvider
+E128.Analyzers.Design.AsyncVoidCodeFixProvider.AsyncVoidCodeFixProvider() -> void
+E128.Analyzers.Design.ByteSizeForDataSizeCodeFixProvider
+E128.Analyzers.Design.ByteSizeForDataSizeCodeFixProvider.ByteSizeForDataSizeCodeFixProvider() -> void
+E128.Analyzers.Design.ByteSizeUnwrapViaCastCodeFixProvider
+E128.Analyzers.Design.ByteSizeUnwrapViaCastCodeFixProvider.ByteSizeUnwrapViaCastCodeFixProvider() -> void
+E128.Analyzers.Design.ConcreteOnlyDiRegistrationCodeFixProvider
+E128.Analyzers.Design.ConcreteOnlyDiRegistrationCodeFixProvider.ConcreteOnlyDiRegistrationCodeFixProvider() -> void
+E128.Analyzers.Design.DateTimeDirectUseCodeFixProvider
+E128.Analyzers.Design.DateTimeDirectUseCodeFixProvider.DateTimeDirectUseCodeFixProvider() -> void
+E128.Analyzers.Design.DictionaryAsReadOnlyCodeFixProvider
+E128.Analyzers.Design.DictionaryAsReadOnlyCodeFixProvider.DictionaryAsReadOnlyCodeFixProvider() -> void
+E128.Analyzers.Design.DirectHttpClientInstantiationCodeFixProvider
+E128.Analyzers.Design.DirectHttpClientInstantiationCodeFixProvider.DirectHttpClientInstantiationCodeFixProvider() -> void
+E128.Analyzers.Design.DynamicallyAccessedMembersGuardCodeFixProvider
+E128.Analyzers.Design.DynamicallyAccessedMembersGuardCodeFixProvider.DynamicallyAccessedMembersGuardCodeFixProvider() -> void
+E128.Analyzers.Design.EnumIfElseChainCodeFixProvider
+E128.Analyzers.Design.EnumIfElseChainCodeFixProvider.EnumIfElseChainCodeFixProvider() -> void
+E128.Analyzers.Design.ExecuteScalarNullGuardCodeFixProvider
+E128.Analyzers.Design.ExecuteScalarNullGuardCodeFixProvider.ExecuteScalarNullGuardCodeFixProvider() -> void
+E128.Analyzers.Design.FileSystemInfoEqualityCodeFixProvider
+E128.Analyzers.Design.FileSystemInfoEqualityCodeFixProvider.FileSystemInfoEqualityCodeFixProvider() -> void
+E128.Analyzers.Design.ImplicitStateMachineCodeFixProvider
+E128.Analyzers.Design.ImplicitStateMachineCodeFixProvider.ImplicitStateMachineCodeFixProvider() -> void
+E128.Analyzers.Design.InModifierCodeFixProvider
+E128.Analyzers.Design.InModifierCodeFixProvider.InModifierCodeFixProvider() -> void
+E128.Analyzers.Design.ListAsReadOnlyCodeFixProvider
+E128.Analyzers.Design.ListAsReadOnlyCodeFixProvider.ListAsReadOnlyCodeFixProvider() -> void
+E128.Analyzers.Design.MemberlessAbstractBaseCodeFixProvider
+E128.Analyzers.Design.MemberlessAbstractBaseCodeFixProvider.MemberlessAbstractBaseCodeFixProvider() -> void
+E128.Analyzers.Design.MutableCollectionExposureCodeFixProvider
+E128.Analyzers.Design.MutableCollectionExposureCodeFixProvider.MutableCollectionExposureCodeFixProvider() -> void
+E128.Analyzers.Design.MutableStaticReadonlyArrayCodeFixProvider
+E128.Analyzers.Design.MutableStaticReadonlyArrayCodeFixProvider.MutableStaticReadonlyArrayCodeFixProvider() -> void
+E128.Analyzers.Design.OptionsValidationCodeFixProvider
+E128.Analyzers.Design.OptionsValidationCodeFixProvider.OptionsValidationCodeFixProvider() -> void
+E128.Analyzers.Design.PrimaryConstructorBackingFieldCodeFixProvider
+E128.Analyzers.Design.PrimaryConstructorBackingFieldCodeFixProvider.PrimaryConstructorBackingFieldCodeFixProvider() -> void
+E128.Analyzers.Design.ReadonlyStructInitPropertyCodeFixProvider
+E128.Analyzers.Design.ReadonlyStructInitPropertyCodeFixProvider.ReadonlyStructInitPropertyCodeFixProvider() -> void
+E128.Analyzers.Design.SealedByDefaultCodeFixProvider
+E128.Analyzers.Design.SealedByDefaultCodeFixProvider.SealedByDefaultCodeFixProvider() -> void
+E128.Analyzers.Design.StaticNumericIncrementCodeFixProvider
+E128.Analyzers.Design.StaticNumericIncrementCodeFixProvider.StaticNumericIncrementCodeFixProvider() -> void
+E128.Analyzers.Design.SyncOverAsyncCodeFixProvider
+E128.Analyzers.Design.SyncOverAsyncCodeFixProvider.SyncOverAsyncCodeFixProvider() -> void
+E128.Analyzers.Design.TaskRunAsyncLambdaCodeFixProvider
+E128.Analyzers.Design.TaskRunAsyncLambdaCodeFixProvider.TaskRunAsyncLambdaCodeFixProvider() -> void
+E128.Analyzers.Design.TimeSpanForDurationCodeFixProvider
+E128.Analyzers.Design.TimeSpanForDurationCodeFixProvider.TimeSpanForDurationCodeFixProvider() -> void
+E128.Analyzers.Design.UnionSwitchDiscardArmCodeFixProvider
+E128.Analyzers.Design.UnionSwitchDiscardArmCodeFixProvider.UnionSwitchDiscardArmCodeFixProvider() -> void
+E128.Analyzers.Design.UnusedInterfaceParamCodeFixProvider
+E128.Analyzers.Design.UnusedInterfaceParamCodeFixProvider.UnusedInterfaceParamCodeFixProvider() -> void
+E128.Analyzers.E128CodeFixProviderBase
+E128.Analyzers.E128CodeFixProviderBase.E128CodeFixProviderBase() -> void
+E128.Analyzers.E128NoOpCodeFixProvider
+E128.Analyzers.E128NoOpCodeFixProvider.E128NoOpCodeFixProvider() -> void
+E128.Analyzers.FileSystem.CollectionPathCodeFixProvider
+E128.Analyzers.FileSystem.CollectionPathCodeFixProvider.CollectionPathCodeFixProvider() -> void
+E128.Analyzers.FileSystem.FileSystemPathCodeFixProvider
+E128.Analyzers.FileSystem.FileSystemPathCodeFixProvider.FileSystemPathCodeFixProvider() -> void
+E128.Analyzers.Maintainability.SwitchEnumExhaustivenessCodeFixProvider
+E128.Analyzers.Maintainability.SwitchEnumExhaustivenessCodeFixProvider.SwitchEnumExhaustivenessCodeFixProvider() -> void
+E128.Analyzers.Performance.AggressiveOptimizationCodeFixProvider
+E128.Analyzers.Performance.AggressiveOptimizationCodeFixProvider.AggressiveOptimizationCodeFixProvider() -> void
+E128.Analyzers.Performance.AlternateLookupCodeFixProvider
+E128.Analyzers.Performance.AlternateLookupCodeFixProvider.AlternateLookupCodeFixProvider() -> void
+E128.Analyzers.Performance.CertificateRawDataCopyCodeFixProvider
+E128.Analyzers.Performance.CertificateRawDataCopyCodeFixProvider.CertificateRawDataCopyCodeFixProvider() -> void
+E128.Analyzers.Performance.ChainedStringReplaceCodeFixProvider
+E128.Analyzers.Performance.ChainedStringReplaceCodeFixProvider.ChainedStringReplaceCodeFixProvider() -> void
+E128.Analyzers.Performance.CommonPrefixLengthLoopCodeFixProvider
+E128.Analyzers.Performance.CommonPrefixLengthLoopCodeFixProvider.CommonPrefixLengthLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.ComparerSetCollectionCodeFixProvider
+E128.Analyzers.Performance.ComparerSetCollectionCodeFixProvider.ComparerSetCollectionCodeFixProvider() -> void
+E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider
+E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider.ComplexityCeilingMembershipScanCodeFixProvider() -> void
+E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider
+E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider.ComplexityCeilingSuppressionCodeFixProvider() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider
+E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider.ConcurrentDictionaryGetOrAddClosureCodeFixProvider() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider
+E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryTryGetValueCodeFixProvider
+E128.Analyzers.Performance.ConcurrentDictionaryTryGetValueCodeFixProvider.ConcurrentDictionaryTryGetValueCodeFixProvider() -> void
+E128.Analyzers.Performance.CultureStringComparerCodeFixProvider
+E128.Analyzers.Performance.CultureStringComparerCodeFixProvider.CultureStringComparerCodeFixProvider() -> void
+E128.Analyzers.Performance.DecimalGetBitsSpanCodeFixProvider
+E128.Analyzers.Performance.DecimalGetBitsSpanCodeFixProvider.DecimalGetBitsSpanCodeFixProvider() -> void
+E128.Analyzers.Performance.DllImportToLibraryImportCodeFixProvider
+E128.Analyzers.Performance.DllImportToLibraryImportCodeFixProvider.DllImportToLibraryImportCodeFixProvider() -> void
+E128.Analyzers.Performance.ElementLoopToBulkSpanCodeFixProvider
+E128.Analyzers.Performance.ElementLoopToBulkSpanCodeFixProvider.ElementLoopToBulkSpanCodeFixProvider() -> void
+E128.Analyzers.Performance.EncodeInLoopCodeFixProvider
+E128.Analyzers.Performance.EncodeInLoopCodeFixProvider.EncodeInLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider
+E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider.EventArgsEmptyCodeFixProvider() -> void
+E128.Analyzers.Performance.FileStreamUseAsyncCodeFixProvider
+E128.Analyzers.Performance.FileStreamUseAsyncCodeFixProvider.FileStreamUseAsyncCodeFixProvider() -> void
+E128.Analyzers.Performance.GrpcMetadataKeyCasingCodeFixProvider
+E128.Analyzers.Performance.GrpcMetadataKeyCasingCodeFixProvider.GrpcMetadataKeyCasingCodeFixProvider() -> void
+E128.Analyzers.Performance.HttpClientResponseHeadersReadCodeFixProvider
+E128.Analyzers.Performance.HttpClientResponseHeadersReadCodeFixProvider.HttpClientResponseHeadersReadCodeFixProvider() -> void
+E128.Analyzers.Performance.ImmutableArrayCreateToArrayCodeFixProvider
+E128.Analyzers.Performance.ImmutableArrayCreateToArrayCodeFixProvider.ImmutableArrayCreateToArrayCodeFixProvider() -> void
+E128.Analyzers.Performance.IndexOfAnyLoopCodeFixProvider
+E128.Analyzers.Performance.IndexOfAnyLoopCodeFixProvider.IndexOfAnyLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.IndexOfAnyToSearchValuesCodeFixProvider
+E128.Analyzers.Performance.IndexOfAnyToSearchValuesCodeFixProvider.IndexOfAnyToSearchValuesCodeFixProvider() -> void
+E128.Analyzers.Performance.InlineInterpolatedThrowCodeFixProvider
+E128.Analyzers.Performance.InlineInterpolatedThrowCodeFixProvider.InlineInterpolatedThrowCodeFixProvider() -> void
+E128.Analyzers.Performance.IpAddressIsValidCodeFixProvider
+E128.Analyzers.Performance.IpAddressIsValidCodeFixProvider.IpAddressIsValidCodeFixProvider() -> void
+E128.Analyzers.Performance.LargeStructByValueCodeFixProvider
+E128.Analyzers.Performance.LargeStructByValueCodeFixProvider.LargeStructByValueCodeFixProvider() -> void
+E128.Analyzers.Performance.LinearLookupInLoopCodeFixProvider
+E128.Analyzers.Performance.LinearLookupInLoopCodeFixProvider.LinearLookupInLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.ListGetRangeCodeFixProvider
+E128.Analyzers.Performance.ListGetRangeCodeFixProvider.ListGetRangeCodeFixProvider() -> void
+E128.Analyzers.Performance.LoggerArgumentGuardCodeFixProvider
+E128.Analyzers.Performance.LoggerArgumentGuardCodeFixProvider.LoggerArgumentGuardCodeFixProvider() -> void
+E128.Analyzers.Performance.ManualBitCountCodeFixProvider
+E128.Analyzers.Performance.ManualBitCountCodeFixProvider.ManualBitCountCodeFixProvider() -> void
+E128.Analyzers.Performance.ManualSpanElementwiseCodeFixProvider
+E128.Analyzers.Performance.ManualSpanElementwiseCodeFixProvider.ManualSpanElementwiseCodeFixProvider() -> void
+E128.Analyzers.Performance.ManualSpanSumCodeFixProvider
+E128.Analyzers.Performance.ManualSpanSumCodeFixProvider.ManualSpanSumCodeFixProvider() -> void
+E128.Analyzers.Performance.MiddlewareNextDelegateCodeFixProvider
+E128.Analyzers.Performance.MiddlewareNextDelegateCodeFixProvider.MiddlewareNextDelegateCodeFixProvider() -> void
+E128.Analyzers.Performance.MultiStringEqualsOrChainCodeFixProvider
+E128.Analyzers.Performance.MultiStringEqualsOrChainCodeFixProvider.MultiStringEqualsOrChainCodeFixProvider() -> void
+E128.Analyzers.Performance.OrderByFirstCodeFixProvider
+E128.Analyzers.Performance.OrderByFirstCodeFixProvider.OrderByFirstCodeFixProvider() -> void
+E128.Analyzers.Performance.ParallelForPerItemBodyCodeFixProvider
+E128.Analyzers.Performance.ParallelForPerItemBodyCodeFixProvider.ParallelForPerItemBodyCodeFixProvider() -> void
+E128.Analyzers.Performance.ParamsArrayReadOnlyCodeFixProvider
+E128.Analyzers.Performance.ParamsArrayReadOnlyCodeFixProvider.ParamsArrayReadOnlyCodeFixProvider() -> void
+E128.Analyzers.Performance.PresizeCollectionCodeFixProvider
+E128.Analyzers.Performance.PresizeCollectionCodeFixProvider.PresizeCollectionCodeFixProvider() -> void
+E128.Analyzers.Performance.ReadonlyFieldLoopHoistCodeFixProvider
+E128.Analyzers.Performance.ReadonlyFieldLoopHoistCodeFixProvider.ReadonlyFieldLoopHoistCodeFixProvider() -> void
+E128.Analyzers.Performance.RedundantHashSetInFrozenSetCodeFixProvider
+E128.Analyzers.Performance.RedundantHashSetInFrozenSetCodeFixProvider.RedundantHashSetInFrozenSetCodeFixProvider() -> void
+E128.Analyzers.Performance.RedundantMaterializationCodeFixProvider
+E128.Analyzers.Performance.RedundantMaterializationCodeFixProvider.RedundantMaterializationCodeFixProvider() -> void
+E128.Analyzers.Performance.ReflectionLookupHoistCodeFixProvider
+E128.Analyzers.Performance.ReflectionLookupHoistCodeFixProvider.ReflectionLookupHoistCodeFixProvider() -> void
+E128.Analyzers.Performance.RegexInstanceHoistCodeFixProvider
+E128.Analyzers.Performance.RegexInstanceHoistCodeFixProvider.RegexInstanceHoistCodeFixProvider() -> void
+E128.Analyzers.Performance.RuntimeRegexToGeneratedCodeFixProvider
+E128.Analyzers.Performance.RuntimeRegexToGeneratedCodeFixProvider.RuntimeRegexToGeneratedCodeFixProvider() -> void
+E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider
+E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider.SearchValuesHoistingCodeFixProvider() -> void
+E128.Analyzers.Performance.SelectManyToListCodeFixProvider
+E128.Analyzers.Performance.SelectManyToListCodeFixProvider.SelectManyToListCodeFixProvider() -> void
+E128.Analyzers.Performance.SequenceEqualLoopCodeFixProvider
+E128.Analyzers.Performance.SequenceEqualLoopCodeFixProvider.SequenceEqualLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.Sha256CreateObsoleteCodeFixProvider
+E128.Analyzers.Performance.Sha256CreateObsoleteCodeFixProvider.Sha256CreateObsoleteCodeFixProvider() -> void
+E128.Analyzers.Performance.SortHoistCodeFixProvider
+E128.Analyzers.Performance.SortHoistCodeFixProvider.SortHoistCodeFixProvider() -> void
+E128.Analyzers.Performance.SpanMembershipIndexOfCodeFixProvider
+E128.Analyzers.Performance.SpanMembershipIndexOfCodeFixProvider.SpanMembershipIndexOfCodeFixProvider() -> void
+E128.Analyzers.Performance.SplitEnumerationCodeFixProvider
+E128.Analyzers.Performance.SplitEnumerationCodeFixProvider.SplitEnumerationCodeFixProvider() -> void
+E128.Analyzers.Performance.StaticReadonlyFrozenCollectionCodeFixProvider
+E128.Analyzers.Performance.StaticReadonlyFrozenCollectionCodeFixProvider.StaticReadonlyFrozenCollectionCodeFixProvider() -> void
+E128.Analyzers.Performance.StringBuilderCapacityCodeFixProvider
+E128.Analyzers.Performance.StringBuilderCapacityCodeFixProvider.StringBuilderCapacityCodeFixProvider() -> void
+E128.Analyzers.Performance.StringBuilderMoveChunksCodeFixProvider
+E128.Analyzers.Performance.StringBuilderMoveChunksCodeFixProvider.StringBuilderMoveChunksCodeFixProvider() -> void
+E128.Analyzers.Performance.StringBuilderPoolCodeFixProvider
+E128.Analyzers.Performance.StringBuilderPoolCodeFixProvider.StringBuilderPoolCodeFixProvider() -> void
+E128.Analyzers.Performance.StringConcatInLoopCodeFixProvider
+E128.Analyzers.Performance.StringConcatInLoopCodeFixProvider.StringConcatInLoopCodeFixProvider() -> void
+E128.Analyzers.Performance.StringFormatToInterpolationCodeFixProvider
+E128.Analyzers.Performance.StringFormatToInterpolationCodeFixProvider.StringFormatToInterpolationCodeFixProvider() -> void
+E128.Analyzers.Performance.ThrowHelperDoesNotReturnCodeFixProvider
+E128.Analyzers.Performance.ThrowHelperDoesNotReturnCodeFixProvider.ThrowHelperDoesNotReturnCodeFixProvider() -> void
+E128.Analyzers.Performance.ToCharArrayCodeFixProvider
+E128.Analyzers.Performance.ToCharArrayCodeFixProvider.ToCharArrayCodeFixProvider() -> void
+E128.Analyzers.Performance.ToListInForeachCodeFixProvider
+E128.Analyzers.Performance.ToListInForeachCodeFixProvider.ToListInForeachCodeFixProvider() -> void
+E128.Analyzers.Performance.Utf8GetBytesLiteralCodeFixProvider
+E128.Analyzers.Performance.Utf8GetBytesLiteralCodeFixProvider.Utf8GetBytesLiteralCodeFixProvider() -> void
+E128.Analyzers.Performance.Utf8StringParseCodeFixProvider
+E128.Analyzers.Performance.Utf8StringParseCodeFixProvider.Utf8StringParseCodeFixProvider() -> void
+E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeCodeFixProvider
+E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeCodeFixProvider.ArrayPoolSqliteParameterSizeCodeFixProvider() -> void
+E128.Analyzers.Reliability.ArrayReferenceComparisonCodeFixProvider
+E128.Analyzers.Reliability.ArrayReferenceComparisonCodeFixProvider.ArrayReferenceComparisonCodeFixProvider() -> void
+E128.Analyzers.Reliability.AsyncDbIoCodeFixProvider
+E128.Analyzers.Reliability.AsyncDbIoCodeFixProvider.AsyncDbIoCodeFixProvider() -> void
+E128.Analyzers.Reliability.AsyncFastPathTokenCodeFixProvider
+E128.Analyzers.Reliability.AsyncFastPathTokenCodeFixProvider.AsyncFastPathTokenCodeFixProvider() -> void
+E128.Analyzers.Reliability.AsyncFileIoCodeFixProvider
+E128.Analyzers.Reliability.AsyncFileIoCodeFixProvider.AsyncFileIoCodeFixProvider() -> void
+E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadCodeFixProvider
+E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadCodeFixProvider.AsyncLambdaAtSyncOverloadCodeFixProvider() -> void
+E128.Analyzers.Reliability.AwaitTaskInUsingExpressionCodeFixProvider
+E128.Analyzers.Reliability.AwaitTaskInUsingExpressionCodeFixProvider.AwaitTaskInUsingExpressionCodeFixProvider() -> void
+E128.Analyzers.Reliability.CacheFileWrittenInPlaceCodeFixProvider
+E128.Analyzers.Reliability.CacheFileWrittenInPlaceCodeFixProvider.CacheFileWrittenInPlaceCodeFixProvider() -> void
+E128.Analyzers.Reliability.CatchFilterOceCodeFixProvider
+E128.Analyzers.Reliability.CatchFilterOceCodeFixProvider.CatchFilterOceCodeFixProvider() -> void
+E128.Analyzers.Reliability.CollectionMutationInEnumerationCodeFixProvider
+E128.Analyzers.Reliability.CollectionMutationInEnumerationCodeFixProvider.CollectionMutationInEnumerationCodeFixProvider() -> void
+E128.Analyzers.Reliability.CommandActionDiscardsExitCodeCodeFixProvider
+E128.Analyzers.Reliability.CommandActionDiscardsExitCodeCodeFixProvider.CommandActionDiscardsExitCodeCodeFixProvider() -> void
+E128.Analyzers.Reliability.ConcreteTypeDiDependencyCodeFixProvider
+E128.Analyzers.Reliability.ConcreteTypeDiDependencyCodeFixProvider.ConcreteTypeDiDependencyCodeFixProvider() -> void
+E128.Analyzers.Reliability.ConcurrencyLimitCodeFixProvider
+E128.Analyzers.Reliability.ConcurrencyLimitCodeFixProvider.ConcurrencyLimitCodeFixProvider() -> void
+E128.Analyzers.Reliability.ConstructorNewDiRegisteredCodeFixProvider
+E128.Analyzers.Reliability.ConstructorNewDiRegisteredCodeFixProvider.ConstructorNewDiRegisteredCodeFixProvider() -> void
+E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider
+E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.CorePackageVersionAlignmentCodeFixProvider() -> void
+E128.Analyzers.Reliability.CrossTreeSemanticModelCodeFixProvider
+E128.Analyzers.Reliability.CrossTreeSemanticModelCodeFixProvider.CrossTreeSemanticModelCodeFixProvider() -> void
+E128.Analyzers.Reliability.DateTimeParseRoundtripCodeFixProvider
+E128.Analyzers.Reliability.DateTimeParseRoundtripCodeFixProvider.DateTimeParseRoundtripCodeFixProvider() -> void
+E128.Analyzers.Reliability.DeadFieldStoreCodeFixProvider
+E128.Analyzers.Reliability.DeadFieldStoreCodeFixProvider.DeadFieldStoreCodeFixProvider() -> void
+E128.Analyzers.Reliability.DiskRoundtripCodeFixProvider
+E128.Analyzers.Reliability.DiskRoundtripCodeFixProvider.DiskRoundtripCodeFixProvider() -> void
+E128.Analyzers.Reliability.DisposableSingletonFactoryCodeFixProvider
+E128.Analyzers.Reliability.DisposableSingletonFactoryCodeFixProvider.DisposableSingletonFactoryCodeFixProvider() -> void
+E128.Analyzers.Reliability.EventUnsubscribeCodeFixProvider
+E128.Analyzers.Reliability.EventUnsubscribeCodeFixProvider.EventUnsubscribeCodeFixProvider() -> void
+E128.Analyzers.Reliability.FaultedSingleFlightEntryCodeFixProvider
+E128.Analyzers.Reliability.FaultedSingleFlightEntryCodeFixProvider.FaultedSingleFlightEntryCodeFixProvider() -> void
+E128.Analyzers.Reliability.FileInfoToctouCodeFixProvider
+E128.Analyzers.Reliability.FileInfoToctouCodeFixProvider.FileInfoToctouCodeFixProvider() -> void
+E128.Analyzers.Reliability.FinallyBlockCleanupCodeFixProvider
+E128.Analyzers.Reliability.FinallyBlockCleanupCodeFixProvider.FinallyBlockCleanupCodeFixProvider() -> void
+E128.Analyzers.Reliability.FindNodeTieBreakCodeFixProvider
+E128.Analyzers.Reliability.FindNodeTieBreakCodeFixProvider.FindNodeTieBreakCodeFixProvider() -> void
+E128.Analyzers.Reliability.GcHandleFreeCodeFixProvider
+E128.Analyzers.Reliability.GcHandleFreeCodeFixProvider.GcHandleFreeCodeFixProvider() -> void
+E128.Analyzers.Reliability.GeneratedRegexCompiledCodeFixProvider
+E128.Analyzers.Reliability.GeneratedRegexCompiledCodeFixProvider.GeneratedRegexCompiledCodeFixProvider() -> void
+E128.Analyzers.Reliability.GeneratedRegexNestedCodeFixProvider
+E128.Analyzers.Reliability.GeneratedRegexNestedCodeFixProvider.GeneratedRegexNestedCodeFixProvider() -> void
+E128.Analyzers.Reliability.GeneratedRegexOverlappingCodeFixProvider
+E128.Analyzers.Reliability.GeneratedRegexOverlappingCodeFixProvider.GeneratedRegexOverlappingCodeFixProvider() -> void
+E128.Analyzers.Reliability.GeneratedRegexTimeoutCodeFixProvider
+E128.Analyzers.Reliability.GeneratedRegexTimeoutCodeFixProvider.GeneratedRegexTimeoutCodeFixProvider() -> void
+E128.Analyzers.Reliability.HardcodedTmpPathCodeFixProvider
+E128.Analyzers.Reliability.HardcodedTmpPathCodeFixProvider.HardcodedTmpPathCodeFixProvider() -> void
+E128.Analyzers.Reliability.HttpClientMissingOceCatchCodeFixProvider
+E128.Analyzers.Reliability.HttpClientMissingOceCatchCodeFixProvider.HttpClientMissingOceCatchCodeFixProvider() -> void
+E128.Analyzers.Reliability.ImmutableArrayDefaultCodeFixProvider
+E128.Analyzers.Reliability.ImmutableArrayDefaultCodeFixProvider.ImmutableArrayDefaultCodeFixProvider() -> void
+E128.Analyzers.Reliability.InferClosedTypePolymorphismCodeFixProvider
+E128.Analyzers.Reliability.InferClosedTypePolymorphismCodeFixProvider.InferClosedTypePolymorphismCodeFixProvider() -> void
+E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider
+E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.JoinableTaskContextNullSyncContextCodeFixProvider() -> void
+E128.Analyzers.Reliability.JsonDocumentLifetimeCodeFixProvider
+E128.Analyzers.Reliability.JsonDocumentLifetimeCodeFixProvider.JsonDocumentLifetimeCodeFixProvider() -> void
+E128.Analyzers.Reliability.JsonElementParseCodeFixProvider
+E128.Analyzers.Reliability.JsonElementParseCodeFixProvider.JsonElementParseCodeFixProvider() -> void
+E128.Analyzers.Reliability.KeepNoTriviaStatementCodeFixProvider
+E128.Analyzers.Reliability.KeepNoTriviaStatementCodeFixProvider.KeepNoTriviaStatementCodeFixProvider() -> void
+E128.Analyzers.Reliability.LazyFieldThreadSafetyCodeFixProvider
+E128.Analyzers.Reliability.LazyFieldThreadSafetyCodeFixProvider.LazyFieldThreadSafetyCodeFixProvider() -> void
+E128.Analyzers.Reliability.NullTaskReturnCodeFixProvider
+E128.Analyzers.Reliability.NullTaskReturnCodeFixProvider.NullTaskReturnCodeFixProvider() -> void
+E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableCodeFixProvider
+E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableCodeFixProvider.ObsoleteVsThreadingAsyncDisposableCodeFixProvider() -> void
+E128.Analyzers.Reliability.OceWhenTokenFilterCodeFixProvider
+E128.Analyzers.Reliability.OceWhenTokenFilterCodeFixProvider.OceWhenTokenFilterCodeFixProvider() -> void
+E128.Analyzers.Reliability.OptionsBindInitCodeFixProvider
+E128.Analyzers.Reliability.OptionsBindInitCodeFixProvider.OptionsBindInitCodeFixProvider() -> void
+E128.Analyzers.Reliability.PathCombineSegmentCodeFixProvider
+E128.Analyzers.Reliability.PathCombineSegmentCodeFixProvider.PathCombineSegmentCodeFixProvider() -> void
+E128.Analyzers.Reliability.PooledBufferReturnCodeFixProvider
+E128.Analyzers.Reliability.PooledBufferReturnCodeFixProvider.PooledBufferReturnCodeFixProvider() -> void
+E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider
+E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider.PooledBufferZeroingCodeFixProvider() -> void
+E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider
+E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider.PoolRentCapacityGuardCodeFixProvider() -> void
+E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider
+E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider.ProcessOutputValidatorCodeFixProvider() -> void
+E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider
+E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider.QuerySelectorAllMaterializationCodeFixProvider() -> void
+E128.Analyzers.Reliability.RequiredJsonConstructorParameterCodeFixProvider
+E128.Analyzers.Reliability.RequiredJsonConstructorParameterCodeFixProvider.RequiredJsonConstructorParameterCodeFixProvider() -> void
+E128.Analyzers.Reliability.SemaphoreReleaseCodeFixProvider
+E128.Analyzers.Reliability.SemaphoreReleaseCodeFixProvider.SemaphoreReleaseCodeFixProvider() -> void
+E128.Analyzers.Reliability.StackAllocSafetyCodeFixProvider
+E128.Analyzers.Reliability.StackAllocSafetyCodeFixProvider.StackAllocSafetyCodeFixProvider() -> void
+E128.Analyzers.Reliability.SyncCallInAsyncContextCodeFixProvider
+E128.Analyzers.Reliability.SyncCallInAsyncContextCodeFixProvider.SyncCallInAsyncContextCodeFixProvider() -> void
+E128.Analyzers.Reliability.SyncLocalFunctionCallCodeFixProvider
+E128.Analyzers.Reliability.SyncLocalFunctionCallCodeFixProvider.SyncLocalFunctionCallCodeFixProvider() -> void
+E128.Analyzers.Reliability.TaskCompletionSourceOptionsCodeFixProvider
+E128.Analyzers.Reliability.TaskCompletionSourceOptionsCodeFixProvider.TaskCompletionSourceOptionsCodeFixProvider() -> void
+E128.Analyzers.Reliability.TaskFromResultSyncIoCodeFixProvider
+E128.Analyzers.Reliability.TaskFromResultSyncIoCodeFixProvider.TaskFromResultSyncIoCodeFixProvider() -> void
+E128.Analyzers.Reliability.TaskWhenAllCancellationPropagationCodeFixProvider
+E128.Analyzers.Reliability.TaskWhenAllCancellationPropagationCodeFixProvider.TaskWhenAllCancellationPropagationCodeFixProvider() -> void
+E128.Analyzers.Reliability.TextContentGuardCodeFixProvider
+E128.Analyzers.Reliability.TextContentGuardCodeFixProvider.TextContentGuardCodeFixProvider() -> void
+E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodCodeFixProvider
+E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodCodeFixProvider.ThreadAssertionInAsyncMethodCodeFixProvider() -> void
+E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadCodeFixProvider
+E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadCodeFixProvider.UnawaitedSwitchToMainThreadCodeFixProvider() -> void
+E128.Analyzers.Reliability.UnboundedTaskWhenAllCodeFixProvider
+E128.Analyzers.Reliability.UnboundedTaskWhenAllCodeFixProvider.UnboundedTaskWhenAllCodeFixProvider() -> void
+E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineCodeFixProvider
+E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineCodeFixProvider.UnnecessaryAsyncStateMachineCodeFixProvider() -> void
+E128.Analyzers.Reliability.UntimedProcessExitCodeFixProvider
+E128.Analyzers.Reliability.UntimedProcessExitCodeFixProvider.UntimedProcessExitCodeFixProvider() -> void
+E128.Analyzers.Security.AesGcmTagSizeCodeFixProvider
+E128.Analyzers.Security.AesGcmTagSizeCodeFixProvider.AesGcmTagSizeCodeFixProvider() -> void
+E128.Analyzers.Security.AntiforgeryValidationCodeFixProvider
+E128.Analyzers.Security.AntiforgeryValidationCodeFixProvider.AntiforgeryValidationCodeFixProvider() -> void
+E128.Analyzers.Security.CertificateValidationBypassCodeFixProvider
+E128.Analyzers.Security.CertificateValidationBypassCodeFixProvider.CertificateValidationBypassCodeFixProvider() -> void
+E128.Analyzers.Security.ChainVerificationFlagsCodeFixProvider
+E128.Analyzers.Security.ChainVerificationFlagsCodeFixProvider.ChainVerificationFlagsCodeFixProvider() -> void
+E128.Analyzers.Security.CryptoFactoryCodeFixProvider
+E128.Analyzers.Security.CryptoFactoryCodeFixProvider.CryptoFactoryCodeFixProvider() -> void
+E128.Analyzers.Security.DecompressionBoundCodeFixProvider
+E128.Analyzers.Security.DecompressionBoundCodeFixProvider.DecompressionBoundCodeFixProvider() -> void
+E128.Analyzers.Security.FipsUnapprovedHashCodeFixProvider
+E128.Analyzers.Security.FipsUnapprovedHashCodeFixProvider.FipsUnapprovedHashCodeFixProvider() -> void
+E128.Analyzers.Security.HttpBodyBoundCodeFixProvider
+E128.Analyzers.Security.HttpBodyBoundCodeFixProvider.HttpBodyBoundCodeFixProvider() -> void
+E128.Analyzers.Security.InsecureCookieBuilderCodeFixProvider
+E128.Analyzers.Security.InsecureCookieBuilderCodeFixProvider.InsecureCookieBuilderCodeFixProvider() -> void
+E128.Analyzers.Security.InsecureRandomInCryptoContextCodeFixProvider
+E128.Analyzers.Security.InsecureRandomInCryptoContextCodeFixProvider.InsecureRandomInCryptoContextCodeFixProvider() -> void
+E128.Analyzers.Security.LogPathLeakCodeFixProvider
+E128.Analyzers.Security.LogPathLeakCodeFixProvider.LogPathLeakCodeFixProvider() -> void
+E128.Analyzers.Security.MissingEndpointAuthorizationCodeFixProvider
+E128.Analyzers.Security.MissingEndpointAuthorizationCodeFixProvider.MissingEndpointAuthorizationCodeFixProvider() -> void
+E128.Analyzers.Security.PathContainmentPrefixCodeFixProvider
+E128.Analyzers.Security.PathContainmentPrefixCodeFixProvider.PathContainmentPrefixCodeFixProvider() -> void
+E128.Analyzers.Security.ProcessStartInfoArgumentCodeFixProvider
+E128.Analyzers.Security.ProcessStartInfoArgumentCodeFixProvider.ProcessStartInfoArgumentCodeFixProvider() -> void
+E128.Analyzers.Security.RngServiceProviderCodeFixProvider
+E128.Analyzers.Security.RngServiceProviderCodeFixProvider.RngServiceProviderCodeFixProvider() -> void
+E128.Analyzers.Security.Sha3FamilyCodeFixProvider
+E128.Analyzers.Security.Sha3FamilyCodeFixProvider.Sha3FamilyCodeFixProvider() -> void
+E128.Analyzers.Security.TimingSafeComparisonCodeFixProvider
+E128.Analyzers.Security.TimingSafeComparisonCodeFixProvider.TimingSafeComparisonCodeFixProvider() -> void
+E128.Analyzers.Security.UncontainedRootJoinCodeFixProvider
+E128.Analyzers.Security.UncontainedRootJoinCodeFixProvider.UncontainedRootJoinCodeFixProvider() -> void
+E128.Analyzers.Security.WeakTlsSwitchCodeFixProvider
+E128.Analyzers.Security.WeakTlsSwitchCodeFixProvider.WeakTlsSwitchCodeFixProvider() -> void
+E128.Analyzers.Style.AsyncMethodSuffixCodeFixProvider
+E128.Analyzers.Style.AsyncMethodSuffixCodeFixProvider.AsyncMethodSuffixCodeFixProvider() -> void
+E128.Analyzers.Style.EmptyStringLiteralCodeFixProvider
+E128.Analyzers.Style.EmptyStringLiteralCodeFixProvider.EmptyStringLiteralCodeFixProvider() -> void
+E128.Analyzers.Style.EncodingDefaultCodeFixProvider
+E128.Analyzers.Style.EncodingDefaultCodeFixProvider.EncodingDefaultCodeFixProvider() -> void
+E128.Analyzers.Style.GuidNewGuidTempPathCodeFixProvider
+E128.Analyzers.Style.GuidNewGuidTempPathCodeFixProvider.GuidNewGuidTempPathCodeFixProvider() -> void
+E128.Analyzers.Style.MidNameUnderscoreCodeFixProvider
+E128.Analyzers.Style.MidNameUnderscoreCodeFixProvider.MidNameUnderscoreCodeFixProvider() -> void
+E128.Analyzers.Style.NamingStyleCodeFixProvider
+E128.Analyzers.Style.NamingStyleCodeFixProvider.NamingStyleCodeFixProvider() -> void
+E128.Analyzers.Style.NonXmlDocCommentCodeFixProvider
+E128.Analyzers.Style.NonXmlDocCommentCodeFixProvider.NonXmlDocCommentCodeFixProvider() -> void
+E128.Analyzers.Style.NullForgivingOperatorCodeFixProvider
+E128.Analyzers.Style.NullForgivingOperatorCodeFixProvider.NullForgivingOperatorCodeFixProvider() -> void
+E128.Analyzers.Style.PragmaBalanceCodeFixProvider
+E128.Analyzers.Style.PragmaBalanceCodeFixProvider.PragmaBalanceCodeFixProvider() -> void
+E128.Analyzers.Style.PragmaBundlingCodeFixProvider
+E128.Analyzers.Style.PragmaBundlingCodeFixProvider.PragmaBundlingCodeFixProvider() -> void
+E128.Analyzers.Style.PragmaFileScopedNamespaceCodeFixProvider
+E128.Analyzers.Style.PragmaFileScopedNamespaceCodeFixProvider.PragmaFileScopedNamespaceCodeFixProvider() -> void
+E128.Analyzers.Style.SuppressionAuditCodeFixProvider
+E128.Analyzers.Style.SuppressionAuditCodeFixProvider.SuppressionAuditCodeFixProvider() -> void
+E128.Analyzers.Style.WallClockElapsedCodeFixProvider
+E128.Analyzers.Style.WallClockElapsedCodeFixProvider.WallClockElapsedCodeFixProvider() -> void
+E128.Analyzers.Testing.LowValueTestCodeFixProvider
+E128.Analyzers.Testing.LowValueTestCodeFixProvider.LowValueTestCodeFixProvider() -> void
+E128.Analyzers.Testing.MissingTraitCategoryCodeFixProvider
+E128.Analyzers.Testing.MissingTraitCategoryCodeFixProvider.MissingTraitCategoryCodeFixProvider() -> void
+E128.Analyzers.Testing.StaleReferenceAssembliesCodeFixProvider
+E128.Analyzers.Testing.StaleReferenceAssembliesCodeFixProvider.StaleReferenceAssembliesCodeFixProvider() -> void
+E128.Analyzers.Testing.SwallowedAssertionCodeFixProvider
+E128.Analyzers.Testing.SwallowedAssertionCodeFixProvider.SwallowedAssertionCodeFixProvider() -> void
+E128.Analyzers.Testing.TempDirCleanupCodeFixProvider
+E128.Analyzers.Testing.TempDirCleanupCodeFixProvider.TempDirCleanupCodeFixProvider() -> void
+E128.Analyzers.Testing.TestCodeCommentCodeFixProvider
+E128.Analyzers.Testing.TestCodeCommentCodeFixProvider.TestCodeCommentCodeFixProvider() -> void
+E128.Analyzers.Unsafe.FixedBufferFieldCodeFixProvider
+E128.Analyzers.Unsafe.FixedBufferFieldCodeFixProvider.FixedBufferFieldCodeFixProvider() -> void
+E128.Analyzers.Unsafe.FunctionPointerTypeCodeFixProvider
+E128.Analyzers.Unsafe.FunctionPointerTypeCodeFixProvider.FunctionPointerTypeCodeFixProvider() -> void
+E128.Analyzers.Unsafe.MemoryMarshalNonBlittableCodeFixProvider
+E128.Analyzers.Unsafe.MemoryMarshalNonBlittableCodeFixProvider.MemoryMarshalNonBlittableCodeFixProvider() -> void
+E128.Analyzers.Unsafe.SkipInitCodeFixProvider
+E128.Analyzers.Unsafe.SkipInitCodeFixProvider.SkipInitCodeFixProvider() -> void
+E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceCodeFixProvider
+E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceCodeFixProvider.UnsafeAddArrayDataReferenceCodeFixProvider() -> void
+E128.Analyzers.Unsafe.UnsafeAsToBitCastCodeFixProvider
+E128.Analyzers.Unsafe.UnsafeAsToBitCastCodeFixProvider.UnsafeAsToBitCastCodeFixProvider() -> void
+E128.Analyzers.Unsafe.UnsafeBooleanConversionsCodeFixProvider
+E128.Analyzers.Unsafe.UnsafeBooleanConversionsCodeFixProvider.UnsafeBooleanConversionsCodeFixProvider() -> void
+E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentCodeFixProvider
+E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentCodeFixProvider.UnsafeReadWriteAlignmentCodeFixProvider() -> void
+E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableCodeFixProvider
+E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableCodeFixProvider.UnsafeUnalignedNonBlittableCodeFixProvider() -> void
+override E128.Analyzers.Design.AsyncDisposableWithoutDisposableCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.AsyncVoidCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ByteSizeForDataSizeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ByteSizeUnwrapViaCastCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ConcreteOnlyDiRegistrationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.DateTimeDirectUseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.DictionaryAsReadOnlyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.DirectHttpClientInstantiationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.DirectHttpClientInstantiationCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Design.DynamicallyAccessedMembersGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.EnumIfElseChainCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ExecuteScalarNullGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.FileSystemInfoEqualityCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ImplicitStateMachineCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.InModifierCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ListAsReadOnlyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.MemberlessAbstractBaseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.MutableCollectionExposureCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.MutableStaticReadonlyArrayCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.OptionsValidationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.PrimaryConstructorBackingFieldCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.ReadonlyStructInitPropertyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.SealedByDefaultCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.StaticNumericIncrementCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.SyncOverAsyncCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.TaskRunAsyncLambdaCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.TimeSpanForDurationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.UnionSwitchDiscardArmCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.UnusedInterfaceParamCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Design.UnusedInterfaceParamCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override E128.Analyzers.E128CodeFixProviderBase.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.E128CodeFixProviderBase.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override E128.Analyzers.E128NoOpCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.E128NoOpCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override E128.Analyzers.FileSystem.CollectionPathCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.FileSystem.FileSystemPathCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Maintainability.SwitchEnumExhaustivenessCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.AggressiveOptimizationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.AlternateLookupCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.AlternateLookupCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.CertificateRawDataCopyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ChainedStringReplaceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.CommonPrefixLengthLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ComparerSetCollectionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ConcurrentDictionaryTryGetValueCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ConcurrentDictionaryTryGetValueCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.CultureStringComparerCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.DecimalGetBitsSpanCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.DllImportToLibraryImportCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ElementLoopToBulkSpanCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.EncodeInLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.EventArgsEmptyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.FileStreamUseAsyncCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.GrpcMetadataKeyCasingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.HttpClientResponseHeadersReadCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ImmutableArrayCreateToArrayCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.IndexOfAnyLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.IndexOfAnyToSearchValuesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.IndexOfAnyToSearchValuesCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.InlineInterpolatedThrowCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.IpAddressIsValidCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.LargeStructByValueCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.LargeStructByValueCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.LinearLookupInLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ListGetRangeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.LoggerArgumentGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ManualBitCountCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ManualSpanElementwiseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ManualSpanSumCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.MiddlewareNextDelegateCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.MultiStringEqualsOrChainCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.MultiStringEqualsOrChainCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.OrderByFirstCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ParallelForPerItemBodyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ParamsArrayReadOnlyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.PresizeCollectionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ReadonlyFieldLoopHoistCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.RedundantHashSetInFrozenSetCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.RedundantMaterializationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ReflectionLookupHoistCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ReflectionLookupHoistCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.RegexInstanceHoistCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.RegexInstanceHoistCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.RuntimeRegexToGeneratedCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SearchValuesHoistingCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.SelectManyToListCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SequenceEqualLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.Sha256CreateObsoleteCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SortHoistCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SpanMembershipIndexOfCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.SpanMembershipIndexOfCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.SplitEnumerationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StaticReadonlyFrozenCollectionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StringBuilderCapacityCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StringBuilderMoveChunksCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StringBuilderPoolCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StringConcatInLoopCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.StringConcatInLoopCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Performance.StringFormatToInterpolationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ThrowHelperDoesNotReturnCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ToCharArrayCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ToListInForeachCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.Utf8GetBytesLiteralCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.Utf8StringParseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ArrayPoolSqliteParameterSizeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ArrayReferenceComparisonCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.AsyncDbIoCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.AsyncFastPathTokenCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.AsyncFileIoCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.AsyncLambdaAtSyncOverloadCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.AwaitTaskInUsingExpressionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CacheFileWrittenInPlaceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CatchFilterOceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CollectionMutationInEnumerationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CommandActionDiscardsExitCodeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ConcreteTypeDiDependencyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ConcurrencyLimitCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ConstructorNewDiRegisteredCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override E128.Analyzers.Reliability.CorePackageVersionAlignmentCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override E128.Analyzers.Reliability.CrossTreeSemanticModelCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.DateTimeParseRoundtripCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.DeadFieldStoreCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.DiskRoundtripCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.DisposableSingletonFactoryCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.EventUnsubscribeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.EventUnsubscribeCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Reliability.FaultedSingleFlightEntryCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.FileInfoToctouCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.FinallyBlockCleanupCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.FindNodeTieBreakCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.GcHandleFreeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.GeneratedRegexCompiledCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.GeneratedRegexNestedCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.GeneratedRegexOverlappingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.GeneratedRegexTimeoutCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.HardcodedTmpPathCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.HttpClientMissingOceCatchCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ImmutableArrayDefaultCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.InferClosedTypePolymorphismCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.JsonDocumentLifetimeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.JsonElementParseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.KeepNoTriviaStatementCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.LazyFieldThreadSafetyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.NullTaskReturnCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ObsoleteVsThreadingAsyncDisposableCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.OceWhenTokenFilterCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.OptionsBindInitCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.PathCombineSegmentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.PooledBufferReturnCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.RequiredJsonConstructorParameterCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.SemaphoreReleaseCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.StackAllocSafetyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.SyncCallInAsyncContextCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.SyncLocalFunctionCallCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.TaskCompletionSourceOptionsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.TaskFromResultSyncIoCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.TaskWhenAllCancellationPropagationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.TextContentGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ThreadAssertionInAsyncMethodCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.UnawaitedSwitchToMainThreadCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.UnboundedTaskWhenAllCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.UnnecessaryAsyncStateMachineCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.UntimedProcessExitCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.AesGcmTagSizeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.AntiforgeryValidationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.CertificateValidationBypassCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.ChainVerificationFlagsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.CryptoFactoryCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.DecompressionBoundCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.DecompressionBoundCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Security.FipsUnapprovedHashCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.HttpBodyBoundCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.HttpBodyBoundCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Security.InsecureCookieBuilderCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.InsecureRandomInCryptoContextCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.LogPathLeakCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.MissingEndpointAuthorizationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.PathContainmentPrefixCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.ProcessStartInfoArgumentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.RngServiceProviderCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.Sha3FamilyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.TimingSafeComparisonCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.UncontainedRootJoinCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Security.WeakTlsSwitchCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.AsyncMethodSuffixCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.AsyncMethodSuffixCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override E128.Analyzers.Style.EmptyStringLiteralCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.EncodingDefaultCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.GuidNewGuidTempPathCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.MidNameUnderscoreCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.MidNameUnderscoreCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider!
+override E128.Analyzers.Style.NamingStyleCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.NamingStyleCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Style.NonXmlDocCommentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.NullForgivingOperatorCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.PragmaBalanceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.PragmaBalanceCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override E128.Analyzers.Style.PragmaBundlingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.PragmaFileScopedNamespaceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.SuppressionAuditCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Style.WallClockElapsedCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.LowValueTestCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.LowValueTestCodeFixProvider.GetFixAllProvider() -> Microsoft.CodeAnalysis.CodeFixes.FixAllProvider?
+override E128.Analyzers.Testing.MissingTraitCategoryCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.StaleReferenceAssembliesCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.SwallowedAssertionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.TempDirCleanupCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.TestCodeCommentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Testing.TestCodeCommentCodeFixProvider.RegisterCodeFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context) -> System.Threading.Tasks.Task!
+override E128.Analyzers.Unsafe.FixedBufferFieldCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.FunctionPointerTypeCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.MemoryMarshalNonBlittableCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.SkipInitCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.UnsafeAddArrayDataReferenceCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.UnsafeAsToBitCastCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.UnsafeBooleanConversionsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+static E128.Analyzers.E128CodeFixProviderBase.RegisterNodeFix<TNode>(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root, string! title, string! equivalenceKey, System.Func<TNode!, bool>! canFix, System.Func<TNode!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Microsoft.CodeAnalysis.Document!>!>! createChangedDocument, bool getInnermostNodeForTie) -> void
+static E128.Analyzers.E128CodeFixProviderBase.RegisterNodeFix<TNode>(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root, string! title, string! equivalenceKey, System.Func<TNode!, bool>! canFix, System.Func<TNode!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Microsoft.CodeAnalysis.Document!>!>! createChangedDocument) -> void
+static E128.Analyzers.E128CodeFixProviderBase.RegisterNodeFix<TNode>(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root, string! title, string! equivalenceKey, System.Func<TNode!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Microsoft.CodeAnalysis.Document!>!>! createChangedDocument, bool getInnermostNodeForTie) -> void
+static E128.Analyzers.E128CodeFixProviderBase.RegisterNodeFix<TNode>(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root, string! title, string! equivalenceKey, System.Func<TNode!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Microsoft.CodeAnalysis.Document!>!>! createChangedDocument) -> void
+static E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.CurrentContextEquivalenceKey.get -> string!
+static E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.NoOpContextEquivalenceKey.get -> string!
+virtual E128.Analyzers.E128CodeFixProviderBase.RegisterFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root) -> System.Threading.Tasks.Task!

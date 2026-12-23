@@ -1,5 +1,5 @@
 # .NET 11 Project Structure
-*Updated: 2026-12-21T16:45:32Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 ## Solution Format
 
@@ -72,6 +72,10 @@ dotnet msbuild <project>.csproj -nologo -t:CoreCompile -getItem:AdditionalFiles 
 
 The same rule covers any package that documents an `AdditionalFiles` input.
 Check the resolved `DefiningProjectName` before you add the item by hand.
+
+All three analyzer projects reference `Microsoft.CodeAnalysis.PublicApiAnalyzers`
+and carry their own `PublicAPI` files. `RS0016` and `RS0017` are `error` in
+`.globalconfig`. See [Public API Baseline](../decisions/public-api-baseline.md).
 
 ## Directory.Build.props vs .targets
 

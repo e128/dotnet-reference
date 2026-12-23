@@ -1,5 +1,5 @@
 # Analyzer Authoring
-*Updated: 2026-12-23T00:28:21Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 Rules for a new or changed rule in `src/E128.Analyzers`. Read
 [new-analyzer-checklist.md](new-analyzer-checklist.md) before you write the
@@ -22,6 +22,11 @@ test harness lives in [testing.md](testing.md).
 - Write the analyzer under `src/E128.Analyzers/<Category>/`. Write its code fix
   under `src/E128.Analyzers.CodeFixers/<Category>/`. Write its tests under
   `tests/E128.Analyzers.Tests/`.
+- Add the public type and constructor rows to
+  `src/E128.Analyzers/PublicAPI.Unshipped.txt` for a new analyzer, and to
+  `src/E128.Analyzers.CodeFixers/PublicAPI.Unshipped.txt` for a new code fix
+  provider. RS0016 fails the build until each row exists. See
+  [Public API Baseline](../../decisions/public-api-baseline.md).
 - Add `[Trait("Category", "CI")]` to every new test method.
 - Name the type after the rule, not after the assembly. The assembly name carries `E128`, so a type such as `GeneratedRegexAnalyzer` needs no infix. A type name with the infix is a public API change to remove.
 

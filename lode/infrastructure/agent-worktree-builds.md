@@ -1,5 +1,5 @@
 # Agent Worktree Builds
-*Updated: 2026-12-23T00:28:21Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 A subagent spawned with worktree isolation lands under
 `.claude/worktrees/agent-<id>/`. That worktree holds a full copy of the
@@ -24,8 +24,9 @@ live in [MSBuild Safeguards](shell-authoring.md#msbuild-safeguards).
 ## The Nested Globalconfig Collision
 
 A forced rebuild in a nested worktree fails with phantom errors in files nobody
-touched. A rebuild of `E128.Analyzers` with `-t:Rebuild` reports RS0016, CS1591,
-RS0017, S3267, IDE0046, and S3358.
+touched. A rebuild of `E128.Analyzers` with `-t:Rebuild` reports phantom errors
+in rules that the root `.globalconfig` disables, such as CS1591, S3267,
+IDE0046, and S3358.
 
 The SDK targets (`Microsoft.Managed.Core.targets`) add the `.globalconfig` of
 every ancestor directory to `GlobalAnalyzerConfigFiles`. A nested worktree

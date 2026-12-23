@@ -1,5 +1,5 @@
 # Analyzer Test Harness
-*Updated: 2026-12-23T05:41:27Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 ## Repo Harness
 
@@ -105,8 +105,10 @@
 - `CorpusDiagnosticsTests` runs every analyzer over `tests/Corpus/` and compares the result with
   `diagnostics.expected.txt`. The snapshot is two-sided: a new report and a lost report both
   fail. `SharedHelpers.cs` holds reporting and silent pairs for rules that lean on the shared
-  helpers. Run the class with `UPDATE_CORPUS_SNAPSHOT=1` to rewrite the snapshot, then read the
-  diff. The dogfood baseline is two-sided: a new finding and a stale row both fail.
+  helpers. `Precision.cs` holds one silent shape for each rule narrowed by the consumer
+  false-positive triage, so a detector that widens again changes the snapshot. Run the class with
+  `UPDATE_CORPUS_SNAPSHOT=1` to rewrite the snapshot, then read the diff. The dogfood baseline is
+  two-sided: a new finding and a stale row both fail.
 - `AnalyzerFixtureCoexistenceTests` is the crash net. It runs every base and union analyzer over
   every harvested snippet and fails on an analyzer exception, with the analyzer name.
 - `BranchCoverageAssertionGuardTests` fails a test in a `*BranchCoverage*` file that reaches no

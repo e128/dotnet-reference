@@ -83,4 +83,4 @@ flowchart TD
 
 ## Data Lifecycle
 
-Runtime greeting data lives only in process memory and is lost on restart, which suits a reference demonstrator. The durable data of the repository is its source and its metadata. `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` are a stale public API baseline that no gate reads, and `AnalyzerReleases.Shipped.md` and `AnalyzerReleases.Unshipped.md` track the rule surface across versions. See [storage.md](storage.md).
+Runtime greeting data lives only in process memory and is lost on restart, which suits a reference demonstrator. The durable data of the repository is its source and its metadata. `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt` are a gated public API baseline in each analyzer assembly, and `AnalyzerReleases.Shipped.md` and `AnalyzerReleases.Unshipped.md` track the rule surface across versions. See [storage.md](storage.md).
