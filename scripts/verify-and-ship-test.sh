@@ -532,6 +532,10 @@ case_check_reuse_and_failure_detail() {
         chmod +x "$WORK/scripts/$script"
     done < <(rg -o -r '$1' '"\$SCRIPTS/([^"$]+\.sh)"' "$SCRIPTS_DIR/check.sh" | sort -u
         printf '%s\n' integrity-guard-test.sh ratchet-gates-test.sh)
+    mkdir -p "$WORK/.claude/hooks"
+    printf '#!/usr/bin/env bash\necho validate-agent-frontmatter >> "$CHECK_LOG"\nif [[ "${CHECK_FAIL:-}" == validate-agent-frontmatter ]]; then echo "detail from validate-agent-frontmatter"; exit 1; fi\n' \
+        > "$WORK/.claude/hooks/validate-agent-frontmatter"
+    chmod +x "$WORK/.claude/hooks/validate-agent-frontmatter"
     mkdir -p "$WORK/lode/decisions" "$WORK/src"
     printf 'a\n' > "$WORK/lode/note.md"
     printf 'a\n' > "$WORK/lode/decisions/d.md"
