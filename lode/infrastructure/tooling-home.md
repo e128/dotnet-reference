@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-22T23:59:00Z*
+*Updated: 2026-12-23T20:10:00Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -49,7 +49,7 @@ return Runner.Run(args);
 - A tool writes JSON with `Utf8JsonWriter`. Reflective serialization fights the trim and AOT analyzers.
 - `tools/Directory.Build.props` sets one artifacts path per app, keyed by the app directory name. Every file-based app shares the virtual project name, so a shared path makes `dotnet run` reuse the wrong binary.
 
-The repository holds eight file-based apps. `tools/analyzer-rule-count` is
+The repository holds nine file-based apps. `tools/analyzer-rule-count` is
 exposed as `scripts/rule-count.sh`. `tools/tdd-track` holds the TDD failure
 classifier, which `scripts/tdd-track.sh` calls for `classify` and `analyze`.
 `tools/comment-scan` holds the non-doc comment line rule, which
@@ -61,7 +61,9 @@ detection and repair for `Directory.Packages.props`, which
 holds the change-to-test mapping, which `scripts/test-affected.sh` calls.
 `tools/pr-body` holds the pull request body renderer, which
 `scripts/pr-body.sh` calls. `tools/clone-scan` holds the duplicate method body
-gate, which `scripts/clone-scan.sh` calls. See [Clone Scan](#clone-scan). See
+gate, which `scripts/clone-scan.sh` calls. `tools/candidate-register` searches
+and appends rows in the analyzer candidate register, which
+`scripts/candidate-register.sh` calls. See [Clone Scan](#clone-scan). See
 [Package Version Alignment](package-version-alignment.md) and
 [Agent Workflow Scripts](agent-workflow-scripts.md). The comment and
 semver apps carry `self-test` and `prop-test` modes, and the property mode uses

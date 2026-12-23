@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process"
 import { join } from "node:path"
 
 // Claude Code PreToolUse hooks that can block. Each exits 2 on a block.
-const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands", "block-denied"]
+const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands", "block-denied", "block-sleep-poll"]
 
 const TIMEOUT_MS = 5000
 

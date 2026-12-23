@@ -20,8 +20,8 @@ stage, squash, scan, commit, push. `scripts/internal/gate-plan.sh` decides which
 gates the change set needs. This skill keeps the judgment steps.
 
 **1. Context.** Run `git fetch origin --quiet`, `scripts/status.sh --classify --json`,
-and `scripts/branch.sh --json`. A `behind` above zero means `origin/main` moved
-after the branch was cut: report it and stop. Never rebase or force-push.
+and `scripts/branch.sh --json`. When `behind` is above zero, merge `origin/main`
+into the branch and continue. Never rebase or force-push.
 
 **2. Plan.** Run `scripts/internal/gate-plan.sh`. It prints `docs_only`,
 `version_bump`, and the gate list for the merge base to the working tree.
@@ -32,7 +32,8 @@ after the branch was cut: report it and stop. Never rebase or force-push.
   `scripts/internal/analyzer-promote.sh --json`. The bump is idempotent.
 - Gate `analyzer-release`: `scripts/internal/analyzer-release-check.sh --json`.
   Fix a `missing`, `duplicates`, or `orphans` row.
-- Gate `readme-diff`: the `readme-auditor` agent.
+- Gate `readme-diff`: run `scripts/internal/readme-audit.sh --fix --json`. Use
+  the `readme-auditor` agent only when structural findings remain.
 - Gate `opencode-mirror`: `scripts/internal/opencode-agents.sh sync`.
 - Gate `codex-mirror`: `scripts/internal/codex-agents.sh sync`.
 

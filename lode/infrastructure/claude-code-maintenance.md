@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-21T18:02:02Z*
+*Updated: 2026-12-23T20:10:00Z*
 
 ## Instruction Loads
 
@@ -104,8 +104,10 @@ Definitions inherit the session model rather than pinning a model or version.
 
 Instruction text supplies context. Hooks and script guards enforce operations.
 `.claude/hooks/block-raw-git` and `block-raw-commands` enforce the routing contract.
-Both source `.claude/hooks/hook-segments.sh` and fail closed on a malformed
-payload. `scripts/hook-test.sh` drives both, including every known bypass.
+`.claude/hooks/block-sleep-poll` denies sleep polling and names the wait
+replacement. See [wait-loop.md](wait-loop.md).
+All three source `.claude/hooks/hook-segments.sh` and fail closed on a malformed
+payload. `scripts/hook-test.sh` drives all three, including every known bypass.
 It also drives every other hook file and fails when a hook file has no case.
 A hook that reads the working tree or writes a file runs in a throwaway
 sandbox under `.claude/tmp/hook-test/`.

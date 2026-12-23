@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-23T20:10:00Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -46,9 +46,13 @@ not exist. A renamed script cannot silently disable a guardrail.
 | `block-raw-git`      | `shell`    | `Bash` | Raw git commands                     |
 | `block-raw-commands` | `shell`    | `Bash` | Raw build, test, and search commands |
 | `block-denied`       | `shell`    | `Bash` | Deny list in any common spelling     |
+| `block-sleep-poll`   | `shell`    | `Bash` | Sleep polling waits                  |
 
 `block-raw-git` blocks a raw `commit`, `status`, and `log --oneline`. It also
 blocks a push to the default branch, a `+refspec`, `--all`, and `--mirror`.
+`block-sleep-poll` blocks a segment whose first command word is `sleep`. It
+points to a background task notice, `scripts/loop.sh --pid PID`, or
+`scripts/loop.sh --process PATTERN`. See [wait-loop.md](wait-loop.md).
 `block-raw-commands` blocks raw `dotnet`, a Python interpreter in any spelling
 (`python3.12`, `uv run python`, `pipx run`), `perl -i`, shell `-c`,
 recursive `grep`, `find -delete`, `sed -i`, and command substitution. It

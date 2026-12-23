@@ -1,7 +1,6 @@
 # Keyword Shortcuts
 
-These phrases invoke the matching script or skill. Run `scripts/help.sh` for the
-script list and `scripts/README.md` for the flags. A guard hook blocks a raw command.
+These phrases invoke the matching script or skill. Run `scripts/help.sh` for the script list and `scripts/README.md` for the flags. A guard hook blocks a raw command.
 
 | User says                                                           | Invokes                                      |
 | ------------------------------------------------------------------- | -------------------------------------------- |
@@ -31,7 +30,8 @@ script list and `scripts/README.md` for the flags. A guard hook blocks a raw com
 | `delete comments` / `remove comments` / `comment cleanup`           | `/delete-comment`                            |
 | `lode summary` / `lode section`                                     | `scripts/lode-summary.sh`                    |
 | `apply updates` / `update packages` / `bump deps`                   | `scripts/update.sh [--apply]`                |
-| `poll until` / `wait for build` / `loop until`                      | `scripts/loop.sh`                            |
+| `poll until` / `wait for build` / `loop until` / `wait for pid`      | `scripts/loop.sh`                            |
+| `candidate search` / `record candidate`                             | `scripts/candidate-register.sh`              |
 | `analyzer context` / `analyzer status`                              | `scripts/analyzer-context.sh`                |
 | `verify and ship` / `ship this branch`                              | `/yeet`                                      |
 | `full yeet` / `ship with perf gate`                                 | `/yeet --perf`                               |

@@ -18,17 +18,18 @@ report. The script does every comparison. Your job is to apply its findings.
 ### 1. Run the audit
 
 ```bash
-scripts/internal/readme-audit.sh --json
+scripts/internal/readme-audit.sh --fix --json
 ```
 
-The output is `{"status","count","findings"}`. Each finding carries `file`,
-`line`, `check`, `expected`, and `actual`.
+The output is `{"status","count","findings","applied"}`. Each finding carries `file`,
+`line`, `check`, `expected`, and `actual`. `applied` lists the line fixes that
+the script made: install version and SDK band.
 
-- `status` is `clean` when nothing drifted. Report `README Audit: PASS` and
+- `status` is `clean` when nothing remains. Report `README Audit: PASS` and
   stop. Do not read any README to confirm a clean result.
-- `status` is `drift` when the script found a mismatch. Continue to step 2.
+- `status` is `drift` when findings remain. Continue to step 2.
 
-### 2. Fix each finding
+### 2. Fix each remaining finding
 
 For each finding, reach only the reported line:
 
@@ -66,7 +67,8 @@ README Audit: N files checked, M fixes applied
 ## Rules
 
 - The script is the audit. Never re-derive its checks by hand, and never audit
-  a file it did not flag.
+  a file it did not flag. The script owns the line-level fixes. Do not repeat
+  an `applied` fix by hand.
 - Use `rg` for content search and `fd` for file discovery. Never use `grep` or
   `find`.
 - The analyzer README publishes to nuget.org, so its accuracy comes first.

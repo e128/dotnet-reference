@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-23T15:44:12Z*
+*Updated: 2026-12-23T20:10:00Z*
 
 ## Generated Docs
 
@@ -187,4 +187,5 @@
 - [tdd-regression-tracking.md](infrastructure/tdd-regression-tracking.md): Test provenance registry, TRX failure attribution, and the regression ledger
 - [tdd-regression-commands.md](infrastructure/tdd-regression-commands.md): tdd-track.sh commands (register, analyze, close, report) and the LLM workflow
 - [tooling-home.md](infrastructure/tooling-home.md): A C# file-based app first, a shell script for a shim or a text pipeline, native AOT on publish, never Rust or Go
+- [wait-loop.md](infrastructure/wait-loop.md): Wait modes in loop.sh, process self-exclusion, and the sleep-poll hook
 - [package-version-alignment.md](infrastructure/package-version-alignment.md): Directory.Packages.props version drift, family and band rules, the fix contract, and the audit evidence

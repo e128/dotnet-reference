@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# PreToolUse hook - blocks sleep polling in place of a wait.
+# Exit code 2 blocks the tool call and returns the reason to Claude.
+script_dir=$(cd "$(dirname "$0")" && pwd)
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+if [ ! -f "$script_dir/hook-segments.sh" ]; then
+    echo "BLOCKED: guard helper hook-segments.sh is missing." >&2
+    exit 2
+fi
+# shellcheck source=hook-segments.sh
+source "$script_dir/hook-segments.sh"
+
+input=$(cat)
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ "$tool" = "Bash" ] || exit 0
+
+if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command // ""' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ -z "$cmd" ] && exit 0
+
+while IFS= read -r segment; do
+    case "$segment" in
+        *[![:space:]]*) ;;
+        *) continue ;;
+    esac
+    read -ra tokens <<< "$segment"
+    [ ${#tokens[@]} -gt 0 ] || continue
+    hook_skip_wrappers "${tokens[@]}"
+    index=$HOOK_INDEX
+    [ $index -ge ${#tokens[@]} ] && continue
+    base=${tokens[$index]##*/}
+    base=${base#\\}
+    if [ "$base" = "sleep" ]; then
+        echo "BLOCKED: do not poll with sleep." >&2
+        echo "Wait for a background task to notify you, or use: scripts/loop.sh --pid <pid> [--log FILE] [--timeout 600]" >&2
+        echo "For a subagent, stop and wait for the completion notice." >&2
+        exit 2
+    fi
+done < <(hook_segments "$cmd")
+
+exit 0

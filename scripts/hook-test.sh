@@ -129,6 +129,16 @@ case_check block-raw-commands 2 "timeout --signal=KILL 5 dotnet test" "timeout-d
 case_check block-raw-commands 2 "command -- dotnet test" "command-prefix-dotnet-test"
 case_check block-raw-commands 2 "(dotnet test)" "subshell-dotnet-test"
 
+# Sleep poll guard
+case_check block-sleep-poll 2 "sleep 90; printf 'waited\\n'" "sleep-poll-simple"
+case_check block-sleep-poll 2 "sleep 5" "sleep-poll-bare"
+case_check block-sleep-poll 2 "cd src && sleep 10" "sleep-poll-chained"
+case_check block-sleep-poll 2 "timeout 5 sleep 1" "sleep-poll-timeout-wrapper"
+case_check block-sleep-poll 2 "env -i sleep 2" "sleep-poll-env-wrapper"
+case_check block-sleep-poll 0 "rg 'sleep 90' scripts" "sleep-poll-search-allowed"
+case_check block-sleep-poll 0 "scripts/loop.sh --interval 1 --pid 123" "sleep-poll-loop-allowed"
+case_check block-sleep-poll 0 "echo sleepy" "sleep-poll-word-allowed"
+
 # Raw git guard
 case_check block-raw-git 2 "git commit -m x" "git-commit"
 case_check block-raw-git 2 "git commit -a -m x" "git-commit-all"
@@ -373,7 +383,7 @@ fi
 codex_hook_text=$(jq -r '.. | objects | select(.type? == "command") | .command // empty' "$codex_hooks" 2>/dev/null)
 missing_codex_map=()
 for hook in session-instructions init-session user-prompt-submit block-raw-git \
-    block-raw-commands block-denied block-settings-edit post-tool-use; do
+    block-raw-commands block-denied block-sleep-poll block-settings-edit post-tool-use; do
     printf '%s\n' "$codex_hook_text" | grep -Fq "/$hook" || missing_codex_map+=("$hook")
 done
 if [[ ${#missing_codex_map[@]} -eq 0 ]]; then
@@ -553,6 +563,7 @@ done
 raw_check block-raw-commands "malformed-command-payload"
 raw_check block-raw-git "malformed-git-payload"
 raw_check block-denied "malformed-denied-payload"
+raw_check block-sleep-poll "malformed-sleep-poll-payload"
 raw_check block-settings-edit "malformed-settings-edit-payload"
 
 if [[ "$JSON" == true ]]; then
