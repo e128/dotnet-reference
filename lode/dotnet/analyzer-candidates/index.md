@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-23T16:24:15Z*
+*Updated: 2026-12-23T18:31:24Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -90,3 +90,73 @@ In this table, `Site` means a production call site that confirms the cost or def
 > **Pattern**: Drop an empty PropertyGroup from a new project file
 > **Why**: Pug.HtmlToMarkdown.csproj carried an empty PropertyGroup that does nothing.
 > **Source**: `review 2026-12-23T16:24:15Z`, occurrence 1 of 3
+
+### Captured: Retarget literal source paths in tests in the same commit as the move (1/3): score pending
+> **Key**: `retarget-literal-source-paths-in-tests-in-the-same-commit-as-`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/Audit/RefactorSnapshotTests.cs`
+> **Pattern**: Retarget literal source paths in tests in the same commit as the move
+> **Why**: RefactorSnapshotTests built src/Harvest/Conversion/CondeNastRuleSet.cs after Phase 2 moved the file to src/Pug.HtmlToMarkdown, so the full suite failed on FileNotFound until Refine retargeted the path.
+> **Source**: `run 2026-12-23T17:54:37Z`, occurrence 1 of 3
+
+### Captured: Resolve shared test fixtures from the solution root instead of the caller project directory (1/3): score pending
+> **Key**: `resolve-shared-test-fixtures-from-the-solution-root-instead-o`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Pug.Rendering.Testing/TestCollateral.cs`
+> **Pattern**: Resolve shared test fixtures from the solution root instead of the caller project directory
+> **Why**: After the move to Pug.Rendering.Testing the parent-directory rule missed tests/Harvest.Tests/TestCollateral and every call fell back to the output copy.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests (1/3): score pending
+> **Key**: `use-testcollateral-getdirectory-instead-of-hand-built-project`
+> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/Converters/MhtmlDocumentConverterTests.cs`
+> **Pattern**: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests
+> **Why**: The test coupled to Harvest.Tests by path arithmetic and returned early when the fixture was missing.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Extract a shared pipeline finish path onto the base converter (1/3): score pending
+> **Key**: `extract-a-shared-pipeline-finish-path-onto-the-base-converter`
+> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlDocumentConverter.cs`
+> **Pattern**: Extract a shared pipeline finish path onto the base converter
+> **Why**: HtmlDocumentConverter and MhtmlDocumentConverter repeated the readable gate, write, size outcome, and result construction.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Do not keep a downstream-only helper on a shared library base class (1/3): score pending
+> **Key**: `do-not-keep-a-downstream-only-helper-on-a-shared-library-base`
+> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/BaseDocumentConverter.cs`
+> **Pattern**: Do not keep a downstream-only helper on a shared library base class
+> **Why**: RemoveFolderIfEmpty is called only by Harvest converters, while the base lives in the library.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Do not name a library activity source after one consumer app (1/3): score pending
+> **Key**: `do-not-name-a-library-activity-source-after-one-consumer-app`
+> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlConversionPipeline.cs`
+> **Pattern**: Do not name a library activity source after one consumer app
+> **Why**: The pipeline emits spans under HarvestActivitySource, so the library tracing identity names Harvest.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Keep library tests with the library project (1/3): score pending
+> **Key**: `keep-library-tests-with-the-library-project`
+> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/RuleSetInterpreterTests.cs`
+> **Pattern**: Keep library tests with the library project
+> **Why**: RuleSetInterpreterTests and SanitizerGovernanceTests still test moved library types under Harvest.Tests.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Use TempDir instead of a second temp-dir helper (1/3): score pending
+> **Key**: `use-tempdir-instead-of-a-second-temp-dir-helper`
+> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/ConverterFixtures.cs`
+> **Pattern**: Use TempDir instead of a second temp-dir helper
+> **Why**: ConverterFixtures duplicates temp-dir create and delete from TempDir with different cleanup semantics.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Avoid redundant anti-vacuity assertions (1/3): score pending
+> **Key**: `avoid-redundant-anti-vacuity-assertions`
+> **Class**: `style`, **Lang**: `cs`, **File**: `tests/Architecture.Tests/ProjectBoundaryTests.cs`
+> **Pattern**: Avoid redundant anti-vacuity assertions
+> **Why**: The boundary test asserts NotEmpty and an anchor list that already fails on an empty list.
+> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
+
+### Captured: Write converted text through one base helper for pipeline and extraction converters (1/3): score pending
+> **Key**: `write-converted-text-through-one-base-helper-for-pipeline-and`
+> **Class**: `design`, **Lang**: `cs`, **File**: `src/Harvest/Conversion/Converters/ExtractionDocumentConverter.cs`
+> **Pattern**: Write converted text through one base helper for pipeline and extraction converters
+> **Why**: ExtractionDocumentConverter repeated the minimum-size outcome, atomic write, and result construction now owned by CompletePipelineAsync.
+> **Source**: `review 2026-12-23T18:31:24Z`, occurrence 1 of 3
