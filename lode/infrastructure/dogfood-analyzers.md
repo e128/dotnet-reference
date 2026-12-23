@@ -1,5 +1,5 @@
 # Dogfood Analyzers
-*Updated: 2026-12-21T18:19:04Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 The repository analyzes its own source with the published `E128.Analyzers`
 package. A project reference from the analyzer project to itself is a cycle, so
@@ -49,8 +49,9 @@ and count. Line numbers stay out of the key. `--update` writes the count for
 every row, and a row without a count names one occurrence.
 
 The baseline holds every reviewed, accepted finding. A finding outside it fails
-the gate. A row that no longer occurs is reported and pruned with `--update`.
-Accept a finding only after review, and state the reason in the pull request.
+the gate. A row that no longer occurs also fails the gate, so the change that
+fixed the cause prunes the row with `--update`. Accept a finding only after
+review, and state the reason in the pull request.
 Fix a finding in source. Do not add a severity override, and do not pin an older
 package to hide a finding.
 

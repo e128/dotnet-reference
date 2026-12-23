@@ -56,8 +56,8 @@ An explicit review-only request stays read-only. Report candidate gaps without e
 
 ## .NET Constraints
 
+- Support .NET 10 and later. .NET 8 and .NET 9 are end of life and stay unsupported: add no consumer tests, reference sets, or policy for them. Do not add .NET Framework targets, APIs, references, conditional branches, compatibility tests, or polyfills.
 - Target .NET 11 and later. Analyzer assemblies also support `netstandard2.0`. The base analyzer build loads in a .NET 10.0 host, and the union build needs the .NET 11.0 host.
-- Do not add .NET Framework targets, APIs, references, conditional branches, compatibility tests, or polyfills.
 - Seal every non-abstract class. E128005 and ArchUnitNET enforce this constraint.
 - Keep every shipped console or web app AOT-compatible through `IsAotCompatible`, and keep the AOT analyzers enabled. Set `PublishAot` only when a project ships a native binary, then publish single file and size-optimized. A tool that only runs from this repository keeps `PublishAot=false`, so an edit does not pay an ILC compile.
 - Never write or vendor a Rust or Go binary. Authored automation is C#, Bash, or Nushell. An installed binary such as `rg` or `fd` stays, and you call it as the rules direct. Details: `lode/infrastructure/tooling-home.md`.

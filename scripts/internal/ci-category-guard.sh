@@ -10,9 +10,9 @@
 #
 # --trx DIR reads the TRX files of a CI test run and fails when an assembly ran
 # fewer tests than its floor in ci-test-floor.txt, or ran no TRX at all. A floor
-# may rise. A lower floor than the merge base fails unless the floor file gains
-# a new "# ratchet-approved: COUNT REASON" line. --write-floor raises each floor
-# to the executed count.
+# may rise. A lower floor than the merge base fails unless the merge base already
+# holds a "# ratchet-approved: COUNT REASON" line whose COUNT is at most the new
+# floor. --write-floor raises each floor to the executed count.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 ROOT="$(find_repo_root)"
@@ -46,18 +46,19 @@ if [[ -n "$TRX_DIR" ]]; then
 
     base="$(merge_base_or_head "$(default_base_ref)")"
     base_floor="$(git -C "$ROOT" show "$base:${FLOOR#"$ROOT/"}" 2>/dev/null || true)"
-    marker_new=false
+    approved_floor=0
     while IFS= read -r marker; do
         [[ -n "$marker" ]] || continue
-        printf '%s\n' "$base_floor" | rg -qxF "$marker" || marker_new=true
-    done < <(rg '^# ratchet-approved: [0-9]+ +\S' "$FLOOR" || true)
+        count="$(printf '%s\n' "$marker" | rg -o -r '$1' '^# ratchet-approved: ([0-9]+) +\S' || true)"
+        if [[ -n "$count" && "$count" -gt "$approved_floor" ]]; then approved_floor="$count"; fi
+    done < <(printf '%s\n' "$base_floor" | rg '^# ratchet-approved: [0-9]+ +\S' || true)
 
     failures=0
     rows=()
     while read -r assembly floor _; do
         was="$(printf '%s\n' "$base_floor" | awk -v a="$assembly" '$1 == a { print $2 }')"
-        if [[ -n "$was" && "$floor" -lt "$was" && "$marker_new" == false ]]; then
-            err "$assembly floor fell from $was to $floor without an approval marker."
+        if [[ -n "$was" && "$floor" -lt "$was" && ( "$approved_floor" -eq 0 || "$floor" -lt "$approved_floor" ) ]]; then
+            err "$assembly floor fell from $was to $floor without a base approval marker at or below $floor."
             failures=$((failures + 1))
         fi
         got="${executed[$assembly]:-}"

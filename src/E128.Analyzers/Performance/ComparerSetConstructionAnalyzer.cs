@@ -20,12 +20,15 @@ namespace E128.Analyzers.Performance;
 ///     escapes to another method, and a set with a call outside the read-only set keep the report
 ///     silent. The fix rewrites the declaration and the fill loop into the collection
 ///     expression. It registers only for a single loop whose body is the Add call with the
-///     iteration variable, on a compiler of C# 15 or later.
+///     iteration variable, on a compiler of C# 15 or later. The report also stays silent
+///     below C# 15, because the collection expression argument form is unavailable there.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128226";
+
+    internal const int MinimumLanguageVersion = 1500;
 
     private const string HashSetTypeName = "System.Collections.Generic.HashSet";
 
@@ -73,7 +76,8 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
         var model = context.SemanticModel;
         var cancellationToken = context.CancellationToken;
 
-        if (creation.Initializer is not null
+        if (!IsSupportedLanguage(creation)
+            || creation.Initializer is not null
             || creation.ArgumentList is not { Arguments.Count: 1 } argumentList
             || !IsComparerHashSet(creation, model, cancellationToken)
             || !HasEqualityComparerArgument(argumentList.Arguments[0], model, cancellationToken)
@@ -90,6 +94,12 @@ public sealed class ComparerSetConstructionAnalyzer : DiagnosticAnalyzer
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, creation.GetLocation(), local.Name));
+    }
+
+    private static bool IsSupportedLanguage(SyntaxNode node)
+    {
+        return node.SyntaxTree.Options is CSharpParseOptions parseOptions
+               && (int)parseOptions.LanguageVersion >= MinimumLanguageVersion;
     }
 
     private static bool IsComparerHashSet(

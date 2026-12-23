@@ -186,8 +186,9 @@ release_dir_lock() {
 
 # ── Allowlist ratchet ────────────────────────────
 # An allowlist freezes existing debt. Its entry count may fall, and it may never rise against the
-# merge base unless the file gains a new "# ratchet-approved: COUNT REASON" line whose COUNT
-# covers the new count. A marker that the base already holds approves nothing.
+# merge base unless the merge base already holds a "# ratchet-approved: COUNT REASON" line whose
+# COUNT covers the new count. A marker added in the proposed change approves nothing, so an agent
+# cannot approve its own growth. A maintainer lands the marker first, then the growth can ship.
 # Set RATCHET_TREND to one summary line. Return 1 on unapproved growth.
 # Usage: allowlist_ratchet FILE [BASE_SHA]
 RATCHET_TREND=""
@@ -203,12 +204,9 @@ allowlist_ratchet() {
     before="${before:-0}"
     while IFS= read -r marker; do
         [[ -n "$marker" ]] || continue
-        if printf '%s\n' "$base_text" | rg -qxF "$marker"; then
-            continue
-        fi
         count="$(printf '%s\n' "$marker" | rg -o -r '$1' '^# ratchet-approved: ([0-9]+) +\S')"
         if [[ "$count" -gt "$approved" ]]; then approved="$count"; fi
-    done < <(rg '^# ratchet-approved: [0-9]+ +\S' "$file" 2>/dev/null || true)
+    done < <(printf '%s\n' "$base_text" | rg '^# ratchet-approved: [0-9]+ +\S' 2>/dev/null || true)
 
     local delta=$((now - before)) sign=""
     if [[ $delta -ge 0 ]]; then sign="+"; fi

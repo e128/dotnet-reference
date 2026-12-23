@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-23T04:35:41Z*
+*Updated: 2026-12-23T05:57:35Z*
 
 Unplanned work awaiting a plan.
 
@@ -25,8 +25,6 @@ shape lives in
   - **Scope:** the items deferred from the 2026-12-09 agent hardening audit. The first pass landed the Release build, the hook wrapper guards, descriptor invariants, the severity reason gate, the strict-warning ratchet, fixer convergence, concurrent corpus analysis, the helper ban, and the runtime and security wiring.
   - **Items:**
     - Public API baseline regeneration. Generate the unshipped rows, move the fixer rows, then enable `RS0016` and `RS0017`. Decision: [public-api-baseline.md](../lode/decisions/public-api-baseline.md).
-    - Analyzer folder dependency rules. Add an ArchUnit rule that a category folder does not depend on a sibling category folder, with a named exception list.
-    - Direct-reference boundary rule. Forbid a production project from using a transitive project with no direct `ProjectReference`. See [ProjectBoundaryTests](../tests/Architecture.Tests/ProjectBoundaryTests.cs).
     - Source smoke run. Compile the repository `src/` tree once and assert that no analyzer throws. The corpus run covers four files only.
     - Lock files and image digests. Commit `packages.lock.json`, run locked restore in CI, and pin the Docker base images by digest.
     - Mutation sample. Retry after Stryker fixes the mutate filter. The installed 5.2.0 ignores every filter form. See [mutation.yml](../.github/workflows/mutation.yml).
@@ -37,17 +35,6 @@ shape lives in
     - OpenTelemetry traces and metrics. The web app now returns problem details. It has no trace or metric export.
     - CI parallel split. Measure whether separate Release and coverage jobs beat the sequential build.
   - **Source:** the 2026-12-09 hardening audit and the implementation pass. Blocked items P6-2 and P6-3 also live in [agent-hardening-tasks.md](agent-hardening/agent-hardening-tasks.md).
-
-### Hardening Defect Follow-Ups
-
-Source: [Hardening Audit Report](2026-12-22T234147Z-hardening-audit-report.md).
-
-- **E128226 language version:** The diagnostic suggests `[with(comparer), .. items]` in C# 14. The fixer already declines below C# 15. Decide whether to omit the suggestion or the diagnostic on older versions. Test C# 14 and C# 15 separately.
-- **E128062 constructor coverage:** The rule misses explicit `new ReferenceAssemblies(...)` calls. Test an accidental stale reference set and preserve intentional .NET 8 and .NET 9 consumer tests through an explicit policy.
-- **Ratchet approval:** A change can approve its own allowlist growth by adding a `# ratchet-approved:` marker. Require approval that the proposed change cannot supply. Add a fixture that rejects self-approval.
-- **Dogfood baseline:** Stale rows print a note and pass. Require deliberate pruning and test both stale rows and new findings.
-- **Changed-file coverage floors:** Add branch tests for the 39 changed files below 85 percent (Security 90), then turn on `--min-changed-class-branch` and `--min-security-branch` in CI. List the files with `scripts/coverage-areas.sh --min-changed-class-branch 85 --min-security-branch 90` after a coverage run.
-- **Analyzer timing:** Profile and rerun `MultiStringEqualsOrChainAsync` under the required quiet-machine protocol. The existing runs do not establish a regression or a gain.
 
 ## Closed
 

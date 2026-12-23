@@ -10,7 +10,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace E128.Analyzers.Testing;
 
 /// <summary>
-///     E128062: Flags <c lang="csharp">ReferenceAssemblies.Net.Net80</c> / <c lang="csharp">Net90</c> usages in test code
+///     E128062: Flags <c lang="csharp">ReferenceAssemblies.Net.Net80</c> / <c lang="csharp">Net90</c> usages and
+///     <c lang="csharp">new ReferenceAssemblies("net8.0", ...)</c> calls in test code
 ///     when the configured minimum framework version is higher. Tests that use older reference
 ///     assemblies may miss API availability issues specific to the production target framework.
 ///     Configurable via <c lang="csharp">e128_minimum_framework_version</c> in <c lang="csharp">.globalconfig</c>
@@ -61,22 +62,42 @@ public sealed class StaleReferenceAssembliesAnalyzer : DiagnosticAnalyzer
         context.EnableConcurrentExecution();
 
         context.RegisterSyntaxNodeAction(AnalyzeMemberAccess, SyntaxKind.SimpleMemberAccessExpression);
+        context.RegisterSyntaxNodeAction(AnalyzeCreation, SyntaxKind.ObjectCreationExpression);
     }
 
     private static void AnalyzeMemberAccess(SyntaxNodeAnalysisContext context)
     {
         var memberAccess = (MemberAccessExpressionSyntax)context.Node;
 
-        if (!TryMatchPattern(memberAccess, out var versionName, out var versionNumber))
+        if (!TryMatchPattern(memberAccess, out var versionName, out var versionNumber)
+            || !IsReferenceAssembliesNetProperty(memberAccess, context))
         {
             return;
         }
 
-        if (!IsReferenceAssembliesNetProperty(memberAccess, context))
+        ReportIfStale(context, memberAccess.GetLocation(), versionNumber, versionName);
+    }
+
+    private static void AnalyzeCreation(SyntaxNodeAnalysisContext context)
+    {
+        var creation = (ObjectCreationExpressionSyntax)context.Node;
+        if (creation.ArgumentList is not { Arguments.Count: > 0 } arguments
+            || !IsReferenceAssembliesConstructor(creation, context)
+            || !TryGetConstantString(arguments.Arguments[0].Expression, context, out var targetFramework)
+            || !TryGetFrameworkVersion(targetFramework, out var versionNumber, out var versionName))
         {
             return;
         }
 
+        ReportIfStale(context, creation.GetLocation(), versionNumber, versionName);
+    }
+
+    private static void ReportIfStale(
+        SyntaxNodeAnalysisContext context,
+        Location location,
+        int versionNumber,
+        string versionName)
+    {
         var minimumVersion = GetMinimumVersion(context);
         if (versionNumber >= minimumVersion)
         {
@@ -85,13 +106,68 @@ public sealed class StaleReferenceAssembliesAnalyzer : DiagnosticAnalyzer
 
         context.ReportDiagnostic(Diagnostic.Create(
             Rule,
-            memberAccess.GetLocation(),
+            location,
             ImmutableDictionary.CreateRange(
                 [
                     new KeyValuePair<string, string?>(MinimumVersionOptionKey, minimumVersion.ToString(CultureInfo.InvariantCulture))
                 ]),
             versionName,
             minimumVersion));
+    }
+
+    private static bool IsReferenceAssembliesConstructor(
+        ObjectCreationExpressionSyntax creation,
+        SyntaxNodeAnalysisContext context)
+    {
+        return context.SemanticModel.GetSymbolInfo(creation, context.CancellationToken).Symbol
+                   is IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType: { } type }
+               && TypeSymbols.IsNamed(type, "ReferenceAssemblies", "Microsoft.CodeAnalysis.Testing");
+    }
+
+    private static bool TryGetConstantString(
+        ExpressionSyntax expression,
+        SyntaxNodeAnalysisContext context,
+        out string value)
+    {
+        var constant = context.SemanticModel.GetConstantValue(expression, context.CancellationToken);
+        if (constant.HasValue && constant.Value is string text)
+        {
+            value = text;
+            return true;
+        }
+
+        value = string.Empty;
+        return false;
+    }
+
+    private static bool TryGetFrameworkVersion(
+        string targetFramework,
+        out int versionNumber,
+        out string versionName)
+    {
+        versionNumber = 0;
+        versionName = string.Empty;
+        const string prefix = "net";
+        const string suffix = ".0";
+        const int majorToMinor = 10;
+        if (!targetFramework.StartsWith(prefix, StringComparison.Ordinal)
+            || !targetFramework.EndsWith(suffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var digits = targetFramework.Substring(
+            prefix.Length,
+            targetFramework.Length - prefix.Length - suffix.Length);
+        if (!int.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var major)
+            || major <= 0)
+        {
+            return false;
+        }
+
+        versionNumber = major * majorToMinor;
+        versionName = "Net" + versionNumber.ToString(CultureInfo.InvariantCulture);
+        return true;
     }
 
     private static bool TryMatchPattern(

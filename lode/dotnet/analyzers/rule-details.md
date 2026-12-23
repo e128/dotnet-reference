@@ -1,5 +1,5 @@
 # Rule Detail Notes
-*Updated: 2026-12-14T04:44:37Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 Behavior notes for individual E128 rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. This
@@ -20,7 +20,7 @@ Flags `private static readonly T[]` and `internal static readonly T[]` fields. A
 
 ### E128062: Stale ReferenceAssemblies in tests
 
-Flags `ReferenceAssemblies.Net.Net80` / `Net90` in test code when the configured minimum framework version is higher (default: 100 for net10.0). Configurable via `e128_minimum_framework_version` in `.globalconfig`. Code fix replaces outdated version with the minimum.
+Flags `ReferenceAssemblies.Net.Net80` / `Net90` and explicit `new ReferenceAssemblies("net8.0", ...)` calls in test code when the configured minimum framework version is higher (default: 100 for net10.0). Configurable via `e128_minimum_framework_version` in `.globalconfig`, including path-scoped `.editorconfig` sections. Consumer support starts at .NET 10. .NET 8 and .NET 9 are end of life. The code fix replaces an outdated member-access version with the minimum. The constructor form has no fix because the constructor takes a different shape. The constructor check reads a constant target framework that matches `net<major>.0` with a positive major version.
 
 ### E128063: Mid-name underscore in private static member
 

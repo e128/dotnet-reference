@@ -12,7 +12,7 @@ namespace E128.Analyzers.Tests;
 
 public sealed class OdbcConnectionStringCredentialsBranchCoverageTests
 {
-    private static async Task VerifyAsync(string code)
+    internal static async Task VerifyAsync(string code)
     {
         var reference = await CreateOdbcReferenceAsync();
         await AnalyzerTestRunner.VerifyAsync<OdbcConnectionStringCredentialsAnalyzer>(
@@ -20,7 +20,7 @@ public sealed class OdbcConnectionStringCredentialsBranchCoverageTests
             options: new AnalyzerTestOptions { AdditionalReferences = [reference] });
     }
 
-    private static async Task<PortableExecutableReference> CreateOdbcReferenceAsync()
+    internal static async Task<PortableExecutableReference> CreateOdbcReferenceAsync()
     {
         var references = await ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, CancellationToken.None);
         const string source = """
@@ -47,7 +47,7 @@ public sealed class OdbcConnectionStringCredentialsBranchCoverageTests
         return MetadataReference.CreateFromImage(stream.ToArray());
     }
 
-    private static string Body(string statements, string members = "")
+    internal static string Body(string statements, string members = "")
     {
         return "using System.Data.Odbc;\n\npublic class C\n{\n" + members + "\n" +
                "    void M(string driver, string server, string user, string pwd)\n    {\n" + statements + "\n    }\n}\n";

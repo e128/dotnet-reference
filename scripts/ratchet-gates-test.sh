@@ -79,21 +79,25 @@ case_strict() {
 
     printf '# ratchet-approved: 2 maintainer accepted the fixture\n' >> "$WORK/$STRICT_ALLOW"
     run_gate fixer-strict-warnings.sh
-    expect_rc "strict: an approval marker that covers the count passes" 0
-
-    commit_all "approved growth"
-    rm "$t/FooBranchCoverageTests.cs"
-    printf '# header\n# ratchet-approved: 2 maintainer accepted the fixture\ntests/E128.Analyzers.Tests/OldCodeFixTests.cs\n' > "$WORK/$STRICT_ALLOW"
-    commit_all "shrink"
-    printf 'tests/E128.Analyzers.Tests/OtherCodeFixTests.cs\n' >> "$WORK/$STRICT_ALLOW"
-    printf 'await CodeFixTestRunner.RunAsync(a, b);\n' > "$t/OtherCodeFixTests.cs"
-    run_gate fixer-strict-warnings.sh
-    expect_rc "strict: a marker the base already holds approves nothing" 1
+    expect_rc "strict: a marker added in the same change approves nothing" 1
 
     g checkout -q -- "$STRICT_ALLOW"
-    rm "$t/OtherCodeFixTests.cs"
-    printf 'await CodeFixTestRunner.RunAsync(a, b, CodeFixTestRunner.StrictWarnings);\n' > "$t/OldCodeFixTests.cs"
+    rm "$t/FooBranchCoverageTests.cs"
+    printf '# header\n# ratchet-approved: 2 maintainer accepted the fixture\ntests/E128.Analyzers.Tests/OldCodeFixTests.cs\n' > "$WORK/$STRICT_ALLOW"
+    commit_all "pre-approved count"
+    printf 'tests/E128.Analyzers.Tests/FooBranchCoverageTests.cs\n' >> "$WORK/$STRICT_ALLOW"
+    printf 'await CodeFixTestRunner.RunAsync(a, b);\n' > "$t/FooBranchCoverageTests.cs"
+    run_gate fixer-strict-warnings.sh
+    expect_rc "strict: a marker in the merge base approves the growth" 0
+
+    printf 'tests/E128.Analyzers.Tests/BarBranchCoverageTests.cs\n' >> "$WORK/$STRICT_ALLOW"
+    printf 'await CodeFixTestRunner.RunAsync(a, b);\n' > "$t/BarBranchCoverageTests.cs"
+    run_gate fixer-strict-warnings.sh
+    expect_rc "strict: a marker below the new count approves nothing" 1
+
     printf '# header\n' > "$WORK/$STRICT_ALLOW"
+    rm "$t/FooBranchCoverageTests.cs" "$t/BarBranchCoverageTests.cs"
+    printf 'await CodeFixTestRunner.RunAsync(a, b, CodeFixTestRunner.StrictWarnings);\n' > "$t/OldCodeFixTests.cs"
     run_gate fixer-strict-warnings.sh
     expect_rc "strict: deleting a line passes" 0
 }
@@ -119,7 +123,7 @@ case_decline() {
 
     printf '# ratchet-approved: 2 maintainer accepted the fixture\n' >> "$WORK/$DECLINE_ALLOW"
     run_gate fixer-decline-coverage.sh
-    expect_rc "decline: an approval marker that covers the count passes" 0
+    expect_rc "decline: a marker added in the same change approves nothing" 1
 
     printf '# ratchet-approved: 1 an old count\n' > "$WORK/$DECLINE_ALLOW"
     printf 'Beta  # defensive guard\nGamma  # no decline branch\n' >> "$WORK/$DECLINE_ALLOW"
@@ -169,6 +173,21 @@ case_ci_category() {
     printf '# header\nE128.Analyzers.Tests 2\n' > "$floor"
     run_gate ci-category-guard.sh --trx "$trx"
     expect_rc "category: lowering a floor without approval fails" 1
+
+    printf '# header\n# ratchet-approved: 2 maintainer accepted the fixture\nE128.Analyzers.Tests 2\n' > "$floor"
+    run_gate ci-category-guard.sh --trx "$trx"
+    expect_rc "category: a marker added in the same change approves nothing" 1
+
+    g checkout -q -- "$floor"
+    rm -rf "$trx"
+    mkdir -p "$trx"
+    printf '# header\n# ratchet-approved: 2 maintainer accepted the fixture\nE128.Analyzers.Tests 3\n' > "$floor"
+    commit_all "pre-approve floor"
+    printf '# header\n# ratchet-approved: 2 maintainer accepted the fixture\nE128.Analyzers.Tests 2\n' > "$floor"
+    printf '<TestRun><ResultSummary><Counters total="2" executed="2" passed="2" /></ResultSummary></TestRun>\n' \
+        > "$trx/E128.Analyzers.Tests_net11.0_arm64.trx"
+    run_gate ci-category-guard.sh --trx "$trx"
+    expect_rc "category: a marker in the merge base approves the lowered floor" 0
 }
 
 case_strict

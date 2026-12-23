@@ -126,7 +126,7 @@ parse_float "$MIN_BRANCH"
 parse_float "$MIN_ASSEMBLY"
 # The total floors hide a new class: 150 uncovered branches move the total by
 # about 0.3 points. --min-changed-class-branch and --min-security-branch floor each
-# changed source file. Both stay off until the files below 85 percent have tests.
+# changed source file. CI turns both on. The defaults stay 0 for local calls.
 MIN_CHANGED_BRANCH="${MIN_CHANGED_BRANCH:-0}"
 MIN_SECURITY_BRANCH="${MIN_SECURITY_BRANCH:-0}"
 parse_float "$MIN_CHANGED_BRANCH"

@@ -24,7 +24,7 @@ namespace E128.Analyzers.Performance;
 [Shared]
 public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBase
 {
-    private const LanguageVersion CSharp15 = (LanguageVersion)1500;
+    private const int CSharp15 = ComparerSetConstructionAnalyzer.MinimumLanguageVersion;
 
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [ComparerSetConstructionAnalyzer.DiagnosticId];
@@ -52,7 +52,7 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
             || declaration.Declaration.Variables.Count is not 1
             || declaration.Declaration.Variables[0] != declarator
             || semanticModel.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local
-            || root.SyntaxTree.Options is not CSharpParseOptions { LanguageVersion: >= CSharp15 })
+            || !IsSupportedLanguage(root.SyntaxTree))
         {
             return;
         }
@@ -73,6 +73,12 @@ public sealed class ComparerSetCollectionCodeFixProvider : E128CodeFixProviderBa
                 plan.Loop,
                 plan.Replacement.WithTriviaFrom(declaration),
                 cancellationToken));
+    }
+
+    private static bool IsSupportedLanguage(SyntaxTree tree)
+    {
+        return tree.Options is CSharpParseOptions parseOptions
+               && (int)parseOptions.LanguageVersion >= CSharp15;
     }
 
     private static (StatementSyntax Loop, StatementSyntax Replacement)? TryBuildPlan(

@@ -104,6 +104,10 @@ check_baseline() {
         printf '%s\n' "Fix them, or accept them with scripts/internal/dogfood-check.sh --update and a reason in the pull request." >&2
         return 1
     fi
+    if [[ "$STALE" -gt 0 ]]; then
+        err "The baseline has $STALE stale row(s) that no longer occur. Prune them with scripts/internal/dogfood-check.sh --update."
+        return 1
+    fi
     return 0
 }
 
@@ -131,6 +135,14 @@ run_self_test() {
         rc=1
     else
         ok "self-test: a new finding fails"
+    fi
+
+    printf '%s\n' "1|E128001|src/A.cs|Replace 3 '||'-chained tests" "1|E128002|src/B.cs|Other" > "$tmp/base"
+    if check_baseline "$tmp/base" "$actual"; then
+        err "self-test: a stale baseline row passed"
+        rc=1
+    else
+        ok "self-test: a stale baseline row fails"
     fi
 
     printf '%s\n' "1|E128001|src/A.cs|Replace 3 '||'-chained tests" > "$tmp/base"
@@ -226,10 +238,6 @@ fi
 [[ -f "$BASELINE" ]] || { err "Missing baseline: $BASELINE. Run scripts/internal/dogfood-check.sh --update"; exit 1; }
 
 check_baseline "$BASELINE" "$ACTUAL_COUNTS" || exit 1
-
-if [[ "$STALE" -gt 0 ]]; then
-    printf '%s\n' "note: $STALE baseline row(s) no longer occur. Prune them with --update."
-fi
 
 if [[ -z "$ACTUAL_KEYS" && "$FAILED_BUILDS" -gt 0 ]]; then
     err "The dogfood build produced no findings but $FAILED_BUILDS project build(s) failed. See $LOG"

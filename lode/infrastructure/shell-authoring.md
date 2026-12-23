@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-12-23T00:34:36Z*
+*Updated: 2026-12-23T05:41:27Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -90,7 +90,7 @@ A forced rebuild takes longer without the shared compiler server. A new script t
 A script calls the helper. It never keeps a private copy.
 
 - `acquire_dir_lock LOCK` takes the lock as a symbolic link whose target is the owner PID. `ln -s` creates the link and its owner in one atomic step, so no process ever sees an ownerless live lock. A lock whose owner is gone is reclaimed under the `LOCK.reclaim` mutex, so two reclaimers cannot both enter. A directory lock with `LOCK/pid` from the earlier scheme is still read. It returns 0 when held, 1 with `DIR_LOCK_OWNER` set when a live process owns it, and 2 when it cannot take the lock. The caller prints its own message and traps EXIT to call `release_dir_lock`, which removes only a link it owns. `scripts/tdd-track-test.sh` pauses a holder on a FIFO and proves that a second and a third process are refused.
-- `allowlist_ratchet FILE [BASE]` fails when an allowlist entry count rises against the merge base without a new `# ratchet-approved: COUNT REASON` line. It sets `RATCHET_TREND` to one summary line. See [shipping.md](shipping.md).
+- `allowlist_ratchet FILE [BASE]` fails when an allowlist entry count rises against the merge base. The merge base must already hold a `# ratchet-approved: COUNT REASON` line whose count covers the new total. A marker added in the working change approves nothing. It sets `RATCHET_TREND` to one summary line. See [shipping.md](shipping.md).
 - `default_base_ref` prints `origin/HEAD`, then `origin/main`, then `main`. `merge_base_or_head REF` prints the merge base, or `HEAD` when none exists.
 - `read_check_stamp ROOT` and `write_check_stamp ROOT HASH GATES [CODE_HASH]` own the check stamp format. `change_set_hash` and `code_change_set_hash` compute the two hashes. `check.sh` writes the stamp and `commit.sh` reads it. `PRECOMMIT_STAMP_FILE` names the precommit scan stamp.
 - `read_allowlist FILE` prints the first field of each non-comment line. `json_lines_array` turns stdin lines into a JSON array.
