@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # Verify format, build, tests, and repository gates.
-# Usage: check.sh [--all | --ship] [--no-build-test] [--no-format] [--no-reuse] [--json]
+# Usage: check.sh [--all | --ship] [--base REF] [--no-build-test] [--no-format] [--no-reuse] [--json]
 # A green run stamps the change-set hash. A later run on the same tree reuses it
 # until a file changes, so the ship does not repeat a check that already passed.
+# --base REF replaces the default merge base for gate selection and hashing.
 # The stamp also holds a code hash that ignores lode/ and plans/, so a Lode edit
 # reuses the build, format, dogfood, and test results and reruns the rest.
 # A failing gate prints the tail of its output. --json adds the seconds per gate.
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SCRIPTS="$(dirname "${BASH_SOURCE[0]}")"
-MODE=default; NO_BUILD_TEST=false; NO_FORMAT=false; NO_REUSE=false; JSON=false
+MODE=default; NO_BUILD_TEST=false; NO_FORMAT=false; NO_REUSE=false; JSON=false; BASE_REF=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --all)           MODE=all ;;
         --ship)          MODE=ship ;;
+        --base)          BASE_REF="$2"; shift ;;
         --no-build-test) NO_BUILD_TEST=true ;;
         --no-format)     NO_FORMAT=true ;;
         --no-reuse)      NO_REUSE=true ;;
@@ -52,7 +54,13 @@ CODE_GATES=" format build build-release dogfood test test+coverage "
 
 case "$MODE" in
     all)  GATES=" $ALL_GATES " ;;
-    ship) GATES=" $("$SCRIPTS/internal/gate-plan.sh" --list | tr '\n' ' ') " ;;
+    ship)
+        if [[ -n "$BASE_REF" ]]; then
+            GATES=" $("$SCRIPTS/internal/gate-plan.sh" --base "$BASE_REF" --list | tr '\n' ' ') "
+        else
+            GATES=" $("$SCRIPTS/internal/gate-plan.sh" --list | tr '\n' ' ') "
+        fi
+        ;;
     *)    GATES=" $DEFAULT_GATES " ;;
 esac
 
@@ -65,7 +73,7 @@ if [[ "$NO_BUILD_TEST" == true ]]; then
     done
 fi
 
-base="$(merge_base_or_head "$(default_base_ref)")"
+base="$(merge_base_or_head "${BASE_REF:-$(default_base_ref)}")"
 
 # The start hashes decide reuse. The stamp takes fresh hashes after the run.
 full_hash="$(change_set_hash "$base")"

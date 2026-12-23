@@ -1,5 +1,5 @@
 # Disabled Analyzer Rules
-*Updated: 2026-12-17T13:57:19Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 The repository runs every analyzer rule at `error`, with the exceptions below.
 Each exception conflicts with another enforced rule, needs a file or option
@@ -52,7 +52,7 @@ Never enable one of these rules. Never change source to satisfy one. Add a
 | CC009                | `none` in the two analyzer projects | The analyzer loops walk one compilation, and the host cancels outside the loop. Set in each project `.editorconfig`. |
 | RS0051 to RS0058      | off          | Need `InternalAPI` files                                     |
 | RS1020                | off          | Needs `AnalyzerCategories.txt`                               |
-| CS1591, RCS0044, RS0017, MA0007, RS1007, RCS0036, S3990, S3992, RCS0027, RCS1223, RS0016, RCS0055, MA0181, S3242, MA0003, RS1015, RCS0062, RS1028, RCS1141, RCS1181, RCS0012, S1067, S3267, RCS0053, RCS0061, S126, RCS0056, MA0045, RCS1146, S3358, S1227, S1200, S4055, S4017, S103, S1192, RCS0054, SS039, S1301, RCS0063, IDE0066, RCS0028, RCS0013, RCS0008, RCS1056, IDE0046, RCS1250, IDE0045, S3240, RCS1211, RCS1111, RCS1031, S4040, RCS1014, RCS1050, MA0136, RCS1238, MA0071 | `none` | Maintainer decision. Some also duplicate or oppose another rule, and RCS1056 throws AD0001. |
+| CS1591, RCS0044, MA0007, RS1007, RCS0036, S3990, S3992, RCS0027, RCS1223, RCS0055, MA0181, S3242, MA0003, RS1015, RCS0062, RS1028, RCS1141, RCS1181, RCS0012, S1067, S3267, RCS0053, RCS0061, S126, RCS0056, MA0045, RCS1146, S3358, S1227, S1200, S4055, S4017, S103, S1192, RCS0054, SS039, S1301, RCS0063, IDE0066, RCS0028, RCS0013, RCS0008, RCS1056, IDE0046, RCS1250, IDE0045, S3240, RCS1211, RCS1111, RCS1031, S4040, RCS1014, RCS1050, MA0136, RCS1238, MA0071 | `none` | Maintainer decision. Some also duplicate or oppose another rule, and RCS1056 throws AD0001. |
 | RCS9004               | `none`       | Conflicts with RCS1080. Set in the two analyzer-project `.editorconfig` files only. |
 | E128107, E128108      | `suggestion` | The code fix deletes tests. `tests/E128.Analyzers.Tests/.globalconfig` sets `none`. |
 

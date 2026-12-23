@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-21T20:04:58Z*
+*Updated: 2026-12-23T16:24:15Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -76,3 +76,17 @@ In this table, `Site` means a production call site that confirms the cost or def
 > **Pattern**: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip
 > **Why**: E128064 flagged rereads that detect mutation of occupied and invalid files. A fixture wrapper hid the write instead of resolving the false positive.
 > **Source**: `review 2026-12-21T20:04:58Z`, occurrence 1 of 3
+
+### Captured: Match InternalsVisibleTo assembly casing to the project AssemblyName (1/3): score pending
+> **Key**: `match-internalsvisibleto-assembly-casing-to-the-project-assem`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/Pug.HtmlToMarkdown.csproj`
+> **Pattern**: Match InternalsVisibleTo assembly casing to the project AssemblyName
+> **Why**: Harvest has AssemblyName harvest while the Pug.HtmlToMarkdown grant read Harvest; Roslyn accepts the case-insensitive match today but exact-name tools may not.
+> **Source**: `review 2026-12-23T16:24:14Z`, occurrence 1 of 3
+
+### Captured: Drop an empty PropertyGroup from a new project file (1/3): score pending
+> **Key**: `drop-an-empty-propertygroup-from-a-new-project-file`
+> **Class**: `style`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/Pug.HtmlToMarkdown.csproj`
+> **Pattern**: Drop an empty PropertyGroup from a new project file
+> **Why**: Pug.HtmlToMarkdown.csproj carried an empty PropertyGroup that does nothing.
+> **Source**: `review 2026-12-23T16:24:15Z`, occurrence 1 of 3

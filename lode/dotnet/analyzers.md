@@ -1,5 +1,5 @@
 # .NET 11 Roslyn Analyzers
-*Updated: 2026-12-22T17:06:03Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 ## Strategy: Deny by Default
 
@@ -160,7 +160,7 @@ The analyzer project targets `netstandard2.0` (required for Roslyn analyzers) wh
 
 ## Public API Tracking (E128.Analyzers)
 
-`Microsoft.CodeAnalysis.PublicApiAnalyzers` enforces API compatibility via `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`. RS0016 and RS0017 are `none` in the root `.globalconfig`, so no `PublicAPI` entries are required. The project carries no `NoWarn` for either. The `NoWarn` list holds RS2007, NU5128, and RSEXPERIMENTAL006. The project's `.editorconfig` sets `RCS9004` to `none` (`SeparatedSyntaxList<T>.Count` is O(1), and the rule conflicts with RCS1080).
+`Microsoft.CodeAnalysis.PublicApiAnalyzers` enforces API compatibility via `PublicAPI.Shipped.txt` / `PublicAPI.Unshipped.txt`. The package runs in `E128.Analyzers`, `E128.Analyzers.CodeFixers`, and `E128.Analyzers.Union`. RS0016 and RS0017 are `error` in the root `.globalconfig`, so every public symbol needs a baseline row in its owning assembly. See [Public API Baseline](../decisions/public-api-baseline.md). The base project `NoWarn` list holds RS2007, NU5128, and RSEXPERIMENTAL006. The project's `.editorconfig` sets `RCS9004` to `none` (`SeparatedSyntaxList<T>.Count` is O(1), and the rule conflicts with RCS1080).
 
 ## Custom Analyzers: E128.Analyzers
 

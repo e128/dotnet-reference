@@ -20,9 +20,10 @@
 # A 0.y.z version treats a major signal as minor, per semver section 4.
 # An explicit level overrides the signals. The source scope is the package project
 # plus, for E128.Analyzers, the CodeFixers and Union projects. It covers every
-# file type, so package metadata counts, and it covers untracked files. A scope
-# with no change since the merge base skips the bump. The release check uses
-# the same scope.
+# file type except the analyzer README, so package metadata counts, and it covers
+# untracked files. A scope with no change since the merge base skips the bump.
+# A bump updates the package README install version. The release check uses the
+# same scope.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 set -euo pipefail
@@ -71,6 +72,8 @@ fi
 # The source scope. Keep this line identical to the one in analyzer-release-check.sh,
 # because the release check demands a bump for exactly these trees.
 ANALYZER_SOURCE_PATHS=(src/E128.Analyzers src/E128.Analyzers.Union src/E128.Analyzers.CodeFixers)
+# The package README follows a version bump. Editing it alone does not cause one.
+ANALYZER_README_PATH="src/E128.Analyzers/README.md"
 SCOPE=("$PROJECT_DIR/")
 if [[ "$PROJECT" == "E128.Analyzers" ]]; then
     SCOPE=("${ANALYZER_SOURCE_PATHS[@]}")
@@ -81,7 +84,7 @@ SCOPE_CHANGES=$({
     git diff --name-only "$BASE" -- "${SCOPE[@]}"
     git diff --cached --name-only "$BASE" -- "${SCOPE[@]}"
     git ls-files --others --exclude-standard -- "${SCOPE[@]}"
-} | awk 'NF')
+} | awk 'NF' | awk -v skip="$ANALYZER_README_PATH" '$0 != skip')
 if [[ -z "$SCOPE_CHANGES" ]]; then
     dim "No changes in the $PROJECT source scope since the merge base, skipping version bump"
     exit 0
@@ -166,4 +169,9 @@ if [[ "$DRY_RUN" == true ]]; then
 fi
 
 perl -i -pe "s|<Version>\Q${CURRENT}\E</Version>|<Version>${TARGET}</Version>|" "$CSPROJ"
+README="$PROJECT_DIR/README.md"
+if [[ -f "$README" ]] && rg -q "Include=\"$PROJECT\" Version=\"" "$README"; then
+    perl -i -pe "s|Include=\"\Q${PROJECT}\E\" Version=\"[^\"]*\"|Include=\"${PROJECT}\" Version=\"${TARGET}\"|g" "$README"
+    ok "Updated $README install version to $TARGET"
+fi
 ok "Bumped $PROJECT: $CURRENT → $TARGET ($LEVEL from base $BASE_VERSION, $REASON)"

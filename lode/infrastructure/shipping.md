@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-23T05:41:27Z*
+*Updated: 2026-12-23T17:44:40Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -80,7 +80,7 @@ The worktree sits under `$TMPDIR/e128-fix-replay/`, outside the checkout. The SD
 
 ## Gate Plan
 
-`scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. The change set runs from the merge base with the default branch to the working tree. It covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point.
+`scripts/internal/gate-plan.sh` turns a change set into the gate list for one ship. From the merge base with the default branch to the working tree, it covers unpushed commits, staged edits, unstaged edits, and untracked files. `--base REF` names a different comparison point. `verify-and-ship.sh` passes the pending base: the upstream commit when the branch has one, or the merge base before the first push. A follow-up ship therefore gates only its pending files. `check.sh` and `commit.sh` accept the same `--base REF`.
 
 The plan always starts with the floor. It holds `format`, `commit-identity`, and `integrity`. A path prefix adds its gate.
 
@@ -125,7 +125,7 @@ The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-
 
 The CI job installs the SDK from `global.json` before the version gate. The gate runs the semver tool with `dotnet run`, so a runner image with an older SDK patch fails the tool. The gate then reports the tool error, not a bad version. A patch bump of the SDK pin can break this gate on the next push.
 
-The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump. Package metadata counts as a source change.
+The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump, and the bump script updates the README install version in the same change. Package metadata counts as a source change.
 
 ## Validation
 

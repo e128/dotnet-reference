@@ -1,5 +1,5 @@
 # dotnet-reference Dependency Map
-*Updated: 2026-12-06T21:05:20Z*
+*Updated: 2026-12-23T15:44:12Z*
 
 > Scope: `dotnet-reference` | Scan root: repo root
 > Single-repo scan: all sub-projects share one `Directory.Build.props` and `Directory.Packages.props`.
@@ -12,8 +12,8 @@
 | `E128.Reference.Web`      | `Microsoft.NET.Sdk.Web` | `net11.0`  | ASP.NET Core web service        | None (project ref only)        |
 | `E128.Reference.Cli`      | `Microsoft.NET.Sdk`     | `net11.0`  | Console executable              | `System.CommandLine` |
 | `E128.Analyzers`          | `Microsoft.NET.Sdk`     | `netstandard2.0` | Roslyn analyzer NuGet package | `Microsoft.CodeAnalysis.CSharp`, `Microsoft.CodeAnalysis.PublicApiAnalyzers`, `PolySharp` |
-| `E128.Analyzers.CodeFixers` | `Microsoft.NET.Sdk`   | `netstandard2.0` | Code fix DLL packed into `E128.Analyzers` | `Microsoft.CodeAnalysis.CSharp.Workspaces`, `PolySharp`, and a project ref to `E128.Analyzers` |
-| `E128.Analyzers.Union`    | `Microsoft.NET.Sdk`     | `netstandard2.0` | Union rules packed at Roslyn 5.12 | `Microsoft.CodeAnalysis.CSharp`, and a project ref to `E128.Analyzers` |
+| `E128.Analyzers.CodeFixers` | `Microsoft.NET.Sdk`   | `netstandard2.0` | Code fix DLL packed into `E128.Analyzers` | `Microsoft.CodeAnalysis.CSharp.Workspaces`, `Microsoft.CodeAnalysis.PublicApiAnalyzers`, `PolySharp`, and a project ref to `E128.Analyzers` |
+| `E128.Analyzers.Union`    | `Microsoft.NET.Sdk`     | `netstandard2.0` | Union rules packed at Roslyn 5.12 | `Microsoft.CodeAnalysis.CSharp`, `Microsoft.CodeAnalysis.PublicApiAnalyzers`, and a project ref to `E128.Analyzers` |
 
 All production projects also receive the following **analyzer packages** via `Directory.Build.props`
 (`PrivateAssets="all"`, compile-time only, not shipped to consumers). Versions are pinned
@@ -143,7 +143,9 @@ from carrying both analyzers and fix providers. `dotnet pack` on `E128.Analyzers
 builds this project first and places the DLLs in the Roslyn 5.9 and 5.12 package
 folders. Fix providers extend the shared base class `E128CodeFixProviderBase`
 and use `UsingDirectives.AddIfMissing` for using-directive insertion. The package
-reference stays `Microsoft.CodeAnalysis.CSharp.Workspaces`.
+reference stays `Microsoft.CodeAnalysis.CSharp.Workspaces`. The project also
+references `Microsoft.CodeAnalysis.PublicApiAnalyzers` for its own
+`PublicAPI` baseline.
 
 #### E128.Analyzers.Union
 
@@ -151,7 +153,9 @@ reference stays `Microsoft.CodeAnalysis.CSharp.Workspaces`.
 `UnionDeclarationSyntax` node, so the assembly references
 `Microsoft.CodeAnalysis.CSharp` 5.12. It packs into the
 `analyzers/dotnet/roslyn5.12/cs` folder only. The project references
-`E128.Analyzers` for `TypeSymbols` and `ClosedHierarchy`. See
+`E128.Analyzers` for `TypeSymbols` and `ClosedHierarchy`. The project also
+references `Microsoft.CodeAnalysis.PublicApiAnalyzers` for its own
+`PublicAPI` baseline. See
 [package-layout.md](../dotnet/analyzers/package-layout.md).
 
 #### Publishing

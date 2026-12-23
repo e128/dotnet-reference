@@ -105,9 +105,9 @@ if [[ "$(git rev-parse HEAD)" == "$SQUASH_BASE" && -z "$(git status --porcelain)
 fi
 
 # ── Change plan ───────────────────────────────────
-# gate-plan.sh reads the merge base to the working tree, so the plan covers
-# unpushed commits, staged edits, and untracked files.
-PLAN="$("$ROOT/scripts/internal/gate-plan.sh")"
+# Ship pending work from SQUASH_BASE to the working tree. After a push that base is
+# the upstream commit, so a follow-up ship gates only its pending files.
+PLAN="$("$ROOT/scripts/internal/gate-plan.sh" --base "$SQUASH_BASE")"
 plan_field() { printf '%s\n' "$PLAN" | sed -n "s/^$1=//p"; }
 plan_has_gate() { [[ " $(plan_field gates) " == *" $1 "* ]]; }
 
@@ -205,6 +205,7 @@ CHECK_ARGS=(--ship)
 if [[ "$SKIP_TESTS" == true ]]; then
     CHECK_ARGS+=(--no-build-test)
 fi
+CHECK_ARGS+=(--base "$SQUASH_BASE")
 run_gate "Running check (gates for the changed paths)" "$ROOT/scripts/check.sh" "${CHECK_ARGS[@]}"
 if [[ "$REPLAY" == true ]]; then
     run_gate "Replaying the regression tests on the source before the fix" "$ROOT/scripts/fix-replay.sh" --message "$MESSAGE"
@@ -223,7 +224,7 @@ git reset --soft "$SQUASH_BASE"
 # commit.sh runs the precommit scan over the whole squashed index, checks that
 # the check stamp matches that index and its gates, then commits.
 report_step "Scanning and committing"
-COMMIT_ARGS=()
+COMMIT_ARGS=(--base "$SQUASH_BASE")
 if [[ "$SKIP_TESTS" == true ]]; then
     COMMIT_ARGS+=(--skip-tests)
 fi
