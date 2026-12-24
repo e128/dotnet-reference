@@ -38,7 +38,7 @@ public sealed class OutOfRepoResolverAssertionAnalyzer : DiagnosticAnalyzer
         "Guard the test with Assert.Skip, Assert.SkipWhen, or Assert.SkipUnless before the resolver call, " +
         "or set Skip on the fact or theory attribute.");
 
-    private static readonly ImmutableHashSet<string> SkipMembers = ImmutableHashSet.Create(
+    internal static readonly ImmutableHashSet<string> SkipMembers = ImmutableHashSet.Create(
         StringComparer.Ordinal,
         "Skip",
         "SkipWhen",
@@ -79,7 +79,7 @@ public sealed class OutOfRepoResolverAssertionAnalyzer : DiagnosticAnalyzer
 
         if (context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) is not { } method
             || !XunitTestHelper.IsXunitTestMethod(method)
-            || HasSkipArgument(method))
+            || XunitTestHelper.HasSkipArgument(method))
         {
             return;
         }
@@ -186,26 +186,5 @@ public sealed class OutOfRepoResolverAssertionAnalyzer : DiagnosticAnalyzer
                && method.ContainingType is { } containingType
                && string.Equals(containingType.Name, "Assert", StringComparison.Ordinal)
                && XunitTestHelper.IsXunitNamespace(containingType.ContainingNamespace);
-    }
-
-    private static bool HasSkipArgument(IMethodSymbol method)
-    {
-        foreach (var attribute in method.GetAttributes())
-        {
-            if (!XunitTestHelper.IsFactOrTheoryAttribute(attribute))
-            {
-                continue;
-            }
-
-            foreach (var namedArgument in attribute.NamedArguments)
-            {
-                if (namedArgument.Key is { } name && name.StartsWith("Skip", StringComparison.Ordinal))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 }

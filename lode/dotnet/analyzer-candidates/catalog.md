@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-21T13:08:15Z*
+*Updated: 2026-12-24T11:12:54Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -202,6 +202,7 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128425 | benchmark-constructor-setup            | implemented | 3/5   | 2026-12-20 |
 | E128426 | async-fast-path-ignores-canceled-token | implemented | 3/5   | 2026-12-20 |
 | E128427 | faulted-single-flight-entry            | implemented | 3/5   | 2026-12-20 |
+| E128428 | fixture-missing-early-return           | implemented | 4/5   | 2026-12-24 |
 
 ## ID Maps And Owned Shapes
 

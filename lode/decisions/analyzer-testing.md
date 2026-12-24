@@ -1,5 +1,5 @@
 # Analyzer Decisions: Testing
-*Updated: 2026-12-14T03:39:01Z*
+*Updated: 2026-12-24T12:51:56Z*
 
 Rationale removed from source comments. Each section names the type that carried it.
 Read this page before you change or delete the matching check.
@@ -51,6 +51,13 @@ Read this page before you change or delete the matching check.
 - Matches a whole name token, not a substring. This holds because a substring test accepts dialog for catalog.
 - Requires the two compared operands to match expression for expression. This holds because a receiver-only comparison cannot tell ranks["A"] from ranks["B"] and reports a real invariant as circular.
 
+## MissingFixtureEarlyReturnAnalyzer
+- Reports a bare `return` under an `if` guard when the condition negates a `File.Exists` or `Directory.Exists` call. A positive check, a return inside a lambda or local function, a helper method, and a `Dispose` method stay silent.
+- Matches the existence calls by symbol, not by spelling. A user `Exists` method and a `FileInfo.Exists` property stay silent.
+- Skips a guard whose branch calls a skip, `Skip.If`, or `Assert.Fail`, or throws. Those branches report the missing fixture instead of hiding it.
+- Checks the test method attribute for a skip property. A skipped test method reports nothing.
+- Reports at the `return` statement and names the test method in the message. No code fix, because removing the guard makes the test fail where it passed.
+
 ## OutOfRepoResolverAssertionAnalyzer
 - Treats any of the three xUnit v3 dynamic-skip entry points ahead of the resolver call as a guard.
 - Parses the analyzer option once per tree because the option is constant for a tree.
@@ -83,5 +90,7 @@ Read this page before you change or delete the matching check.
 
 ## XunitTestHelper
 - Reads the last segment of an attribute name. As a result, a plain, qualified, or alias-qualified spelling all match.
+- E128105 and E128428 both call `HasSkipArgument`, so the two rules agree on what counts as a skipped test method.
+- E128428 reads `OutOfRepoResolverAssertionAnalyzer.SkipMembers` instead of copying the table, so the two rules agree on the skip call names and `RuleTableCopyTests` stays green.
 
 Related: [Decision Records](summary.md) explains how to use this page.

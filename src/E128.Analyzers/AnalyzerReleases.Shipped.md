@@ -1,3 +1,11 @@
+## Release 3.42.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128428 | E128-Testing | Warning | Test method returns early when a fixture is missing
+
 ## Release 3.40.0
 
 ### New Rules
