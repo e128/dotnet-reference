@@ -289,6 +289,8 @@ E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer
 E128.Analyzers.Reliability.AsyncFastPathTokenAnalyzer.AsyncFastPathTokenAnalyzer() -> void
 E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer
 E128.Analyzers.Reliability.FaultedSingleFlightEntryAnalyzer.FaultedSingleFlightEntryAnalyzer() -> void
+E128.Analyzers.Testing.MissingFixtureEarlyReturnAnalyzer
+E128.Analyzers.Testing.MissingFixtureEarlyReturnAnalyzer.MissingFixtureEarlyReturnAnalyzer() -> void
 E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer
 E128.Analyzers.Design.AbstractBaseWithMembersAnalyzer.AbstractBaseWithMembersAnalyzer() -> void
 E128.Analyzers.Design.AsyncVoidEventOrLocalFunctionAnalyzer
@@ -1467,6 +1469,8 @@ override E128.Analyzers.Testing.ForeignTestDisableAnalyzer.Initialize(Microsoft.
 override E128.Analyzers.Testing.ForeignTestDisableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Testing.LowValueTestAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Testing.LowValueTestAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Testing.MissingFixtureEarlyReturnAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Testing.MissingFixtureEarlyReturnAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Testing.MissingTraitCategoryAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Testing.MissingTraitCategoryAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Testing.OutOfRepoResolverAssertionAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.41.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.42.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -509,6 +509,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128236 | A test waits a fixed delay instead of a signal                        | No       |
 | E128237 | A test is disabled outside the xUnit Skip form                        | No       |
 | E128375 | Test data source is named by a string                                 | No       |
+| E128428 | Test method returns early when a fixture is missing                   | No       |
 
 ### Maintainability
 
@@ -5575,6 +5576,21 @@ The code fix inserts `cancellationToken.ThrowIfCancellationRequested();` as the 
 Flags a `TrySetException` call in a rethrowing `catch` block when its `TaskCompletionSource` comes from a `ConcurrentDictionary` field that the same type uses as a single-flight cache. The map value is a task, a `TaskCompletionSource`, or a type with a task or source member. The `GetOrAdd`, indexer, or local assignment supplies the key expression. The rule stays silent when the catch removes or replaces the entry, does not rethrow, or carries a comment or method name that declares failure memoization. It reports at the `TrySetException` call with the map field name.
 
 The code fix inserts `_ = map.TryRemove(key, out _);` before the statement that completes the entry. It accepts a literal, identifier, `this`, or member-chain key whose root is in scope in the catch. It declines an invocation key, a key local declared inside the `try` block, and a call outside a statement list.
+
+### E128428: Test method returns early when a fixture is missing
+
+Flags an xUnit `[Fact]` or `[Theory]` method that returns early under an `if` guard whose condition checks `File.Exists` or `Directory.Exists` for a missing fixture. The condition can negate the check with `!`, `== false`, or `is false`, or combine it with other checks. The missing fixture then turns the test into a pass with no assertion run. A guard that calls `Assert.Skip`, `Assert.SkipWhen`, `Assert.SkipUnless`, `Skip.If`, or `Assert.Fail`, a guard that throws, a `[Fact(Skip = ...)]` attribute, a helper method, and a `Dispose` cleanup stay silent. A positive existence check stays silent. No code fix.
+
+```csharp
+// Before (warns)
+if (!File.Exists("fixture.html"))
+{
+    return;
+}
+
+// After
+Assert.SkipWhen(!File.Exists("fixture.html"), "The fixture is missing.");
+```
 
 ## Requirements
 

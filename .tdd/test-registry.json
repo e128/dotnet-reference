@@ -6120,6 +6120,12 @@
       "verified_baseline": false,
       "registered_at": "2026-12-23T04:17:10Z",
       "registered_commit": "abf7769a00a078c7c7244898a7697e73f7ee627f"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-24T11:06:09Z",
+      "registered_commit": "077b613b19944512196fc8334d90c4a1046d6e32"
     }
   },
   "tests": {
@@ -82162,6 +82168,226 @@
       "verified_baseline": false,
       "first_green_commit": null,
       "first_green_at": null
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardIsInsideLocalFunction": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardIsInsideLocalFunction",
+      "method_name": "Silent_WhenGuardIsInsideLocalFunction",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesIsFalse": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesIsFalse",
+      "method_name": "Reports_WhenConditionUsesIsFalse",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesEqualsFalse": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesEqualsFalse",
+      "method_name": "Reports_WhenConditionUsesEqualsFalse",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardCallsSkipIf": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardCallsSkipIf",
+      "method_name": "Silent_WhenGuardCallsSkipIf",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenCompoundConditionContainsNegatedCheck": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenCompoundConditionContainsNegatedCheck",
+      "method_name": "Reports_WhenCompoundConditionContainsNegatedCheck",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardIsInsideLambda": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardIsInsideLambda",
+      "method_name": "Silent_WhenGuardIsInsideLambda",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenTheoryReturnsOnMissingDirectory": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenTheoryReturnsOnMissingDirectory",
+      "method_name": "Reports_WhenTheoryReturnsOnMissingDirectory",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenFactReturnsOnMissingFile": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenFactReturnsOnMissingFile",
+      "method_name": "Reports_WhenFactReturnsOnMissingFile",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenMethodIsNotATest": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenMethodIsNotATest",
+      "method_name": "Silent_WhenMethodIsNotATest",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenFactDeclaresSkip": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenFactDeclaresSkip",
+      "method_name": "Silent_WhenFactDeclaresSkip",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenConditionComparesTrue": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenConditionComparesTrue",
+      "method_name": "Silent_WhenConditionComparesTrue",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenConditionChecksAnotherType": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenConditionChecksAnotherType",
+      "method_name": "Silent_WhenConditionChecksAnotherType",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenDisposeChecksTempDirectory": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenDisposeChecksTempDirectory",
+      "method_name": "Silent_WhenDisposeChecksTempDirectory",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardCallsAssertSkipWhen": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardCallsAssertSkipWhen",
+      "method_name": "Silent_WhenGuardCallsAssertSkipWhen",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenCheckIsPositive": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenCheckIsPositive",
+      "method_name": "Silent_WhenCheckIsPositive",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:12:09Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesNotEqualsTrue": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Reports_WhenConditionUsesNotEqualsTrue",
+      "method_name": "Reports_WhenConditionUsesNotEqualsTrue",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:18:01Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardReturnsValue": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardReturnsValue",
+      "method_name": "Silent_WhenGuardReturnsValue",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:18:01Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardBranchCanThrow": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenGuardBranchCanThrow",
+      "method_name": "Silent_WhenGuardBranchCanThrow",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:18:01Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenCompilationHasNoXunit": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenCompilationHasNoXunit",
+      "method_name": "Silent_WhenCompilationHasNoXunit",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:18:01Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs::E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenExistsTokenIsAbsent": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingFixtureEarlyReturnAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests.Silent_WhenExistsTokenIsAbsent",
+      "method_name": "Silent_WhenExistsTokenIsAbsent",
+      "class_name": "E128.Analyzers.Tests.MissingFixtureEarlyReturnAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T11:18:01Z"
+    },
+    "tests/Architecture.Tests/RuleTableCopyTests.cs::Architecture.Tests.RuleTableCopyTests.NoTwoStaticReadonlyStringTablesHoldTheSameSet": {
+      "test_file": "tests/Architecture.Tests/RuleTableCopyTests.cs",
+      "test_name": "Architecture.Tests.RuleTableCopyTests.NoTwoStaticReadonlyStringTablesHoldTheSameSet",
+      "method_name": "NoTwoStaticReadonlyStringTablesHoldTheSameSet",
+      "class_name": "Architecture.Tests.RuleTableCopyTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T12:49:49Z"
+    },
+    "tests/Architecture.Tests/RuleTableCopyTests.cs::Architecture.Tests.RuleTableCopyTests.StringTables_KeysASeededCopyTheSameWay": {
+      "test_file": "tests/Architecture.Tests/RuleTableCopyTests.cs",
+      "test_name": "Architecture.Tests.RuleTableCopyTests.StringTables_KeysASeededCopyTheSameWay",
+      "method_name": "StringTables_KeysASeededCopyTheSameWay",
+      "class_name": "Architecture.Tests.RuleTableCopyTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
+      "first_green_at": "2026-12-24T12:49:49Z"
     }
   }
 }

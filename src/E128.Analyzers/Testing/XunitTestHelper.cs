@@ -182,6 +182,27 @@ internal static class XunitTestHelper
                || string.Equals(name, "TheoryAttribute", StringComparison.Ordinal);
     }
 
+    internal static bool HasSkipArgument(IMethodSymbol method)
+    {
+        foreach (var attribute in method.GetAttributes())
+        {
+            if (!IsFactOrTheoryAttribute(attribute))
+            {
+                continue;
+            }
+
+            foreach (var namedArgument in attribute.NamedArguments)
+            {
+                if (namedArgument.Key is { } name && name.StartsWith("Skip", StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static bool IsInlineDataName(string name)
     {
         return string.Equals(name, "InlineData", StringComparison.Ordinal)

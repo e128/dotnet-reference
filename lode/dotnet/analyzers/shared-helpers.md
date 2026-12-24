@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-23T00:28:21Z*
+*Updated: 2026-12-24T12:51:56Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -71,6 +71,8 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `SpanElementType.TryGet` | Reads the element type of a one-dimensional array, a `Span<T>`, or a `ReadOnlySpan<T>`. Returns whether the value is a span. The two-argument call matches one span type only. |
 | `ReflectionTargets.TryGet` | Resolves the type a reflection lookup runs against: `typeof(T)`, `value.GetType()`, or a local initialized from either. A parameter stays unresolved. |
 | `XunitTestHelper.IsAssertType` | True for `Xunit.Assert`. The test-quality rules share it. |
+| `XunitTestHelper.HasSkipArgument` | True when a xUnit fact or theory attribute names a skip property. E128105 and E128428 share it. |
+| `OutOfRepoResolverAssertionAnalyzer.SkipMembers` | The xUnit skip call names. E128105 and E128428 share it. |
 | `Unsafe.OwnerInvocation.TryMatch` | Binds a named call and confirms its containing type is one of the owner types. |
 | `Namespaces.Equals` | True when the namespace chain equals a dotted name, ending at the global namespace. |
 | `AttributeArguments.IsInside` | True when the node or an ancestor is an attribute argument. |
