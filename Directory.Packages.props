@@ -9,7 +9,7 @@
   <ItemGroup>
     <!-- Reference hygiene gate: fails the build on an unused package or project reference (RT0001-RT0003).
          A reference ArchUnit loads by name carries TreatAsUsed="true". -->
-    <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.13" />
+    <GlobalPackageReference Include="ReferenceTrimmer" Version="3.5.14" />
   </ItemGroup>
   <ItemGroup>
     <!-- Analyzers -->
@@ -17,7 +17,7 @@
     <PackageVersion Include="CryptoHives.Foundation.Threading.Analyzers" Version="0.7.93" />
     <PackageVersion Include="HttpClient.Resilience.Analyzers" Version="0.1.216" />
     <PackageVersion Include="Meridian.Analyzer" Version="0.8.0" />
-    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.357" />
+    <PackageVersion Include="Meziantou.Analyzer" Version="3.0.359" />
     <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
     <PackageVersion Include="PerformanceSharp.Analyzers" Version="5.6.2" />
