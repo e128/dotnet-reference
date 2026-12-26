@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.42.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.43.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -303,6 +303,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128424 | Timeout CancellationTokenSource is not linked to the caller token                 | No       |
 | E128426 | Async fast path ignores a canceled token                                          | Yes      |
 | E128427 | Faulted single-flight entry stays in the map                                      | Yes      |
+| E128429 | Process kill catch omits documented exceptions                                    | Yes      |
 
 ### Performance
 
@@ -405,6 +406,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128417 | Prefix-count loop reimplements `CommonPrefixLength`                                                             | Yes      |
 | E128418 | First-match loop reimplements a `MemoryExtensions` search                                                       | Yes      |
 | E128425 | Benchmark body constructs a target with side-effecting setup                                                    | No       |
+| E128430 | Concurrent dictionary count gate before TryGetValue is redundant                                                  | Yes      |
 
 ### Security
 
@@ -5592,6 +5594,18 @@ if (!File.Exists("fixture.html"))
 Assert.SkipWhen(!File.Exists("fixture.html"), "The fixture is missing.");
 ```
 
+### E128429: Process kill catch omits documented exceptions
+
+Flags a filtered catch around `Process.Kill(entireProcessTree: true)` whose positive type pattern omits `AggregateException`, `NotSupportedException`, `Win32Exception`, or `InvalidOperationException`. A sibling or outer catch-all, a full pattern, and an unfiltered catch stay silent. `Kill()` and `Kill(false)` stay silent.
+
+The code fix adds each missing type to the is-pattern filter with `or`. It declines a negated pattern and a filter that is not an is pattern.
+
+### E128430: Concurrent dictionary count gate before TryGetValue is redundant
+
+Flags `Count > 0`, `Count != 0`, the reversed forms, or `!IsEmpty` combined with `TryGetValue` on the same `ConcurrentDictionary` in one `&&` condition. `Count` and `IsEmpty` acquire every bucket lock, and `TryGetValue` already returns false for a missing key. A count read for reporting and a probe of a different dictionary stay silent.
+
+The code fix drops the gate operand and keeps the other operands.
+
 ## Requirements
 
 - .NET SDK 10.0+ (Roslyn 5.9 host compiler required, and an older host fails with `E128PKG0001`)
@@ -5599,4 +5613,4 @@ Assert.SkipWhen(!File.Exists("fixture.html"), "The fixture is missing.");
 
 ## License
 
-MITNC-1.0
+MIT. See the [analyzer license](https://github.com/e128/dotnet-reference/blob/main/src/E128.Analyzers/LICENSE).

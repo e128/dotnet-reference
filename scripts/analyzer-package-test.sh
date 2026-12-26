@@ -269,6 +269,14 @@ if printf '%s\n' "$NUSPEC" | rg -q '<dependency[[:space:]>]'; then
     err 'The analyzer package declares dependencies'
     exit 1
 fi
+if ! printf '%s\n' "$NUSPEC" | rg -q '<license type="expression">MIT</license>'; then
+    err 'The analyzer package does not declare the MIT license expression'
+    exit 1
+fi
+if ! unzip -p "$NUPKG" LICENSE | rg -q '^MIT License$'; then
+    err 'The analyzer package does not carry the MIT license text'
+    exit 1
+fi
 PASSED=$((PASSED + 1))
 ok 'Package carries every analyzer asset in its Roslyn folders'
 

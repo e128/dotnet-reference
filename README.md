@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/e128/dotnet-reference/actions/workflows/ci.yml/badge.svg)](https://github.com/e128/dotnet-reference/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/E128.Analyzers?logo=nuget&label=E128.Analyzers)](https://www.nuget.org/packages/E128.Analyzers/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./src/E128.Analyzers/LICENSE)
 [![License: MITNC](https://img.shields.io/badge/License-MITNC-blue.svg)](./LICENSE)
 [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4)](https://dotnet.microsoft.com/)
 
@@ -407,4 +408,9 @@ public rule documentation and tests. They use their own IDs and messages.
 
 ## License
 
-[MITNC-1.0](./LICENSE)
+The E128.Analyzers package and its source and tests (`src/E128.Analyzers/`,
+`src/E128.Analyzers.CodeFixers/`, `src/E128.Analyzers.Union/`,
+`tests/E128.Analyzers.Tests/`, and `tests/Corpus/`) are licensed under the
+[MIT License](./src/E128.Analyzers/LICENSE).
+
+Every other file in this repository is licensed under [MITNC-1.0](./LICENSE).

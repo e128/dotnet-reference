@@ -315,6 +315,8 @@ E128.Analyzers.Performance.ChainedStringReplaceAnalyzer
 E128.Analyzers.Performance.ChainedStringReplaceAnalyzer.ChainedStringReplaceAnalyzer() -> void
 E128.Analyzers.Performance.ComparerSetConstructionAnalyzer
 E128.Analyzers.Performance.ComparerSetConstructionAnalyzer.ComparerSetConstructionAnalyzer() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryCountGateAnalyzer
+E128.Analyzers.Performance.ConcurrentDictionaryCountGateAnalyzer.ConcurrentDictionaryCountGateAnalyzer() -> void
 E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer
 E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.ConcurrentDictionaryGetOrAddClosureAnalyzer() -> void
 E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer
@@ -521,6 +523,8 @@ E128.Analyzers.Reliability.PooledBufferLeakAnalyzer
 E128.Analyzers.Reliability.PooledBufferLeakAnalyzer.PooledBufferLeakAnalyzer() -> void
 E128.Analyzers.Reliability.PreferUsingAnalyzer
 E128.Analyzers.Reliability.PreferUsingAnalyzer.PreferUsingAnalyzer() -> void
+E128.Analyzers.Reliability.ProcessKillCatchAnalyzer
+E128.Analyzers.Reliability.ProcessKillCatchAnalyzer.ProcessKillCatchAnalyzer() -> void
 E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer
 E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.ProcessOutputValidatorAnalyzer() -> void
 E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer
@@ -831,6 +835,8 @@ override E128.Analyzers.Performance.ComplexityCeilingAnalyzer.Initialize(Microso
 override E128.Analyzers.Performance.ComplexityCeilingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Performance.ConcurrentDictionaryDoubleLookupAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Performance.ConcurrentDictionaryDoubleLookupAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Performance.ConcurrentDictionaryCountGateAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.ConcurrentDictionaryCountGateAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
@@ -1217,6 +1223,8 @@ override E128.Analyzers.Reliability.PoolRentCapacityGuardAnalyzer.Initialize(Mic
 override E128.Analyzers.Reliability.PoolRentCapacityGuardAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Reliability.PreferUsingAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Reliability.PreferUsingAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+override E128.Analyzers.Reliability.ProcessKillCatchAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.ProcessKillCatchAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Reliability.ProcessOutputValidatorAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Reliability.ProcessWaitWithoutKillAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void

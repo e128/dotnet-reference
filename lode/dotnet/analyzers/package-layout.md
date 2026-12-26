@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-23T00:34:36Z*
+*Updated: 2026-12-26T18:35:04Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -202,7 +202,7 @@ has one job.
 | `IncludeBuildOutput`              | `false`     | Packs DLLs through `PackagePath`, not through `lib`            |
 | `DevelopmentDependency`           | `true`      | Marks the package as a development dependency                 |
 | `SuppressDependenciesWhenPacking` | `true`      | Omits dependencies from the nuspec                            |
-| `PackageLicenseFile`              | `LICENSE`   | Points to the license at the package root                     |
+| `PackageLicenseExpression`        | `MIT`       | Declares MIT in the nuspec and packs the MIT LICENSE file     |
 | `PackageReadmeFile`                | `README.md` | Publishes the rule tables to nuget.org                         |
 
 `SuppressDependenciesWhenPacking` is the mechanism that keeps

@@ -800,7 +800,7 @@ def site-footer [output_path: string]: nothing -> string {
     let rel = (site-page-rel $output_path)
     let up = (site-up $rel)
     let home = $"($up)index.html"
-    $"  <footer>\n    <p><strong>E128.Analyzers</strong> <a href=\"($home)\">documentation</a> <a href=\"($NUGET_URL)\">NuGet</a> <a href=\"($REPO_URL)\">source</a> <a href=\"($REPO_URL)/blob/main/LICENSE\">MITNC license</a></p>\n  </footer>"
+    $"  <footer>\n    <p><strong>E128.Analyzers</strong> <a href=\"($home)\">documentation</a> <a href=\"($NUGET_URL)\">NuGet</a> <a href=\"($REPO_URL)\">source</a> <a href=\"($REPO_URL)/blob/main/src/E128.Analyzers/LICENSE\">MIT license</a></p>\n  </footer>"
 }
 
 # ── Single-file render ───────────────────────────────────────────────────────

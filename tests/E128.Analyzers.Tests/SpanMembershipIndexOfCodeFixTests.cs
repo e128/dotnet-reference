@@ -59,6 +59,15 @@ public sealed class SpanMembershipIndexOfCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_ReplacesNonCharByteSpanComparisons()
+    {
+        return VerifyFixAsync(
+            "using System;\nclass C { bool M(Span<int> ints, Span<short> shorts) => {|E128361:ints.IndexOf(1) >= 0|} && {|E128361:shorts.IndexOf((short)1) < 0|}; }",
+            "using System;\nclass C { bool M(Span<int> ints, Span<short> shorts) => ints.Contains(1) && !shorts.Contains((short)1); }");
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Fix_KeepsSourceParenthesesAroundANegatedCall()
     {
         return VerifyFixAsync(

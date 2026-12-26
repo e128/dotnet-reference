@@ -81,6 +81,8 @@ E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider
 E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider.ComplexityCeilingMembershipScanCodeFixProvider() -> void
 E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider
 E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider.ComplexityCeilingSuppressionCodeFixProvider() -> void
+E128.Analyzers.Performance.ConcurrentDictionaryCountGateCodeFixProvider
+E128.Analyzers.Performance.ConcurrentDictionaryCountGateCodeFixProvider.ConcurrentDictionaryCountGateCodeFixProvider() -> void
 E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider
 E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider.ConcurrentDictionaryGetOrAddClosureCodeFixProvider() -> void
 E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider
@@ -283,6 +285,8 @@ E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider
 E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider.PooledBufferZeroingCodeFixProvider() -> void
 E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider
 E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider.PoolRentCapacityGuardCodeFixProvider() -> void
+E128.Analyzers.Reliability.ProcessKillCatchCodeFixProvider
+E128.Analyzers.Reliability.ProcessKillCatchCodeFixProvider.ProcessKillCatchCodeFixProvider() -> void
 E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider
 E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider.ProcessOutputValidatorCodeFixProvider() -> void
 E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider
@@ -455,6 +459,7 @@ override E128.Analyzers.Performance.CommonPrefixLengthLoopCodeFixProvider.Fixabl
 override E128.Analyzers.Performance.ComparerSetCollectionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Performance.ComplexityCeilingMembershipScanCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Performance.ComplexityCeilingSuppressionCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Performance.ConcurrentDictionaryCountGateCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Performance.ConcurrentDictionaryGetOrAddClosureCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Performance.ConcurrentDictionaryKeysValuesEnumerationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Performance.ConcurrentDictionaryTryGetValueCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
@@ -568,6 +573,7 @@ override E128.Analyzers.Reliability.PathCombineSegmentCodeFixProvider.FixableDia
 override E128.Analyzers.Reliability.PooledBufferReturnCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Reliability.PooledBufferZeroingCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Reliability.PoolRentCapacityGuardCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+override E128.Analyzers.Reliability.ProcessKillCatchCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Reliability.ProcessOutputValidatorCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Reliability.QuerySelectorAllMaterializationCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 override E128.Analyzers.Reliability.RequiredJsonConstructorParameterCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>

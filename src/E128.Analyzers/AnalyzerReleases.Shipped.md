@@ -1,3 +1,12 @@
+## Release 3.43.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128429 | E128-Reliability | Warning | Process kill catch omits documented exceptions
+E128430 | E128-Performance | Warning | Concurrent dictionary count gate before TryGetValue is redundant
+
 ## Release 3.42.0
 
 ### New Rules

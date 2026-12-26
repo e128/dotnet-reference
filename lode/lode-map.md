@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-23T23:09:29Z*
+*Updated: 2026-12-26T18:35:04Z*
 
 ## Generated Docs
 
@@ -44,6 +44,7 @@
 - [code-fixers-helpers.md](decisions/code-fixers-helpers.md): Shared fixer syntax helpers
 - [public-api-baseline.md](decisions/public-api-baseline.md): Public API baselines in three assemblies, with RS0016 and RS0017 at error
 - [reference.md](decisions/reference.md): Reference CLI, core, and web app decisions
+- [licensing.md](decisions/licensing.md): Split license scope for analyzer projects and package under MIT, rest under MITNC-1.0
 
 ## dotnet/
 
