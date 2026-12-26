@@ -125,3 +125,4 @@ Run `scripts/sweep-sources.sh hosts` to count pages by host.
 |https://codewithmukesh.com/blog/anti-patterns-to-avoid-dotnet-apis|10 .NET 10 API Anti-Patterns That Break Production (And How to Fix Them)|Mukesh Murugan|2026-05-20|read|
 |https://mertozen.com/en/blog/system-text-json-derinlemesine-source-generation-jsonnode-streaming|System.Text.Json in Depth 2: Source Generation, JsonNode/Utf8JsonReader and Streaming Large JSON|Mert Özen|2026-11-14|read|
 |https://startdebugging.net/2026/09/how-to-disable-antiforgery-validation-for-a-single-minimal-api-endpoint-in-aspnetcore-11|How to disable antiforgery validation for a single minimal API form endpoint in ASP.NET Core 11|Start Debugging|2026-09-22|read|
+|https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md|Blazing Fast .NET Performance|EgorBo|2026-12-25|read|

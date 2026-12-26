@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-24T11:12:54Z*
+*Updated: 2026-12-26T04:49:40Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -41,6 +41,29 @@ A score of 3 or more merits consideration but does not override a reason to defe
 | GetAlternateLookup on a comparer that is not built in | https://csharp-coder.com/2026/06/c-frozen-collections-high-performance.html | 3/5 | new | Report GetAlternateLookup<T>() when the collection comparer is a custom IEqualityComparer or comes from an expression that is not a built-in ordinal comparer. Those comparers throw InvalidOperationException at call time. Skip a comparer that is default, Ordinal, or OrdinalIgnoreCase. E128132 owns culture-aware collection comparers and the alternate lookup performance rule owns the string-to-span conversion. No fix: TryGetAlternateLookup changes the control flow to a bool check. |
 | IValueTaskSource state changes after SetResult | https://devinside.cloud/async-in-dotnet-10-and-11-from-the-inside | 3/5 | new | Report a write to an instance field after a SetResult or TrySetResult call on the same IValueTaskSource in one method body. A consumer continuation can run inline before the write, so a reuse flag mutated after completion races and can hang. Skip a write that happens before completion and skip a local or parameter target. CA2012 owns the consumer side and E128159 owns TaskCompletionSource options. No fix: the reset and return sequence belongs in GetResult and finally. |
 | ArgumentException parameter suffix leaks into CLI diagnostics | pugworks cli-chain-tools Hardening 2026-12-23 (U-19) | 3/5 | new | Report a catch block for ArgumentException that prints Message to a CLI error stream without stripping the parameter suffix. Skip loggers, debug output, and callers that already strip the suffix. MA0015 and CA2208 own construction and parameter name validity. No fix: the stripping helper and message wording belong to the CLI. |
+| Process.Kill(entireProcessTree: true) catch omits documented exception types | [Harness Image Gen review](harness-image-gen-2026-12-25.md) | 4/5 | new | Report a catch filter around Process.Kill(entireProcessTree: true) that omits AggregateException, NotSupportedException, Win32Exception, or InvalidOperationException unless a surrounding catch-all handles them. Skip catch-all handlers. No existing rule owns the Kill(bool) exception surface. Fixer: widen an existing is-pattern filter with the missing types. |
+| Path containment prefix appends separator to an untrimmed root | [Harness Image Gen review](harness-image-gen-2026-12-25.md) | 3/5 | new | Report StartsWith containment built as root + Path.DirectorySeparatorChar when root may end with a separator or be a filesystem root. Skip calls already using a shared containment helper. E128263 owns the missing-separator case. Fixer: normalize root with Path.EndsInDirectorySeparator or direct to Pug.Core.FilePathContainment.IsInside when referenced. |
+| Post-kill exit grace wait cannot use an unlinked timeout token | [Harness Image Gen friction](harness-image-gen-2026-12-25.md) | 3/5 | new | E128424 requires linking a grace-wait timeout source to the already-cancelled caller token, so the wait cancels immediately; E128368 then forces a cancellation filter checking both tokens. Skip already-linked waits. No fixer: analyzer policy. |
+| ConcurrentDictionary Count or IsEmpty gate before TryGetValue | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 4/5 | new | Report Count>0, Count!=0, or !IsEmpty combined with TryGetValue on the same ConcurrentDictionary in one condition. Count acquires every bucket lock and IsEmpty does too when empty, while TryGetValue already returns false. Skip a Count read for reporting or sizing. E128331 owns Keys and Values snapshots. Fixer: drop the gate operand and keep TryGetValue. Decline a statement guard (early return on Count==0); that restructure needs the TryGetValue result first. |
+| volatile write-once lazy reference field assigned with ??= | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a volatile reference field whose only writes are ??=, a field initializer, or a constructor assignment, and whose reads only null-check or read the value. Normal reference publication already has release semantics and reads have acquire semantics, so volatile adds acquire barriers on ARM64 and blocks hoisting. Skip fields with compound assignment, increment, Interlocked value arithmetic, or volatile reads that synchronize other plain fields. Fixer: remove the volatile keyword. Decline when a volatile read guards a plain field write in the same method. |
+| ThreadPool.RegisterWaitForSingleObject captures the caller ExecutionContext | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report RegisterWaitForSingleObject calls outside a static field initializer. The registration captures AsyncLocal state and pins the request graph for the wait lifetime. UnsafeRegisterWaitForSingleObject has the same signature without flow. Fixer: rename the call, declined when the callback body in this compilation reads an AsyncLocal member. Adjacent no-fix shape: new Timer(...) in a method body has no unsafe twin and needs SuppressFlow or an unsafe wait registration. |
+| Type declares 16 or more AsyncLocal fields | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a type with 16 or more AsyncLocal<T> fields. At 17 entries a flow switches ExecutionContext to a dictionary cloned on every write (about 4-5x). The field count is a proxy: AsyncLocal values from several types compose one flow, so counts per type can miss the cliff. No fix: grouping into one immutable object needs a new type and call-site changes. |
+| Task from a non-async method stored in a local or field before return | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a non-async method whose result of an async call, Task.FromResult, Task.CompletedTask, or ValueTask creation is assigned to a local or field and then returned. Under .NET 11 runtime-async the direct return is a zero-allocation fast path, and storing the Task materializes a heap Task. E128426 owns a fast path that ignores a cancelled token. Fixer: return the expression directly when the local has no other read and no intervening statement. Decline the field form: tracking pending state with a bool and try/finally is a redesign. |
+| out parameter assigned inside a loop | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report an out parameter assigned in a loop body or on several paths before the final value is read by the caller. The caller-visible writes defeat register accumulation, and the JIT cannot prove they do not alias other accesses. Skip a parameter read inside the loop. Fixer for a single-return method: accumulate in a new local, rewrite the assignments to the local, and assign the parameter once before the return. Decline multi-return methods and ref parameters. |
+| Span IndexOf compared against -1 where only presence matters | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 4/5 | new | Report span.IndexOf(x) >= 0, != -1, == -1, or < 0 on Span<T> and ReadOnlySpan<T> receivers, plus string.IndexOf(x, comparison) >= 0 forms, when the index value is not used. Contains skips trailing lane extraction after a SIMD match. Skip an assignment, a while loop that consumes the index, and IndexOfAny forms. Fixer: rewrite to Contains(x) (negated for == -1 and < 0) and carry the StringComparison argument on the string form. No installed rule owns this shape. |
+| (int) Math.Log10 cast used as a digit count | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report (int)Math.Log10(x), (int)Math.Log(x, 10), and the MathF forms when x is uint or ulong. The double round trip loses precision at exact powers and costs a floating-point logarithm; uint.Log10 (.NET 11+) is exact and division-free. Skip signed operands (a cast wraps negatives) and any log used as a real value. Fixer: uint.Log10(x) when the compilation declares it, with the result kept in the target type. Math.Log2 casts map to uint.Log2 the same way. |
+| StringBuilder hex loop appends byte ToString("x2") per byte | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a foreach or for loop whose only body is sb.Append(b.ToString("x2")) or sb.Append(b.ToString("X2")) over a byte collection. Each call allocates a string; Convert.ToHexStringLower and ToHexString are SIMD-vectorized. Skip a loop that appends separators or other values. Fixer: replace the loop with sb.Append(Convert.ToHexStringLower(source.AsSpan())) and match the case. The deferred Concat-over-Select hex row owns the LINQ form; E128140 owns span element loops. |
+| Vector lane sum reads every lane through the indexer | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report v[0] + v[1] + ... covering all lanes of a Vector128, Vector256, or Vector512 value. Variable and constant lane indexing spills the vector register to the stack; Vector128.Sum and the matching helpers fold lanes in registers. Fixer: replace the full closed lane sum with Vector128.Sum(v) (or the 256/512 form) for numeric element types whose Sum helper exists. Decline a subset of lanes, a product or max fold, and a lane loop (report only); the loop var semantics differ. |
+| span.Slice(start, span.Length - end) two-argument computed slice | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report receiver.Slice(start, receiver.Length - end) on .NET 10 and 11, where the JIT leaves a redundant safety check that the two-step form eliminates: receiver.Slice(start).Slice(0, receiver.Length - start - end). Behavior is identical on every version; only the codegen differs. Fixer only when the receiver is a simple name (local or parameter), so the rewrite repeats no call. Decline a start expression that reads the receiver length again and decline when the length term names a different span. |
+| JSON source context used by ConfigureHttpJsonOptions lacks Web defaults | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 4/5 | new | Report a JsonSerializerContext-derived type passed to ConfigureHttpJsonOptions (TypeInfoResolverChain insert or options.TypeInfoResolver) whose JsonSourceGenerationOptions is missing or lacks JsonSerializerDefaults.Web. IsCompatibleWithOptions then returns false and System.Text.Json silently disables the generated SerializeHandler fast path for every endpoint. Skip a context never used in this compilation and skip one that sets PropertyNamingPolicy CamelCase explicitly. Fixer: add JsonSerializerDefaults.Web to the attribute, or add the attribute to the context class. Decline when the attribute already sets a naming or dictionary policy that Web would conflict with. |
+| ConfigureHttpJsonOptions adds a converter or encoder | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a Converters.Add or SerializerOptions.Encoder assignment inside the ConfigureHttpJsonOptions lambda. Any custom converter or encoder, even JavaScriptEncoder.Default, disables the SerializeHandler fast path globally and silently. Skip converters registered only on a context or a single JsonSerializerOptions that no HTTP path uses. No fix: removing the converter or encoder changes the JSON contract; the developer chooses source generation or the custom pipeline. |
+| Minimal API lambda wraps the result in TypedResults.Ok or Results.Json | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 4/5 | new | Report a minimal API handler lambda whose body is TypedResults.Ok(value) or single-argument Results.Json(value) with no explicit return type annotation. Each call pays a type-info lookup and a GetType check. Returning the value gives the framework a direct serialization path chosen once at endpoint build. Skip a declared IResult return type, a status code or options argument, and a method handler. Fixer: replace TypedResults.Ok(value) with value. Results.Json declines the fix when overload resolution depends on the wrapper return type. |
+| Results.Text called with a literal 200 status code on a hot path | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report Results.Text(...) with an explicit statusCode argument of literal 200. Passing the status code resolves ILoggerFactory and creates a logger per request for the default outcome. Fixer (a): drop the statusCode argument. Fixer (b): hoist a constant-argument call in a handler to a private static readonly field on the containing type. Decline the hoist in top-level statements and for any non-constant argument. |
+| HttpHeaders typed collection Count check allocates the wrapper | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report headers.AcceptEncoding.Count and headers.ContentEncoding.Count compared against 0 (and the matching request ContentEncoding form). The typed properties eagerly allocate wrapper collections. NonValidated.TryGetValues reads without allocation. Fixer: Count > 0 becomes headers.NonValidated.TryGetValues("Accept-Encoding", out _), Count == 0 becomes its negation, with the Content-Encoding name for the content form. Skip a check that also reads the typed values, and skip other header properties until their names are mapped. |
+| Static compression TryCompress or TryDecompress called inside a loop | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report a static TryCompress or TryDecompress call on the .NET 11 span compression types (GZipEncoder, ZLibEncoder, DeflateEncoder, ZstandardEncoder and decoders) inside a loop body. Each static call allocates and destroys a full native compression context. Skip a call outside any loop. No fix: reusing an instance with Reset is per-thread state and the loop owner must hold it. E128267 owns decompression without an output bound. |
+| Mutable array field re-read in a synchronous loop condition and indexer | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Widening of E128235, which owns readonly array fields and stays silent on mutable fields. Report a private array or List field read in a synchronous loop. The body must not assign the field, pass it by ref, or await. Copying the field to a local (var array = _arrayField;) lets the JIT hoist the load and elide bounds checks. Fixer: insert the local before the loop and rewrite the field reads inside the loop only. Decline a loop assignment, a store through this, and async methods. An async local stays live across the await. |
+| Ascending constant index stores to the same array | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report consecutive statements array[low] = value; array[high] = value; with constant indices in ascending order and no intervening statement. Accessing the highest index first lets the JIT eliminate bounds checks for the lower indices. Fixer: reverse the statement group. Decline a right-hand side that touches the same array or calls a method. The fixer accepts only pure constant or name right-hand sides. |
+| MemoryStream created from Encoding.UTF8.GetBytes for a Stream parameter | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | new | Report new MemoryStream(Encoding.UTF8.GetBytes(text)) when the stream is passed to an API that takes a Stream or stored as one. The GetBytes call allocates a byte array that StringStream (.NET 11+, System.IO) avoids by encoding into the caller buffer on demand. Fixer: replace the creation with new StringStream(text, Encoding.UTF8) when the compilation declares StringStream. Decline when the code reads MemoryStream members (ToArray, GetBuffer, Capacity) or mutates the stream position. E128271 owns new MemoryStream(bytes).ToArray(). |
 
 ## Deferred Candidates
 
@@ -94,80 +117,123 @@ In this table, `Site` means a production call site that confirms the cost or def
 > **Pattern**: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip
 > **Why**: E128064 flagged rereads that detect mutation of occupied and invalid files. A fixture wrapper hid the write instead of resolving the false positive.
 > **Source**: `review 2026-12-21T20:04:58Z`, occurrence 1 of 3
-
 ### Captured: Drop an empty PropertyGroup from a new project file (1/3): score pending
 > **Key**: `drop-an-empty-propertygroup-from-a-new-project-file`
 > **Class**: `style`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/Pug.HtmlToMarkdown.csproj`
 > **Pattern**: Drop an empty PropertyGroup from a new project file
 > **Why**: Pug.HtmlToMarkdown.csproj carried an empty PropertyGroup that does nothing.
 > **Source**: `review 2026-12-23T16:24:15Z`, occurrence 1 of 3
-
 ### Captured: Retarget literal source paths in tests in the same commit as the move (1/3): score pending
 > **Key**: `retarget-literal-source-paths-in-tests-in-the-same-commit-as-`
 > **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/Audit/RefactorSnapshotTests.cs`
 > **Pattern**: Retarget literal source paths in tests in the same commit as the move
 > **Why**: RefactorSnapshotTests built src/Harvest/Conversion/CondeNastRuleSet.cs after Phase 2 moved the file to src/Pug.HtmlToMarkdown, so the full suite failed on FileNotFound until Refine retargeted the path.
 > **Source**: `run 2026-12-23T17:54:37Z`, occurrence 1 of 3
-
 ### Captured: Resolve shared test fixtures from the solution root instead of the caller project directory (1/3): score pending
 > **Key**: `resolve-shared-test-fixtures-from-the-solution-root-instead-o`
 > **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Pug.Rendering.Testing/TestCollateral.cs`
 > **Pattern**: Resolve shared test fixtures from the solution root instead of the caller project directory
 > **Why**: After the move to Pug.Rendering.Testing the parent-directory rule missed tests/Harvest.Tests/TestCollateral and every call fell back to the output copy.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests (1/3): score pending
 > **Key**: `use-testcollateral-getdirectory-instead-of-hand-built-project`
 > **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/Converters/MhtmlDocumentConverterTests.cs`
 > **Pattern**: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests
 > **Why**: The test coupled to Harvest.Tests by path arithmetic and returned early when the fixture was missing.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Extract a shared pipeline finish path onto the base converter (1/3): score pending
 > **Key**: `extract-a-shared-pipeline-finish-path-onto-the-base-converter`
 > **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlDocumentConverter.cs`
 > **Pattern**: Extract a shared pipeline finish path onto the base converter
 > **Why**: HtmlDocumentConverter and MhtmlDocumentConverter repeated the readable gate, write, size outcome, and result construction.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Do not keep a downstream-only helper on a shared library base class (1/3): score pending
 > **Key**: `do-not-keep-a-downstream-only-helper-on-a-shared-library-base`
 > **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/BaseDocumentConverter.cs`
 > **Pattern**: Do not keep a downstream-only helper on a shared library base class
 > **Why**: RemoveFolderIfEmpty is called only by Harvest converters, while the base lives in the library.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Do not name a library activity source after one consumer app (1/3): score pending
 > **Key**: `do-not-name-a-library-activity-source-after-one-consumer-app`
 > **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlConversionPipeline.cs`
 > **Pattern**: Do not name a library activity source after one consumer app
 > **Why**: The pipeline emits spans under HarvestActivitySource, so the library tracing identity names Harvest.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Keep library tests with the library project (1/3): score pending
 > **Key**: `keep-library-tests-with-the-library-project`
 > **Class**: `design`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/RuleSetInterpreterTests.cs`
 > **Pattern**: Keep library tests with the library project
 > **Why**: RuleSetInterpreterTests and SanitizerGovernanceTests still test moved library types under Harvest.Tests.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Use TempDir instead of a second temp-dir helper (1/3): score pending
 > **Key**: `use-tempdir-instead-of-a-second-temp-dir-helper`
 > **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/ConverterFixtures.cs`
 > **Pattern**: Use TempDir instead of a second temp-dir helper
 > **Why**: ConverterFixtures duplicates temp-dir create and delete from TempDir with different cleanup semantics.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Avoid redundant anti-vacuity assertions (1/3): score pending
 > **Key**: `avoid-redundant-anti-vacuity-assertions`
 > **Class**: `style`, **Lang**: `cs`, **File**: `tests/Architecture.Tests/ProjectBoundaryTests.cs`
 > **Pattern**: Avoid redundant anti-vacuity assertions
 > **Why**: The boundary test asserts NotEmpty and an anchor list that already fails on an empty list.
 > **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-
 ### Captured: Write converted text through one base helper for pipeline and extraction converters (1/3): score pending
 > **Key**: `write-converted-text-through-one-base-helper-for-pipeline-and`
 > **Class**: `design`, **Lang**: `cs`, **File**: `src/Harvest/Conversion/Converters/ExtractionDocumentConverter.cs`
 > **Pattern**: Write converted text through one base helper for pipeline and extraction converters
 > **Why**: ExtractionDocumentConverter repeated the minimum-size outcome, atomic write, and result construction now owned by CompletePipelineAsync.
 > **Source**: `review 2026-12-23T18:31:24Z`, occurrence 1 of 3
+### Captured: When a pixel signature is unavailable, treat the pair as not near rather than near (1/3): score pending
+> **Key**: `when-a-pixel-signature-is-unavailable-treat-the-pair-as-not-n`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: When a pixel signature is unavailable, treat the pair as not near rather than near
+> **Why**: A missing or undecodable signature means no pixel evidence; returning true on double-null can group corrupt files as duplicates
+> **Source**: `review 2026-12-24T18:43:56Z`, occurrence 1 of 3
+### Captured: When classification is disabled for duplicate gating, read cached metadata but never invoke the classifier (1/3): score pending
+> **Key**: `when-classification-is-disabled-for-duplicate-gating-read-cac`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: When classification is disabled for duplicate gating, read cached metadata but never invoke the classifier
+> **Why**: A classify-off path must preserve the no-classifier-call contract while still allowing cached metadata to satisfy a metadata gate
+> **Source**: `review 2026-12-24T18:43:57Z`, occurrence 1 of 3
+### Captured: A background classification catch must cover the same failure set as the classification path it wraps (1/3): score pending
+> **Key**: `a-background-classification-catch-must-cover-the-same-failure`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: A background classification catch must cover the same failure set as the classification path it wraps
+> **Why**: Widening the called path without widening the catch lets fire-and-forget tasks fault unobserved
+> **Source**: `review 2026-12-24T18:43:57Z`, occurrence 1 of 3
+### Captured: Reuse existing path containment helpers instead of copying guard logic (1/3): score pending
+> **Key**: `reuse-existing-path-containment-helpers-instead-of-copying-gu`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
+> **Pattern**: Reuse existing path containment helpers instead of copying guard logic
+> **Why**: A copied guard missed filesystem root and trailing separators and skipped symlink resolution; call Pug.Core.FilePathContainment.IsInside
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+### Captured: Catch every documented Process.Kill entireProcessTree exception (1/3): score pending
+> **Key**: `catch-every-documented-process-kill-entireprocesstree-excepti`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
+> **Pattern**: Catch every documented Process.Kill entireProcessTree exception
+> **Why**: Kill can throw AggregateException and NotSupportedException as well as Win32Exception and InvalidOperationException, so an incomplete catch escapes shutdown or cancellation
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+### Captured: Write backend output to a temp sibling before moving over the target (1/3): score pending
+> **Key**: `write-backend-output-to-a-temp-sibling-before-moving-over-the`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `tools/image-gen/ImageGenService.cs`
+> **Pattern**: Write backend output to a temp sibling before moving over the target
+> **Why**: A failed or timed-out process can leave a partial file at the requested path; verify success and clean the temp file in finally
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+### Captured: Declare MCP tools destructive when they overwrite output files (1/3): score pending
+> **Key**: `declare-mcp-tools-destructive-when-they-overwrite-output-file`
+> **Class**: `design`, **Lang**: `cs`, **File**: `tools/image-gen/ImageGenMcpTools.cs`
+> **Pattern**: Declare MCP tools destructive when they overwrite output files
+> **Why**: Tool metadata must match the write or overwrite behavior so clients and users see destructive semantics
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+### Captured: Expand leading tilde in configured process executable paths (1/3): score pending
+> **Key**: `expand-leading-tilde-in-configured-process-executable-paths`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
+> **Pattern**: Expand leading tilde in configured process executable paths
+> **Why**: A configured ~/ executable fails to start unless expanded before ProcessStartInfo
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+### Captured: Bound test process waits and keep helper scripts inside the temp directory (1/3): score pending
+> **Key**: `bound-test-process-waits-and-keep-helper-scripts-inside-the-t`
+> **Class**: `style`, **Lang**: `cs`, **File**: `tests/WatchEngine.Tests/Synthesis/DrawThingsImageSynthesisClientTests.cs`
+> **Pattern**: Bound test process waits and keep helper scripts inside the temp directory
+> **Why**: Busy-spin polling and shared helper paths burn CPU, race parallel runs, and leak files
+> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3

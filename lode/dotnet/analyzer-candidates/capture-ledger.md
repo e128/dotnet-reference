@@ -1,5 +1,5 @@
 # Analyzer Candidates: Capture Ledger
-*Updated: 2026-12-24T11:12:54Z*
+*Updated: 2026-12-26T04:49:40Z*
 
 A capture records a correction before anyone scores it. The same shape counts
 up, and the third capture opens a roadmap item. A C# capture lands here. A
@@ -110,3 +110,18 @@ The open register lives in [index.md](index.md).
 > **Pattern**: Use a nullable parser mode instead of a real enum value as the unset sentinel
 > **Why**: A real mode value used as unset blocks explicit selection and confuses conflict checks
 > **Source**: `review 2026-12-24T00:26:51Z`, occurrence 1 of 3
+
+### Captured: Multidimensional array creation in performance-sensitive code (1/3): score pending
+> **Key**: `multidimensional-array-creation-in-performance-sensitive-cod`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Multidimensional array creation in performance-sensitive code
+> **Why**: T[,] locals and fields get no bounds-check elimination in the JIT. A flat T[] or a jagged T[][] indexes faster. Restructuring changes every site, and interop layouts need the rectangle. Report-only with no fix.
+> **Source**: `https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md (multidimensional arrays)`, occurrence 1 of 3
+
+### Captured: Interlocked.MemoryBarrier where only one-way ordering is needed (1/3): score pending
+> **Key**: `interlocked-memorybarrier-where-only-one-way-ordering-is-nee`
+> **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Interlocked.MemoryBarrier where only one-way ordering is needed
+> **Why**: Volatile.ReadBarrier and WriteBarrier (.NET 10+) cost far less than a full fence on ARM64. The analyzer cannot prove the needed ordering. Reopen when a site shows load-load or store-store only.
+> **Source**: `https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md (contention on shared state)`, occurrence 1 of 3
+
