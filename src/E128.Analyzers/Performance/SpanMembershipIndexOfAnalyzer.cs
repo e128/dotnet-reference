@@ -11,7 +11,7 @@ namespace E128.Analyzers.Performance;
 
 /// <summary>
 ///     E128361: Reports a membership test written as an IndexOf comparison for a string or a
-///     char or byte span. Contains asks the same question without computing a position.
+///     framework span of any element type. Contains asks the same question without computing a position.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
@@ -316,7 +316,7 @@ public sealed class SpanMembershipIndexOfAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return named.TypeArguments[0].SpecialType is SpecialType.System_Char or SpecialType.System_Byte;
+        return true;
     }
 
     private static bool IsInsideExpressionTree(

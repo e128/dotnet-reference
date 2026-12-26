@@ -279,7 +279,7 @@ def main [] {
         ""
         ("- " + (md-link "E128.Analyzers on NuGet" $NUGET_URL))
         ("- " + (md-link "Source repository" $REPO_URL))
-        ("- " + (md-link "MITNC license" ($REPO_URL + "/blob/main/LICENSE")))
+        ("- " + (md-link "MIT license" ($REPO_URL + "/blob/main/src/E128.Analyzers/LICENSE")))
     ]) | str join "\n")
 
     let install_body = (section-lines $lines "## Installation" "## Transitive Pinning Guidance")

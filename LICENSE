@@ -3,6 +3,11 @@ SPDX-License-Identifier: LicenseRef-MITNC-1.0
 
 Copyright (c) 2026 E128 maintainers
 
+SCOPE. The files in src/E128.Analyzers/, src/E128.Analyzers.CodeFixers/,
+src/E128.Analyzers.Union/, tests/E128.Analyzers.Tests/, and tests/Corpus/ are
+licensed under the MIT License in src/E128.Analyzers/LICENSE. This license
+covers every other file in this repository.
+
 Permission is hereby granted, free of charge, to any person or entity —
 EXCEPT any Excluded Party defined below — obtaining a copy of this
 software, source code, research, prose, documentation, benchmarks,

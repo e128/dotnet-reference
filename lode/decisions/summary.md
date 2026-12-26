@@ -1,6 +1,6 @@
 # Decision Records
 
-*Updated: 2026-12-23T00:28:21Z*
+*Updated: 2026-12-26T18:35:04Z*
 
 Source files in `src/` carry no line comments. `scripts/comment-scan.sh` enforces that rule. The ban covers a comment at the start of a line and a trailing comment after code. A `//` inside a string or character literal stays allowed, because it is data. A fact that cannot be read from the code belongs here, not in a comment.
 
@@ -28,6 +28,7 @@ Each page groups the decisions of one area. A `##` heading names the type that c
 - [code-fixers-other.md](code-fixers-other.md): Testing, unsafe, and file-system fixes.
 - [code-fixers-helpers.md](code-fixers-helpers.md): Shared fixer syntax helpers.
 - [reference.md](reference.md): Reference CLI, core, and web app decisions.
+- [licensing.md](licensing.md): Split license scope for analyzer projects and package under MIT, rest under MITNC-1.0.
 
 ## Add a Decision
 

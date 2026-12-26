@@ -15,7 +15,7 @@ public sealed class SpanMembershipIndexOfAnalyzerTests
             using System;
             class C
             {
-                void M(Span<char> chars, ReadOnlySpan<char> text, Span<byte> bytes)
+                void M(Span<char> chars, ReadOnlySpan<char> text, Span<byte> bytes, Span<short> shorts, Span<int> ints)
                 {
                     _ = {|E128361:chars.IndexOf('a') > -1|};
                     _ = {|E128361:chars.IndexOf('a') >= 0|};
@@ -25,6 +25,8 @@ public sealed class SpanMembershipIndexOfAnalyzerTests
                     _ = {|E128361:chars.IndexOf('a') <= -1|};
                     _ = {|E128361:text.IndexOf('a') >= 0|};
                     _ = {|E128361:bytes.IndexOf((byte)1) < 0|};
+                    _ = {|E128361:shorts.IndexOf((short)1) >= 0|};
+                    _ = {|E128361:ints.IndexOf(1) < 0|};
                 }
             }
             """);
@@ -160,11 +162,9 @@ public sealed class SpanMembershipIndexOfAnalyzerTests
             }
             class C
             {
-                bool M(Bag bag, Span<short> shorts, int[] array, List<int> list, char c)
+                bool M(Bag bag, int[] array, List<int> list, char c)
                 {
                     return bag.IndexOf(c) >= 0
-                        || shorts.IndexOf((short)1) >= 0
-                        || array.AsSpan().IndexOf(1) >= 0
                         || Array.IndexOf(array, 1) >= 0
                         || list.IndexOf(1) >= 0;
                 }
