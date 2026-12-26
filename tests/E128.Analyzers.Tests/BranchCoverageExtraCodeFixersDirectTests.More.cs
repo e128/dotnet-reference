@@ -801,6 +801,200 @@ public sealed partial class BranchCoverageExtraCodeFixersDirectTests
         Assert.Empty(run.Actions);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_NoFix_WhenDiagnosticIsOutsideACatch()
+    {
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            "class C { void M() { } }",
+            "M",
+            0,
+            1,
+            "E128429");
+
+        Assert.Empty(run.Actions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_NoFix_WhenCatchHasNoFilter()
+    {
+        const string source = """
+            using System;
+            class C
+            {
+                void M()
+                {
+                    try { }
+                    catch (Exception) { }
+                }
+            }
+            """;
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            "Exception",
+            0,
+            "Exception".Length,
+            "E128429");
+
+        Assert.Empty(run.Actions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_NoFix_WhenFilterIsNotAPattern()
+    {
+        const string source = """
+            using System;
+            class C
+            {
+                void M()
+                {
+                    try { }
+                    catch (Exception ex) when (ex == null) { }
+                }
+            }
+            """;
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            "ex == null",
+            0,
+            "ex == null".Length,
+            "E128429");
+
+        Assert.Empty(run.Actions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_NoFix_WhenTryHasNoTreeKill()
+    {
+        const string source = """
+            using System;
+            using System.ComponentModel;
+            class C
+            {
+                void M()
+                {
+                    try { }
+                    catch (Exception ex) when (ex is Win32Exception) { }
+                }
+            }
+            """;
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            "ex is Win32Exception",
+            0,
+            "ex is Win32Exception".Length,
+            "E128429");
+
+        Assert.Empty(run.Actions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_Fix_AddsMissingTypesToDeclarationPattern()
+    {
+        const string source = """
+            using System;
+            using System.ComponentModel;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when (ex is Win32Exception win32) { }
+                }
+            }
+            """;
+        const string anchor = "ex is Win32Exception win32";
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            anchor,
+            0,
+            anchor.Length,
+            "E128429");
+        var changed = await run.ApplyFirstAsync(TestContext.Current.CancellationToken);
+        var text = (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+
+        Assert.Contains(
+            "ex is Win32Exception win32 or AggregateException or NotSupportedException or InvalidOperationException",
+            text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_Fix_AddsMissingTypesToParenthesizedPattern()
+    {
+        const string source = """
+            using System;
+            using System.ComponentModel;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when (ex is (Win32Exception)) { }
+                }
+            }
+            """;
+        const string anchor = "ex is (Win32Exception)";
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            anchor,
+            0,
+            anchor.Length,
+            "E128429");
+        var changed = await run.ApplyFirstAsync(TestContext.Current.CancellationToken);
+        var text = (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+
+        Assert.Contains(
+            "ex is (Win32Exception) or AggregateException or NotSupportedException or InvalidOperationException",
+            text,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ProcessKillCatch_Fix_AddsMissingTypesToNullConstantPattern()
+    {
+        const string source = """
+            using System;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when (ex is null) { }
+                }
+            }
+            """;
+        const string anchor = "ex is null";
+
+        using var run = await RunAsync<ProcessKillCatchCodeFixProvider>(
+            source,
+            anchor,
+            0,
+            anchor.Length,
+            "E128429");
+        var changed = await run.ApplyFirstAsync(TestContext.Current.CancellationToken);
+        var text = (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
+
+        Assert.Contains(
+            "ex is null or AggregateException or NotSupportedException or Win32Exception or InvalidOperationException",
+            text,
+            StringComparison.Ordinal);
+    }
+
     private static Task<ProviderRun> RunCacheAsync(string storeSource, string anchor, int offset, int length)
     {
         return RunAsync<CacheFileWrittenInPlaceCodeFixProvider>(
