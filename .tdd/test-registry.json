@@ -6126,6 +6126,54 @@
       "verified_baseline": false,
       "registered_at": "2026-12-24T11:06:09Z",
       "registered_commit": "077b613b19944512196fc8334d90c4a1046d6e32"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.More.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/SpanMembershipIndexOfAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/SpanMembershipIndexOfCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:30Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T20:04:31Z",
+      "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
     }
   },
   "tests": {
@@ -82388,6 +82436,1086 @@
       "verified_baseline": true,
       "first_green_commit": "077b613b19944512196fc8334d90c4a1046d6e32",
       "first_green_at": "2026-12-24T12:49:49Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentResultIsNotAnArray": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentResultIsNotAnArray",
+      "method_name": "PooledBuffer_NoFix_WhenTheRentResultIsNotAnArray",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateIsAssignedToAnExistingVariable": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateIsAssignedToAnExistingVariable",
+      "method_name": "CacheFile_NoFix_WhenCreateIsAssignedToAnExistingVariable",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteStatementCarriesAComment": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteStatementCarriesAComment",
+      "method_name": "CacheFile_NoFix_WhenTheWriteStatementCarriesAComment",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenACatchAllHandlesTheRest": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenACatchAllHandlesTheRest",
+      "method_name": "Silent_WhenACatchAllHandlesTheRest",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenNestedTryHasOuterCatchAll": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenNestedTryHasOuterCatchAll",
+      "method_name": "Silent_WhenNestedTryHasOuterCatchAll",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenLegacyBinaryIsExpressionOmitsTypes": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenLegacyBinaryIsExpressionOmitsTypes",
+      "method_name": "Reports_WhenLegacyBinaryIsExpressionOmitsTypes",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_ReversedLessThanCountGate": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_ReversedLessThanCountGate",
+      "method_name": "Reports_ReversedLessThanCountGate",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_CountGateCombinedWithTryGetValue": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_CountGateCombinedWithTryGetValue",
+      "method_name": "Reports_CountGateCombinedWithTryGetValue",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountGateIsPairedWithAnotherMap": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountGateIsPairedWithAnotherMap",
+      "method_name": "Silent_WhenCountGateIsPairedWithAnotherMap",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenDeclarationPatternTypeDoesNotBind": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenDeclarationPatternTypeDoesNotBind",
+      "method_name": "Reports_WhenDeclarationPatternTypeDoesNotBind",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Initialize_NullContext_Throws": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Initialize_NullContext_Throws",
+      "method_name": "Initialize_NullContext_Throws",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_IsEmptyGateAndReversedCountGate": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_IsEmptyGateAndReversedCountGate",
+      "method_name": "Reports_IsEmptyGateAndReversedCountGate",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterOmitsDocumentedTypes": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterOmitsDocumentedTypes",
+      "method_name": "Reports_WhenFilterOmitsDocumentedTypes",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Initialize_NullContext_Throws": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Initialize_NullContext_Throws",
+      "method_name": "Initialize_NullContext_Throws",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountGateIsPairedWithContainsKey": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountGateIsPairedWithContainsKey",
+      "method_name": "Silent_WhenCountGateIsPairedWithContainsKey",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_ForUnfilteredAndNonTreeKills": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_ForUnfilteredAndNonTreeKills",
+      "method_name": "Silent_ForUnfilteredAndNonTreeKills",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesDeclarationPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesDeclarationPattern",
+      "method_name": "Reports_WhenFilterUsesDeclarationPattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_ForCountComparisonsAndReceiversThatAreNotTheGate": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_ForCountComparisonsAndReceiversThatAreNotTheGate",
+      "method_name": "Silent_ForCountComparisonsAndReceiversThatAreNotTheGate",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountIsReadForReportingOrAnotherMapIsProbed": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenCountIsReadForReportingOrAnotherMapIsProbed",
+      "method_name": "Silent_WhenCountIsReadForReportingOrAnotherMapIsProbed",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterIsNotAPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterIsNotAPattern",
+      "method_name": "Reports_WhenFilterIsNotAPattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenUnboundPatternNamesResolveByMetadataName": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenUnboundPatternNamesResolveByMetadataName",
+      "method_name": "Silent_WhenUnboundPatternNamesResolveByMetadataName",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenUnboundPatternNameIsUnknown": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenUnboundPatternNameIsUnknown",
+      "method_name": "Reports_WhenUnboundPatternNameIsUnknown",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenFilterCoversExceptionBase": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenFilterCoversExceptionBase",
+      "method_name": "Silent_WhenFilterCoversExceptionBase",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenUnboundQualifiedAndAliasedPatternNamesAreUnknown": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenUnboundQualifiedAndAliasedPatternNamesAreUnknown",
+      "method_name": "Reports_WhenUnboundQualifiedAndAliasedPatternNamesAreUnknown",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenFilterCoversEveryDocumentedType": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenFilterCoversEveryDocumentedType",
+      "method_name": "Silent_WhenFilterCoversEveryDocumentedType",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesNullConstantPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesNullConstantPattern",
+      "method_name": "Reports_WhenFilterUsesNullConstantPattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenObjectCatchHandlesTheRest": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenObjectCatchHandlesTheRest",
+      "method_name": "Silent_WhenObjectCatchHandlesTheRest",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToNullConstantPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToNullConstantPattern",
+      "method_name": "ProcessKillCatch_Fix_AddsMissingTypesToNullConstantPattern",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:05:19Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesParenthesizedPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesParenthesizedPattern",
+      "method_name": "Reports_WhenFilterUsesParenthesizedPattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenAllTempNamesAreTaken": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenAllTempNamesAreTaken",
+      "method_name": "CacheFile_NoFix_WhenAllTempNamesAreTaken",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheNameIsTheReceiverOfAMemberAccess": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheNameIsTheReceiverOfAMemberAccess",
+      "method_name": "UnawaitedSwitch_NoFix_WhenTheNameIsTheReceiverOfAMemberAccess",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PoolRent_NoFix_WhenDiagnosticIsNotOnAnInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PoolRent_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "method_name": "PoolRent_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterExcludesATypeInsteadOfIncludingTheSet": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterExcludesATypeInsteadOfIncludingTheSet",
+      "method_name": "Reports_WhenFilterExcludesATypeInsteadOfIncludingTheSet",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenTheOptionsParameterIsNotANamedType": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenTheOptionsParameterIsNotANamedType",
+      "method_name": "FileStream_NoFix_WhenTheOptionsParameterIsNotANamedType",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToALegacyIsExpression": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToALegacyIsExpression",
+      "method_name": "Fix_AddsMissingTypesToALegacyIsExpression",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_ForNonProcessKillAndVariableTreeArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_ForNonProcessKillAndVariableTreeArgument",
+      "method_name": "Silent_ForNonProcessKillAndVariableTreeArgument",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenAnotherCatchIsNarrowerThanTheMissingTypes": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenAnotherCatchIsNarrowerThanTheMissingTypes",
+      "method_name": "Reports_WhenAnotherCatchIsNarrowerThanTheMissingTypes",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterCoversAnUnrelatedExceptionType": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterCoversAnUnrelatedExceptionType",
+      "method_name": "Reports_WhenFilterCoversAnUnrelatedExceptionType",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenBareCatchHandlesTheRest": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenBareCatchHandlesTheRest",
+      "method_name": "Silent_WhenBareCatchHandlesTheRest",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_InASwitchSectionReplacesTheDeclarationAndSerialize": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_InASwitchSectionReplacesTheDeclarationAndSerialize",
+      "method_name": "CacheFile_Fix_InASwitchSectionReplacesTheDeclarationAndSerialize",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteSitsInALambdaBody": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteSitsInALambdaBody",
+      "method_name": "CacheFile_NoFix_WhenTheWriteSitsInALambdaBody",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_Fix_WhenTheAverageAccumulatorHasNoInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_Fix_WhenTheAverageAccumulatorHasNoInitializer",
+      "method_name": "ManualSpanSum_Fix_WhenTheAverageAccumulatorHasNoInitializer",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_PlansAnAwaitUsingStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_PlansAnAwaitUsingStatement",
+      "method_name": "CacheFile_Fix_PlansAnAwaitUsingStatement",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentHasNoBufferName": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentHasNoBufferName",
+      "method_name": "PooledBuffer_NoFix_WhenTheRentHasNoBufferName",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasMultipleVariables": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasMultipleVariables",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationHasMultipleVariables",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_NoFix_WhenTheForeachLoopDoesNotMatch": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_NoFix_WhenTheForeachLoopDoesNotMatch",
+      "method_name": "ManualSpanSum_NoFix_WhenTheForeachLoopDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationIsNotAUsingDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationIsNotAUsingDeclaration",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationIsNotAUsingDeclaration",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToDeclarationPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToDeclarationPattern",
+      "method_name": "ProcessKillCatch_Fix_AddsMissingTypesToDeclarationPattern",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_Fix_WhenTheInvocationHasASimpleName": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_Fix_WhenTheInvocationHasASimpleName",
+      "method_name": "UnawaitedSwitch_Fix_WhenTheInvocationHasASimpleName",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenInvocationIsNotAFileWrite": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenInvocationIsNotAFileWrite",
+      "method_name": "CacheFile_NoFix_WhenInvocationIsNotAFileWrite",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_PlansANonAwaitUsingDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_Fix_PlansANonAwaitUsingDeclaration",
+      "method_name": "CacheFile_Fix_PlansANonAwaitUsingDeclaration",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenFilterIsNotAPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenFilterIsNotAPattern",
+      "method_name": "ProcessKillCatch_NoFix_WhenFilterIsNotAPattern",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_Fix_SkipsAParameterWithoutAType": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_Fix_SkipsAParameterWithoutAType",
+      "method_name": "TaskWhenAll_Fix_SkipsAParameterWithoutAType",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_BelowCSharp15": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_BelowCSharp15",
+      "method_name": "ComparerSet_NoFix_BelowCSharp15",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationCarriesAComment": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationCarriesAComment",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationCarriesAComment",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_OffersAFix_WhenUseAsyncIsOptionalAndOmitted": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_OffersAFix_WhenUseAsyncIsOptionalAndOmitted",
+      "method_name": "FileStream_OffersAFix_WhenUseAsyncIsOptionalAndOmitted",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationFollowsExistingCreateUse": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationFollowsExistingCreateUse",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationFollowsExistingCreateUse",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_Fix_WhenTheMaximumAccumulatorHasNoInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_Fix_WhenTheMaximumAccumulatorHasNoInitializer",
+      "method_name": "ManualSpanSum_Fix_WhenTheMaximumAccumulatorHasNoInitializer",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenWhenAllHasNoArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenWhenAllHasNoArguments",
+      "method_name": "TaskWhenAll_NoFix_WhenWhenAllHasNoArguments",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementBlockDoesNotSerializeTheStream": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementBlockDoesNotSerializeTheStream",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementBlockDoesNotSerializeTheStream",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheWhenAllIsNotInsideAMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheWhenAllIsNotInsideAMethod",
+      "method_name": "TaskWhenAll_NoFix_WhenTheWhenAllIsNotInsideAMethod",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenCreationIsAFieldInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenCreationIsAFieldInitializer",
+      "method_name": "ComparerSet_NoFix_WhenCreationIsAFieldInitializer",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_Fix_WithoutCryptographicOperationsEmitsOnlyReturn": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_Fix_WithoutCryptographicOperationsEmitsOnlyReturn",
+      "method_name": "PooledBuffer_Fix_WithoutCryptographicOperationsEmitsOnlyReturn",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenVarDeclarationIsNotInAHandledScope": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenVarDeclarationIsNotInAHandledScope",
+      "method_name": "AwaitTaskInUsing_NoFix_WhenVarDeclarationIsNotInAHandledScope",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenTheExpressionIsNotATaskOfDisposable": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenTheExpressionIsNotATaskOfDisposable",
+      "method_name": "AwaitTaskInUsing_NoFix_WhenTheExpressionIsNotATaskOfDisposable",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationIsFollowedByANonExpressionStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationIsFollowedByANonExpressionStatement",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationIsFollowedByANonExpressionStatement",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheLambdaHasNoHttpCall": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheLambdaHasNoHttpCall",
+      "method_name": "TaskWhenAll_NoFix_WhenTheLambdaHasNoHttpCall",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenCatchHasNoFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenCatchHasNoFilter",
+      "method_name": "ProcessKillCatch_NoFix_WhenCatchHasNoFilter",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasNoFollowingStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasNoFollowingStatement",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationHasNoFollowingStatement",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheFollowingSerializeCarriesAComment": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheFollowingSerializeCarriesAComment",
+      "method_name": "CacheFile_NoFix_WhenTheFollowingSerializeCarriesAComment",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasAllTempNamesTaken": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationHasAllTempNamesTaken",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationHasAllTempNamesTaken",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheArgumentIsNotASelectInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenTheArgumentIsNotASelectInvocation",
+      "method_name": "TaskWhenAll_NoFix_WhenTheArgumentIsNotASelectInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenExpressionIsNotAUsingResourceOrInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenExpressionIsNotAUsingResourceOrInitializer",
+      "method_name": "AwaitTaskInUsing_NoFix_WhenExpressionIsNotAUsingResourceOrInitializer",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PoolRent_NoFix_WhenRentHasTwoArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PoolRent_NoFix_WhenRentHasTwoArguments",
+      "method_name": "PoolRent_NoFix_WhenRentHasTwoArguments",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateHasMultipleVariables": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateHasMultipleVariables",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementCreateHasMultipleVariables",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenTryHasNoTreeKill": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenTryHasNoTreeKill",
+      "method_name": "ProcessKillCatch_NoFix_WhenTryHasNoTreeKill",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateCarriesAComment": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateCarriesAComment",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementCreateCarriesAComment",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentResultIsAMultiDimensionalArray": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.PooledBuffer_NoFix_WhenTheRentResultIsAMultiDimensionalArray",
+      "method_name": "PooledBuffer_NoFix_WhenTheRentResultIsAMultiDimensionalArray",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenThePathArgumentIsNamed": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenThePathArgumentIsNamed",
+      "method_name": "CacheFile_NoFix_WhenThePathArgumentIsNamed",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_OffersAFix_WhenOptionsIsOptionalAndOmitted": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_OffersAFix_WhenOptionsIsOptionalAndOmitted",
+      "method_name": "FileStream_OffersAFix_WhenOptionsIsOptionalAndOmitted",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheFollowingSerializeDoesNotUseTheStream": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheFollowingSerializeDoesNotUseTheStream",
+      "method_name": "CacheFile_NoFix_WhenTheFollowingSerializeDoesNotUseTheStream",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenFileMethodIsNotAWrite": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenFileMethodIsNotAWrite",
+      "method_name": "CacheFile_NoFix_WhenFileMethodIsNotAWrite",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_NoFix_WhenDiagnosticIsNotInsideALoop": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ManualSpanSum_NoFix_WhenDiagnosticIsNotInsideALoop",
+      "method_name": "ManualSpanSum_NoFix_WhenDiagnosticIsNotInsideALoop",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenCreationIsAnAssignmentValue": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenCreationIsAnAssignmentValue",
+      "method_name": "ComparerSet_NoFix_WhenCreationIsAnAssignmentValue",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenDiagnosticIsOutsideACatch": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenDiagnosticIsOutsideACatch",
+      "method_name": "ProcessKillCatch_NoFix_WhenDiagnosticIsOutsideACatch",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToParenthesizedPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_Fix_AddsMissingTypesToParenthesizedPattern",
+      "method_name": "ProcessKillCatch_Fix_AddsMissingTypesToParenthesizedPattern",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenDiagnosticIsNotOnACreation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenDiagnosticIsNotOnACreation",
+      "method_name": "FileStream_NoFix_WhenDiagnosticIsNotOnACreation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenTheDeclarationHasMultipleVariables": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenTheDeclarationHasMultipleVariables",
+      "method_name": "ComparerSet_NoFix_WhenTheDeclarationHasMultipleVariables",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenSelectHasNoArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.TaskWhenAll_NoFix_WhenSelectHasNoArguments",
+      "method_name": "TaskWhenAll_NoFix_WhenSelectHasNoArguments",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateIsBraceless": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateIsBraceless",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementCreateIsBraceless",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenTheConstructorHasNoAsynchronousSwitch": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileStream_NoFix_WhenTheConstructorHasNoAsynchronousSwitch",
+      "method_name": "FileStream_NoFix_WhenTheConstructorHasNoAsynchronousSwitch",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenAwaitWriteSitsInAnAssignment": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenAwaitWriteSitsInAnAssignment",
+      "method_name": "CacheFile_NoFix_WhenAwaitWriteSitsInAnAssignment",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheNameIsNotPartOfAnInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheNameIsNotPartOfAnInvocation",
+      "method_name": "UnawaitedSwitch_NoFix_WhenTheNameIsNotPartOfAnInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenDiagnosticIsNotOnACreation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ComparerSet_NoFix_WhenDiagnosticIsNotOnACreation",
+      "method_name": "ComparerSet_NoFix_WhenDiagnosticIsNotOnACreation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenDiagnosticIsNotOnAnInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "method_name": "CacheFile_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationSitsInAForInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenCreateDeclarationSitsInAForInitializer",
+      "method_name": "CacheFile_NoFix_WhenCreateDeclarationSitsInAForInitializer",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementHasAllTempNamesTaken": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementHasAllTempNamesTaken",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementHasAllTempNamesTaken",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenTheDeclarationTypeIsAnErrorType": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AwaitTaskInUsing_NoFix_WhenTheDeclarationTypeIsAnErrorType",
+      "method_name": "AwaitTaskInUsing_NoFix_WhenTheDeclarationTypeIsAnErrorType",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteIsInvokedThroughAStaticImport": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenTheWriteIsInvokedThroughAStaticImport",
+      "method_name": "CacheFile_NoFix_WhenTheWriteIsInvokedThroughAStaticImport",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateHasAnEmptyBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenUsingStatementCreateHasAnEmptyBlock",
+      "method_name": "CacheFile_NoFix_WhenUsingStatementCreateHasAnEmptyBlock",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenInvocationIsUnresolved": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.CacheFile_NoFix_WhenInvocationIsUnresolved",
+      "method_name": "CacheFile_NoFix_WhenInvocationIsUnresolved",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheInvocationIsNotAnExpressionStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.UnawaitedSwitch_NoFix_WhenTheInvocationIsNotAnExpressionStatement",
+      "method_name": "UnawaitedSwitch_NoFix_WhenTheInvocationIsNotAnExpressionStatement",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToAnOrPatternFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToAnOrPatternFilter",
+      "method_name": "Fix_AddsMissingTypesToAnOrPatternFilter",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToAnIsPatternFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_AddsMissingTypesToAnIsPatternFilter",
+      "method_name": "Fix_AddsMissingTypesToAnIsPatternFilter",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_DeclinesANonPatternFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_DeclinesANonPatternFilter",
+      "method_name": "Fix_DeclinesANonPatternFilter",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_DeclinesANegatedPatternFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_DeclinesANegatedPatternFilter",
+      "method_name": "Fix_DeclinesANegatedPatternFilter",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:04:31Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesParenthesizedOrPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesParenthesizedOrPattern",
+      "method_name": "Reports_WhenFilterUsesParenthesizedOrPattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:08:51Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesPredefinedTypePattern": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenFilterUsesPredefinedTypePattern",
+      "method_name": "Reports_WhenFilterUsesPredefinedTypePattern",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
+      "first_green_at": "2026-12-26T20:08:51Z"
     }
   }
 }
