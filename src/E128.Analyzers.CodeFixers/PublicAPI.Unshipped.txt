@@ -652,3 +652,9 @@ static E128.Analyzers.E128CodeFixProviderBase.RegisterNodeFix<TNode>(Microsoft.C
 static E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.CurrentContextEquivalenceKey.get -> string!
 static E128.Analyzers.Reliability.JoinableTaskContextNullSyncContextCodeFixProvider.NoOpContextEquivalenceKey.get -> string!
 virtual E128.Analyzers.E128CodeFixProviderBase.RegisterFixesAsync(Microsoft.CodeAnalysis.CodeFixes.CodeFixContext context, Microsoft.CodeAnalysis.SyntaxNode! root) -> System.Threading.Tasks.Task!
+E128.Analyzers.Performance.MinimalApiResultWrapperCodeFixProvider
+E128.Analyzers.Performance.MinimalApiResultWrapperCodeFixProvider.MinimalApiResultWrapperCodeFixProvider() -> void
+override E128.Analyzers.Performance.MinimalApiResultWrapperCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider
+E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider.JsonContextHttpOptionsCodeFixProvider() -> void
+override E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
