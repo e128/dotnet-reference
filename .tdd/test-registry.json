@@ -6198,6 +6198,30 @@
       "verified_baseline": false,
       "registered_at": "2026-12-26T22:56:29Z",
       "registered_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-27T13:44:23Z",
+      "registered_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-27T13:44:23Z",
+      "registered_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-27T13:44:23Z",
+      "registered_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-27T13:44:23Z",
+      "registered_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d"
     }
   },
   "tests": {
@@ -84280,6 +84304,306 @@
       "verified_baseline": true,
       "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
       "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenOptionsAttributeIsDuplicated": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenOptionsAttributeIsDuplicated",
+      "method_name": "ReturnsNull_WhenOptionsAttributeIsDuplicated",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:49:59Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsState_ForDefaultsAndNamingPolicies": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsState_ForDefaultsAndNamingPolicies",
+      "method_name": "ReturnsState_ForDefaultsAndNamingPolicies",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:49:59Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenOptionsAttributeArgumentsAreInvalid": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenOptionsAttributeArgumentsAreInvalid",
+      "method_name": "ReturnsNull_WhenOptionsAttributeArgumentsAreInvalid",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:50:54Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenAnEnumMemberIsNotAConstantField": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenAnEnumMemberIsNotAConstantField",
+      "method_name": "ReturnsNull_WhenAnEnumMemberIsNotAConstantField",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsState_WithMismatchesForNamedOptions": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsState_WithMismatchesForNamedOptions",
+      "method_name": "ReturnsState_WithMismatchesForNamedOptions",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:49:59Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenNamedArgumentsAreInvalid": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenNamedArgumentsAreInvalid",
+      "method_name": "ReturnsNull_WhenNamedArgumentsAreInvalid",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:49:59Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenAnEnumValueOrTypeIsMissing": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsContextStateBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests.ReturnsNull_WhenAnEnumValueOrTypeIsMissing",
+      "method_name": "ReturnsNull_WhenAnEnumValueOrTypeIsMissing",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsContextStateBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_Once_WhenContextIsRegisteredTwice": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_Once_WhenContextIsRegisteredTwice",
+      "method_name": "Reports_Once_WhenContextIsRegisteredTwice",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenInvocationHasNoArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenInvocationHasNoArguments",
+      "method_name": "MinimalApiResultWrapper_NoFix_WhenInvocationHasNoArguments",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenConfigureCallIsUnresolved": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenConfigureCallIsUnresolved",
+      "method_name": "Silent_WhenConfigureCallIsUnresolved",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenSerializerOptionsIsNotFollowedByResolverMember": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenSerializerOptionsIsNotFollowedByResolverMember",
+      "method_name": "Silent_WhenSerializerOptionsIsNotFollowedByResolverMember",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultTypeIsNotAContext": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultTypeIsNotAContext",
+      "method_name": "Silent_WhenRegisteredDefaultTypeIsNotAContext",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenContextOptionsAreInvalid": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenContextOptionsAreInvalid",
+      "method_name": "JsonContextHttpOptions_NoFix_WhenContextOptionsAreInvalid",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultIsAnInstanceProperty": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultIsAnInstanceProperty",
+      "method_name": "Silent_WhenRegisteredDefaultIsAnInstanceProperty",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultIsAField": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenRegisteredDefaultIsAField",
+      "method_name": "Silent_WhenRegisteredDefaultIsAField",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenTypeInfoResolverIsReadFromAnAssignment": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenTypeInfoResolverIsReadFromAnAssignment",
+      "method_name": "Silent_WhenTypeInfoResolverIsReadFromAnAssignment",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenTypeInfoResolverChainUsesAnUnsupportedMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Silent_WhenTypeInfoResolverChainUsesAnUnsupportedMethod",
+      "method_name": "Silent_WhenTypeInfoResolverChainUsesAnUnsupportedMethod",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_WhenLambdaAddsResolver": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_WhenLambdaAddsResolver",
+      "method_name": "Reports_WhenLambdaAddsResolver",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenLambdaHasABlockBody": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenLambdaHasABlockBody",
+      "method_name": "MinimalApiResultWrapper_NoFix_WhenLambdaHasABlockBody",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenMemberIsNotAProperty": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenMemberIsNotAProperty",
+      "method_name": "JsonContextHttpOptions_NoFix_WhenMemberIsNotAProperty",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_WhenLambdaIsParenthesized": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Reports_WhenLambdaIsParenthesized",
+      "method_name": "Reports_WhenLambdaIsParenthesized",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Throws_WhenAnalysisContextIsNull": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests.Throws_WhenAnalysisContextIsNull",
+      "method_name": "Throws_WhenAnalysisContextIsNull",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenDiagnosticIsNotOnMemberAccess": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenDiagnosticIsNotOnMemberAccess",
+      "method_name": "JsonContextHttpOptions_NoFix_WhenDiagnosticIsNotOnMemberAccess",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenLambdaBodyIsNotTheInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenLambdaBodyIsNotTheInvocation",
+      "method_name": "MinimalApiResultWrapper_NoFix_WhenLambdaBodyIsNotTheInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenDiagnosticIsNotOnAnInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "method_name": "MinimalApiResultWrapper_NoFix_WhenDiagnosticIsNotOnAnInvocation",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenInvocationHasNoLambdaAncestor": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.MinimalApiResultWrapper_NoFix_WhenInvocationHasNoLambdaAncestor",
+      "method_name": "MinimalApiResultWrapper_NoFix_WhenInvocationHasNoLambdaAncestor",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests.Fix_AddsWebDefaultsAttribute_WhenPartialDeclarationHasNoAttributes": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests.Fix_AddsWebDefaultsAttribute_WhenPartialDeclarationHasNoAttributes",
+      "method_name": "Fix_AddsWebDefaultsAttribute_WhenPartialDeclarationHasNoAttributes",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests.Fix_AddsWebDefaultsArgument_WhenAttributeHasEmptyArgumentList": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests.Fix_AddsWebDefaultsArgument_WhenAttributeHasEmptyArgumentList",
+      "method_name": "Fix_AddsWebDefaultsArgument_WhenAttributeHasEmptyArgumentList",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T13:47:21Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoArgumentList": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoArgumentList",
+      "method_name": "JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoArgumentList",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T14:36:04Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoPositionalArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoPositionalArgument",
+      "method_name": "JsonContextHttpOptions_NoFix_WhenGeneralDefaultsAttributeHasNoPositionalArgument",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
+      "first_green_at": "2026-12-27T14:36:04Z"
     }
   }
 }

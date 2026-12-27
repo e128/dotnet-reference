@@ -6,16 +6,14 @@ namespace E128.Analyzers.Reliability;
 
 public sealed partial class JsonContextHttpOptionsAnalyzer
 {
-    internal static bool TryGetContextState(
+    internal static ContextState? TryGetContextState(
         INamedTypeSymbol contextType,
-        Compilation compilation,
-        out ContextState? state)
+        Compilation compilation)
     {
-        state = null;
         var enumValues = EnumValues.TryRead(compilation);
         if (enumValues is null)
         {
-            return false;
+            return null;
         }
 
         var sourceAttributeTypes = MetadataTypes.Find(compilation, JsonSourceGenerationOptionsMetadataName);
@@ -23,13 +21,12 @@ public sealed partial class JsonContextHttpOptionsAnalyzer
             || !TryFindOptionsAttribute(contextType, sourceAttributeTypes, out var attribute)
             || !TryReadOptions(attribute, enumValues, out var options))
         {
-            return false;
+            return null;
         }
 
         var mismatches = BuildMismatches(options);
         var fixable = IsFixable(options, mismatches);
-        state = new ContextState(mismatches, attribute, fixable, options.Defaults);
-        return true;
+        return new ContextState(mismatches, attribute, fixable, options.Defaults);
     }
 
     private static bool TryFindOptionsAttribute(
