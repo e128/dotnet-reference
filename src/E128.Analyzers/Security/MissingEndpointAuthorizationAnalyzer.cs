@@ -48,7 +48,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer : DiagnosticAna
             return;
         }
 
-        if (!SyntaxTokenScan.ContainsAny(context.Compilation, [.. MapMethodNames], context.CancellationToken)
+        if (!SyntaxTokenScan.ContainsAny(context.Compilation, [.. EndpointMapMethods.Names], context.CancellationToken)
             && !SyntaxTokenScan.ContainsSuffix(context.Compilation, "Controller", context.CancellationToken))
         {
             return;

@@ -1,5 +1,5 @@
 # Analyzer Rule Counts
-*Updated: 2026-12-26T18:20:00Z*
+*Updated: 2026-12-26T23:28:45Z*
 
 The count of analyzer rules that the repository enables at error, per package in
 `Directory.Packages.props`. The table is generated. Regenerate it with
@@ -15,7 +15,7 @@ package bump can add an off-by-default rule that no config line reaches. Add
 | ------------------------------------------ | ------------- | ----: | -------: | ------: | -------: | ----------: |
 | CancelCop.Analyzer                         | 1.52.52       |    50 |       42 |      42 |        0 |           8 |
 | CryptoHives.Foundation.Threading.Analyzers | 0.7.93        |    11 |        6 |       6 |        0 |           5 |
-| E128.Analyzers                             | 3.43.0        |   421 |      419 |     418 |        1 |           2 |
+| E128.Analyzers                             | 3.44.0        |   423 |      421 |     420 |        1 |           2 |
 | HttpClient.Resilience.Analyzers            | 0.1.216       |    27 |       21 |      21 |        0 |           6 |
 | Meridian.Analyzer                          | 0.8.0         |    63 |       12 |      12 |        0 |          51 |
 | Meziantou.Analyzer                         | 3.0.362       |   245 |      235 |     179 |       56 |          10 |
@@ -33,7 +33,7 @@ package bump can add an off-by-default rule that no config line reaches. Add
 | SharpSource                                | 1.33.4        |    66 |       65 |      64 |        1 |           1 |
 | SonarAnalyzer.CSharp                       | 10.38.0.16364 |   460 |      442 |     314 |      128 |          18 |
 | ZeroAlloc.Analyzers                        | 1.13.2        |    64 |       38 |      38 |        0 |          26 |
-| **Total**                                  |               |  2092 |     1884 |    1631 |      253 |         208 |
+| **Total**                                  |               |  2094 |     1886 |    1633 |      253 |         208 |
 <!-- rule-count:end -->
 
 ## Method

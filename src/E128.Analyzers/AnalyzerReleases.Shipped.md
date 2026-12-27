@@ -1,3 +1,12 @@
+## Release 3.44.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128431 | E128-Reliability | Warning | JSON source context mismatches HTTP JSON options
+E128432 | E128-Performance | Warning | Minimal API handler wraps the result value
+
 ## Release 3.43.0
 
 ### New Rules

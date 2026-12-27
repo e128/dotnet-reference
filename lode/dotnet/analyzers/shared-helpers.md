@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-24T12:51:56Z*
+*Updated: 2026-12-26T23:44:07Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -99,6 +99,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `ExceptionScope.IsInsideTryWithCatch` | True when a node sits inside the try block of a try statement whose catch list is not empty. The walk stops before the boundary node. |
 | `LocalTargets.FromCreation` | Resolves the local symbol assigned by an object creation, through either its variable declarator or a simple-assignment parent. |
 | `FileReadMethods.Contains` | True when a `System.IO.File` member reads a file. The TOCTOU and process-output rules share the set. |
+| `EndpointMapMethods` | The minimal API endpoint mapping method names. E128281 and E128432 share the list. |
 | `HttpContentChain.RootName` | The leftmost receiver identifier of a content chain. `HttpBodyReadWithoutSizeBoundAnalyzer` and its fixer share it. |
 | `CryptoFactorySuggestion` | The structured factory rewrite for E128142. One implementation serves the message and the fix. |
 | `EnclosingBody`, `StatementExits`, `ExclusiveBranches`, `DisposeCalls`, `LoopCount`, `InModifierHelper` | Body, control-flow, disposal, count, and modifier queries. |

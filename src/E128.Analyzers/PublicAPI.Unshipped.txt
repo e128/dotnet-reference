@@ -1539,3 +1539,11 @@ override E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer.Initialize(Micro
 override E128.Analyzers.Unsafe.UnsafeReadWriteAlignmentAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Unsafe.UnsafeUnalignedNonBlittableAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Performance.MinimalApiResultWrapperAnalyzer
+E128.Analyzers.Performance.MinimalApiResultWrapperAnalyzer.MinimalApiResultWrapperAnalyzer() -> void
+override E128.Analyzers.Performance.MinimalApiResultWrapperAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.MinimalApiResultWrapperAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer
+E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.JsonContextHttpOptionsAnalyzer() -> void
+override E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

@@ -13,17 +13,6 @@ namespace E128.Analyzers.Security;
 /// </summary>
 public sealed partial class MissingEndpointAuthorizationAnalyzer
 {
-    private static readonly string[] MapMethodNames =
-    [
-        "Map",
-        "MapGet",
-        "MapPost",
-        "MapPut",
-        "MapDelete",
-        "MapPatch",
-        "MapMethods"
-    ];
-
     private static readonly string[] AuthorizationMethodNames =
     [
         "RequireAuthorization",
@@ -68,7 +57,7 @@ public sealed partial class MissingEndpointAuthorizationAnalyzer
         var invocation = (InvocationExpressionSyntax)context.Node;
 
         if (invocation.Expression is not MemberAccessExpressionSyntax member
-            || !MapMethodNames.Contains(member.Name.Identifier.ValueText, StringComparer.Ordinal)
+            || !EndpointMapMethods.Contains(member.Name.Identifier.ValueText)
             || context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol
             is not IMethodSymbol method
             || !IsMapMethod(method, types))

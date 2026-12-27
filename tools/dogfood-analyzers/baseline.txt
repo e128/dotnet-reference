@@ -101,7 +101,6 @@
 1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Controllers.cs|Static readonly array 'AuthorizationFilterNames' is mutable through its indexer
 1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Controllers.cs|Static readonly array 'ExcludedActionNames' is mutable through its indexer
 1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Endpoints.cs|Static readonly array 'AuthorizationMethodNames' is mutable through its indexer
-1|E128061|src/E128.Analyzers/Security/MissingEndpointAuthorizationAnalyzer.Endpoints.cs|Static readonly array 'MapMethodNames' is mutable through its indexer
 1|E128061|src/E128.Analyzers/Security/PostQuantumImportSinks.cs|Static readonly array 'TypeNames' is mutable through its indexer
 1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'FrameworkTypeNames' is mutable through its indexer
 1|E128061|src/E128.Analyzers/Security/SensitiveLogArgumentAnalyzer.cs|Static readonly array 'SafeSuffixes' is mutable through its indexer

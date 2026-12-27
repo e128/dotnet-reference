@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.43.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.44.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -304,6 +304,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128426 | Async fast path ignores a canceled token                                          | Yes      |
 | E128427 | Faulted single-flight entry stays in the map                                      | Yes      |
 | E128429 | Process kill catch omits documented exceptions                                    | Yes      |
+| E128431 | JSON source context mismatches HTTP JSON options                                  | Yes      |
 
 ### Performance
 
@@ -407,6 +408,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128418 | First-match loop reimplements a `MemoryExtensions` search                                                       | Yes      |
 | E128425 | Benchmark body constructs a target with side-effecting setup                                                    | No       |
 | E128430 | Concurrent dictionary count gate before TryGetValue is redundant                                                  | Yes      |
+| E128432 | Minimal API handler wraps the result value                                                                        | Yes      |
 
 ### Security
 
@@ -5605,6 +5607,18 @@ The code fix adds each missing type to the is-pattern filter with `or`. It decli
 Flags `Count > 0`, `Count != 0`, the reversed forms, or `!IsEmpty` combined with `TryGetValue` on the same `ConcurrentDictionary` in one `&&` condition. `Count` and `IsEmpty` acquire every bucket lock, and `TryGetValue` already returns false for a missing key. A count read for reporting and a probe of a different dictionary stay silent.
 
 The code fix drops the gate operand and keeps the other operands.
+
+### E128431: JSON source context mismatches HTTP JSON options
+
+Flags a source-generated `JsonSerializerContext` registered by `ConfigureHttpJsonOptions` when its generated options differ from the HTTP JSON options. The rule compares the properties that `JsonSerializerContext.IsCompatibleWithOptions` checks: `PropertyNamingPolicy`, `DefaultIgnoreCondition`, `RespectNullableAnnotations`, `IgnoreReadOnlyFields`, `IgnoreReadOnlyProperties`, and `IncludeFields`. A context with no `JsonSourceGenerationOptions` attribute, a context that omits `JsonSerializerDefaults.Web`, a context that sets an explicit `JsonKnownNamingPolicy.CamelCase` naming policy with the remaining options at their defaults, and a context that sets one compared property to a non-HTTP value are each classified from the attribute. A lambda that changes another serializer option, adds a converter, or passes the options parameter elsewhere stays silent because the ambient options are unknown.
+
+The code fix adds `JsonSerializerDefaults.Web` to the context attribute, adds the attribute when it is missing, or replaces `JsonSerializerDefaults.General`. It declines when another compared property still differs or when an explicit naming policy overrides the constructor default.
+
+### E128432: Minimal API handler wraps the result value
+
+Flags an expression-bodied minimal API handler lambda passed to a `Delegate` endpoint mapping overload whose body is `TypedResults.Ok(value)`, `TypedResults.Json(value)`, `Results.Ok(value)`, or `Results.Json(value)` with one argument. Returning the value directly lets the endpoint choose the typed serialization path at build time instead of allocating and executing a result wrapper on each request. A method handler, a block body, an async lambda, a declared lambda return type, a second argument such as a status code or options, a string value, a nullable or target-typed value, an object-typed value, a task value, and a generic wrapper whose type argument differs from the value type stay silent.
+
+The code fix replaces the wrapper call with its value expression.
 
 ## Requirements
 

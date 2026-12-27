@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using E128.Reference.Core.Models;
 
@@ -12,5 +13,8 @@ namespace E128.Reference.Web;
 [JsonSerializable(typeof(GreetingRequest))]
 [JsonSerializable(typeof(Greeting[]))]
 [JsonSerializable(typeof(IReadOnlyList<Greeting>))]
-[JsonSourceGenerationOptions(RespectNullableAnnotations = true, RespectRequiredConstructorParameters = true)]
+[JsonSourceGenerationOptions(
+    JsonSerializerDefaults.Web,
+    RespectNullableAnnotations = false,
+    RespectRequiredConstructorParameters = true)]
 internal sealed partial class AppJsonContext : JsonSerializerContext;

@@ -6174,6 +6174,30 @@
       "verified_baseline": false,
       "registered_at": "2026-12-26T20:04:31Z",
       "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T22:56:29Z",
+      "registered_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T22:56:29Z",
+      "registered_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T22:56:29Z",
+      "registered_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-26T22:56:29Z",
+      "registered_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210"
     }
   },
   "tests": {
@@ -83516,6 +83540,746 @@
       "verified_baseline": true,
       "first_green_commit": "25b6cdc6f776336b825162a8cec9e106d26de476",
       "first_green_at": "2026-12-26T20:08:51Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAmbientSerializerOptionsAreModified": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAmbientSerializerOptionsAreModified",
+      "method_name": "Silent_WhenAmbientSerializerOptionsAreModified",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenContextHasNoOptionsAttribute": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenContextHasNoOptionsAttribute",
+      "method_name": "Reports_WhenContextHasNoOptionsAttribute",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeLacksWebDefaults": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeLacksWebDefaults",
+      "method_name": "Reports_WhenAttributeLacksWebDefaults",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenContextHasNoSerializableType": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenContextHasNoSerializableType",
+      "method_name": "Silent_WhenContextHasNoSerializableType",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenLambdaAssignsTypeInfoResolver": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenLambdaAssignsTypeInfoResolver",
+      "method_name": "Reports_WhenLambdaAssignsTypeInfoResolver",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenConfigureHttpJsonOptionsIsUnavailable": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenConfigureHttpJsonOptionsIsUnavailable",
+      "method_name": "Silent_WhenConfigureHttpJsonOptionsIsUnavailable",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAttributeSetsExplicitCamelCaseNaming": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAttributeSetsExplicitCamelCaseNaming",
+      "method_name": "Silent_WhenAttributeSetsExplicitCamelCaseNaming",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenContextIsNotRegisteredByConfigureHttpJsonOptions": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenContextIsNotRegisteredByConfigureHttpJsonOptions",
+      "method_name": "Silent_WhenContextIsNotRegisteredByConfigureHttpJsonOptions",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeSetsDefaultIgnoreCondition": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeSetsDefaultIgnoreCondition",
+      "method_name": "Reports_WhenAttributeSetsDefaultIgnoreCondition",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeSetsIncludeFields": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenAttributeSetsIncludeFields",
+      "method_name": "Reports_WhenAttributeSetsIncludeFields",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenLambdaParameterEscapesToAnotherCall": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenLambdaParameterEscapesToAnotherCall",
+      "method_name": "Silent_WhenLambdaParameterEscapesToAnotherCall",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenConfigurationUsesMethodGroup": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenConfigurationUsesMethodGroup",
+      "method_name": "Silent_WhenConfigurationUsesMethodGroup",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAttributeUsesWebDefaults": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Silent_WhenAttributeUsesWebDefaults",
+      "method_name": "Silent_WhenAttributeUsesWebDefaults",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsTypedResultsJson": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsTypedResultsJson",
+      "method_name": "Reports_WhenHandlerWrapsTypedResultsJson",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenWebDefaultsStillConflictWithRespectNullableAnnotations": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests.Reports_WhenWebDefaultsStillConflictWithRespectNullableAnnotations",
+      "method_name": "Reports_WhenWebDefaultsStillConflictWithRespectNullableAnnotations",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsResultsOk": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsResultsOk",
+      "method_name": "Reports_WhenHandlerWrapsResultsOk",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenAsyncLambdaReturnsWrapper": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenAsyncLambdaReturnsWrapper",
+      "method_name": "Silent_WhenAsyncLambdaReturnsWrapper",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenHandlerHasBlockBody": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenHandlerHasBlockBody",
+      "method_name": "Silent_WhenHandlerHasBlockBody",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerLambdaIsParenthesized": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerLambdaIsParenthesized",
+      "method_name": "Reports_WhenHandlerLambdaIsParenthesized",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueRequiresTargetTyping": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueRequiresTargetTyping",
+      "method_name": "Silent_WhenValueRequiresTargetTyping",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsTask": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsTask",
+      "method_name": "Silent_WhenValueIsTask",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenTypedResultsOkHasNoArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenTypedResultsOkHasNoArgument",
+      "method_name": "Silent_WhenTypedResultsOkHasNoArgument",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsTypedResultsOk": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsTypedResultsOk",
+      "method_name": "Reports_WhenHandlerWrapsTypedResultsOk",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsString": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsString",
+      "method_name": "Silent_WhenValueIsString",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenReceiverIsNotMinimalApiMap": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenReceiverIsNotMinimalApiMap",
+      "method_name": "Silent_WhenReceiverIsNotMinimalApiMap",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsNullable": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsNullable",
+      "method_name": "Silent_WhenValueIsNullable",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenGenericTypeArgumentDiffersFromValueType": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenGenericTypeArgumentDiffersFromValueType",
+      "method_name": "Silent_WhenGenericTypeArgumentDiffersFromValueType",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenGenericCallMatchesTheValueType": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenGenericCallMatchesTheValueType",
+      "method_name": "Reports_WhenGenericCallMatchesTheValueType",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenLambdaDeclaresReturnType": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenLambdaDeclaresReturnType",
+      "method_name": "Silent_WhenLambdaDeclaresReturnType",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenHandlerIsMethodGroup": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenHandlerIsMethodGroup",
+      "method_name": "Silent_WhenHandlerIsMethodGroup",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenWrapperPassesStatusCode": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenWrapperPassesStatusCode",
+      "method_name": "Silent_WhenWrapperPassesStatusCode",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsResultsJson": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Reports_WhenHandlerWrapsResultsJson",
+      "method_name": "Reports_WhenHandlerWrapsResultsJson",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsNull": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsNull",
+      "method_name": "Silent_WhenValueIsNull",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsObjectTyped": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests.Silent_WhenValueIsObjectTyped",
+      "method_name": "Silent_WhenValueIsObjectTyped",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_ReplacesGeneralDefaults_WithWebDefaults": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_ReplacesGeneralDefaults_WithWebDefaults",
+      "method_name": "Fix_ReplacesGeneralDefaults_WithWebDefaults",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_AddsWebDefaultsArgument_WhenAttributeHasNoArguments": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_AddsWebDefaultsArgument_WhenAttributeHasNoArguments",
+      "method_name": "Fix_AddsWebDefaultsArgument_WhenAttributeHasNoArguments",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.NoFix_WhenRespectNullableAnnotationsStillMismatches": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.NoFix_WhenRespectNullableAnnotationsStillMismatches",
+      "method_name": "NoFix_WhenRespectNullableAnnotationsStillMismatches",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.NoFix_WhenExplicitNamingPolicyOverridesWebDefaults": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.NoFix_WhenExplicitNamingPolicyOverridesWebDefaults",
+      "method_name": "NoFix_WhenExplicitNamingPolicyOverridesWebDefaults",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_EditsContextInAnotherDocument": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_EditsContextInAnotherDocument",
+      "method_name": "Fix_EditsContextInAnotherDocument",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_AddsWebDefaultsAttribute_WhenMissing": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_AddsWebDefaultsAttribute_WhenMissing",
+      "method_name": "Fix_AddsWebDefaultsAttribute_WhenMissing",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs::E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_PrependsWebDefaultsArgument_WhenAttributeHasNamedArgument": {
+      "test_file": "tests/E128.Analyzers.Tests/JsonContextHttpOptionsCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests.Fix_PrependsWebDefaultsArgument_WhenAttributeHasNamedArgument",
+      "method_name": "Fix_PrependsWebDefaultsArgument_WhenAttributeHasNamedArgument",
+      "class_name": "E128.Analyzers.Tests.JsonContextHttpOptionsCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsTypedResultsOk": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsTypedResultsOk",
+      "method_name": "Fix_UnwrapsTypedResultsOk",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsTypedResultsJson": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsTypedResultsJson",
+      "method_name": "Fix_UnwrapsTypedResultsJson",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsResultsJson": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsResultsJson",
+      "method_name": "Fix_UnwrapsResultsJson",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.NoFix_WhenValueIsString": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.NoFix_WhenValueIsString",
+      "method_name": "NoFix_WhenValueIsString",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.NoFix_WhenWrapperPassesStatusCode": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.NoFix_WhenWrapperPassesStatusCode",
+      "method_name": "NoFix_WhenWrapperPassesStatusCode",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:04:24Z"
+    },
+    "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs::E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsResultsOk": {
+      "test_file": "tests/E128.Analyzers.Tests/MinimalApiResultWrapperCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests.Fix_UnwrapsResultsOk",
+      "method_name": "Fix_UnwrapsResultsOk",
+      "class_name": "E128.Analyzers.Tests.MinimalApiResultWrapperCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:10:19Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheControllerHasAuthorize": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheControllerHasAuthorize",
+      "method_name": "Silent_WhenTheControllerHasAuthorize",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenAnAuthorizationFilterAttributeIsPresent": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenAnAuthorizationFilterAttributeIsPresent",
+      "method_name": "Silent_WhenAnAuthorizationFilterAttributeIsPresent",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenACustomAttributeDerivesFromAuthorize": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenACustomAttributeDerivesFromAuthorize",
+      "method_name": "Silent_WhenACustomAttributeDerivesFromAuthorize",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenABaseControllerHasAuthorize": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenABaseControllerHasAuthorize",
+      "method_name": "Silent_WhenABaseControllerHasAuthorize",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEndpointsOnAnUnprotectedGroup": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEndpointsOnAnUnprotectedGroup",
+      "method_name": "Reports_ForEndpointsOnAnUnprotectedGroup",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEndpointsMappedOnTheApp": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEndpointsMappedOnTheApp",
+      "method_name": "Reports_ForEndpointsMappedOnTheApp",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheBuilderComesFromElsewhere": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheBuilderComesFromElsewhere",
+      "method_name": "Silent_WhenTheBuilderComesFromElsewhere",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheCompilationIsATestProject": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheCompilationIsATestProject",
+      "method_name": "Silent_WhenTheCompilationIsATestProject",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEveryActionOnAnUnprotectedController": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForEveryActionOnAnUnprotectedController",
+      "method_name": "Reports_ForEveryActionOnAnUnprotectedController",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyMvcIsProtected": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyMvcIsProtected",
+      "method_name": "Reports_WhenOnlyMvcIsProtected",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenTheFallbackPolicyIsNull": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenTheFallbackPolicyIsNull",
+      "method_name": "Reports_WhenTheFallbackPolicyIsNull",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheGroupRequiresAuthorization": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheGroupRequiresAuthorization",
+      "method_name": "Silent_WhenTheGroupRequiresAuthorization",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_ForClassesThatAreNotControllers": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_ForClassesThatAreNotControllers",
+      "method_name": "Silent_ForClassesThatAreNotControllers",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheActionAllowsAnonymous": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheActionAllowsAnonymous",
+      "method_name": "Silent_WhenTheActionAllowsAnonymous",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenMapControllersRequiresAuthorization": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenMapControllersRequiresAuthorization",
+      "method_name": "Silent_WhenMapControllersRequiresAuthorization",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenARealAuthorizationFilterAttributeIsPresent": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenARealAuthorizationFilterAttributeIsPresent",
+      "method_name": "Silent_WhenARealAuthorizationFilterAttributeIsPresent",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyAnUnrelatedFilterIsPresent": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyAnUnrelatedFilterIsPresent",
+      "method_name": "Reports_WhenOnlyAnUnrelatedFilterIsPresent",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddControllers(o => o.Filters.Add(new Aut\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddControllers(o => o.Filters.Add(new Aut\"···)",
+      "method_name": "Silent_WhenGlobalProtectionCoversControllers",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddAuthorization(o => o.FallbackPolicy = \"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddAuthorization(o => o.FallbackPolicy = \"···)",
+      "method_name": "Silent_WhenGlobalProtectionCoversControllers",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddAuthorizationBuilder().SetFallbackPoli\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenGlobalProtectionCoversControllers(setup: \"services.AddAuthorizationBuilder().SetFallbackPoli\"···)",
+      "method_name": "Silent_WhenGlobalProtectionCoversControllers",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheHandlerHasAnAuthorizationAttribute": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheHandlerHasAnAuthorizationAttribute",
+      "method_name": "Silent_WhenTheHandlerHasAnAuthorizationAttribute",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForAPlainClassNamedController": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_ForAPlainClassNamedController",
+      "method_name": "Reports_ForAPlainClassNamedController",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_ForMethodsThatAreNotActions": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_ForMethodsThatAreNotActions",
+      "method_name": "Silent_ForMethodsThatAreNotActions",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenAFallbackPolicyCoversMinimalApis": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenAFallbackPolicyCoversMinimalApis",
+      "method_name": "Silent_WhenAFallbackPolicyCoversMinimalApis",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_OnlyTheActionWithoutAnAttribute": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_OnlyTheActionWithoutAnAttribute",
+      "method_name": "Reports_OnlyTheActionWithoutAnAttribute",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheChainRequiresAuthorization": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenTheChainRequiresAuthorization",
+      "method_name": "Silent_WhenTheChainRequiresAuthorization",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyARealUnrelatedFilterIsPresent": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Reports_WhenOnlyARealUnrelatedFilterIsPresent",
+      "method_name": "Reports_WhenOnlyARealUnrelatedFilterIsPresent",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "7bb5d508c52666ad6ba3b03dc108b311321f0210",
+      "first_green_at": "2026-12-26T23:48:22Z"
     }
   }
 }
