@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -49,11 +50,7 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
             {
                 ContainingType: { } contextType
             }
-            || !JsonContextHttpOptionsAnalyzer.TryGetContextState(
-                contextType,
-                semanticModel.Compilation,
-                out var state)
-            || state is null
+            || JsonContextHttpOptionsAnalyzer.TryGetContextState(contextType, semanticModel.Compilation) is not { } state
             || !state.FixableByAddingWebDefaults)
         {
             return;
@@ -90,17 +87,10 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
                 .ConfigureAwait(false);
         }
 
-        foreach (var declarationReference in contextType.DeclaringSyntaxReferences)
-        {
-            var updated = await ApplyToDeclarationAsync(solution, declarationReference, cancellationToken)
-                .ConfigureAwait(false);
-            if (updated is not null)
-            {
-                return updated;
-            }
-        }
-
-        return null;
+        var declarationReference = contextType.DeclaringSyntaxReferences.FirstOrDefault();
+        return declarationReference is null
+            ? null
+            : await ApplyToDeclarationAsync(solution, declarationReference, cancellationToken).ConfigureAwait(false);
     }
 
     private static async Task<Solution?> ApplyToAttributeAsync(
@@ -121,12 +111,7 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
             return null;
         }
 
-        var attributeNode = root.FindNode(attributeReference.Span);
-        if ((attributeNode as AttributeSyntax ?? attributeNode.FirstAncestorOrSelf<AttributeSyntax>()) is not { } attribute)
-        {
-            return null;
-        }
-
+        var attribute = (AttributeSyntax)await attributeReference.GetSyntaxAsync(cancellationToken).ConfigureAwait(false);
         var newAttribute = AddWebDefaultsArgument(attribute, defaults);
         if (newAttribute is null)
         {
@@ -149,12 +134,12 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
         }
 
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null
-            || root.FindNode(declarationReference.Span, getInnermostNodeForTie: true) is not TypeDeclarationSyntax declaration)
+        if (root is null)
         {
             return null;
         }
 
+        var declaration = (TypeDeclarationSyntax)await declarationReference.GetSyntaxAsync(cancellationToken).ConfigureAwait(false);
         var newDeclaration = AddWebDefaultsAttribute(declaration);
         var newRoot = UsingDirectives.AddIfMissing(root.ReplaceNode(declaration, newDeclaration), SerializationNamespace);
         newRoot = UsingDirectives.AddIfMissing(newRoot, JsonNamespace);
@@ -184,11 +169,6 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
                 attribute.ArgumentList.Arguments.Replace(positional, replaced)));
         }
 
-        if (defaults is not JsonContextHttpOptionsAnalyzer.ContextDefaults.None)
-        {
-            return null;
-        }
-
         var newArgument = SyntaxFactory.AttributeArgument(expression);
         if (attribute.ArgumentList is null)
         {
@@ -216,15 +196,7 @@ public sealed class JsonContextHttpOptionsCodeFixProvider : E128CodeFixProviderB
 
     private static AttributeArgumentSyntax? FindFirstPositionalArgument(SeparatedSyntaxList<AttributeArgumentSyntax> arguments)
     {
-        foreach (var argument in arguments)
-        {
-            if (argument.NameColon is null && argument.NameEquals is null)
-            {
-                return argument;
-            }
-        }
-
-        return null;
+        return arguments.FirstOrDefault(static argument => argument.NameEquals is null);
     }
 
     private static TypeDeclarationSyntax AddWebDefaultsAttribute(TypeDeclarationSyntax declaration)

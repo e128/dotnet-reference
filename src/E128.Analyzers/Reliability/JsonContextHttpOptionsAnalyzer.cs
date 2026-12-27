@@ -140,8 +140,8 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
         }
 
         var lambda = (AnonymousFunctionExpressionSyntax)argument.Expression;
-        if (!TryGetParameterSymbol(lambda, context, out var parameterSymbol)
-            || parameterSymbol is null
+        var parameterSymbol = GetParameterSymbol(lambda, context);
+        if (parameterSymbol is null
             || !TypeSymbols.IsNamed(parameterSymbol.Type, "JsonOptions", "Microsoft.AspNetCore.Http.Json")
             || !UsesOnlyResolverRegistration(
                 lambda,
@@ -155,31 +155,25 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
         ReportContexts(context, lambda, types);
     }
 
-    private static bool TryGetParameterSymbol(
+    private static IParameterSymbol? GetParameterSymbol(
         AnonymousFunctionExpressionSyntax lambda,
-        SyntaxNodeAnalysisContext context,
-        out IParameterSymbol? parameterSymbol)
+        SyntaxNodeAnalysisContext context)
     {
-        parameterSymbol = null;
         var parameter = GetSingleParameter(lambda);
-        if (parameter is null)
-        {
-            return false;
-        }
-
-        parameterSymbol = context.SemanticModel.GetDeclaredSymbol(parameter, context.CancellationToken);
-        return parameterSymbol is not null;
+        return parameter is null
+            ? null
+            : context.SemanticModel.GetDeclaredSymbol(parameter, context.CancellationToken);
     }
 
     private static ParameterSyntax? GetSingleParameter(AnonymousFunctionExpressionSyntax lambda)
     {
-        return lambda switch
+        if (lambda is SimpleLambdaExpressionSyntax simple)
         {
-            SimpleLambdaExpressionSyntax simple => simple.Parameter,
-            ParenthesizedLambdaExpressionSyntax { ParameterList.Parameters.Count: 1 } parenthesized =>
-                parenthesized.ParameterList.Parameters[0],
-            _ => null
-        };
+            return simple.Parameter;
+        }
+
+        var parameters = ((ParenthesizedLambdaExpressionSyntax)lambda).ParameterList.Parameters;
+        return parameters.Count is 1 ? parameters[0] : null;
     }
 
     private static bool UsesOnlyResolverRegistration(
@@ -220,8 +214,7 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        if (serializerOptions.Parent is not MemberAccessExpressionSyntax member
-            || member.Expression != serializerOptions)
+        if (serializerOptions.Parent is not MemberAccessExpressionSyntax member)
         {
             return false;
         }
@@ -246,8 +239,7 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        return methodAccess.Parent is InvocationExpressionSyntax invocation
-               && invocation.Expression == methodAccess;
+        return methodAccess.Parent is InvocationExpressionSyntax;
     }
 
     private static bool IsChainMutationName(string name)
@@ -272,8 +264,7 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
                     out var contextType)
                 || contextType is null
                 || !reported.Add(contextType)
-                || !TryGetContextState(contextType, context.SemanticModel.Compilation, out var state)
-                || state is null
+                || TryGetContextState(contextType, context.SemanticModel.Compilation) is not { } state
                 || state.Mismatches.IsEmpty)
             {
                 continue;
@@ -306,7 +297,6 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
         }
 
         if (!property.IsStatic
-            || !string.Equals(property.Name, "Default", StringComparison.Ordinal)
             || property.ContainingType is not { } type)
         {
             return false;
