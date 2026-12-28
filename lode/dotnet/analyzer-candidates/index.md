@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-26T23:11:06Z*
+*Updated: 2026-12-27T22:31:55Z*
 
 This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
@@ -96,6 +96,7 @@ In this table, `Site` means a production call site that confirms the cost or def
 | Cookie-authenticated endpoint opts out of .NET 11 antiforgery | https://mertozen.com/en/blog/dotnet-11-aspnet-core-guvenligi-otomatik-csrf-fetch-metadata-dbsc | 3/5 | deferred | Reopen with a production endpoint that uses DisableAntiforgery() or IgnoreAntiforgeryToken under cookie authentication. In .NET 11, DisableAntiforgery() turns off both token validation and the Fetch Metadata middleware. A JSON endpoint receives no enforcement even when the middleware records a verdict. E128242 owns MVC actions with no antiforgery validation and treats ApiController as silent. E128241 owns wildcard CORS with credentials. No fix: trust policy belongs to the endpoint. |
 | Frozen collection built inside a loop | https://csharp-coder.com/2026/06/c-frozen-collections-high-performance.html | 3/5 | deferred | Report ToFrozenDictionary or ToFrozenSet called inside a loop body, which rebuilds the frozen structure each iteration. Measured build cost was 2.4 to 2.8 ms for 10,000 strings versus 0.32 to 0.37 ms for Dictionary. E128027 owns static readonly conversion and E128026 owns the intermediate HashSet. Reopen with a production loop site and proof that the source does not change per iteration. No fix: hoisting depends on loop invariance. |
 | Channel writer is not completed on every producer exit path | https://velikececi.com/en/blog/2026-11-19-dotnet-channels-backpressure | 3/5 | deferred | Report a local Channel whose writer is written and whose method returns or throws without Complete or TryComplete. A consumer awaiting ReadAllAsync then hangs with no exception. Skip a channel whose writer escapes or is completed in a finally block. E128216 owns CreateUnbounded. Reopen with a production site and ownership proof. No fix: ownership may cross methods. |
+| Regex path alternation lacks a left boundary anchor | pugworks opencode-codex-parity-syncs Hardening 2026-12-27 (tools/plan-gate/ScriptChecker.cs finding 22) | 3/5 | deferred | Report a constant Regex whose alternation branch matches a repo-root path literal such as rules/ plus a path character class with no leading caret, word boundary, or negative lookbehind, because a nested path such as src/foo/rules/bar.md then matches as an instruction edit. Skip an anchored branch and skip non-regex path checks. E128263 owns StartsWith path containment, E128265 owns a dynamic regex without a timeout, E128273 owns a multiline whitespace escape, and E128384 owns a replacement value. Deferred because no static signal separates an intended mid-string path match from a repo-root match without a per-repo root path list. No fixer: inserting a lookbehind changes matches where a path character precedes the token. |
 
 ## Working the Register
 
@@ -233,3 +234,17 @@ In this table, `Site` means a production call site that confirms the cost or def
 > **Pattern**: Bound test process waits and keep helper scripts inside the temp directory
 > **Why**: Busy-spin polling and shared helper paths burn CPU, race parallel runs, and leak files
 > **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+
+### Captured: Anchor timestamp header stamps to the header line (1/3): score pending
+> **Key**: `anchor-timestamp-header-stamps-to-the-header-line`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Anchor timestamp header stamps to the header line
+> **Why**: A whole-file regex rewrites the header pattern inside plan and lode prose that documents the shape; tools/plan-gate/TaskMutations.cs, tools/plan-tools/RoadmapItemCommand.cs, scripts/internal/pug-plan-stamp.nu, and scripts/lode-ts.nu share it, and scripts/ts.nu now anchors to full header lines
+> **Source**: `review 2026-12-27T15:47:15Z`, occurrence 1 of 3
+
+### Captured: Plan gate script checker regex must anchor repo-root paths (1/3): score pending
+> **Key**: `plan-gate-script-checker-regex-must-anchor-repo-root-paths`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Plan gate script checker regex must anchor repo-root paths
+> **Why**: An unanchored rules/ pattern matches nested paths such as src/.../rules/...
+> **Source**: `review 2026-12-27T21:59:41Z`, occurrence 1 of 3

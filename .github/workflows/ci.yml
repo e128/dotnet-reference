@@ -265,7 +265,7 @@ jobs:
 
       - name: Install shellcheck
         run: |
-          curl -fsSL -o shellcheck.tar.xz "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          curl -fsSL -o shellcheck.tar.xz "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" --connect-timeout 20 --retry 4 --retry-delay 5 --retry-all-errors
           echo "${SHELLCHECK_SHA256}  shellcheck.tar.xz" | sha256sum -c -
           tar -xJf shellcheck.tar.xz
           sudo install "shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
@@ -278,7 +278,7 @@ jobs:
 
       - name: Install sd
         run: |
-          curl -fsSL -o sd.tar.gz "https://github.com/chmln/sd/releases/download/v${SD_VERSION}/sd-v${SD_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL -o sd.tar.gz "https://github.com/chmln/sd/releases/download/v${SD_VERSION}/sd-v${SD_VERSION}-x86_64-unknown-linux-musl.tar.gz" --connect-timeout 20 --retry 4 --retry-delay 5 --retry-all-errors
           echo "${SD_SHA256}  sd.tar.gz" | sha256sum -c -
           tar -xzf sd.tar.gz
           sudo install "sd-v${SD_VERSION}-x86_64-unknown-linux-musl/sd" /usr/local/bin/sd
@@ -397,7 +397,7 @@ jobs:
 
       - name: Install gitleaks
         run: |
-          curl -fsSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" --connect-timeout 20 --retry 4 --retry-delay 5 --retry-all-errors
           echo "${GITLEAKS_SHA256}  gitleaks.tgz" | sha256sum -c -
           tar -xzf gitleaks.tgz gitleaks
 

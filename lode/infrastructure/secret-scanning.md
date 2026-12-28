@@ -1,5 +1,5 @@
 # Secret Scanning
-*Updated: 2026-12-16T18:11:46Z*
+*Updated: 2026-12-28T13:09:33Z*
 
 The repository scans for secrets with gitleaks in two places: locally before each commit, and in CI over the full git history. Both use the default gitleaks ruleset plus the allowlist in `.gitleaks.toml`.
 
@@ -15,7 +15,7 @@ The repository scans for secrets with gitleaks in two places: locally before eac
 
 The `lint` job in `.github/workflows/ci.yml` runs in parallel with the other CI jobs. It checks out the full history (`fetch-depth: 0`) and runs `gitleaks git --no-banner --redact --exit-code 1`.
 
-The job installs gitleaks from the GitHub release tarball. The workflow pins the tool version and the SHA-256 checksum in the job `env` block (`GITLEAKS_VERSION`, `GITLEAKS_SHA256`). The install step fails when the checksum does not match. Change both values together when you upgrade.
+The job installs gitleaks from the GitHub release tarball. The workflow pins the tool version and the SHA-256 checksum in the job `env` block (`GITLEAKS_VERSION`, `GITLEAKS_SHA256`). The install step fails when the checksum does not match. Change both values together when you upgrade. The workflow download steps retry a failed connection and cap the connect timeout.
 
 ```mermaid
 flowchart LR
