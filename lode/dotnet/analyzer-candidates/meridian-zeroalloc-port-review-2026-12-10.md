@@ -1,5 +1,5 @@
 # Meridian and ZeroAlloc Port Review
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-28T14:17:02Z*
 
 Read of the Meridian.Analyzer and ZeroAlloc.Analyzers rule catalogs against the
 shipped E128 rules and the installed rule sets. Both packages are already
@@ -18,8 +18,8 @@ shape that the packages already report in this repository.
 | Meridian.Analyzer       | 0.8.0   | MIT     | 63    | 26          |
 | ZeroAlloc.Analyzers     | 1.13.2  | MIT     | 64    | 44          |
 
-The active count is the package's `At error` count in
-[rule-counts.md](../analyzers/rule-counts.md). A test-only override does not
+The active count is the package's `At error` count from the
+`scripts/rule-count.sh` report. A test-only override does not
 change the count for source code.
 
 ## Method
@@ -242,7 +242,7 @@ tests, the release rows, and the README rows live with each rule.
 ## Related
 
 - [index.md](index.md): open candidate register
-- [rule-counts.md](../analyzers/rule-counts.md): installed package inventory
+- [configuration.md](../analyzers/configuration.md): root analyzer policy and the rule-count gate
 - [porting-third-party-rules.md](../analyzers/porting-third-party-rules.md): port method and parity matrix
 - [analyzer-package-adoption.md](../../decisions/analyzer-package-adoption.md): adoption decision for both packages
 - [disabled-rules.md](../analyzers/disabled-rules.md): every `none` rule and its owner

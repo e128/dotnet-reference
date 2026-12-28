@@ -236,9 +236,7 @@
 1|E128165|src/E128.Analyzers/Security/HardcodedPasswordArgumentAnalyzer.cs|Hardcoded credential in 'PasswordWord': expose it through an options class bound to configuration
 1|E128198|src/E128.Analyzers/Reliability/HardcodedTmpPathAnalyzer.cs|Check the length before Substring(start, length - 1) runs
 1|E128199|src/E128.Analyzers.CodeFixers/Design/ByteSizeForDataSizeCodeFixProvider.cs|Method 'FindByteSizeType' calls itself. Replace the recursion with iteration.
-1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'CollectDerivedTypes' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'TryAddPattern' calls itself. Replace the recursion with iteration.
-1|E128199|src/E128.Analyzers.CodeFixers/Design/UnionSwitchDiscardArmCodeFixProvider.cs|Method 'TryExpandClosed' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers.CodeFixers/Performance/AggressiveOptimizationCodeFixProvider.cs|Method 'StripAggressiveOptimization' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers.CodeFixers/Performance/ComplexityCeilingMembershipScanCodeFixProvider.cs|Method 'RootsAt' calls itself. Replace the recursion with iteration.
 1|E128199|src/E128.Analyzers.CodeFixers/Performance/RuntimeRegexToGeneratedCodeFixProvider.cs|Method 'CollectFlags' calls itself. Replace the recursion with iteration.

@@ -10,4 +10,14 @@ internal static class UnionRuleIds
     internal const string UnionSwitchDiscardArm = "E128220";
 
     internal const string UnionValueRead = "E128221";
+
+    internal const string ExtensionIndexerOnArrayOrString = "E128433";
+
+    internal const string DeferredExtensionIndexerLoop = "E128434";
+
+    internal const string SwitchStatementMissingCase = "E128435";
+
+    internal const string UnionSwitchNullArm = "E128436";
+
+    internal const string UnionJsonClassifier = "E128437";
 }

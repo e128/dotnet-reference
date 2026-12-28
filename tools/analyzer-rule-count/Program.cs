@@ -14,7 +14,6 @@
 #:include RuleCountBuilder.cs
 #:include ReleaseAudit.cs
 #:include ReportRenderer.cs
-#:include SnapshotDocument.cs
 #:include SelfTests.cs
 #:include ../shared/BoundedHttpContentReader.cs
 
@@ -58,15 +57,6 @@ try
 
     var builder = new RuleCountBuilder(options.Root);
     var counts = await builder.BuildAsync();
-    var output = options.Json ? ReportRenderer.RenderJson(counts) : ReportRenderer.RenderMarkdown(counts);
-
-    if (options.Write)
-    {
-        await SnapshotDocument.WriteAsync(options.Root, output, options.Timestamp);
-        await Console.Out.WriteLineAsync(
-            "Updated lode/dotnet/analyzers/rule-counts.md".AsMemory(), CancellationToken.None);
-        return 0;
-    }
 
     if (options.Check)
     {
@@ -81,17 +71,11 @@ try
             return 1;
         }
 
-        if (await SnapshotDocument.IsCurrentAsync(options.Root, output))
-        {
-            await Console.Out.WriteLineAsync("Rule-count snapshot is current".AsMemory(), CancellationToken.None);
-            return 0;
-        }
-
-        await Console.Error.WriteLineAsync(
-            "Rule-count snapshot is stale. Run scripts/rule-count.sh --write".AsMemory(), CancellationToken.None);
-        return 1;
+        await Console.Out.WriteLineAsync("Every off-by-default rule has a severity line".AsMemory(), CancellationToken.None);
+        return 0;
     }
 
+    var output = options.Json ? ReportRenderer.RenderJson(counts) : ReportRenderer.RenderMarkdown(counts);
     await Console.Out.WriteLineAsync(output.AsMemory(), CancellationToken.None);
     return 0;
 }

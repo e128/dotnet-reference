@@ -99,8 +99,8 @@ jobs:
           --configuration Release
           -clp:ErrorsOnly
 
-      # The snapshot reads the local analyzer assembly, so it runs after a build.
-      - name: "Gate: analyzer rule-count snapshot"
+      # The policy check reads the local analyzer assembly, so it runs after a build.
+      - name: "Gate: analyzer rule-count policy"
         run: bash scripts/rule-count.sh --check
 
   test:

@@ -1,6 +1,6 @@
 # Analyzer Configuration
 
-*Updated: 2026-12-18T12:41:27Z*
+*Updated: 2026-12-28T14:21:16Z*
 
 How a rule reads a configuration value. The project-level file split lives in
 [Analyzers](../analyzers.md) § Configuration Split. This file covers the
@@ -30,7 +30,7 @@ client, and the prefix is case-insensitive.
 value. The repo sets the project value in `tests/.globalconfig`.
 
 The repo value is `100`. `Microsoft.CodeAnalysis.Analyzer.Testing` exposes
-`ReferenceAssemblies.Net` codes up to `Net100`, and its latest release adds no
+`ReferenceAssemblies.Net` codes up to `Net100`, and its current release adds no
 `Net110`. A higher default would flag the `Net100` snippets that every test
 uses, and no replacement snippet version exists. Raise the value when the
 package publishes a `Net110` band.
@@ -89,10 +89,11 @@ over both bulk forms.
 A bulk key reaches only a rule whose default is enabled. A rule that declares
 `isEnabledByDefault: false` stays silent until a rule-specific key turns it on.
 
-The rule-count gate enforces that second rule. It fails when a pinned package
-ships a rule that still resolves to `off`. A package bump then cannot add an
-unreviewed silent rule. The root `.globalconfig` records every such rule as
-`error` or as `none` with a written reason.
+The rule-count gate enforces that second rule. It reads the root `.globalconfig`
+and the `[*.cs]` `.editorconfig` section. It fails when a pinned package ships a
+rule that still resolves to `off` or when an analyzer assembly fails to load. A
+package bump then cannot add an unreviewed silent rule. The root `.globalconfig`
+records every such rule as `error` or as `none` with a written reason.
 
 ## MSBuild Properties
 

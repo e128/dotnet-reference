@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.44.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.45.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -33,9 +33,9 @@ repository with `TreatWarningsAsErrors` turns it into a build failure. The
 package reports it earlier as the `E128PKG0001` error and names the host
 version.
 
-E128220 and E128221 read the C# union syntax. A Roslyn 5.9 compiler cannot
-parse that syntax, so those two rules are absent on a .NET SDK 10.0 host. Every
-other rule runs on both hosts.
+E128220, E128221, and E128433 to E128437 read C# 15 union and extension
+syntax. A Roslyn 5.9 compiler cannot parse that syntax, so those rules are
+absent on a .NET SDK 10.0 host. Every other rule runs on both hosts.
 
 The rules read syntax and symbols, so they work on any C# project. A rule stays
 silent where the target framework cannot express what it looks for.
@@ -121,6 +121,9 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128219 | Memberless abstract base with all derivation in one assembly should be closed                        | Yes      |
 | E128220 | Union switch ends in a discard or var arm instead of a null arm                                      | Yes      |
 | E128221 | Union Value read or case cast outside a pattern match                                                | No       |
+| E128433 | Extension indexer on an array or string is ignored                                                   | No       |
+| E128435 | Union or closed-hierarchy switch statement omits a case type                                         | No       |
+| E128436 | Union or closed-hierarchy switch expression has no null arm                                          | No       |
 | E128225 | Abstract base with members is a closed hierarchy                                                     | Yes      |
 | E128232 | The `dynamic` keyword defeats compile-time type checking                                             | No       |
 | E128257 | Bound options property is not public                                                 | No       |
@@ -305,6 +308,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128427 | Faulted single-flight entry stays in the map                                      | Yes      |
 | E128429 | Process kill catch omits documented exceptions                                    | Yes      |
 | E128431 | JSON source context mismatches HTTP JSON options                                  | Yes      |
+| E128437 | Union with multiple object-shaped cases has no JSON classifier                    | No       |
 
 ### Performance
 
@@ -409,6 +413,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128425 | Benchmark body constructs a target with side-effecting setup                                                    | No       |
 | E128430 | Concurrent dictionary count gate before TryGetValue is redundant                                                  | Yes      |
 | E128432 | Minimal API handler wraps the result value                                                                        | Yes      |
+| E128434 | Deferred sequence extension indexer inside a loop                                                                 | No       |
 
 ### Security
 
@@ -5619,6 +5624,36 @@ The code fix adds `JsonSerializerDefaults.Web` to the context attribute, adds th
 Flags an expression-bodied minimal API handler lambda passed to a `Delegate` endpoint mapping overload whose body is `TypedResults.Ok(value)`, `TypedResults.Json(value)`, `Results.Ok(value)`, or `Results.Json(value)` with one argument. Returning the value directly lets the endpoint choose the typed serialization path at build time instead of allocating and executing a result wrapper on each request. A method handler, a block body, an async lambda, a declared lambda return type, a second argument such as a status code or options, a string value, a nullable or target-typed value, an object-typed value, a task value, and a generic wrapper whose type argument differs from the value type stay silent.
 
 The code fix replaces the wrapper call with its value expression.
+
+### E128433: Extension indexer on an array or string is ignored
+
+Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
+
+Flags an extension indexer declared in an extension block whose receiver type is an array or `string`. Element access on an array or a string never considers an extension indexer, so the declaration is dead API. The compiler reports no diagnostic on the declaration. An extension indexer on any other receiver type stays silent. No code fix: renaming or removing the declaration changes the API.
+
+### E128434: Deferred sequence extension indexer inside a loop
+
+Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
+
+Flags an element access bound to an extension indexer on a deferred `IEnumerable<T>` receiver inside a loop. The access must use an index that changes with the loop. Each access walks the sequence, so the loop turns a linear walk into quadratic work. A receiver with an instance indexer, a constant index, a read outside a loop, and a read inside a lambda stay silent. No code fix: materializing the sequence changes deferred evaluation.
+
+### E128435: Union or closed-hierarchy switch statement omits a case type
+
+Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
+
+Flags a switch statement over a union or a closed hierarchy that has no arm for a case type and no default section that throws. CS8509 checks only switch expressions, so the missing case type falls through silently. A switch expression, an open base type, a switch that ends in a null, discard, or `var` arm, and a switch with a throwing default stay silent. E128220 owns the discard or `var` arm in a switch expression, and E128088 owns the enum switch. No code fix: the arm body belongs to the developer.
+
+### E128436: Union or closed-hierarchy switch expression has no null arm
+
+Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
+
+Flags an exhaustive switch expression over a union or a closed hierarchy that has no null arm. A default union has a null `Value`, so the switch expression throws `SwitchExpressionException` at runtime with no compiler warning. A switch with a null arm or a catch-all arm, a switch with a missing case type, and an open base type stay silent. E128220 owns the discard or `var` arm. No code fix: the null arm body is a design choice.
+
+### E128437: Union with multiple object-shaped cases has no JSON classifier
+
+Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
+
+Flags a union that a `System.Text.Json.JsonSerializer` call uses in the compilation when the union has two or more object-shaped case types and no `JsonUnion` `TypeClassifier`. Serialization writes the active case with no type marker, so deserialization of two object shapes is ambiguous and throws. A union with one object-shaped case, value-only cases, a `TypeClassifier`, and a union that no serializer call uses stay silent. No code fix: the classifier or an explicit discriminator is an API contract choice.
 
 ## Requirements
 

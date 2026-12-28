@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-23T20:10:00Z*
+*Updated: 2026-12-28T14:17:02Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -72,8 +72,8 @@ CsCheck.
 analyzer policy. `tools/Directory.Packages.props` imports the root pins and adds
 the Roslyn references that the analyzer app loads at run time. Each app sets
 `PublishAot=false`, and the analyzer app writes its output under `artifacts/tools`.
-`scripts/check.sh` runs the analyzer app with `--check`, so a broken tool or a
-stale snapshot fails the gate before a caller runs it. The classifier app outputs
+`scripts/check.sh` runs the analyzer app with `--check`, so a broken tool or an
+off-by-default rule with no severity line fails the gate before a caller runs it. The classifier app outputs
 JSON through `JsonNode`, which needs no reflective serializer.
 
 ## Clone Scan

@@ -53,12 +53,13 @@ internal sealed class PackageInspector
             return null;
         }
 
+        var label = $"{pin.Id} {pin.Version}";
         var descriptors = new Dictionary<string, DescriptorInfo>(StringComparer.OrdinalIgnoreCase);
-        var assemblies = LoadAssemblies(files);
+        var assemblies = LoadAssemblies(files, label);
         foreach (var assembly in CollectionsMarshal.AsSpan(assemblies))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            Merge(descriptors, ReadAssemblyDescriptors(assembly));
+            Merge(descriptors, ReadAssemblyDescriptors(assembly, label));
         }
 
         return Count(pin.Id, pin.Version, descriptors);
@@ -66,9 +67,10 @@ internal sealed class PackageInspector
 
     internal PackageRuleCount InspectLocal(string packageId, string version, string assemblyPath)
     {
+        var label = $"{packageId} {version}";
         var descriptors = new Dictionary<string, DescriptorInfo>(StringComparer.OrdinalIgnoreCase);
-        var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(assemblyPath);
-        Merge(descriptors, ReadAssemblyDescriptors(assembly));
+        var assembly = Load(assemblyPath, label);
+        Merge(descriptors, ReadAssemblyDescriptors(assembly, label));
         return Count(packageId, version, descriptors);
     }
 
@@ -184,66 +186,59 @@ internal sealed class PackageInspector
                && !Path.GetFileName(file).Contains("CodeFixes.dll", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static List<Assembly> LoadAssemblies(IEnumerable<string> files)
+    private static List<Assembly> LoadAssemblies(IEnumerable<string> files, string label)
     {
         var loaded = new List<Assembly>();
         foreach (var file in files)
         {
-            var assembly = TryLoad(file);
-            if (assembly is not null)
-            {
-                loaded.Add(assembly);
-            }
+            loaded.Add(Load(file, label));
         }
 
         return loaded;
     }
 
-    private static Assembly? TryLoad(string file)
+    private static Assembly Load(string file, string label)
     {
         try
         {
             return AssemblyLoadContext.Default.LoadFromAssemblyPath(file);
         }
-        catch (BadImageFormatException)
+        catch (Exception exception) when (exception is BadImageFormatException
+                                              or FileLoadException
+                                              or FileNotFoundException)
         {
-            return null;
-        }
-        catch (FileLoadException)
-        {
-            return null;
-        }
-        catch (FileNotFoundException)
-        {
-            return null;
+            throw new InvalidOperationException(
+                $"Cannot load analyzer assembly '{Path.GetFileName(file)}' from {label}: {exception.Message}",
+                exception);
         }
     }
 
     internal static IReadOnlyList<DescriptorInfo> Descriptors(string assemblyPath)
     {
-        var assembly = TryLoad(assemblyPath);
-        return assembly is null ? [] : ReadAssemblyDescriptors(assembly);
+        var label = Path.GetFileName(assemblyPath);
+        var assembly = Load(assemblyPath, label);
+        return ReadAssemblyDescriptors(assembly, label);
     }
 
-    private static List<DescriptorInfo> ReadAssemblyDescriptors(Assembly assembly)
+    private static List<DescriptorInfo> ReadAssemblyDescriptors(Assembly assembly, string label)
     {
-        var types = Types(assembly);
+        var types = Types(assembly, label);
         var descriptors = new List<DescriptorInfo>(types.Length);
         foreach (var type in types)
         {
-            var analyzer = TryCreateAnalyzer(type);
+            var analyzer = TryCreateAnalyzer(type, label);
             if (analyzer is null)
             {
                 continue;
             }
 
-            descriptors.AddRange(ReadAnalyzerDescriptors(analyzer));
+            descriptors.AddRange(ReadAnalyzerDescriptors(analyzer, label));
         }
 
         return descriptors;
     }
 
-    private static Type[] Types(Assembly assembly)
+    private static Type[] Types(Assembly assembly, string label)
     {
         try
         {
@@ -251,11 +246,25 @@ internal sealed class PackageInspector
         }
         catch (ReflectionTypeLoadException exception)
         {
-            return [.. exception.Types.OfType<Type>()];
+            var loaded = exception.Types.OfType<Type>().ToArray();
+            if (Array.Exists(loaded, static type => typeof(DiagnosticAnalyzer).IsAssignableFrom(type)))
+            {
+                return loaded;
+            }
+
+            var messages = string.Join(
+                "; ",
+                exception.LoaderExceptions
+                    .OfType<Exception>()
+                    .Select(static item => item.Message)
+                    .Distinct(StringComparer.Ordinal));
+            throw new InvalidOperationException(
+                $"Cannot load types from {label}: {messages}",
+                exception);
         }
     }
 
-    private static DiagnosticAnalyzer? TryCreateAnalyzer(Type type)
+    private static DiagnosticAnalyzer? TryCreateAnalyzer(Type type, string label)
     {
         if (!typeof(DiagnosticAnalyzer).IsAssignableFrom(type)
             || type.IsAbstract
@@ -268,38 +277,42 @@ internal sealed class PackageInspector
         {
             return (DiagnosticAnalyzer?)Activator.CreateInstance(type, nonPublic: true);
         }
-        catch (TargetInvocationException)
-        {
-            return null;
-        }
         catch (MissingMethodException)
         {
             return null;
         }
-        catch (MemberAccessException)
+        catch (TargetInvocationException exception)
         {
-            return null;
+            throw new InvalidOperationException(
+                $"Cannot create analyzer {type.FullName} from {label}: {exception.InnerException?.Message ?? exception.Message}",
+                exception);
         }
-        catch (TypeLoadException)
+        catch (Exception exception) when (exception is MemberAccessException or TypeLoadException)
         {
-            return null;
+            throw new InvalidOperationException(
+                $"Cannot create analyzer {type.FullName} from {label}: {exception.Message}",
+                exception);
         }
     }
 
-    private static IEnumerable<DescriptorInfo> ReadAnalyzerDescriptors(DiagnosticAnalyzer analyzer)
+    private static IEnumerable<DescriptorInfo> ReadAnalyzerDescriptors(DiagnosticAnalyzer analyzer, string label)
     {
         ImmutableArray<DiagnosticDescriptor> supported;
         try
         {
             supported = analyzer.SupportedDiagnostics;
         }
-        catch (TargetInvocationException)
+        catch (TargetInvocationException exception)
         {
-            return [];
+            throw new InvalidOperationException(
+                $"Analyzer {analyzer.GetType().FullName} from {label} failed to read SupportedDiagnostics: {exception.InnerException?.Message ?? exception.Message}",
+                exception);
         }
-        catch (InvalidOperationException)
+        catch (InvalidOperationException exception)
         {
-            return [];
+            throw new InvalidOperationException(
+                $"Analyzer {analyzer.GetType().FullName} from {label} failed to read SupportedDiagnostics: {exception.Message}",
+                exception);
         }
 
         return RuleDescriptors(supported);

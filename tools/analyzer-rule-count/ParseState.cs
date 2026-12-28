@@ -4,11 +4,7 @@ internal sealed class ParseState
 {
     internal string Root { get; set; } = string.Empty;
 
-    internal string? Timestamp { get; set; }
-
     internal bool Json { get; set; }
-
-    internal bool Write { get; set; }
 
     internal bool Check { get; set; }
 

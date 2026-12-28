@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-26T18:35:04Z*
+*Updated: 2026-12-28T14:17:02Z*
 
 ## Generated Docs
 
@@ -118,7 +118,6 @@
 - [test-harness.md](dotnet/analyzers/test-harness.md): Test runners, reference sets, and regression checks
 - [redundant-rules.md](dotnet/analyzers/redundant-rules.md): E128 rules that overlap a third-party analyzer
 - [disabled-rules.md](dotnet/analyzers/disabled-rules.md): ConfigureAwait policy and every rule that stays below error, with the reason
-- [rule-counts.md](dotnet/analyzers/rule-counts.md): Generated per-package count of rules enabled at error, with the resolution method
 - [code-fix-patterns.md](dotnet/analyzers/code-fix-patterns.md): Code fix structure: decision list, code-aware library, AddUsing, span widening, tables, registration
 - [code-fix-output.md](dotnet/analyzers/code-fix-output.md): Text the fix writes and keeps: literals, formatter, inserted members, trivia, rewrite shape guards
 - [code-fix-techniques.md](dotnet/analyzers/code-fix-techniques.md): Fix-all providers, DocumentEditor, speculative bind, error-count guard, generator, attribute update

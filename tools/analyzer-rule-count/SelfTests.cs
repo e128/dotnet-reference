@@ -18,8 +18,28 @@ internal static class SelfTests
         Check("none rule is accepted", ["R1=none"], 0, failures);
         Check("no line needs no report", [], 0, failures);
         CheckOptions(failures);
+        CheckLoadFailure(failures);
         await CheckBoundedReadAsync(failures).ConfigureAwait(false);
         return failures;
+    }
+
+    private static void CheckLoadFailure(List<string> failures)
+    {
+        var path = Path.Combine(Path.GetFullPath("."), "e128-missing-analyzer-assembly.dll");
+        try
+        {
+            _ = PackageInspector.Descriptors(path);
+        }
+        catch (InvalidOperationException exception)
+        {
+            CheckTrue(
+                "load failure names the assembly",
+                exception.Message.Contains("e128-missing-analyzer-assembly.dll", StringComparison.Ordinal),
+                failures);
+            return;
+        }
+
+        failures.Add("FAIL load failure is reported: no error");
     }
 
     private static void Check(string name, string[] below, int expected, List<string> failures)
@@ -40,6 +60,8 @@ internal static class SelfTests
         CheckTrue("self-test option is accepted", options.SelfTest, failures);
         CheckRejected("self-test rejects another option", ["--self-test", "--json"], failures);
         CheckRejected("self-test rejects the root option", ["--self-test", "--root", "path"], failures);
+        CheckRejected("write option is gone", ["--write"], failures);
+        CheckRejected("timestamp option is gone", ["--timestamp", "2026-01-01T00:00:00Z"], failures);
     }
 
     private static void CheckRejected(string name, string[] args, List<string> failures)

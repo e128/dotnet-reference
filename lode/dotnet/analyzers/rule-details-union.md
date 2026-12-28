@@ -1,14 +1,22 @@
 # Rule Detail Notes: Union and Hierarchy Rules
-*Updated: 2026-12-07T19:56:30Z*
+*Updated: 2026-12-28T15:05:32Z*
 
-Detection shape for the union rule family E128219 to E128221. The complete
-rule table lives in `src/E128.Analyzers/README.md`. The union language surface
-and its compiler behavior live in [net11-upgrade.md](../net11-upgrade.md).
+Detection shape for the union rule family E128219 to E128221 and E128433 to
+E128437. The complete rule table lives in `src/E128.Analyzers/README.md`. The
+union language surface and its compiler behavior live in
+[net11-upgrade.md](../net11-upgrade.md).
 
-The rules read the typed `UnionDeclarationSyntax` node. That node sits behind
-`RSEXPERIMENTAL006` at the pinned Roslyn band. Both component projects take the
+The rules read the typed `UnionDeclarationSyntax` node and the C# 15 extension
+indexer surface. That syntax needs Roslyn 5.12 and sits behind
+`RSEXPERIMENTAL006` at the pinned band. Both component projects take the
 suppression through `<NoWarn>` in their csproj files, and the maintainer
 approved it for this family.
+
+`SwitchCaseCoverage.TryFindMissing` reads the case types that a switch
+expression or switch statement covers. The union switch rules use it.
+`ClosedHierarchy.CaseTypes` returns the closed-hierarchy case list, expanding a
+closed descendant to its own descendants and refusing a generic closed type or
+descendant.
 
 ### Shared union detection
 
@@ -96,6 +104,42 @@ Registers on `SimpleMemberAccessExpression` and `CastExpression`.
   Roslyn 5.12.0. `Value` and a case pattern are the whole member surface, so
   the rule text names the pattern only.
 
+### E128433: Extension indexer on an array or string is ignored
+
+Registers on `IndexerDeclaration`. A declaration inside an
+`ExtensionBlockDeclaration` reports when the first receiver parameter type is an
+array or `string`. Element access never considers an extension indexer for
+those receivers. No code fix.
+
+### E128434: Deferred sequence extension indexer inside a loop
+
+Registers on `ElementAccessExpression`. The bound symbol must be an extension
+indexer (`ContainingType.IsExtension`). The receiver must implement
+`System.Collections.Generic.IEnumerable<T>` and have no instance indexer. The
+node must sit in a loop body and read a value that changes per iteration. No
+code fix.
+
+### E128435: Union or closed-hierarchy switch statement omits a case type
+
+Registers on `SwitchStatement`. The governing type must be a union or a closed
+hierarchy. A switch that ends in a null, discard, or `var` label is skipped, and
+so is a switch with a throwing default section. `SwitchCaseCoverage` reports
+the first case type with no arm. No code fix.
+
+### E128436: Union or closed-hierarchy switch expression has no null arm
+
+Registers on `SwitchExpression`. The switch must be exhaustive by
+`SwitchCaseCoverage`, carry no null arm, and carry no discard or `var` arm. No
+code fix.
+
+### E128437: Union with multiple object-shaped cases has no JSON classifier
+
+Compilation-start analysis collects source unions with two or more
+object-shaped case types and no `JsonUnion` `TypeClassifier`. A
+`System.Text.Json.JsonSerializer` invocation marks a union used through its type
+arguments, an `ITypeOfOperation` argument, and generic type arguments. The rule
+reports each used union at its declaration. No code fix.
+
 ### Test fixtures
 
 The union source needs three settings in the test harness, because the
@@ -109,3 +153,7 @@ net10.0 reference assemblies predate the union runtime:
 
 `case _` on a union governing type in a switch statement does not compile
 (`CS0103`). Use `case var _:` for a statement fixture.
+
+The JSON classifier rule adds a fourth fixture item: a stub
+`System.Text.Json.Serialization.JsonUnionAttribute` with a `TypeClassifier`
+property, because the net10.0 reference assemblies predate the attribute.

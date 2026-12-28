@@ -109,7 +109,6 @@ fi
 # the upstream commit, so a follow-up ship gates only its pending files.
 PLAN="$("$ROOT/scripts/internal/gate-plan.sh" --base "$SQUASH_BASE")"
 plan_field() { printf '%s\n' "$PLAN" | sed -n "s/^$1=//p"; }
-plan_has_gate() { [[ " $(plan_field gates) " == *" $1 "* ]]; }
 
 # ── Pipeline ──────────────────────────────────────
 step=0
@@ -142,63 +141,10 @@ run_gate() {
 
 run_gate "Formatting changed files" "$ROOT/scripts/format.sh" --changed
 
-CSPROJ="$ROOT/src/E128.Analyzers/E128.Analyzers.csproj"
-read_package_version() { rg -o -r '$1' -m1 '<Version>([^<]+)</Version>' "$CSPROJ" 2>/dev/null || true; }
-# The committed snapshot can carry the merge-base version or a version an earlier
-# failed ship already bumped to, so both count as the old version.
-VERSION_BASE="$(git show "$SQUASH_BASE:src/E128.Analyzers/E128.Analyzers.csproj" 2>/dev/null |
-    rg -o -r '$1' -m1 '<Version>([^<]+)</Version>' || true)"
-VERSION_BEFORE="$(read_package_version)"
-
 if [[ "$VERSION_BUMP" == true && "$(plan_field version_bump)" == true ]]; then
     run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE"
 else
     report_step "Skipping version bump"
-fi
-
-# Print FILE with the timestamp line dropped, every given package version replaced
-# by one token, and padding collapsed, so a version change of another width compares equal.
-# Usage: normalize_snapshot FILE VERSION...
-normalize_snapshot() {
-    local file="$1"
-    shift
-    awk -v versions="$*" '
-        BEGIN {
-            n = split(versions, v, " ")
-            for (i = 1; i <= n; i++) gsub(/\./, "\\.", v[i])
-        }
-        /^\*Updated:/ { next }
-        {
-            for (i = 1; i <= n; i++) gsub("(^|[^0-9.])" v[i] "([^0-9.]|$)", " VERSION ")
-            gsub(/ +/, " ")
-            gsub(/-+/, "-")
-            print
-        }' "$file"
-}
-
-# The generated snapshot table carries the package version, so a bump makes it
-# stale. The ship regenerates it only when the version is the whole drift. Any
-# other drift (a severity, a rule count) is a reviewed change: the ship restores
-# the snapshot and stops, so CI never checks a snapshot that the same change
-# rewrote unseen. The step stays inside the bump section and keeps the
-# seven-step numbering stable.
-SNAPSHOT="$ROOT/lode/dotnet/analyzers/rule-counts.md"
-if plan_has_gate rule-count && ! "$ROOT/scripts/rule-count.sh" --check > /dev/null 2>&1; then
-    mkdir -p "$ROOT/.claude/tmp"
-    snapshot_before="$ROOT/.claude/tmp/rule-counts.before.$$"
-    cp "$SNAPSHOT" "$snapshot_before" 2>/dev/null || : > "$snapshot_before"
-    run_gate "Regenerating rule-count snapshot" "$ROOT/scripts/rule-count.sh" --write
-    VERSION_AFTER="$(read_package_version)"
-    if ! diff -q <(normalize_snapshot "$snapshot_before" $VERSION_BASE $VERSION_BEFORE $VERSION_AFTER) \
-        <(normalize_snapshot "$SNAPSHOT" $VERSION_BASE $VERSION_BEFORE $VERSION_AFTER) > /dev/null 2>&1; then
-        diff -u "$snapshot_before" "$SNAPSHOT" >&2 || true
-        cp "$snapshot_before" "$SNAPSHOT"
-        rm -f "$snapshot_before"
-        err "The rule-count snapshot drifted beyond the package version. The ship restored it."
-        err "Review the diff above, then run: scripts/rule-count.sh --write"
-        exit 1
-    fi
-    rm -f "$snapshot_before"
 fi
 
 CHECK_ARGS=(--ship)

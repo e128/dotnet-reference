@@ -1,5 +1,5 @@
 # Analyzer Package Adoption
-*Updated: 2026-12-10T14:48:17Z*
+*Updated: 2026-12-28T14:17:02Z*
 
 Eight third-party packages are adopted across three batches. Each entry records
 the version, the license, and the decision. `.globalconfig` holds the active
@@ -69,8 +69,7 @@ when an installed rule owns the shape.
 - The controller, Serilog, Redis, EF, architecture, and readability rules are
   `none`.
 - Fourteen ported shapes are `none` with an E128 owner from E128327 to E128344.
-  The current at-error count lives in
-  [rule-counts.md](../dotnet/analyzers/rule-counts.md).
+  Run `scripts/rule-count.sh` for the current at-error count.
 
 ## PerformanceSharp.Analyzers 5.3.1
 

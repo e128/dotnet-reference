@@ -70,7 +70,7 @@ flowchart LR
   cache --> pkg["package guidance fixtures"]
 ```
 
-The `format` job runs `dotnet format ... --verify-no-changes`. The `release` job runs the integrity gate, the version-bump gate, a Release build, and the rule-count snapshot. The `test` job builds Debug, runs the CI-category tests with coverage, and fails when line coverage or per-assembly coverage falls below 80 percent. The `package` job runs the package guidance fixtures on main. Locally, the same gate is `scripts/check.sh`, and `scripts/ci.sh` adds the shell lint.
+The `format` job runs `dotnet format ... --verify-no-changes`. The `release` job runs the integrity gate, the version-bump gate, a Release build, and the rule-count policy check. The `test` job builds Debug, runs the CI-category tests with coverage, and fails when line coverage or per-assembly coverage falls below 80 percent. The `package` job runs the package guidance fixtures on main. Locally, the same gate is `scripts/check.sh`, and `scripts/ci.sh` adds the shell lint.
 
 ### The `lint` job on `ubuntu-26.04`
 
