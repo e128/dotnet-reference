@@ -1,5 +1,5 @@
 # ASP.NET Core Performance
-*Updated: 2026-11-25T17:21:02Z*
+*Updated: 2026-12-28T16:30:39Z*
 
 Rules and measurements for the `E128.Reference.Web` entry point. The general
 method lives in [performance.md](performance.md).
@@ -10,8 +10,8 @@ method lives in [performance.md](performance.md).
   IIS integration, and hosting startup assemblies. Do not switch back to
   `CreateBuilder` without a measured need.
 - Keep the middleware count small.
-- Keep the host log level above Information. `Program.cs` sets the minimum
-  level to Warning. See [Request Logging](#request-logging).
+- Remove logging providers from the request path. `Program.cs` calls
+  `builder.Logging.ClearProviders()`. See [Request Logging](#request-logging).
 - Register the source-generated JSON metadata. `AppJsonContext` in the Web
   project owns it, and `Program.cs` inserts its resolver at the head of the
   resolver chain. Register a new response type in that context.
@@ -54,18 +54,26 @@ evaluation keeps it that way for three reasons:
 - `EnableForHttps` defaults to false, because compression over TLS exposes the
   app to CRIME and BREACH. A production path needs a security decision before a
   flip.
-- The app already took its latency win from the Warning log level.
+- The app already removes logging providers from the request path.
 
 Revisit the decision when a response body grows past several kilobytes.
 
 ## Request Logging
 
-`Program.cs` sets the minimum log level to Warning. A per-request Information
-log costs a console write and a monitor lock on the request thread.
+`Program.cs` calls `builder.Logging.ClearProviders()`. The host still creates an
+Activity and a logging scope per request while any provider is registered, even
+when the minimum log level suppresses the per-request Information logs.
 
-On a Release publish over loopback, the change moved the median service time
-on `GET /` from 0.072 ms to 0.062 ms at `-c 1`. It removed two log lines per
-request. Throughput at `-c 20` stayed inside the noise.
+Five in-process `WebEndpointBenchmarks` short runs on 2026-12-28, macOS arm64,
+compared the Warning-level host with the provider-free host. Median allocated
+bytes per request fell from 12.6 to 10.4 KB for `GET /`, from 17.4 to 15.1 KB for
+`POST /greetings`, and from 16.6 to 14.2 KB for `GET /greetings`. Median times
+fell from 29 to 24 us, 50 to 39 us, and 36 to 28 us. A loopback `ab -c 1` run
+moved median `GET /` throughput from 13.5k to 13.9k requests per second, a
+difference near the run noise.
+
+The tradeoff: the app writes no warning or error logs. Add a provider back
+when the app needs operational logs, and measure the cost at that point.
 
 ## See Also
 

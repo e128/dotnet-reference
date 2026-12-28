@@ -39,7 +39,7 @@ sequenceDiagram
   Kestrel-->>Client: 200 OK with source-generated JSON
 ```
 
-The composition root is `Program.cs` in top-level statements. It sets the minimum log level to Warning, registers `Greeter`, `TimeProvider.System`, `IGreetingRepository` to `InMemoryGreetingRepository`, `IGreetingService` to `GreetingService`, and health checks, all as singletons. It then maps the four endpoints.
+The composition root is `Program.cs` in top-level statements. It removes logging providers, registers `Greeter`, `TimeProvider.System`, `IGreetingRepository` to `InMemoryGreetingRepository`, `IGreetingService` to `GreetingService`, and health checks, all as singletons. It then maps the four endpoints.
 
 ## Build-Time Data Flow: Analyzer Pipeline
 

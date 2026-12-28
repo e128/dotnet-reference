@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.45.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.46.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -414,6 +414,9 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128430 | Concurrent dictionary count gate before TryGetValue is redundant                                                  | Yes      |
 | E128432 | Minimal API handler wraps the result value                                                                        | Yes      |
 | E128434 | Deferred sequence extension indexer inside a loop                                                                 | No       |
+| E128458 | Ring-buffer snapshot copies one element at a time                                                                 | Yes      |
+| E128459 | Logging providers remain after raising the minimum log level                                                      | No       |
+| E128460 | Non-async Task method returns Task.FromResult                                                                     | No       |
 
 ### Security
 
@@ -5654,6 +5657,20 @@ Flags an exhaustive switch expression over a union or a closed hierarchy that ha
 Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
 
 Flags a union that a `System.Text.Json.JsonSerializer` call uses in the compilation when the union has two or more object-shaped case types and no `JsonUnion` `TypeClassifier`. Serialization writes the active case with no type marker, so deserialization of two object shapes is ambiguous and throws. A union with one object-shaped case, value-only cases, a `TypeClassifier`, and a union that no serializer call uses stay silent. No code fix: the classifier or an explicit discriminator is an API contract choice.
+
+### E128458: Ring-buffer snapshot copies one element at a time
+
+Flags a descending `for` loop that copies a `List<T>` ring-buffer snapshot into an array one element at a time. The loop walks an index from a value minus one, wraps at zero to `size - 1`, assigns `result[i] = source[index]`, decrements the index, and checks cancellation on every element. The list length must be clamped to the loop bound with `Math.Clamp(..., 0, size)`, and the target array must use that same bound. The rule stays silent when the loop has another statement, the source is an array, the bound is not clamped, or a written local changes before the loop.
+
+The code fix replaces the loop with a guard for a zero count, `List<T>.CopyTo` over one or two contiguous segments, and `Array.Reverse`. It derives the start from the initial ring index minus the count and adds `using System;` when `Array` is not in scope.
+
+### E128459: Logging providers remain after raising the minimum log level
+
+Flags an `ILoggingBuilder.SetMinimumLevel` call with `Warning`, `Error`, `Critical`, or `None` when the same logging builder has no `ClearProviders` call in the enclosing member or compilation unit. Raising the level suppresses messages, but the host still creates an Activity and a logging scope per request while a provider is registered. The rule stays silent for `Information` and lower, for a different builder that calls `ClearProviders`, and for a chained `ClearProviders().SetMinimumLevel(...)` call. No code fix: removing providers removes warning and error logs, which is an application policy choice.
+
+### E128460: Non-async Task method returns `Task.FromResult`
+
+Reports a non-async method that returns `Task` or `Task<T>` and returns `Task.FromResult(...)` on at least one path. A completed path allocates a Task object; a `ValueTask` return avoids that allocation. The rule is silent unless the project sets `e128_prefer_valuetask_return = true`, because changing the return type changes the API contract. It skips async methods, iterators, `ValueTask` returns, and `FromResult` calls inside a nested function or lambda. No code fix: the return type change needs an API review.
 
 ## Requirements
 

@@ -75,20 +75,25 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
             var size = greetings.Count;
             var take = Math.Clamp(count, 0, size);
             recent = new Greeting[take];
-            var index = _next - 1;
-
-            for (var i = 0; i < take; i++)
+            if (take is 0)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                if (index < 0)
-                {
-                    index = size - 1;
-                }
-
-                recent[i] = greetings[index];
-                index--;
+                return ValueTask.FromResult<IReadOnlyList<Greeting>>(recent);
             }
+
+            var start = _next - take;
+            if (start >= 0)
+            {
+                greetings.CopyTo(start, recent, 0, take);
+            }
+            else
+            {
+                start += size;
+                var first = size - start;
+                greetings.CopyTo(start, recent, 0, first);
+                greetings.CopyTo(0, recent, first, take - first);
+            }
+
+            Array.Reverse(recent);
         }
 
         return ValueTask.FromResult<IReadOnlyList<Greeting>>(recent);

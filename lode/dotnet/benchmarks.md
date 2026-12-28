@@ -1,5 +1,5 @@
 # Benchmarks
-*Updated: 2026-12-23T05:54:05Z*
+*Updated: 2026-12-28T16:30:39Z*
 
 ## Overview
 
@@ -55,7 +55,13 @@ A Linux container run on 2026-12-22 compared base commit `b8ccce7f` with the bra
 
 A 2026-12-23 rerun of `MultiStringEqualsOrChainAsync` compared `5b0c5100` with the hardening defect follow-up branch. The container used 4 CPUs and 4 GB, and seven base and branch runs alternated. The one-minute load average read 4.6 to 8.7, so the host was not quiet. The base mean was 741 us and the branch mean was 771 us, a difference inside the run noise. Allocation per operation stayed between 102,294 and 102,794 bytes, and Gen0 and Gen1 collected zero times. A sampled thread-time profile puts 0.15 percent inclusive time in `MultiStringEqualsOrChainAnalyzer.AnalyzeNode`. The branch changes no MultiString analyzer code.
 
-The web endpoints show 12 to 17 KB per request in the test server. The framework and the test client own most of that. The `CoreBenchmarks` cases run in tens of nanoseconds. The app code holds no measured hot path, so the reference app keeps its captured baseline without a source change.
+The web endpoints show 10 to 17 KB per request in the test server. The framework
+and the test client own most of that. The provider-free host in `Program.cs`
+lowered endpoint allocations by about 2.3 KB per request. `GetRecentTenAsync`
+copies the ring buffer with `List<T>.CopyTo` and `Array.Reverse`, which measured
+42.31 ns against 48.67 ns for the old per-element loop on a default job. The
+reference-app baseline stays at its Linux arm64 capture and was not regenerated
+on macOS arm64.
 
 ## Related
 

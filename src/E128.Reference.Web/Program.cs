@@ -19,7 +19,7 @@ const string greetingsRoute = "/greetings";
 
 var builder = WebApplication.CreateSlimBuilder(args);
 
-builder.Logging.SetMinimumLevel(LogLevel.Warning);
+builder.Logging.ClearProviders();
 
 builder.Services.AddReferenceWebServices();
 builder.Services.AddProblemDetails();

@@ -1,6 +1,6 @@
 # Analyzer Configuration
 
-*Updated: 2026-12-28T14:21:16Z*
+*Updated: 2026-12-28T17:10:20Z*
 
 How a rule reads a configuration value. The project-level file split lives in
 [Analyzers](../analyzers.md) § Configuration Split. This file covers the
@@ -53,6 +53,14 @@ the rewrite mechanical: the option owner picks the value, the fixer never does.
 All three read `GetOptions(SyntaxTree)` per tree, parse the value with the
 invariant culture, and accept a positive value only. A missing or invalid key
 falls back to the default.
+
+## Rule Option Keys
+
+One rule stays silent until the project chooses an API direction:
+
+| Key | Default | Rule | Effect |
+| --- | --- | --- | --- |
+| `e128_prefer_valuetask_return` | `false` | E128460 | Set to `true` to report non-async `Task` methods that return `Task.FromResult`, so the project can review a `ValueTask` return. |
 
 ## Key Naming
 

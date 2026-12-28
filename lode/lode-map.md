@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-28T14:17:02Z*
+*Updated: 2026-12-28T17:10:20Z*
 
 ## Generated Docs
 
@@ -154,6 +154,7 @@
 - [rule-details-web-sweep-2026-12-19.md](dotnet/analyzers/rule-details-web-sweep-2026-12-19.md): Detection shapes for E128415 to E128420, the 2026-12-19 web sweep rules
 - [rule-details-hotpath-candidates-2026-12-20.md](dotnet/analyzers/rule-details-hotpath-candidates-2026-12-20.md): Detection shapes for E128421, E128422, and the E128368 widening
 - [rule-details-hotpath-candidates-2026-12-21.md](dotnet/analyzers/rule-details-hotpath-candidates-2026-12-21.md): Detection shapes for E128423 to E128427
+- [rule-details-app-performance-2026-12-28.md](dotnet/analyzers/rule-details-app-performance-2026-12-28.md): Detection shapes for E128458 to E128460, the reference app performance rules
 
 ## dotnet-reference/
 

@@ -1547,3 +1547,15 @@ E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer
 E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.JsonContextHttpOptionsAnalyzer() -> void
 override E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Reliability.JsonContextHttpOptionsAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Performance.RingBufferSnapshotCopyAnalyzer
+E128.Analyzers.Performance.RingBufferSnapshotCopyAnalyzer.RingBufferSnapshotCopyAnalyzer() -> void
+override E128.Analyzers.Performance.RingBufferSnapshotCopyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.RingBufferSnapshotCopyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Performance.LoggingProviderAfterMinimumLevelAnalyzer
+E128.Analyzers.Performance.LoggingProviderAfterMinimumLevelAnalyzer.LoggingProviderAfterMinimumLevelAnalyzer() -> void
+override E128.Analyzers.Performance.LoggingProviderAfterMinimumLevelAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.LoggingProviderAfterMinimumLevelAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Performance.TaskFromResultValueTaskAnalyzer
+E128.Analyzers.Performance.TaskFromResultValueTaskAnalyzer.TaskFromResultValueTaskAnalyzer() -> void
+override E128.Analyzers.Performance.TaskFromResultValueTaskAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.TaskFromResultValueTaskAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
