@@ -1,5 +1,5 @@
 # Performance Gate
-*Updated: 2026-12-22T17:06:03Z*
+*Updated: 2026-12-28T13:46:14Z*
 
 `scripts/perf-gate.sh` measures the analyzer package consumer path and compares it with a committed baseline. The gate blocks an allocation regression above 1 percent. Time growth warns above 3 percent and twice the run noise.
 
@@ -22,7 +22,7 @@ The default baseline is `benchmarks/baselines/package-analyzers.json`. `benchmar
 
 ## Baseline and Workflow
 
-`.github/workflows/perf.yml` runs weekly on `ubuntu-26.04`. Manual dispatch starts the same job. The job runs the host gate and compares the results with the baseline. A regression fails the job. A meaningful improvement opens a pull request that updates the baseline file.
+`.github/workflows/perf.yml` runs weekly on `ubuntu-26.04`. Manual dispatch starts the same job. The job runs the host gate and compares the results with the baseline. The baseline records the `linux-x64` runtime of the host runner. A regression fails the job. A meaningful improvement opens a pull request that updates the baseline file.
 
 The workflow treats a row as improved when its allocation change is below the negative allocation threshold or when a new benchmark appears. It writes the comparison summary to the GitHub step summary and uploads the raw reports.
 
