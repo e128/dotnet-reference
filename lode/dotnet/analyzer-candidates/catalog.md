@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-28T14:32:08Z*
+*Updated: 2026-12-28T17:10:20Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -212,6 +212,9 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128435 | switch-statement-missing-union-case  | implemented | 3/5   | 2026-12-28 |
 | E128436 | union-switch-missing-null-arm        | implemented | 3/5   | 2026-12-28 |
 | E128437 | union-json-classifier                | implemented | 3/5   | 2026-12-28 |
+| E128458 | ring-buffer-snapshot-copy            | implemented | 4/5   | 2026-12-28 |
+| E128459 | logging-provider-min-level           | implemented | 4/5   | 2026-12-28 |
+| E128460 | task-fromresult-valuetask            | implemented | 3/5   | 2026-12-28 |
 
 ## ID Maps And Owned Shapes
 

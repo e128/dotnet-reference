@@ -1,3 +1,13 @@
+## Release 3.46.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128458 | E128-Performance | Warning | Ring-buffer snapshot copies one element at a time
+E128459 | E128-Performance | Warning | Logging providers remain after raising the minimum log level
+E128460 | E128-Performance | Warning | Non-async Task method returns Task.FromResult
+
 ## Release 3.45.0
 
 ### New Rules

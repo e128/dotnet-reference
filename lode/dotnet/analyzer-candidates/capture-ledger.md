@@ -1,5 +1,5 @@
 # Analyzer Candidates: Capture Ledger
-*Updated: 2026-12-26T04:49:40Z*
+*Updated: 2026-12-28T17:10:20Z*
 
 A capture records a correction before anyone scores it. The same shape counts
 up, and the third capture opens a roadmap item. A C# capture lands here. A

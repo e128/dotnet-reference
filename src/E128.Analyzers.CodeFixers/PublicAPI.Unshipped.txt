@@ -658,3 +658,6 @@ override E128.Analyzers.Performance.MinimalApiResultWrapperCodeFixProvider.Fixab
 E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider
 E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider.JsonContextHttpOptionsCodeFixProvider() -> void
 override E128.Analyzers.Reliability.JsonContextHttpOptionsCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
+E128.Analyzers.Performance.RingBufferSnapshotCopyCodeFixProvider
+E128.Analyzers.Performance.RingBufferSnapshotCopyCodeFixProvider.RingBufferSnapshotCopyCodeFixProvider() -> void
+override E128.Analyzers.Performance.RingBufferSnapshotCopyCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
