@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-12-23T05:41:27Z*
+*Updated: 2026-12-28T23:30:30Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -102,7 +102,7 @@ The gate fails in six cases:
 5. The reports hold no line data.
 6. A source file under `src/` that changed against the merge base sits below its branch floor.
 
-The changed-file floor stops a new rule from hiding in the totals: 150 uncovered branches move the total by about 0.3 points. CI turns both floors on with `--min-changed-class-branch 85` and `--min-security-branch 90`. The script defaults stay 0. `--min-changed-class-branch PCT` and `--min-security-branch PCT` set the floors, and 0 disables one. The change set comes from `git diff` against the merge base plus untracked files, so CI needs the merge base in its clone. The `COVERAGE_BASE_REF` variable or `--base REF` names the comparison point, and `--changed-files FILE` reads the paths from a file.
+The changed-file floor stops a new rule from hiding in the totals: 150 uncovered branches move the total by about 0.3 points. CI turns both floors on with `--min-changed-class-branch 85` and `--min-security-branch 90`. `scripts/coverage.sh --gate-only` passes the same flags, including the changed-file floors, and `scripts/check.sh --ship` runs that gate before push. The script defaults stay 0. `--min-changed-class-branch PCT` and `--min-security-branch PCT` set the floors, and 0 disables one. A failure prints the uncovered branch lines of each file below its floor. The change set comes from `git diff` against the merge base plus untracked files, so CI needs the merge base in its clone. The `COVERAGE_BASE_REF` variable or `--base REF` names the comparison point, and `--changed-files FILE` reads the paths from a file.
 
 The branch floor is 85, measured at 85.14 on the whole solution as of 2026-12-18. Raise it when the measured value holds above the new floor for two runs. `--min-line 0`, `--min-branch 0`, and `--min-assembly 0` disable the three floors. `--namespace`
 checks one namespace for any line or branch gap. `--source-file` checks one
@@ -157,6 +157,8 @@ bash scripts/coverage.sh --no-open               # Generate without opening
 bash scripts/coverage.sh --configuration Release # Collect from a Release build
 bash scripts/coverage.sh --filter "Category=CI"  # Set the trait filter
 bash scripts/coverage.sh --json                  # Totals as JSON
+bash scripts/coverage.sh --gate-only             # Enforce the CI floors and changed-file branch floors
+bash scripts/coverage.sh --gate-only --base origin/main # Compare changed files against origin/main
 bash scripts/coverage-areas.sh --min-line 80 --min-branch 85 --min-assembly 80
 bash scripts/coverage-areas.sh --source-file Greeter.cs --min-line 80
 bash scripts/coverage-areas.sh --self-test

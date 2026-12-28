@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run tests with in-process MTP coverage and generate an HTML report.
-# Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--json] [--help]
+# Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--base REF] [--json] [--help]
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
@@ -15,6 +15,7 @@ CONFIGURATION="Debug"
 NO_OPEN=false
 GATE_ONLY=false
 JSON=false
+BASE_REF=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -22,14 +23,16 @@ while [[ $# -gt 0 ]]; do
         --configuration) CONFIGURATION="$2"; shift ;;
         --no-open) NO_OPEN=true ;;
         --gate-only) GATE_ONLY=true ;;
+        --base) BASE_REF="$2"; shift ;;
         --json)    JSON=true ;;
         --help)
-            echo "Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--json] [--help]"
+            echo "Usage: coverage.sh [--filter TRAIT] [--configuration CONFIG] [--no-open] [--gate-only] [--base REF] [--json] [--help]"
             echo "  Run the test suite with Cobertura coverage and build an HTML report."
             echo "  --filter TRAIT         Trait filter passed to --filter-trait (default: Category=CI)"
             echo "  --configuration CONFIG Build and test configuration (default: Debug)"
             echo "  --no-open              Generate the report without opening a browser"
             echo "  --gate-only            Enforce the CI floors and skip the HTML report"
+            echo "  --base REF             Compare changed files against REF for the branch floor"
             echo "  --json                 Print one JSON object instead of progress lines"
             exit 0
             ;;
@@ -94,8 +97,11 @@ if [[ "$LINES_HIT" -eq 0 || "$LINES_TOTAL" -eq 0 ]]; then
 fi
 
 if [[ "$GATE_ONLY" == true ]]; then
-    if ! "$AREAS" --min-line 80 --min-branch 85 --min-assembly 80 > /dev/null 2>&1; then
-        fail_coverage "Coverage sits below the CI floors (line 80, branch 85, assembly 80). Run scripts/coverage-areas.sh with the same flags for detail."
+    GATE_ARGS=(--min-line 80 --min-branch 85 --min-assembly 80 --min-changed-class-branch 85 --min-security-branch 90)
+    [[ -n "$BASE_REF" ]] && GATE_ARGS+=(--base "$BASE_REF")
+    if ! gate_output="$("$AREAS" "${GATE_ARGS[@]}" 2>&1)"; then
+        fail_coverage "Coverage gate failed. Detail:
+$gate_output"
     fi
     if [[ "$JSON" == true ]]; then
         jq -nc --argjson reports "${#REPORTS[@]}" \

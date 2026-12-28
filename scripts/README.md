@@ -146,7 +146,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `runtime-matrix.sh`    | Runtime pinning matrix: SDK pin, per-project target frameworks, Docker base images (--json) |
 | `diagnostics.sh`       | Parse .NET build diagnostics into structured records (--group, --code ID, --diff OLD NEW, --json) |
 | `readme-table-diff.sh` | Detect drift between a README table and its source of truth                      |
-| `coverage.sh`          | Run tests with in-process MTP coverage and build an HTML report (`--gate-only` enforces the CI floors without the report) |
+| `coverage.sh`          | Run tests with in-process MTP coverage and build an HTML report (`--gate-only` enforces the CI floors and changed-file branch floors without the report, with `--base REF`) |
 | `coverage-areas.sh`    | Report Cobertura coverage by feature area, with line, branch, assembly, and changed-file branch gates |
 | `session-health.sh`    | Session analytics: error trends, tool counts, bash commands                     |
 | `session-mine.sh`      | Mine Claude Code session transcripts for repeated patterns                      |
