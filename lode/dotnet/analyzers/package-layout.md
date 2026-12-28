@@ -1,5 +1,5 @@
 # Analyzer Package Layout
-*Updated: 2026-12-26T18:35:04Z*
+*Updated: 2026-12-28T15:05:32Z*
 
 How the analyzer assembly is built, packed, and loaded. See
 [Analyzers](../analyzers.md) for the rule strategy.
@@ -11,15 +11,14 @@ The package ships three assemblies:
 - `E128.Analyzers` holds the base analyzers and compiles against Roslyn 5.9.
 - `E128.Analyzers.CodeFixers` holds the fix providers and compiles against
   Workspaces 5.9.
-- `E128.Analyzers.Union` holds E128220 and E128221 and compiles against
-  Roslyn 5.12.
+- `E128.Analyzers.Union` holds the C# 15 rules E128220, E128221, and E128433 to E128437 and compiles against Roslyn 5.12.
 
 The compiler host loads the analyzer assembly. RS1038 forbids a Workspaces
 reference in that assembly, so the fix providers live in their own project.
 
-The union rules read the typed `UnionDeclarationSyntax` node, which needs
-Roslyn 5.12. Every other rule compiles against 5.9. The split keeps the base
-rules loadable on a .NET SDK 10.0 host.
+The union and extension-indexer rules need Roslyn 5.12 for the C# 15 syntax
+and the typed union case list. Every other rule compiles against 5.9, so the
+base rules stay loadable on a .NET SDK 10.0 host.
 
 The fixer and union projects set `RootNamespace` to `E128.Analyzers`. Their
 files keep the `E128.Analyzers.Design` namespace, so an analyzer and its fix
@@ -28,10 +27,10 @@ projects. That exposes the `DiagnosticId` constants, `InModifierHelper`,
 `TypeSymbols`, and `ClosedHierarchy`.
 
 The union fix provider does not reference the analyzer type, because the fixer
-assembly compiles at 5.9 and the union analyzer needs 5.12. The two union rule
-ids live in `src/E128.Analyzers.Union/UnionRuleIds.cs`. The fixer project links
-that file, so both assemblies carry one internal constant and no literal id.
-Roslyn matches a fixer to a diagnostic by id.
+assembly compiles at 5.9 and the union analyzer needs 5.12. The union rule ids
+live in `src/E128.Analyzers.Union/UnionRuleIds.cs`. The fixer project links that
+file, so both assemblies carry one internal constant and no literal id. Roslyn
+matches a fixer to a diagnostic by id.
 
 `dotnet pack` builds one project, so the base analyzer project runs a
 `BuildComponentsBeforePack` target first. That target restores and builds the

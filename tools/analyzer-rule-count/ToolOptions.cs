@@ -11,11 +11,7 @@ internal sealed class ToolOptions
 
     internal string Root { get; private init; } = string.Empty;
 
-    internal string? Timestamp { get; private init; }
-
     internal bool Json { get; private init; }
-
-    internal bool Write { get; private init; }
 
     internal bool Check { get; private init; }
 
@@ -26,11 +22,10 @@ internal sealed class ToolOptions
     internal bool SelfTest { get; private init; }
 
     internal static string HelpText =>
-        "Usage: rule-count.sh [--json] [--write] [--check] [--release] [--self-test] [--root PATH]" + Environment.NewLine +
-        "  Count analyzer rules enabled at error, per package in Directory.Packages.props." + Environment.NewLine +
+        "Usage: rule-count.sh [--json] [--check] [--release] [--self-test] [--root PATH]" + Environment.NewLine +
+        "  Report root analyzer policy counts, per package in Directory.Packages.props." + Environment.NewLine +
         "  --json      Machine-readable output." + Environment.NewLine +
-        "  --write     Regenerate the snapshot in lode/dotnet/analyzers/rule-counts.md." + Environment.NewLine +
-        "  --check     Exit 1 when the snapshot is stale or an off-by-default rule has no severity line." + Environment.NewLine +
+        "  --check     Exit 1 when an off-by-default rule has no severity line or an analyzer fails to load." + Environment.NewLine +
         "  --release   Print id, category, and severity for every locally built rule." + Environment.NewLine +
         "  --self-test Run the built-in self-tests. This option takes no other argument.";
 
@@ -45,14 +40,9 @@ internal sealed class ToolOptions
             index = ParseArgument(args, index, state);
         }
 
-        if (state.Write && state.Check)
+        if (state.Release && state.Check)
         {
-            throw new ArgumentException("--write and --check are exclusive", nameof(args));
-        }
-
-        if (state.Release && (state.Write || state.Check))
-        {
-            throw new ArgumentException("--release is exclusive with --write and --check", nameof(args));
+            throw new ArgumentException("--release is exclusive with --check", nameof(args));
         }
 
         if (state.SelfTest && args.Length is not 1)
@@ -63,9 +53,7 @@ internal sealed class ToolOptions
         return new ToolOptions
         {
             Root = Path.GetFullPath(state.Root),
-            Timestamp = state.Timestamp,
             Json = state.Json,
-            Write = state.Write,
             Check = state.Check,
             Release = state.Release,
             ShowHelp = state.ShowHelp,
@@ -81,14 +69,8 @@ internal sealed class ToolOptions
             case "--root":
                 state.Root = RequiredValue(args, next, "--root");
                 return next + 1;
-            case "--timestamp":
-                state.Timestamp = RequiredValue(args, next, "--timestamp");
-                return next + 1;
             case "--json":
                 state.Json = true;
-                return next;
-            case "--write":
-                state.Write = true;
                 return next;
             case "--check":
                 state.Check = true;

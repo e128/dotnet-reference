@@ -339,7 +339,7 @@ podman compose down
 Six jobs run in parallel:
 
 1. **Format Check**: `dotnet format --verify-no-changes`
-2. **Release Build + Gates**: change integrity, analyzer version bump, a Release build, and the rule-count snapshot and severity policy
+2. **Release Build + Gates**: change integrity, analyzer version bump, a Release build, and the rule-count and severity policy
 3. **Build + Test + Coverage**: a Debug build, CI-category tests with coverage, and an 80% line and assembly coverage gate
 4. **Analyzer Package Guidance**: `scripts/analyzer-package-test.sh` packs the package, checks its assets, and builds one consumer on each Roslyn band
 5. **Dogfood Analyzers**: `scripts/internal/dogfood-check.sh` rebuilds every project with the staged analyzers and fails on a finding outside the checked-in baseline

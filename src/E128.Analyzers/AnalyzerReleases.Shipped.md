@@ -1,3 +1,15 @@
+## Release 3.45.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128433 | E128-Design | Warning | Extension indexer on an array or string is ignored
+E128434 | E128-Performance | Warning | Deferred sequence extension indexer inside a loop
+E128435 | E128-Design | Warning | Union or closed-hierarchy switch statement omits a case type
+E128436 | E128-Design | Warning | Union or closed-hierarchy switch expression has no null arm
+E128437 | E128-Reliability | Warning | Union with multiple object-shaped cases has no JSON classifier
+
 ## Release 3.44.0
 
 ### New Rules

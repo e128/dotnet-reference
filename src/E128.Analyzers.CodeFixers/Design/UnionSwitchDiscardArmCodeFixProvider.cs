@@ -129,85 +129,9 @@ public sealed class UnionSwitchDiscardArmCodeFixProvider : E128CodeFixProviderBa
             return UnionCaseTypesProperty?.GetValue(type) is ImmutableArray<ITypeSymbol> cases ? cases : [];
         }
 
-        return type is INamedTypeSymbol named && !named.IsGenericType && ClosedHierarchy.IsClosed(named)
-            ? ClosedCases(named, compilation)
+        return type is INamedTypeSymbol named && ClosedHierarchy.IsClosed(named)
+            ? ClosedHierarchy.CaseTypes(named, compilation)
             : [];
-    }
-
-    private static ImmutableArray<ITypeSymbol> ClosedCases(INamedTypeSymbol closed, Compilation compilation)
-    {
-        var derivedByBase = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>(SymbolEqualityComparer.Default);
-        CollectDerivedTypes(compilation.Assembly.GlobalNamespace, derivedByBase);
-
-        var cases = ImmutableArray.CreateBuilder<ITypeSymbol>();
-        return TryExpandClosed(closed, derivedByBase, cases) ? cases.ToImmutable() : [];
-    }
-
-    private static bool TryExpandClosed(
-        INamedTypeSymbol closed,
-        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase,
-        ImmutableArray<ITypeSymbol>.Builder cases)
-    {
-        if (!derivedByBase.TryGetValue(closed, out var children))
-        {
-            return true;
-        }
-
-        foreach (var child in children)
-        {
-            if (child.IsGenericType)
-            {
-                return false;
-            }
-
-            if (!ClosedHierarchy.IsClosed(child))
-            {
-                cases.Add(child);
-            }
-            else if (!TryExpandClosed(child, derivedByBase, cases))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static void CollectDerivedTypes(
-        INamespaceOrTypeSymbol scope,
-        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
-    {
-        foreach (var member in scope.GetMembers())
-        {
-            if (member is INamespaceSymbol @namespace)
-            {
-                CollectDerivedTypes(@namespace, derivedByBase);
-            }
-            else if (member is INamedTypeSymbol type)
-            {
-                AddDerived(type, derivedByBase);
-                CollectDerivedTypes(type, derivedByBase);
-            }
-        }
-    }
-
-    private static void AddDerived(
-        INamedTypeSymbol type,
-        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
-    {
-        if (type.BaseType is not { } baseType)
-        {
-            return;
-        }
-
-        var key = baseType.OriginalDefinition;
-        if (!derivedByBase.TryGetValue(key, out var children))
-        {
-            children = [];
-            derivedByBase[key] = children;
-        }
-
-        children.Add(type);
     }
 
     private static bool TryGetMissingCaseTypes(

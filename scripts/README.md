@@ -43,7 +43,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | `check.sh`                       | Verify format, build, tests, and gates. `--all` adds package tests, the CI script suites, and the coverage floors. `--ship` runs the gates the change set needs. A green run is stamped and reused until a file changes. A Lode or plans edit reuses the build, format, dogfood, and test results. The build runs first, and a failed gate prints its output tail. One run at a time. | `--all`, `--ship`, `--no-build-test`, `--no-format`, `--no-reuse`, `--json` |
 | `ci.sh`                          | Full CI pipeline: shell lint, shipping tests, package tests, format, build, test                     | `--human`, `--json`, `--skip-format`, `--skip-build`, `--skip-test`   |
 | `podman.sh`                      | Podman build/run/test/stop/clean                                                                     | `--no-cache`                                                          |
-| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, rule-count, check, squash, scan, commit, push). The bump runs only on an analyzer change. A rule-count drift beyond the version stops the ship. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--perf`, `--replay`, `--json` |
+| `verify-and-ship.sh`             | Ship the branch as one squashed commit (format, bump, check, squash, scan, commit, push). The bump runs only on an analyzer change. | `--message`/`-m` (required), `--no-version-bump`, `--skip-tests`, `--perf`, `--replay`, `--json` |
 | `perf-gate.sh`                   | Build and run the analyzer package benchmark, then compare allocation and time against the committed baseline | `--update`, `--runner container\|host`, `--compare-only`, `--runs N`, `--results DIR`, `--baseline FILE`, `--json` |
 | `log.sh`                         | Print recent commits as `<short> <subject>`, or as structured JSON                                   | `--n`, `--range`, `--path`, `--since`, `--author`, `--json`           |
 | `pr-body.sh`                     | Write the PR body skeleton, or check a filled body with `--validate FILE`                            | `--base`, `--output`, `--json`, `--self-test`, `--validate`           |
@@ -136,7 +136,7 @@ Other required tools: see [Shell Authoring](../lode/infrastructure/shell-authori
 | ---------------------- | ------------------------------------------------------------------------------- |
 | `analyzer-context.sh`  | Analyzer project context: version, rules, fix providers, and public API surface |
 | `analyzer-stats.sh`    | Analyzer rule and source file statistics                                        |
-| `rule-count.sh`        | Analyzer rule counts per package and effective error severity. `--check` also fails when an off-by-default rule resolves to off (--json, --write, --check, --release, --self-test) |
+| `rule-count.sh`        | Root analyzer policy counts per package. `--check` fails when an off-by-default rule resolves to off or an analyzer assembly fails to load (--json, --check, --release, --self-test) |
 | `catalog-stats.sh`     | Inventory all agents and skills with frontmatter fields, description lengths, and line counts |
 | `codebase-stats.sh`    | Codebase file and LOC statistics by project                                     |
 | `solution-inventory.sh`| Solution file, projects (path/kind/packable flag), and README inventory         |

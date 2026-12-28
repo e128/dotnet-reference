@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-26T23:44:07Z*
+*Updated: 2026-12-28T15:05:32Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -125,7 +125,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `AnonymousFunctions` | Syntax queries for a lambda or an anonymous method. |
 | `AsyncContextSyntaxHelper`, `AsyncContractGuard` | The async-sibling rules share them. The first decides whether a call already sits in an async function. The second skips an override with no async sibling. |
 | `BlockScope` | Returns the body one analysis reads: a lambda body for a callback node, the member body otherwise. |
-| `ClosedHierarchy` | The derivation analysis behind the `closed` modifier rules. A compilation with a friend assembly is skipped. |
+| `ClosedHierarchy` | The derivation analysis behind the `closed` modifier rules, plus the closed hierarchy case list. A compilation with a friend assembly is skipped. |
 | `ConstantStringValue` | Resolves an expression to a string written in source through a literal, a `const`, or a single-assignment initializer. |
 | `ExpressionTreeContext` | True for syntax that compiles to an expression tree. |
 | `FipsForbiddenTypes`, `FipsTypeClassifier` | The forbidden FIPS type set and the cached per-type verdict. E128071 and E128148 share them, so one type gets one report. |
@@ -133,6 +133,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `RefUsage` | True when a call result is used as a reference, so a value copy cannot replace it. |
 | `ThreadingInvocationSyntax`, `ThreadingRuleAssertions`, `ThreadingRuleScopes`, `ThreadingRuleSymbols` | Syntax, assertion, function-boundary, and symbol queries for the E128301 through E128318 threading rules. |
 | `UnionRuleIds`, `UnionTypes` | The union assembly rule IDs, which the fixer project links, and the C# union form recognizer. |
+| `SwitchCaseCoverage` | Reads the case types that a switch expression or statement covers. The union switch rules share it. |
 
 ## Code Fix Helpers
 

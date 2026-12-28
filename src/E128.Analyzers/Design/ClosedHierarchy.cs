@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -66,6 +67,111 @@ internal static class ClosedHierarchy
 
         return type.GetAttributes().Any(static attribute =>
             TypeSymbols.IsNamed(attribute.AttributeClass, ClosedAttributeName, CompilerServicesNamespace));
+    }
+
+    /// <summary>
+    ///     Returns the case types of a closed hierarchy: each direct descendant that is not closed,
+    ///     with a closed descendant expanded to its own descendants. A generic closed type or
+    ///     descendant yields an empty list.
+    /// </summary>
+    internal static ImmutableArray<ITypeSymbol> CaseTypes(INamedTypeSymbol closed, Compilation compilation)
+    {
+        if (closed.IsGenericType)
+        {
+            return [];
+        }
+
+        var derivedByBase = new Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>>(SymbolEqualityComparer.Default);
+        CollectDerivedTypes(compilation.Assembly.GlobalNamespace, derivedByBase);
+
+        var cases = ImmutableArray.CreateBuilder<ITypeSymbol>();
+        return TryExpandClosed(closed, derivedByBase, cases) ? cases.ToImmutable() : [];
+    }
+
+    private static bool TryExpandClosed(
+        INamedTypeSymbol closed,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase,
+        ImmutableArray<ITypeSymbol>.Builder cases)
+    {
+        var pending = new Stack<(INamedTypeSymbol Closed, int Index)>();
+        pending.Push((closed, 0));
+
+        while (pending.Count > 0)
+        {
+            var (current, index) = pending.Pop();
+            if (!derivedByBase.TryGetValue(current, out var children) || index >= children.Count)
+            {
+                continue;
+            }
+
+            pending.Push((current, index + 1));
+            var child = children[index];
+            if (child.IsGenericType)
+            {
+                return false;
+            }
+
+            if (!IsClosed(child))
+            {
+                cases.Add(child);
+            }
+            else
+            {
+                pending.Push((child, 0));
+            }
+        }
+
+        return true;
+    }
+
+    private static void CollectDerivedTypes(
+        INamespaceOrTypeSymbol root,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
+    {
+        var pending = new Stack<INamespaceOrTypeSymbol>();
+        pending.Push(root);
+
+        while (pending.Count > 0)
+        {
+            var scope = pending.Pop();
+            var children = new List<INamespaceOrTypeSymbol>();
+            foreach (var member in scope.GetMembers())
+            {
+                if (member is INamespaceSymbol @namespace)
+                {
+                    children.Add(@namespace);
+                }
+                else if (member is INamedTypeSymbol type)
+                {
+                    AddDerived(type, derivedByBase);
+                    children.Add(type);
+                }
+            }
+
+            for (var index = children.Count - 1; index >= 0; index--)
+            {
+                pending.Push(children[index]);
+            }
+        }
+    }
+
+    private static void AddDerived(
+        INamedTypeSymbol type,
+        Dictionary<INamedTypeSymbol, List<INamedTypeSymbol>> derivedByBase)
+    {
+        if (type.BaseType is not { } baseType)
+        {
+            return;
+        }
+
+        var key = baseType.OriginalDefinition;
+        if (!derivedByBase.TryGetValue(key, out var children))
+        {
+            children = [];
+            derivedByBase[key] = children;
+        }
+
+        children.Add(type);
     }
 
     private static void CollectCandidates(

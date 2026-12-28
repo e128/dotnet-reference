@@ -71,23 +71,6 @@ csproj=src/E128.Analyzers/E128.Analyzers.csproj
 [[ -f "$csproj" ]] && printf '<Project><Version>3.10.0</Version></Project>\n' > "$csproj"
 exit 0
 EOF
-    cat > "$s/rule-count.sh" <<'EOF'
-#!/usr/bin/env bash
-echo "rule-count $*" >> "$VAS_LOG"
-[[ "${VAS_FAIL:-}" == rule-count ]] && exit 1
-snapshot=lode/dotnet/analyzers/rule-counts.md
-version="$(rg -o -r '$1' '<Version>([^<]+)' src/E128.Analyzers/E128.Analyzers.csproj 2>/dev/null || true)"
-if [[ "$*" == *--check* ]]; then
-    [[ -n "${VAS_STALE:-}" ]] && exit 1
-else
-    case "${VAS_STALE:-}" in
-        1) echo regen >> version.txt ;;
-        version) printf '*Updated: later*\n| E128.Analyzers | %s | 10 |\n' "$version" > "$snapshot" ;;
-        counts) printf '*Updated: later*\n| E128.Analyzers | %s | 11 |\n' "$version" > "$snapshot" ;;
-    esac
-fi
-exit 0
-EOF
     cat > "$s/internal/gate-plan.sh" <<'EOF'
 #!/usr/bin/env bash
 bump=true
@@ -410,7 +393,7 @@ case_ships_one_commit_over_existing_upstream() {
     echo n > "$WORK/new.txt"
     run_ship -m "feat: ship it"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "gates run in order, bump before check" test "$(steps)" = "format bump rule-count check precommit"
+    expect "gates run in order, bump before check" test "$(steps)" = "format bump check precommit"
     expect "bump receives the final message" has_text "$LOG" "bump E128.Analyzers --message feat: ship it"
     expect "check runs the proportional ship gate" has_text "$LOG" "check --ship"
     expect "check scopes to the pending base" has_text "$LOG" "check --ship --base $pushed"
@@ -455,7 +438,7 @@ case_no_version_bump_skips_bump() {
     echo change >> "$WORK/README.txt"
     run_ship --no-version-bump -m "docs: x"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "bump step is absent" test "$(steps)" = "format rule-count check precommit"
+    expect "bump step is absent" test "$(steps)" = "format check precommit"
     expect "check sees the unbumped version" has_text "$LOG" "version=1"
 }
 
@@ -476,7 +459,7 @@ case_skips_bump_without_analyzer_change() {
     echo change >> "$WORK/README.txt"
     VAS_NO_BUMP=1 run_ship -m $'fix: docs\n\nFailure-Class: docs-drift'
     expect "exit code is zero" test "$RC" -eq 0
-    expect "bump step is absent" test "$(steps)" = "format rule-count check precommit"
+    expect "bump step is absent" test "$(steps)" = "format check precommit"
     expect "check sees the unbumped version" has_text "$LOG" "version=1"
 }
 
@@ -488,7 +471,7 @@ case_skip_tests_runs_format_check() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "check keeps the doc gates without build or test" has_text "$LOG" "check --ship --no-build-test"
     expect "the full check never runs" lacks_text "$LOG" "check --all"
-    expect "gates run in order" test "$(steps)" = "format bump rule-count check precommit"
+    expect "gates run in order" test "$(steps)" = "format bump check precommit"
     expect "the branch is pushed" test "$(origin_sha feature/s)" = "$(sha HEAD)"
 }
 
@@ -498,7 +481,7 @@ case_perf_flag_runs_the_gate() {
     echo change >> "$WORK/README.txt"
     run_ship --perf -m "feat: p"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "the gate runs after check and before precommit" test "$(steps)" = "format bump rule-count check perf-gate precommit"
+    expect "the gate runs after check and before precommit" test "$(steps)" = "format bump check perf-gate precommit"
     expect "the gate receives no extra flags" has_text "$LOG" "perf-gate "
     expect "the branch is pushed" test "$(origin_sha feature/p)" = "$(sha HEAD)"
 }
@@ -509,7 +492,7 @@ case_replay_flag_runs_the_gate() {
     echo change >> "$WORK/README.txt"
     run_ship --replay -m "feat: r"
     expect "exit code is zero" test "$RC" -eq 0
-    expect "the replay runs after check and before precommit" test "$(steps)" = "format bump rule-count check replay precommit"
+    expect "the replay runs after check and before precommit" test "$(steps)" = "format bump check replay precommit"
     expect "the replay receives the message" has_text "$LOG" "replay --message feat: r"
     local head
     head="$(sha HEAD)"
@@ -624,35 +607,6 @@ case_message_sets_version_bump() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "shipped version follows the message" \
         test "$(g show HEAD:src/E128.Analyzers/E128.Analyzers.csproj | rg -o -r '$1' '<Version>([^<]+)')" = "$expected"
-}
-
-# A stale snapshot is regenerated in the ship pipeline and lands in the commit.
-case_regenerates_a_stale_rule_count_snapshot() {
-    make_fixture
-    g checkout -q -b feature/x
-    echo change >> "$WORK/README.txt"
-    VAS_STALE=1 run_ship -m "feat: stale snapshot"
-    expect "exit code is zero" test "$RC" -eq 0
-    expect "the check ran" has_text "$LOG" "rule-count --check"
-    expect "the write ran" has_text "$LOG" "rule-count --write"
-    expect "the regenerated snapshot is committed" \
-        rg -q "regen" < <(g show HEAD:version.txt)
-}
-
-# A failing snapshot check stops the ship before any history change.
-case_stops_at_a_rule_count_failure() {
-    make_fixture
-    g checkout -q -b feature/x
-    echo change >> "$WORK/README.txt"
-    local head
-    head="$(sha HEAD)"
-    FAIL_STEP=rule-count run_ship -m "feat: broken snapshot"
-    expect "exit code is nonzero" test "$RC" -ne 0
-    expect "the output names the failed gate" has_text "$FIX/out.txt" "Regenerating rule-count snapshot failed"
-    expect "HEAD is unchanged" test "$(sha HEAD)" = "$head"
-    expect "origin has no branch" test "$(origin_sha feature/x)" = "none"
-    expect "the run stopped before the full check" lacks_text "$LOG" "check "
-    expect "no precommit ran" lacks_text "$LOG" "precommit"
 }
 
 # The real precommit gate rejects an analyzer-source change with no version bump.
@@ -784,28 +738,6 @@ case_fix_commit_needs_a_failure_class() {
     expect "a known class passes" test "$RC" -eq 0
 }
 
-# The ship regenerates the snapshot only for a version drift.
-case_rule_count_snapshot_drift() {
-    make_fixture
-    mkdir -p "$WORK/src/E128.Analyzers" "$WORK/lode/dotnet/analyzers"
-    printf '<Project><Version>3.9.0</Version></Project>\n' > "$WORK/src/E128.Analyzers/E128.Analyzers.csproj"
-    printf '*Updated: before*\n| E128.Analyzers | 3.9.0  | 10 |\n' > "$WORK/lode/dotnet/analyzers/rule-counts.md"
-    g add -A
-    g commit -q -m "add snapshot"
-    g push -q origin main
-    g checkout -q -b feature/x
-    echo change >> "$WORK/README.txt"
-
-    VAS_STALE=counts run_ship -m "feat: change a severity"
-    expect "a count drift stops the ship" test "$RC" -ne 0
-    expect "the output prints the command" has_text "$FIX/out.txt" "scripts/rule-count.sh --write"
-    expect "the snapshot is restored" rg -q '\| 10 \|' "$WORK/lode/dotnet/analyzers/rule-counts.md"
-
-    VAS_STALE=version run_ship -m "feat: bump only"
-    expect "a version drift of another width ships" test "$RC" -eq 0
-    expect "the regenerated snapshot is committed" rg -q '3\.10\.0' < <(g show HEAD:lode/dotnet/analyzers/rule-counts.md)
-}
-
 run_case() {
     local name="$1"
     shift
@@ -849,7 +781,6 @@ run_case "blocks a commit with no green check" case_commit_requires_a_green_chec
 run_case "accepts a commit with a matching stamp" case_commit_accepts_a_matching_stamp
 run_case "verifies the commit claims" case_commit_verifies_claims
 run_case "requires a Failure-Class on a fix commit" case_fix_commit_needs_a_failure_class
-run_case "regenerates the snapshot only for a version drift" case_rule_count_snapshot_drift
 run_case "real precommit blocks an email from an earlier unpushed commit" \
     case_real_precommit_blocks_earlier_unpushed_content email "email address detected"
 run_case "real precommit blocks a home path from an earlier unpushed commit" \
@@ -868,8 +799,6 @@ run_case "prints one JSON object" case_json_output
 run_case "rejects a branch with nothing to ship" case_rejects_nothing_to_ship
 run_case "bumps minor for a feat message" case_message_sets_version_bump "feat: add a rule" 1.1.0
 run_case "bumps patch for a fix message" case_message_sets_version_bump $'fix: repair a rule\n\nFailure-Class: false-negative' 1.0.1
-run_case "regenerates a stale rule-count snapshot" case_regenerates_a_stale_rule_count_snapshot
-run_case "stops at a rule-count failure" case_stops_at_a_rule_count_failure
 run_case "real precommit blocks analyzer source without a bump" \
     case_real_precommit_blocks_analyzer_source_without_a_bump
 run_case "bumps major for a breaking marker" case_message_sets_version_bump "feat!: drop a rule" 2.0.0

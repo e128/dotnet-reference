@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-23T17:44:40Z*
+*Updated: 2026-12-28T14:17:02Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -29,8 +29,7 @@ flowchart TD
     A[Validate] --> P[gate-plan.sh]
     P --> B[format.sh --changed]
     B --> C[version-bump.sh on an analyzer change]
-    C --> R[rule-count.sh: regenerate a version-only drift]
-    R --> D[check.sh --ship]
+    C --> D[check.sh --ship]
     D --> X[fix-replay.sh with --replay]
     X --> Q[perf-gate.sh with --perf]
     Q --> E[stage.sh --include-new]
@@ -39,17 +38,16 @@ flowchart TD
     G --> H[git push -u origin BRANCH]
 ```
 
-The diagram shows the plan step and the pipeline steps after validation. The rule-count sync sits between the bump and the check and does not shift the numbering. The replay step runs only with `--replay` and adds one step to the count. The performance gate step runs only with `--perf`, and the script reports it as skipped otherwise. Each step runs only when the step before it succeeds.
+The diagram shows the plan step and the pipeline steps after validation. The replay step runs only with `--replay` and adds one step to the count. The performance gate step runs only with `--perf`, and the script reports it as skipped otherwise. Each step runs only when the step before it succeeds.
 
 1. Format the changed files.
 2. Bump the version when `gate-plan.sh` reports `version_bump=true`. The bump comes before the check, so the check verifies the final file contents.
-3. When `scripts/rule-count.sh --check` fails, regenerate the snapshot. The ship keeps the new snapshot only when the package version is the whole drift. Any other drift, such as a changed severity, restores the old snapshot and stops the ship with the diff and the command `scripts/rule-count.sh --write`. CI therefore never checks a snapshot that the same change rewrote unseen.
-4. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
-5. Run `scripts/fix-replay.sh` when `--replay` is set, and `scripts/perf-gate.sh` when `--perf` is set. A failure stops the run before staging. See [performance-gate.md](performance-gate.md).
-6. Stage every change, including new files.
-7. Squash the unpushed commits with a soft reset.
-8. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, verifies the check stamp, then commits. The scan therefore sees the contents of every earlier unpushed commit. It adds no attribution trailer. With `--skip-tests`, the ship passes `--skip-tests` so the commit waives the build and test gates.
-9. Push the branch.
+3. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
+4. Run `scripts/fix-replay.sh` when `--replay` is set, and `scripts/perf-gate.sh` when `--perf` is set. A failure stops the run before staging. See [performance-gate.md](performance-gate.md).
+5. Stage every change, including new files.
+6. Squash the unpushed commits with a soft reset.
+7. Run `scripts/internal/commit.sh`. It runs the precommit scan over the whole squashed index, verifies the check stamp, then commits. The scan therefore sees the contents of every earlier unpushed commit. It adds no attribution trailer. With `--skip-tests`, the ship passes `--skip-tests` so the commit waives the build and test gates.
+8. Push the branch.
 
 ## Commit Guard
 
@@ -166,7 +164,7 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `rule-count`, `version-bump`, `gate-plan`, `fix-replay`, `perf-gate`, and `precommit` scripts log each call. The fake check writes a real stamp. The real `lib.sh`, `stage.sh`, `commit.sh`, and `failure-classes.txt` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `version-bump`, `gate-plan`, `fix-replay`, `perf-gate`, and `precommit` scripts log each call. The fake check writes a real stamp. The real `lib.sh`, `stage.sh`, `commit.sh`, and `failure-classes.txt` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
 
 `scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
 
@@ -194,16 +192,14 @@ The cases cover these behaviors:
 - A commit with no green check is blocked. A commit with a matching stamp passes.
 - `--checked` on an unchecked tree is blocked. A stamp that skipped a required gate, or that covers unstaged content, is blocked. `--skip-tests` waives only the build and test gates.
 - A fix commit without a known `Failure-Class` trailer is blocked.
-- A rule-count drift beyond the version stops the ship and restores the snapshot. A version drift of another width ships.
 - The `--replay` option runs the fix replay after the check, and a failing replay stops the ship.
 - The real `check.sh` runs over logging stubs. An unchanged tree reuses every gate. A Lode edit reuses the build and the tests. A decision record edit reruns the build. A failed build stops the run, and a failed gate prints its detail.
 - The real precommit scan blocks an email address or a home path that sits in an earlier unpushed commit. The test builds each value at run time, so the test file holds neither.
 - The real precommit scan blocks a staged analyzer source change with no version bump, and passes the same staged change with a bump.
-- A failing snapshot regeneration stops the run before any history change.
 - A rejected push keeps the commit and prints the original `HEAD` with the restore command.
 - One squashed commit over an existing upstream, with the old pushed tip kept as the parent and the scan seeing every unpushed file.
 - One squashed commit on a first push.
-- The gate order: format, bump, rule-count, check, replay with `--replay`, perf-gate with `--perf`, precommit. The check runs after the bump and keeps the format step.
+- The gate order: format, bump, check, replay with `--replay`, perf-gate with `--perf`, precommit. The check runs after the bump and keeps the format step.
 - The `--perf` option runs the performance gate before staging, and a failing gate stops the ship.
 - The `--no-version-bump` option, and the automatic skip when the change set holds no analyzer source.
 - The `--json` option.

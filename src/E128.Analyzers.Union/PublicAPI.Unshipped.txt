@@ -7,3 +7,23 @@ override E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.Initialize(Microsof
 override E128.Analyzers.Design.UnionSwitchDiscardArmAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
 override E128.Analyzers.Design.UnionValueReadAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Design.UnionValueReadAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Design.ExtensionIndexerOnArrayOrStringAnalyzer
+E128.Analyzers.Design.ExtensionIndexerOnArrayOrStringAnalyzer.ExtensionIndexerOnArrayOrStringAnalyzer() -> void
+override E128.Analyzers.Design.ExtensionIndexerOnArrayOrStringAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.ExtensionIndexerOnArrayOrStringAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Performance.DeferredExtensionIndexerLoopAnalyzer
+E128.Analyzers.Performance.DeferredExtensionIndexerLoopAnalyzer.DeferredExtensionIndexerLoopAnalyzer() -> void
+override E128.Analyzers.Performance.DeferredExtensionIndexerLoopAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Performance.DeferredExtensionIndexerLoopAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Design.UnionSwitchStatementMissingCaseAnalyzer
+E128.Analyzers.Design.UnionSwitchStatementMissingCaseAnalyzer.UnionSwitchStatementMissingCaseAnalyzer() -> void
+override E128.Analyzers.Design.UnionSwitchStatementMissingCaseAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.UnionSwitchStatementMissingCaseAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Design.UnionSwitchNullArmAnalyzer
+E128.Analyzers.Design.UnionSwitchNullArmAnalyzer.UnionSwitchNullArmAnalyzer() -> void
+override E128.Analyzers.Design.UnionSwitchNullArmAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Design.UnionSwitchNullArmAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Reliability.UnionJsonClassifierAnalyzer
+E128.Analyzers.Reliability.UnionJsonClassifierAnalyzer.UnionJsonClassifierAnalyzer() -> void
+override E128.Analyzers.Reliability.UnionJsonClassifierAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.UnionJsonClassifierAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
