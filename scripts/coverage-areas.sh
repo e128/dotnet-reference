@@ -216,12 +216,22 @@ merge_records() {
         BEGIN { OFS = "\t" }
         {
             key = $1 SUBSEP $2 SUBSEP $3 SUBSEP $4
-            if (!(key in best) || ($5 + 0) > best[key]) {
-                best[key] = $5 + 0
-                record[key] = $1 "\t" $2 "\t" $3 "\t" $4 "\t" ($5 + 0) "\t" $6 "\t" $7
+            if (!(key in base)) {
+                base[key] = $1 "\t" $2 "\t" $3 "\t" $4
+                hit[key] = $5 + 0
+                branch_hit[key] = $6 + 0
+                branch_total[key] = $7 + 0
+            } else {
+                if (($5 + 0) > hit[key]) hit[key] = $5 + 0
+                if (($6 + 0) > branch_hit[key]) branch_hit[key] = $6 + 0
+                if (($7 + 0) > branch_total[key]) branch_total[key] = $7 + 0
             }
         }
-        END { for (key in record) print record[key] }
+        END {
+            for (key in base) {
+                print base[key] "\t" hit[key] "\t" branch_hit[key] "\t" branch_total[key]
+            }
+        }
     ' | sort -t $'\t' -k1,1 -k2,2 -k3,3 -k4,4n
 }
 
@@ -504,7 +514,15 @@ report_areas() {
         fi
         if jq -e '.gate.changed_below | length > 0' <<<"$summary" >/dev/null; then
             printf 'Changed source files below their branch floor:\n'
-            jq -r '.gate.changed_below[] | "- \(.file | split("/src/") | last): branches \(.branches_hit)/\(.branches_total) (\(.branch_pct)%), floor \(.floor)%"' <<<"$summary"
+            while IFS=$'\t' read -r file hit total pct floor; do
+                printf -- '- %s: branches %s/%s (%s%%), floor %s%%\n' \
+                    "${file##*/src/}" "$hit" "$total" "$pct" "$floor"
+                jq -r --arg file "$file" '
+                    [ .[] | select(.file == $file and .branch_total > 0 and .branch_hit < .branch_total)
+                      | "\(.line)(\(.branch_hit)/\(.branch_total))" ]
+                    | if length > 0 then "  uncovered branches: " + join(", ") else empty end
+                ' "$TMP_DIR/records.json"
+            done < <(jq -r '.gate.changed_below[] | [.file, .branches_hit, .branches_total, .branch_pct, .floor] | @tsv' <<<"$summary")
         fi
     fi
 

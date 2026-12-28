@@ -1,5 +1,5 @@
 # Analyzer Authoring
-*Updated: 2026-12-23T15:44:12Z*
+*Updated: 2026-12-28T23:30:30Z*
 
 Rules for a new or changed rule in `src/E128.Analyzers`. Read
 [new-analyzer-checklist.md](new-analyzer-checklist.md) before you write the
@@ -28,6 +28,7 @@ test harness lives in [testing.md](testing.md).
   provider. RS0016 fails the build until each row exists. See
   [Public API Baseline](../../decisions/public-api-baseline.md).
 - Add `[Trait("Category", "CI")]` to every new test method.
+- Cover every branch of a new analyzer or code fixer from the first pass. A rule with one firing test fails the changed-file branch floor of 85 percent. Run `scripts/coverage.sh --gate-only` before push. `scripts/check.sh --ship` runs the same gate.
 - Name the type after the rule, not after the assembly. The assembly name carries `E128`, so a type such as `GeneratedRegexAnalyzer` needs no infix. A type name with the infix is a public API change to remove.
 
 ## Category And Folder

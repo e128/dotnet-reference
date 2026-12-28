@@ -249,11 +249,11 @@ gate_loud rule-count "$SCRIPTS/rule-count.sh" --check
 
 gate_quiet release-metadata "$SCRIPTS/internal/analyzer-metadata-check.sh"
 
-# --all runs the CI test run with coverage and its floors. --ship and a bare
-# check run the same full suite without instrumentation, so a green check is
-# reusable by the ship. CI still gates on the coverage floors.
-if [[ "$MODE" == all ]]; then
-    gate_loud test "$SCRIPTS/coverage.sh" --gate-only
+# --all and --ship run the CI test run with coverage and its floors, including
+# the changed-file branch floors, so a coverage failure stops before push. A
+# bare check runs the same full suite without instrumentation for fast feedback.
+if [[ "$MODE" == all || "$MODE" == ship ]]; then
+    gate_loud test "$SCRIPTS/coverage.sh" --gate-only --base "$base"
 else
     gate_loud test "$SCRIPTS/test.sh"
 fi
