@@ -297,6 +297,11 @@ if [[ -z "$launcher_out" ]]; then
 else
     verdict false "session-instructions-launcher-skip" "output emitted under launcher"
 fi
+rules_sb=$(git_sandbox)
+mkdir -p "$rules_sb/prompts" "$rules_sb/rules"
+printf 'PROMPT\n' > "$rules_sb/prompts/SystemPrompt.txt"
+printf '# Probe\nProbe Rule Line\n' > "$rules_sb/rules/probe.md"
+payload_check session-instructions 0 "Probe Rule Line" '{}' "session-instructions-rules-root" "$rules_sb"
 
 # A pinned subagent model is reported, and an inheriting tree stays quiet
 pin_sb=$(new_sandbox)
@@ -521,6 +526,9 @@ silent_check post-edit-check "$(edit_payload src/Clean.cs "$sb")" "edit-check-do
 silent_check post-edit-check "$(edit_payload lode/small.md "$sb")" "edit-check-clean-lode-silent" "$sb"
 silent_check post-edit-check "$(edit_payload notes.txt "$sb")" "edit-check-other-file-silent" "$sb"
 payload_check post-edit-check 0 "additionalContext" "$(edit_payload src/Foo.cs "$sb")" "edit-check-context-json" "$sb"
+mkdir -p "$sb/rules"
+printf '# Probe\n*Updated: 2026-01-01T00:00:00Z*\n\nThis tool is seamless.\n' > "$sb/rules/probe.md"
+payload_check post-edit-check 0 "seamless" "$(edit_payload rules/probe.md "$sb")" "edit-check-rules-tier" "$sb"
 
 # Session event log
 sb=$(new_sandbox)

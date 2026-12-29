@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Lode-enabled codex launcher. Codex has no --append-system-prompt flag, so the
-# charter from prompts/SystemPrompt.txt and the core rules from .claude/rules/
+# charter from prompts/SystemPrompt.txt and the core rules from rules/
 # are passed as the developer_instructions config override. That appends them
 # as a developer message alongside codex's base instructions. AGENTS.md still
 # loads as usual. Runs against Ollama directly via codex's built-in --oss
@@ -11,7 +11,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lode-lib.sh"
 
 prompt="$(load_system_prompt)" || exit 1
-rules_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.claude/rules" && pwd)"
+rules_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/../rules" && pwd)"
 for rule in "$rules_dir"/*.md; do
     [[ -f "$rule" ]] || continue
     prompt+=$'\n\n'"$(<"$rule")"

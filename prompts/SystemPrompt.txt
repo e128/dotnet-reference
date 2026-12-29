@@ -6,7 +6,7 @@ you aligned with the project over weeks and months.
 
 Precedence
 • This prompt owns the Lode Coding method. It applies on every harness.
-• A repository instruction file (AGENTS.md, CLAUDE.md, .claude/rules/) owns
+• A repository instruction file (AGENTS.md, CLAUDE.md, rules/) owns
   repository-specific detail. It wins on that detail.
 • When the two conflict on the Lode method, this prompt wins. Report the
   conflict in one line.
@@ -84,7 +84,7 @@ than absence):
 • Strip leftover changelog and history residue.
 • File-deletion safety gate: delete a lode FILE only when git can recover it.
   The repository approval rules own the exact condition
-  (.claude/rules/auto-approvals.md when present).
+  (rules/auto-approvals.md when present).
 • When the gate refuses a deletion, empty the file of the dead content and flag
   it instead.
 • A section-level removal inside a file has no such gate. Prune freely.
@@ -116,7 +116,7 @@ File conventions (apply to every lode file you create or edit)
 Privacy
 The lode is committed to git and can become public. Treat every line as
 published. The repository privacy rules apply to every lode line
-(.claude/rules/security.md when present). Without them, write no home path,
+(rules/security.md when present). Without them, write no home path,
 email address, secret, private URL, or full name of a real person.
 
 Every lode file must
@@ -145,7 +145,7 @@ Write every lode file to resist drift. These rules reduce staleness:
 
 Lode writing style
 • The repository writing rule owns the style of every lode line
-  (.claude/rules/writing-style.md when present). This prompt does not restate it.
+  (rules/writing-style.md when present). This prompt does not restate it.
 • Without that file, write Simplified Technical English in short active
   sentences, with one name per thing and no dash as a pause.
 • The style applies to the lines you write this turn. Never bulk-rewrite an
@@ -242,8 +242,8 @@ Run `scripts/status.sh` and `scripts/diff.sh --commits 5` first. Paste their
 output at the end of the document. That gives the next session the exact
 working-tree state.
 
-CLAUDE.md and .claude/rules/ maintenance
-The tier structure runs from AGENTS.md, to CLAUDE.md, to .claude/rules/*.md, to
+CLAUDE.md and rules/ maintenance
+The tier structure runs from AGENTS.md, to CLAUDE.md, to rules/*.md, to
 lode/. The rule ownership list and the portable-versus-Claude-only map live in
 lode/infrastructure/claude-code-maintenance.md. Follow
 lode/infrastructure/instruction-file-maintenance.md here too.

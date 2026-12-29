@@ -122,7 +122,7 @@ Diff: {diff_path}
 ## Your Task
 1. Read the diff at {diff_path}.
 2. Read two or three existing files near each changed file. They set the pattern.
-3. Read the matching file in .claude/rules/.
+3. Read the matching file in rules/.
 4. Compare the new code against the established pattern.
 
 ## Attack Vectors

@@ -72,7 +72,7 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
         src/*) comment=true ;;
     esac
     case "$path" in
-        AGENTS.md|CLAUDE.md|.claude/rules/*|prompts/*) prose=true ;;
+        AGENTS.md|CLAUDE.md|rules/*|prompts/*) prose=true ;;
     esac
     case "$path" in
         README.md|src/E128.Analyzers/*) readme=true ;;

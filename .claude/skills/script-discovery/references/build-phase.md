@@ -29,14 +29,14 @@ A bash-only pipeline:
 
 ## 5b. Wire up keyword shortcut
 
-Add an entry to `.claude/rules/keyword-shortcuts.md` in the appropriate row.
+Add an entry to `rules/keyword-shortcuts.md` in the appropriate row.
 
 ## 5c. Register the hook (only when the script enforces a guardrail)
 
 1. Write the hook under `.claude/hooks/`. It reads the tool payload on stdin,
    exits 2 with a reason on stderr to block, and exits 0 to allow.
 2. Register it in `.claude/settings.json` under `hooks`. Editing that file is
-   ask-tier, so get approval first. See `.claude/rules/auto-approvals.md`.
+   ask-tier, so get approval first. See `rules/auto-approvals.md`.
 3. Add the matching entry to `.opencode/plugins/e128-guardrails/index.ts`.
    See `lode/infrastructure/opencode-guardrails.md`. The CI job named `lint`
    fails when the plugin names a hook script that does not exist.

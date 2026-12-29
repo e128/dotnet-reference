@@ -20,7 +20,7 @@ memory: project
 
 Identifies dead-weight skills and agents for retirement. Proposes DORMANT items for retirement.
 Creates plans in `plans/` for LOW_USE and DUPLICATE candidates.
-Deleting a skill or agent file needs user approval (`.claude/rules/auto-approvals.md`). Never delete one here.
+Deleting a skill or agent file needs user approval (`rules/auto-approvals.md`). Never delete one here.
 
 ## Phase 1: Inventory & Usage Analysis
 
@@ -107,6 +107,6 @@ Write findings to `.claude/tmp/catalog-pruner/memory.md`:
 - **Propose DORMANT retirements, never delete** (zero invocations in 30 days, not modified, not in keyword table, age > 90d), list them in the summary and let the user approve the deletion
 - **Create plans for LOW_USE and DUPLICATE**: present these in the summary table AND write a plan to `plans/prune-{retire|merge}-{name}/`. No user confirmation needed
 - **Never retire protected agents**: infrastructure agents are essential even if rarely invoked directly
-- **Keyword table is authoritative**: if a skill is in `.claude/rules/keyword-shortcuts.md`, it is active
+- **Keyword table is authoritative**: if a skill is in `rules/keyword-shortcuts.md`, it is active
 - **Check for dependencies**: if agent A is spawned by skill B, A is active even if never invoked directly
 - **One audit per session**: do not re-run if already run this session

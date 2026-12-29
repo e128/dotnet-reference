@@ -1,24 +1,27 @@
 # Harness Maintenance
-*Updated: 2026-12-23T20:10:00Z*
+*Updated: 2026-12-29T14:36:03Z*
 
 ## Instruction Loads
 
 `AGENTS.md` owns portable session policy and task-reference pointers.
 `CLAUDE.md` imports it with `@AGENTS.md`. It adds Claude Code mechanics and the TDD regression tracking commands.
 Codex and opencode load `AGENTS.md` natively.
-Claude Code loads the unscoped markdown files under `.claude/rules/` at startup.
-opencode loads that directory through the `instructions` glob in `opencode.json`.
-The Codex launcher injects `prompts/SystemPrompt.txt` and the core rules as
+`rules/` is the canonical rule directory. `.claude/rules` is a relative symlink to `../rules`, so Claude Code discovers the same files without a second copy.
+Claude Code loads every markdown file under `.claude/rules/` at startup.
+opencode loads `rules/*.md` through the `instructions` glob in `opencode.json`.
+The Codex launcher injects `prompts/SystemPrompt.txt` and every file under `rules/` as
 `developer_instructions`. The Codex SessionStart hook does the same for a
 direct Codex session. See [Codex Harness](codex-harness.md).
 
 The core rule directory contains policy needed before an action: routing, approval, verification, privacy, and writing constraints.
 Task-specific reference lives outside that directory. Read it when the condition in `AGENTS.md` applies.
-All three harnesses follow the same pointers. Adding an import or splitting an unscoped file does not reduce loaded text.
+All three harnesses follow the same pointers. Adding an import or splitting a rule file does not reduce loaded text.
+`AGENTS.md` links every rule file.
+`scripts/harness-parity.sh` checks that `rules/` is a real directory, that `.claude/rules` points to `../rules`, and that every rule file has a pointer.
 
 Claude Code supports `paths` frontmatter for path-scoped rules.
 Do not assume opencode applies that frontmatter when loading its instruction glob.
-This repository uses explicit reference pointers instead of harness-specific scoping.
+This repository keeps its rules always loaded on all three harnesses and uses explicit reference pointers for task references.
 
 Claude Code can read `AGENTS.md` directly when no applicable Claude instruction file exists.
 The explicit import remains the entry point because `CLAUDE.md` also carries Claude-only mechanics.
@@ -30,15 +33,15 @@ Each requirement has one owner. Entry points link to the owner instead of copyin
 
 - `AGENTS.md`: session startup, task pointers, test execution order, supported targets, design questions, and git workflow.
 - `CLAUDE.md`: `AskUserQuestion`, project configuration placement, Claude hook locations, and TDD regression tracking commands.
-- `keyword-shortcuts.md`: user phrase to script triggers.
-- `auto-approvals.md`: action approval and harness permission precedence.
-- `quality-gates.md`: format, build, tests, shell checks, suppression approval, and nullable diagnostics.
-- `read-before-edit.md`: file-read requirements and invalidation triggers.
-- `token-efficiency.md`: result reuse and context economy.
-- `writing-style.md`: artifact prose and self-lint.
-- `security.md`: configuration boundaries, pooled-buffer handling, and repository privacy.
-- `common-gotchas.md`: file tools, path casing, Bash selection, local data, terminal output, Markdown tables, and working files.
-- `agent-vs-skill-routing.md`: invocation, agent definitions, and generated mirrors.
+- `rules/keyword-shortcuts.md`: user phrase to script triggers.
+- `rules/auto-approvals.md`: action approval and harness permission precedence.
+- `rules/quality-gates.md`: format, build, tests, shell checks, suppression approval, and nullable diagnostics.
+- `rules/read-before-edit.md`: file-read requirements and invalidation triggers.
+- `rules/token-efficiency.md`: result reuse and context economy.
+- `rules/writing-style.md`: artifact prose and self-lint.
+- `rules/security.md`: configuration boundaries, pooled-buffer handling, and repository privacy.
+- `rules/common-gotchas.md`: file tools, path casing, Bash selection, local data, terminal output, Markdown tables, and working files.
+- `rules/agent-vs-skill-routing.md`: invocation, agent definitions, and generated mirrors.
 
 `prompts/SystemPrompt.txt` owns the shared Lode method and its bootstrap conventions.
 Its Lode-writing subset deliberately repeats the prose and privacy floor needed before repository instructions exist.
@@ -74,7 +77,7 @@ Its module rules live in `lode/practices.md`. The Dangerous Operations section i
 
 ## Harness-Specific Assets
 
-Portable assets are `AGENTS.md`, core rules, scripts, Lode references, and the shared prompt.
+Portable assets are `AGENTS.md`, `rules/`, the `.claude/rules` symlink, scripts, Lode references, and the shared prompt.
 These assets use ordinary markdown or Bash contracts.
 
 Claude Code assets are `CLAUDE.md`, `.claude/hooks/`, and `.claude/settings.json`.
@@ -138,7 +141,7 @@ opencode evaluates permissions in order and uses the last match. Its policies ca
 Codex uses a permissions profile, a `block-denied` hook for the deny list,
 `ask.rules` for the shell ask tier, and `block-settings-edit` for the settings
 file gate.
-The approval owner is `.claude/rules/auto-approvals.md`.
+The approval owner is `rules/auto-approvals.md`.
 `scripts/permission-parity.sh` compares all three harnesses.
 `scripts/harness-parity.sh` compares the instruction, MCP, skill, and launcher
 setup.
@@ -208,7 +211,7 @@ The launcher contracts live in the script catalog, not in session policy.
 5. Inspect `/memory` and `/context all` in a fresh Claude Code session when validating actual loads.
 6. Inspect opencode loads before claiming identical runtime behavior.
 7. Inspect Codex hook trust and project trust before claiming identical runtime behavior.
-8. Run `scripts/harness-parity.sh`, `scripts/permission-parity.sh`, and both agent mirror checks.
+8. Run `scripts/harness-parity.sh` (rules directory, symlink, pointers, instructions, MCP, skills, launchers), `scripts/permission-parity.sh`, and both agent mirror checks.
 9. Verify script behavior with isolated fixtures before running a real external action.
 
 Use [Instruction File Maintenance](instruction-file-maintenance.md) for evidence collection and rule retirement.

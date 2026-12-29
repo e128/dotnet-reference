@@ -14,7 +14,7 @@
 #
 # Scope: plain text and markdown. Fenced code blocks, inline code spans and HTML
 # tags are stripped first. Judgment calls stay with the writer. The repo writing rule
-# (.claude/rules/writing-style.md) adds the contraction and semicolon checks.
+# (rules/writing-style.md) adds the contraction and semicolon checks.
 # A line that names a banned form carries the marker prose-lint-exempt in an HTML
 # comment. The line is skipped. Use it for the rule text itself, never for prose.
 #

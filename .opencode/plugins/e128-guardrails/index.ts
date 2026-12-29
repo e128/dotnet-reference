@@ -71,7 +71,7 @@ export default {
       if (event.status !== "completed") return
 
       if (event.tool === "write" || event.tool === "edit") {
-        const path = event.input?.filePath ?? event.input?.file_path
+        const path = event.input?.filePath ?? event.input?.file_path ?? event.input?.path
         if (!path) return
         if (event.tool === "write") runHook(root, "post-tool-use-memory-sync", pathPayload(path, "Write"))
         const check = runHook(root, "post-edit-check", pathPayload(path, "Edit"))

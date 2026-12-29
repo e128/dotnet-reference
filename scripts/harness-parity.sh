@@ -10,6 +10,8 @@ CODEX_CONFIG="$ROOT/.codex/config.toml"
 CODEX_HOOKS="$ROOT/.codex/hooks.json"
 CLAUDE_MD="$ROOT/CLAUDE.md"
 CODEX_LAUNCHER="$ROOT/scripts/dotnet-reference-codex.sh"
+RULES_DIR="$ROOT/rules"
+RULES_SHIM="$ROOT/.claude/rules"
 JSON=false
 [[ "${1:-}" == "--json" ]] && JSON=true
 
@@ -60,14 +62,17 @@ fi
 if ! grep -Fq '@AGENTS.md' "$CLAUDE_MD"; then
     ISSUES+=("CLAUDE.md does not import AGENTS.md")
 fi
-if ! jq -e '(.instructions // []) as $i | (($i | index("prompts/SystemPrompt.txt")) != null) and (($i | index(".claude/rules/*.md")) != null)' "$OPENCODE" >/dev/null 2>&1; then
-    ISSUES+=("opencode.json instructions omit prompts/SystemPrompt.txt or .claude/rules/*.md")
+if ! jq -e '(.instructions // []) as $i | (($i | index("prompts/SystemPrompt.txt")) != null) and (($i | index("rules/*.md")) != null)' "$OPENCODE" >/dev/null 2>&1; then
+    ISSUES+=("opencode.json instructions omit prompts/SystemPrompt.txt or rules/*.md")
 fi
 if ! grep -Fq 'load_system_prompt' "$CODEX_LAUNCHER"; then
     ISSUES+=("Codex launcher does not load prompts/SystemPrompt.txt")
 fi
-if ! grep -Fq '.claude/rules' "$CODEX_LAUNCHER"; then
-    ISSUES+=("Codex launcher does not load .claude/rules/*.md")
+if ! grep -Fq '../rules' "$CODEX_LAUNCHER"; then
+    ISSUES+=("Codex launcher does not load rules/*.md")
+fi
+if ! grep -Fq 'rules/*.md' "$ROOT/.claude/hooks/session-instructions"; then
+    ISSUES+=("session-instructions hook does not load rules/*.md")
 fi
 codex_session_commands=$(jq -r '(.hooks.SessionStart // [])[] | .hooks[]? | .command // empty' "$CODEX_HOOKS" 2>/dev/null || true)
 if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.claude/hooks/session-instructions'; then
@@ -75,6 +80,34 @@ if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.claude/hooks/session-
 fi
 if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.claude/hooks/init-session'; then
     ISSUES+=("Codex SessionStart hook does not run init-session")
+fi
+
+# Rules: one canonical directory, a Claude discovery symlink, and a pointer for
+# every rule file in an instruction root.
+if [[ ! -d "$RULES_DIR" || -L "$RULES_DIR" ]]; then
+    ISSUES+=("rules/ must be a real directory")
+fi
+if [[ -L "$RULES_SHIM" ]]; then
+    rules_target=$(readlink "$RULES_SHIM")
+    if [[ "$rules_target" != "../rules" ]]; then
+        ISSUES+=(".claude/rules must point to ../rules, got $rules_target")
+    fi
+else
+    ISSUES+=(".claude/rules must be a symlink to ../rules")
+fi
+if [[ -d "$RULES_DIR" ]]; then
+    rule_count=0
+    for rule in "$RULES_DIR"/*.md; do
+        [[ -f "$rule" ]] || continue
+        rule_count=$((rule_count + 1))
+        rule_name=$(basename "$rule")
+        if ! grep -Fq "rules/$rule_name" "$ROOT/AGENTS.md" "$ROOT/CLAUDE.md" 2>/dev/null; then
+            ISSUES+=("rules/$rule_name has no pointer in AGENTS.md or CLAUDE.md")
+        fi
+    done
+    if [[ "$rule_count" -eq 0 ]]; then
+        ISSUES+=("rules/ has no rule files")
+    fi
 fi
 
 # Skills: Codex discovers the Claude skill directory through one symlink.

@@ -1,5 +1,5 @@
 # Consumer Harvest: 2026-12-05
-*Updated: 2026-12-11T15:40:33Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 This harvest reads the consumer repository from 2026-11-27 to 2026-12-05. It
 covers the watch dedupe work, the extraction options refactor, the plain output
@@ -44,7 +44,7 @@ the correct class depends on the intent.
 **Evidence.** 170 `RegexOptions.Multiline` patterns in 21 files under `src/`
 carry a `\s` escape. 167 of them contain `\s*` or `\s+`. Representative files:
 `MarkdownCleaner.cs`, `MarkdownLineFilter.cs`, `MarkdownPostProcessor.cs`, and
-`ContentFilter.cs`. The consumer rule file `.claude/rules/analyzer-rules.md`
+`ContentFilter.cs`. The consumer rule file `rules/analyzer-rules.md`
 states the convention by hand.
 
 **Source.** `consumer harvest 2026-12-05`.

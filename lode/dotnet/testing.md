@@ -1,5 +1,5 @@
 # .NET 11 Testing
-*Updated: 2026-12-21T16:41:18Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 ## Microsoft Testing Platform (MTP)
 
@@ -83,7 +83,7 @@ The test run under MTP takes a reduced flag set. See [MSBuild Safeguards](../inf
 The scripts pass arguments to MTP through the `--` separator.
 Use `scripts/test.sh --trait` for a trait filter. VSTest `--filter` syntax does not work.
 Use `scripts/coverage.sh` for coverage collection. Agent commands do not invoke the raw runner.
-The execution gate lives in [Quality Gates](../../.claude/rules/quality-gates.md).
+The execution gate lives in [Quality Gates](../../rules/quality-gates.md).
 
 `--filter-class` matches the fully qualified class name. A short name matches
 nothing. `scripts/test.sh` expands a name without a dot to a suffix wildcard,
@@ -152,7 +152,7 @@ Every test project except `Architecture.Tests` adds `Microsoft.Testing.Extension
 
 The authoring and execution order lives in [AGENTS.md](../../AGENTS.md) Workflow.
 The placeholder assertion rules, nonzero test-count check, and disabled-test policy live in
-[Quality Gates](../../.claude/rules/quality-gates.md).
+[Quality Gates](../../rules/quality-gates.md).
 
 The `test-consolidation` skill consolidates tests by behavior without assuming a test framework.
 It requires a mapped replacement and preserves baseline line and branch coverage.

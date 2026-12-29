@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-23T05:54:05Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -107,5 +107,5 @@ The gate plan floor holds `integrity`, so every ship runs it, including a docs-o
 - [Shipping](shipping.md): the ship pipeline and the gate plan.
 - [Secret Scanning](secret-scanning.md): the precommit secret check.
 - [TDD Regression Tracking](tdd-regression-tracking.md): test provenance and regression attribution.
-- [Auto Approvals](../../.claude/rules/auto-approvals.md): the approval tiers that a deny rule protects.
-- [Quality Gates](../../.claude/rules/quality-gates.md): the verification gate contract.
+- [Auto Approvals](../../rules/auto-approvals.md): the approval tiers that a deny rule protects.
+- [Quality Gates](../../rules/quality-gates.md): the verification gate contract.

@@ -1,5 +1,5 @@
 # Codex Harness
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Codex reads the same portable assets as Claude Code and opencode.
 Codex adds a project configuration, a hook map, an execpolicy rule file, and generated custom agents.
@@ -54,8 +54,9 @@ The profile matches the Claude Code read deny list and network access.
 ## Instructions
 
 Codex loads `AGENTS.md` from the repository root.
+`rules/` is the canonical rule directory, and `.claude/rules` links to it.
 `scripts/dotnet-reference-codex.sh` injects `prompts/SystemPrompt.txt` and every
-file under `.claude/rules/` through the `developer_instructions` config override.
+file under `rules/` through the `developer_instructions` config override.
 The launcher exports `E128_CODEX_LAUNCHER=1`, so the SessionStart hook skips the
 same text and the context does not repeat.
 A direct Codex session receives the same text from the SessionStart hook after
@@ -145,5 +146,5 @@ agent mirror. `scripts/lint-shell.sh` covers the hook and launcher scripts.
 - [Harness Maintenance](claude-code-maintenance.md): shared rule ownership and
   discovery.
 - [opencode Guardrails](opencode-guardrails.md): the opencode hook adapter.
-- [Auto Approvals](../../.claude/rules/auto-approvals.md): the approval tiers.
+- [Auto Approvals](../../rules/auto-approvals.md): the approval tiers.
 - [Roslynk MCP](roslynk-mcp.md): the shared MCP server configuration.

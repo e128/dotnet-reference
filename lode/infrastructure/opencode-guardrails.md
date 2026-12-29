@@ -1,5 +1,5 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-23T20:10:00Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
 opencode v2 has no hook file. Its plugin API carries the same interception.
@@ -7,7 +7,7 @@ This file records the mapping and the current coverage.
 
 The capability map lives in
 [claude-code-maintenance.md](claude-code-maintenance.md). The approval policy
-lives in `.claude/rules/auto-approvals.md`. The script contracts that these guardrails protect live in `scripts/README.md`.
+lives in `rules/auto-approvals.md`. The script contracts that these guardrails protect live in `scripts/README.md`.
 
 ## Plugin Location
 
@@ -121,7 +121,7 @@ stop the command. Use a permission hook to block.
 
 ## Approval Parity
 
-`.claude/rules/auto-approvals.md` owns the policy. Claude Code and opencode
+`rules/auto-approvals.md` owns the policy. Claude Code and opencode
 enforce the same three tiers in their own syntax:
 
 | Tier | Claude Code        | opencode                           |

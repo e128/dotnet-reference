@@ -140,7 +140,7 @@ The scope is every confirmed finding in the report. That covers Critical, High, 
 3. Read every affected file before you edit it. Group the edits by file. Make one exact replacement per finding.
 4. Ask with `AskUserQuestion` before a public method or interface change, a deletion over 10 lines, or a test expectation change. Ask nothing else.
 5. Leave `lode/` untouched for a review finding. A Lode update is a separate, deliberate change.
-6. Run `scripts/check.sh` after the final edit. Follow `.claude/rules/quality-gates.md`.
+6. Run `scripts/check.sh` after the final edit. Follow `rules/quality-gates.md`.
 7. Stop and report when a test failure sits in a file outside the plan and the count passes five. Do not chase a cascade.
 8. Report the applied and skipped findings in `## Applied`.
 

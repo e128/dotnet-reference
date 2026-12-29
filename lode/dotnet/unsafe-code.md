@@ -1,5 +1,5 @@
 # Unsafe Code Policy
-*Updated: 2026-11-25T22:37:43Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Production code in this repository contains no unsafe code. No project sets
 `AllowUnsafeBlocks`, so a new `unsafe` block or a pointer type fails the build.
@@ -63,7 +63,7 @@ The document lists areas that no E128 rule covers.
   `ArrayPool<T>` only, so no rule requires a zero before an owner returns its
   buffer. E128162 covers a direct use after an explicit `Dispose()`. A retained
   slice used after the owner is disposed stays open. The pooled buffer rule in
-  `.claude/rules/security.md` still applies by hand.
+  `rules/security.md` still applies by hand.
 - A struct with padding that moves through a byte-wise API. No rule compares
   the field offsets with the byte span.
 - A block move of two plain `void*` values. E128129 cannot see the type behind

@@ -35,7 +35,7 @@ When a focused mode is provided, skip Phase 1 orientation and Phase 2 full audit
 
 **CRAP formula:** `CRAP = CC² × (1 − cov/100)³ + CC` — source-level cyclomatic complexity, not IL-level. C#-specific counting rules: [references/crap-formula.md](references/crap-formula.md).
 
-**Suppression policy:** Default stance is fix, don't suppress. Move recurring test suppressions to `tests/.editorconfig`. All suppressions require explicit user approval per `.claude/rules/auto-approvals.md`. See [references/suppression-policy.md](references/suppression-policy.md).
+**Suppression policy:** Default stance is fix, don't suppress. Move recurring test suppressions to `tests/.editorconfig`. All suppressions require explicit user approval per `rules/auto-approvals.md`. See [references/suppression-policy.md](references/suppression-policy.md).
 
 ---
 

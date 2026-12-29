@@ -32,4 +32,4 @@ Keep secrets and absolute home paths out of committed content.
 ## Related
 
 - [Quality Gates](quality-gates.md): diagnostic safety and verification.
-- [C# Conventions](../../lode/dotnet/csharp-conventions.md): time, HTTP, and async contracts.
+- [C# Conventions](../lode/dotnet/csharp-conventions.md): time, HTTP, and async contracts.

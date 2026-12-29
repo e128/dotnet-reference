@@ -1,5 +1,5 @@
 # Code Generation Quality with Coding Harnesses
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Mechanisms in this repo that drive better AI code generation, ranked by impact.
 
@@ -10,7 +10,7 @@ Deny-by-default `.globalconfig` with multiple analyzer packages means Claude wri
 ## Startup Instructions
 
 `CLAUDE.md` imports the portable `AGENTS.md` session policy.
-The core files under `.claude/rules/` load on all three supported harnesses.
+The core files under `rules/` load on all three supported harnesses.
 Task-specific reference loads through the conditional pointers in `AGENTS.md`, not through the core glob.
 
 ## Core Contracts
@@ -44,7 +44,7 @@ The `dotnet-overhaul` skill breaks complex tasks into discrete steps with explic
 
 ## 8. Approval Policy and Immutability Rules
 
-`.claude/rules/auto-approvals.md` states what runs without a prompt and what needs approval. The Design Principles bullet list in `lode/practices.md` gives concrete conversion rules rather than vague "prefer immutability." Concrete rules outperform abstract principles for code generation.
+`rules/auto-approvals.md` states what runs without a prompt and what needs approval. The Design Principles bullet list in `lode/practices.md` gives concrete conversion rules rather than vague "prefer immutability." Concrete rules outperform abstract principles for code generation.
 
 ## 9. Lode as Domain Knowledge
 

@@ -1,5 +1,5 @@
 # Agent Workflow Scripts
-*Updated: 2026-12-12T15:08:16Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Three scripts remove repeated manual steps from the agent workflow. `scripts/log.sh` reads history. `scripts/test-affected.sh` selects tests. `scripts/pr-body.sh` writes the pull request body skeleton.
 
@@ -71,4 +71,4 @@ flowchart LR
 - [Shipping](shipping.md): the ship pipeline and the gate plan.
 - [Tooling Home](tooling-home.md): when a file-based app leads and when a script is enough.
 - [TDD Regression Tracking](tdd-regression-tracking.md): test provenance and failure attribution.
-- [Keyword Shortcuts](../../.claude/rules/keyword-shortcuts.md): the phrase triggers for these scripts.
+- [Keyword Shortcuts](../../rules/keyword-shortcuts.md): the phrase triggers for these scripts.

@@ -1,6 +1,6 @@
 # House Overrides to Google Style
 
-Google Developer Style is the base standard for prose in this repository. The rules below win where they differ from it. This repository's writing rule (`.claude/rules/writing-style.md`) wins over both.
+Google Developer Style is the base standard for prose in this repository. The rules below win where they differ from it. This repository's writing rule (`rules/writing-style.md`) wins over both.
 
 ## Where House Rules Win
 
@@ -37,7 +37,7 @@ Chat replies are out of scope. `lode/practices.md` (Chat Style) governs chat.
 
 ## Order of Authority
 
-1. `.claude/rules/writing-style.md` and the active repository instructions (`AGENTS.md`, `CLAUDE.md`).
+1. `rules/writing-style.md` and the active repository instructions (`AGENTS.md`, `CLAUDE.md`).
 2. The house rules in this note.
 3. Google Developer Style, through the topic notes in the index.
 

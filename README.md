@@ -217,7 +217,7 @@ scripts/podman.sh test
 ├── .claude/                  # Claude Code harness
 │   ├── agents/               # Agent definitions
 │   ├── hooks/                # Session and guardrail hooks
-│   ├── rules/                # Contextual rule files
+│   ├── rules -> ../rules     # Claude Code discovery link to the canonical rules
 │   ├── settings.json         # Permissions and hook config
 │   ├── skills/               # Skill directories
 │   └── tmp/                  # Session artifacts (gitignored)
@@ -255,6 +255,7 @@ scripts/podman.sh test
 ├── plans/                    # Structured planning documents
 ├── prompts/                  # Lode system prompt and sample prompts
 ├── renovate.json             # Renovate dependency update config
+├── rules/                    # Canonical rule files shared by all three harnesses
 ├── scripts/                  # Bash development scripts ([catalog](scripts/README.md))
 ├── src/
 │   ├── E128.Analyzers/       # Roslyn analyzers, Roslyn 5.9 band (published NuGet package)

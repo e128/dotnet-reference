@@ -9,7 +9,7 @@
 | Diff scoping          | `.claude/skills/mr-sparkle` Resolve the Target |
 | Tool lens             | `.claude/skills/mr-sparkle` Run the Reviewers  |
 | Rubric set            | `.claude/skills/mr-sparkle/references`         |
-| Repo gates            | `.claude/rules/quality-gates.md`               |
+| Repo gates            | `rules/quality-gates.md`               |
 | Analyzer candidates   | `analyzer-review-miner` agent, read only       |
 
 The core `mr-sparkle` skill owns the report and the plan. This overlay produces findings only.

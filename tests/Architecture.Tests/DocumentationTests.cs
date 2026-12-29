@@ -105,7 +105,7 @@ public sealed partial class DocumentationTests
         Assert.Contains("AGENTS.md", relatives);
         Assert.Contains("lode/lode-map.md", relatives);
         Assert.Contains("prompts/SystemPrompt.txt", relatives);
-        Assert.Contains(".claude/rules/quality-gates.md", relatives);
+        Assert.Contains("rules/quality-gates.md", relatives);
         Assert.DoesNotContain(relatives, static path => path.StartsWith("lode/tmp/", StringComparison.Ordinal));
     }
 
@@ -191,7 +191,7 @@ public sealed partial class DocumentationTests
         var lodeTmp = Path.Combine(root, "lode", "tmp") + Path.DirectorySeparatorChar;
         return MarkdownUnder("docs")
             .Concat(MarkdownUnder("lode").Where(file => !file.StartsWith(lodeTmp, StringComparison.Ordinal)))
-            .Concat(MarkdownUnder(".claude", "rules"))
+            .Concat(MarkdownUnder("rules"))
             .Concat([
                 Path.Combine(root, "AGENTS.md"),
                 Path.Combine(root, "CLAUDE.md"),

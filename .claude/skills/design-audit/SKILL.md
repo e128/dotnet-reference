@@ -289,7 +289,7 @@ are starting points. Read the hits.
 | Decorative generated content has an accessible-name twin | Check each string-valued `::before` and `::after` |
 | Styled selectors have a rendered instance, or a documented reason | Compare selectors against fixtures or stories |
 | Exact dependency pins | No `^`, `~`, or `latest` in a CDN URL or package reference |
-| No hardcoded URL, secret, or CORS origin in UI code | Search the source. See `.claude/rules/security.md` |
+| No hardcoded URL, secret, or CORS origin in UI code | Search the source. See `rules/security.md` |
 
 Status per row: `Pass`, `Violation`, or `Not reachable this run` (say why). Report under
 `## Ungated-Rules Sweep`.

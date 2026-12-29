@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-12-23T15:00:56Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 ## Design Principles
 
@@ -34,7 +34,7 @@
 ## AI Assistant Preferences
 
 This section holds preference detail and Chat Style. AGENTS.md owns session policy.
-`.claude/rules/writing-style.md` owns artifact prose.
+`rules/writing-style.md` owns artifact prose.
 See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
 
 - Terse responses: code over explanation unless asked
@@ -49,7 +49,7 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   discrete options, never an open-ended question.
 - Written artifacts follow Simplified Technical English (STE). Scope, word
   rules, sentence limits, and the self-lint checklist live in
-  `.claude/rules/writing-style.md`. STE governs docs, READMEs, PR bodies,
+  `rules/writing-style.md`. STE governs docs, READMEs, PR bodies,
   error messages, comments, and lode files. STE does not govern code or chat
   prose.
 - Claude Code, Codex, and opencode have equal support. Never add model-specific
@@ -73,7 +73,7 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   make. The rule applies to lines you write in the current turn. Never
   bulk-rewrite an untouched file to apply it.
 - `scripts/prose-gate.sh` runs that lint over the always-loaded tier:
-  `AGENTS.md`, `CLAUDE.md`, and `.claude/rules/*.md`. A hit fails the gate,
+  `AGENTS.md`, `CLAUDE.md`, and `rules/*.md`. A hit fails the gate,
   so the tier stays clean without a manual review. Lazy-tier files are
   advisory. A line that names a banned form carries `prose-lint-exempt` in
   an HTML comment.
@@ -82,7 +82,7 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
 
 Chat prose reads like a senior engineer talking to a peer in a work chat. Not
 a report, a presentation, or documentation. This governs chat only. Written
-artifacts stay STE per `.claude/rules/writing-style.md`.
+artifacts stay STE per `rules/writing-style.md`.
 
 - Plain sentences, contractions, first person. Write "this won't work <!-- prose-lint-exempt: quotes a contraction example -->
   because X", not "there is a risk that X may not achieve the desired
@@ -103,12 +103,12 @@ artifacts stay STE per `.claude/rules/writing-style.md`.
 ## Development Methodology
 
 - Test-first authoring follows the execution order in `AGENTS.md` Workflow.
-- Placeholder assertions and completed-test requirements live in `.claude/rules/quality-gates.md`.
+- Placeholder assertions and completed-test requirements live in `rules/quality-gates.md`.
 - **Architecture testing** with ArchUnitNET enforces layer dependencies, naming conventions, sealed-by-default, and service patterns. See [Architecture Testing](dotnet/architecture-testing.md).
 
 ## Verification Workflow
 
-The verification sequence lives in `.claude/rules/quality-gates.md`.
+The verification sequence lives in `rules/quality-gates.md`.
 After a rename, search Lode files for the old name and update stale references.
 
 `scripts/format.sh` runs `dotnet format`. The `--check` flag verifies formatting without edits.

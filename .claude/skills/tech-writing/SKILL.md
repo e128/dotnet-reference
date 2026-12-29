@@ -9,7 +9,7 @@ Write any prose artifact to [Google Developer Style](https://developers.google.c
 
 Order of authority:
 
-1. `.claude/rules/writing-style.md` and `AGENTS.md`.
+1. `rules/writing-style.md` and `AGENTS.md`.
 2. `references/house-overrides.md`.
 3. Google, through the topic notes.
 

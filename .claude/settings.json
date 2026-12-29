@@ -58,7 +58,7 @@
       "Edit(tests/**)",
       "Edit(scripts/**)",
       "Edit(.claude/tmp/**)",
-      "Edit(.claude/rules/**)",
+      "Edit(rules/**)",
       "Edit(.claude/skills/**)",
       "Edit(.claude/agents/**)",
       "Edit(.claude/agent-memory/**)",

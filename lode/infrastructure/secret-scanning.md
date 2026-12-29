@@ -1,5 +1,5 @@
 # Secret Scanning
-*Updated: 2026-12-28T13:09:33Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 The repository scans for secrets with gitleaks in two places: locally before each commit, and in CI over the full git history. Both use the default gitleaks ruleset plus the allowlist in `.gitleaks.toml`.
 
@@ -37,7 +37,7 @@ Add an allowlist entry only for a proven false positive. Match the narrowest lin
 
 ## Invariants
 
-- Never commit a real secret. Expose values through options classes bound to configuration (see `.claude/rules/security.md`).
+- Never commit a real secret. Expose values through options classes bound to configuration (see `rules/security.md`).
 - Never widen the allowlist to silence a real finding. Rotate the secret instead.
 - Keep the local scan and the CI scan on the same flags, so a local pass predicts a CI pass.
 

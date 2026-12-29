@@ -13,7 +13,7 @@ Before any commit, `scripts/format.sh --check` must pass.
 
 `scripts/comment-scan.sh` bans `//` and `/* */` comments in `src/`. XML doc comments stay allowed.
 Record a non-obvious constraint in `lode/decisions/` instead of a comment.
-The rule, the rationale, and the add-a-decision steps live in [Decision Records](../../lode/decisions/summary.md).
+The rule, the rationale, and the add-a-decision steps live in [Decision Records](../lode/decisions/summary.md).
 
 ## Shell and Documentation
 
@@ -30,7 +30,7 @@ A generated statement must sit in a statement list and match the instance or
 static context of the method that receives it.
 Every accept branch needs a fix test, and every decline branch a no-fix test.
 The failure-mode list lives in
-[Code Fix Failure Modes](../../lode/dotnet/analyzers/code-fix-failure-modes.md).
+[Code Fix Failure Modes](../lode/dotnet/analyzers/code-fix-failure-modes.md).
 
 ## Test Results
 
@@ -46,7 +46,7 @@ Do not finish with a test commented out or skipped. Report a skip that predates 
 Report failures and skipped checks. Do not claim verification until the affected checks pass.
 The test execution order lives in `AGENTS.md` Workflow.
 
-The integrity guard blocks a deleted test, a protected-file deletion, and a weakened guardrail. See [Change Integrity Guard](../../lode/infrastructure/integrity-guard.md).
+The integrity guard blocks a deleted test, a protected-file deletion, and a weakened guardrail. See [Change Integrity Guard](../lode/infrastructure/integrity-guard.md).
 
 ## Diagnostic Safety
 
