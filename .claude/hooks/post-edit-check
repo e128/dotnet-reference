@@ -56,7 +56,7 @@ case "$rel" in
             [ -n "$out" ] && add_hit "${out//$root\//}"
         fi
         ;;
-    AGENTS.md | CLAUDE.md | .claude/rules/*.md | prompts/SystemPrompt.txt)
+    AGENTS.md | CLAUDE.md | rules/*.md | prompts/SystemPrompt.txt)
         if [ -x "$lint" ]; then
             out=$(bash "$lint" "$full" 2>&1 | head -n 10)
             [ -n "$out" ] && add_hit "${out//$root\//}"

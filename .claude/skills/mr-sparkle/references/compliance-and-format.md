@@ -6,4 +6,4 @@ When the build reports zero warnings and zero errors, mark an unconfirmed Medium
 
 Diff-based reviewers can miscalculate line numbers from diff context. Cross-reference every compliance finding with the build result before you escalate it. This matters most when a reviewer cites a line number that does not exist in the file.
 
-House rules that analyzers do not enforce belong in `.claude/rules/`, not in this skill. `SKILL.md` owns the report shape.
+House rules that analyzers do not enforce belong in `rules/`, not in this skill. `SKILL.md` owns the report shape.

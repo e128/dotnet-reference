@@ -1,18 +1,18 @@
 # AGENTS.md
 
 E128.Reference ships Roslyn analyzers and a .NET 11 reference solution.
-This file owns portable session policy. `.claude/rules/` owns core contracts.
+This file owns portable session policy. `rules/` owns core contracts.
 Task-specific reference lives in `lode/`. Claude-only mechanics live in `CLAUDE.md`.
 
 ## Session Start
 
 1. Run `scripts/context.sh` for status, changes, and active work.
 2. Read `lode/lode-map.md`, `lode/terminology.md`, and `lode/summary.md`.
-3. If your harness does not load `.claude/rules/*.md`, read those core rule files.
+3. If your harness does not load `rules/*.md`, read those core rule files.
 4. If your launcher does not inject `prompts/SystemPrompt.txt`, read it directly.
 5. Read the task references below before editing their subject.
 
-Claude Code, opencode, and the Codex launcher load the core rule directory. No loader loads the task references below automatically.
+Claude Code, opencode, and Codex load the core rules from `rules/`. The `.claude/rules` symlink points to `rules/` for Claude Code discovery. The rule files are [keyword-shortcuts.md](rules/keyword-shortcuts.md), [auto-approvals.md](rules/auto-approvals.md), [quality-gates.md](rules/quality-gates.md), [read-before-edit.md](rules/read-before-edit.md), [token-efficiency.md](rules/token-efficiency.md), [writing-style.md](rules/writing-style.md), [security.md](rules/security.md), [common-gotchas.md](rules/common-gotchas.md), and [agent-vs-skill-routing.md](rules/agent-vs-skill-routing.md). No loader loads the task references below automatically.
 Skills in `.claude/skills/` work on all three harnesses. Agent definitions live in `.claude/agents/`.
 The generated `.opencode/agents/`, `.opencode/agent-assets/`, and `.codex/agents/` trees serve opencode and Codex. Never edit those generated trees.
 After an agent definition changes, run `scripts/internal/opencode-agents.sh sync`. `/yeet` also runs that sync.
@@ -24,14 +24,14 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 - Never give a time estimate.
 - Ask only when a decision is materially ambiguous, risky, or requires approval. Otherwise use the sensible default.
 - Write timestamps in ISO 8601 UTC.
-- Follow `.claude/rules/writing-style.md` for written artifacts.
+- Follow `rules/writing-style.md` for written artifacts.
 
 ## Workflow
 
 - Build a repeated operation as a C# file-based app under `tools/` first. A shell script is the fallback: a shim that forwards to a tool, or a text pipeline too small to earn a compile step. Contract: `lode/infrastructure/tooling-home.md`. Run `scripts/help.sh` for the live catalog.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
-- Write no `//` or `/* */` comment in `src/`. The rule owner is `.claude/rules/quality-gates.md`.
-- Follow `.claude/rules/quality-gates.md` for verification after the final edit.
+- Write no `//` or `/* */` comment in `src/`. The rule owner is `rules/quality-gates.md`.
+- Follow `rules/quality-gates.md` for verification after the final edit.
 - Test observable behavior. Validate user-facing changes in the real interface when applicable.
 - Keep changes focused. Fix the root cause when a friction point repeats.
 - Search for existing code before writing a helper. Share internal code instead of copying it or widening a public API.
@@ -62,8 +62,8 @@ An explicit review-only request stays read-only. Report candidate gaps without e
 - Keep every shipped console or web app AOT-compatible through `IsAotCompatible`, and keep the AOT analyzers enabled. Set `PublishAot` only when a project ships a native binary, then publish single file and size-optimized. A tool that only runs from this repository keeps `PublishAot=false`, so an edit does not pay an ILC compile.
 - Never write or vendor a Rust or Go binary. Authored automation is C#, Bash, or Nushell. An installed binary such as `rg` or `fd` stays, and you call it as the rules direct. Details: `lode/infrastructure/tooling-home.md`.
 - Prefer immutability, then memory, then CPU, then parallelism.
-- Follow `.claude/rules/security.md` for configurable security values and pooled buffers.
-- Follow `.claude/rules/quality-gates.md` for suppressions, nullable diagnostics, and format requirements.
+- Follow `rules/security.md` for configurable security values and pooled buffers.
+- Follow `rules/quality-gates.md` for suppressions, nullable diagnostics, and format requirements.
 - Keep ReferenceTrimmer installed and enabled, with experimental symbol analysis. Preserve XML documentation settings. With documentation generation off, symbol mode misses references used only in `cref` attributes. Inspect runtime, reflection, plugin, build, and test use before removing a reported reference. Remove only high-confidence project-local unconditional items. Ask before shared, imported, conditional, central-pin, or published package-contract changes. Verify affected builds, tests, and documented runtime checks, and restore exact removals that break them.
 - For a proven runtime dependency, you can add a narrow item-level ReferenceTrimmer exception: package `TreatAsUsed="true"`, project `NoWarn="RT0002"`, or assembly `NoWarn="RT0001"`. Preserve existing metadata, record evidence and authorization, and ask about uncertain cases. Add no blanket suppression. Preserve test source and expectations during reference cleanup.
 - Keep SDK analyzer policy and every Meziantou `Usage`, `Performance`, and `Security` rule enabled as errors, including disabled-by-default rules. ConfigureAwait rules (CA2007, MA0004, xUnit1030, RCS1090, S3216, VSTHRD111, and equivalents) are the exception: they stay at `none` in `.globalconfig`. Never enable one, and never change source to satisfy one. After an authorized Meziantou version change, refresh the version-matched rule inventory and verify effective per-ID settings. Preserve other analyzer policies and ask before changing explicit overrides or adding suppressions outside the preauthorized ReferenceTrimmer runtime exceptions.
@@ -87,7 +87,7 @@ An explicit review-only request stays read-only. Report candidate gaps without e
   - When a check did not run, write "not run" and the reason. Never present stale evidence as current.
 - Run `scripts/status.sh` before staging. Treat concurrent staged, added, or removed files as existing work.
 - Preserve unrelated work. Take no destructive, production, or external action beyond the authorization given.
-- Follow `.claude/rules/auto-approvals.md` for action approval and `.claude/rules/security.md` for privacy.
+- Follow `rules/auto-approvals.md` for action approval and `rules/security.md` for privacy.
 - Ground research in authoritative sources and link important evidence.
 
 ## Task References

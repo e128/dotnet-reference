@@ -92,7 +92,7 @@ Run the checklist below. Approve when no issue remains.
 - No `.Result` or `.GetAwaiter().GetResult()`.
 - No analyzer suppression without user approval.
 
-The full rule set lives in `.claude/rules/`. Read the matching file.
+The full rule set lives in `rules/`. Read the matching file.
 
 ## Output Format
 

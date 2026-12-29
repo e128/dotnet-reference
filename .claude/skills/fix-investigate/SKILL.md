@@ -79,7 +79,7 @@ source under test. Ask with `AskUserQuestion` before you apply the fix when any 
 
 - The failure could be a wrong test or a wrong implementation, and the evidence does not decide.
 - The fix changes a public API, weakens or deletes an assertion, or skips a test.
-- The fix needs an analyzer suppression (`.claude/rules/auto-approvals.md` requires approval).
+- The fix needs an analyzer suppression (`rules/auto-approvals.md` requires approval).
 
 For flaky async tests, flag the concurrency hazard (async/timers/shared state) and
 recommend a dedicated concurrency review before trusting the fix.

@@ -1,5 +1,5 @@
 # C# Conventions
-*Updated: 2026-12-07T14:50:19Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 Write these idioms on the first pass. `.editorconfig` and the analyzer set
 cover most C# style. This file covers the gaps, the constructs to avoid, and
@@ -28,7 +28,7 @@ Choices.
   check.
 
 The null-forgiving operator ban lives in
-[Quality Gates](../../.claude/rules/quality-gates.md).
+[Quality Gates](../../rules/quality-gates.md).
 
 ## Expressions and Patterns
 
@@ -64,7 +64,7 @@ Choose buffer storage by size and lifetime. Do not pool only to avoid an allocat
 - Leave no trailing whitespace on any line.
 
 Implicit usings are disabled. Give every C# file explicit `using` directives.
-The format gate lives in [Quality Gates](../../.claude/rules/quality-gates.md).
+The format gate lives in [Quality Gates](../../rules/quality-gates.md).
 
 ## Naming
 
@@ -104,7 +104,7 @@ fragile code.
 
 Never hardcode a URL, a secret, or another security-relevant default in
 source. Expose it through a strongly-typed options class. See
-[security.md](../../.claude/rules/security.md).
+[security.md](../../rules/security.md).
 
 ## Reuse Before You Write
 
@@ -127,7 +127,7 @@ code fix helpers have their own catalog in
 ## Regex
 
 The partial-property contract and example live in
-[Quality Gates](../../.claude/rules/quality-gates.md).
+[Quality Gates](../../rules/quality-gates.md).
 
 ## Related
 

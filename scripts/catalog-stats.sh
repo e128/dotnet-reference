@@ -21,7 +21,7 @@ done
 ROOT="$(find_repo_root)"
 AGENTS_DIR="$ROOT/.claude/agents"
 SKILLS_DIR="$ROOT/.claude/skills"
-KEYWORDS_FILE="$ROOT/.claude/rules/keyword-shortcuts.md"
+KEYWORDS_FILE="$ROOT/rules/keyword-shortcuts.md"
 
 # Read the frontmatter once: the 7 tracked fields plus the folded description.
 # Prints FIELD<TAB>VALUE lines. The --- toggle matches the old sed range.

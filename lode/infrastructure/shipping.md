@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-28T14:17:02Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -84,7 +84,7 @@ The plan always starts with the floor. It holds `format`, `commit-identity`, and
 
 - `scripts/*.sh` adds `shell`.
 - `src/*` adds `comment-scan` and `build-release`.
-- `AGENTS.md`, `CLAUDE.md`, `.claude/rules/*`, and `prompts/*` add `prose`.
+- `AGENTS.md`, `CLAUDE.md`, `rules/*`, and `prompts/*` add `prose`.
 - `README.md` and `src/E128.Analyzers/*` add `readme-diff`.
 - `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, `.codex/*`, `.agents/*`, and `opencode.json` add `opencode-mirror` and `codex-mirror`.
 - `src/E128.Analyzers/*` adds `severity-reason`, `severity-reason-test`, `analyzer-release`, `rule-count`, `analyzer-metadata-test`, and `release-metadata`.

@@ -34,7 +34,7 @@ Issue all of the following in the same turn, they are independent reads:
 Pick the mode from the prompt.
 
 - **Digest** (default, or \"weekly\"): run every phase below over a 7-day window. For a quarterly review, use a 90-day window.
-- **Current session** (`--current`, \"analyze this session\"): use `--sessions 1` for every `session-health.sh` call. Cross-reference tool counts against `.claude/rules/token-efficiency.md`. Skip plan creation and return a findings table with recommendations for skills, agents and scripts: batching, inline questions that should use AskUserQuestion, read-before-edit violations, agent spawns that a direct tool call would replace, and Bash calls that could combine.
+- **Current session** (`--current`, \"analyze this session\"): use `--sessions 1` for every `session-health.sh` call. Cross-reference tool counts against `rules/token-efficiency.md`. Skip plan creation and return a findings table with recommendations for skills, agents and scripts: batching, inline questions that should use AskUserQuestion, read-before-edit violations, agent spawns that a direct tool call would replace, and Bash calls that could combine.
 - **Tokens** (`--tokens`, \"token plan\", \"token waste\"): run the Token Mode section after Phase 1 and skip Phases 2 to 4.5.
 
 ## Phase 2: Pattern Analysis
@@ -117,7 +117,7 @@ Recommendations that do NOT get plans, apply inline:
 
 Find scriptable ways to cut token use by creating or editing `scripts/*.sh`. Use a 2-day window (`--days 2`).
 
-1. Gather: `scripts/session-health.sh stats --days 2 --json`, `scripts/session-mine.sh all --days 2 --json`, `scripts/session-health.sh tool-counts --days 2 --json`, `scripts/session-health.sh bash-commands --days 2 --json`. Read `.claude/rules/token-efficiency.md`: a violation of a documented rule scores higher than a novel pattern.
+1. Gather: `scripts/session-health.sh stats --days 2 --json`, `scripts/session-mine.sh all --days 2 --json`, `scripts/session-health.sh tool-counts --days 2 --json`, `scripts/session-health.sh bash-commands --days 2 --json`. Read `rules/token-efficiency.md`: a violation of a documented rule scores higher than a novel pattern.
 2. Group findings as rule violations, error-causing commands, redundant tool sequences (repeated Read calls, Bash sequences that fit one script), and script flag misuse (check `scripts/help.sh`).
 3. Score each finding from 0 to 9:
 

@@ -36,7 +36,7 @@ if [[ ! -x "$LINT" ]]; then
 fi
 
 TIER=("$ROOT/AGENTS.md" "$ROOT/CLAUDE.md")
-for f in "$ROOT"/.claude/rules/*.md; do [[ -f "$f" ]] && TIER+=("$f"); done
+for f in "$ROOT"/rules/*.md; do [[ -f "$f" ]] && TIER+=("$f"); done
 
 # The shared bootstrap prompt loads on every harness. It joins the style lint
 # and the duplicate scan. Its own line ceiling keeps it out of the tier budget.
@@ -53,7 +53,7 @@ if [[ "$CHANGED" == true ]]; then
         full="$ROOT/$f"
         [[ -f "$full" ]] || continue
         [[ "$f" == *.md ]] || continue
-        [[ "$f" == AGENTS.md || "$f" == CLAUDE.md || "$f" == .claude/rules/* ]] && continue
+        [[ "$f" == AGENTS.md || "$f" == CLAUDE.md || "$f" == rules/* ]] && continue
         ADVISORY+=("$full")
     done < <(git -C "$ROOT" diff --name-only "$base" -- .claude/skills .claude/agents docs lode README.md)
     while IFS= read -r f; do

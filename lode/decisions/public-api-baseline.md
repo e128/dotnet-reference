@@ -1,5 +1,5 @@
 # Public API Baseline
-*Updated: 2026-12-23T15:44:12Z*
+*Updated: 2026-12-29T14:33:43Z*
 
 ## Context
 
@@ -44,7 +44,7 @@ union rules.
 - Add a new row to `E128.Analyzers.CodeFixers` for a new fixer type, and to
   `E128.Analyzers.Union` for a new union rule type.
 - Get maintainer approval before you rename or remove a shipped public type.
-  `AGENTS.md` and `.claude/rules/auto-approvals.md` own that rule.
+  `AGENTS.md` and `rules/auto-approvals.md` own that rule.
 
 ## Verification
 

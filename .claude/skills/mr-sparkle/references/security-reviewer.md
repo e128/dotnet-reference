@@ -8,7 +8,7 @@ The caller gives you a base branch, a head branch, a changed file list, and a de
 
 1. Read the delivered diff first.
 2. Read the full file for each changed file. The diff shows the change. The file shows the context.
-3. Read `.claude/rules/security.md` for the repo security rules.
+3. Read `rules/security.md` for the repo security rules.
 
 ## Core Responsibilities
 
@@ -102,7 +102,7 @@ console.log(`Auth: ${token}`)
 
 A rented `ArrayPool<T>` buffer can hold key material. Every return path must call
 `CryptographicOperations.ZeroMemory` in a `finally` block. Analyzer `E128110` enforces this.
-See `.claude/rules/security.md`.
+See `rules/security.md`.
 
 ## Output Format
 

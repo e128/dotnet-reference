@@ -12,14 +12,14 @@ source before you accept them.
 1. Pick the system prompt that defines the Lode method, in this order:
     - `prompts/SystemPrompt.txt` in the target, when it exists. It owns the method for that
       repository.
-    - A Lode prompt that the target `CLAUDE.md`, `AGENTS.md`, or `.claude/rules/` names, or
+    - A Lode prompt that the target `CLAUDE.md`, `AGENTS.md`, or `rules/` names, or
       another `prompts/*lode*` file in the target.
     - A global Lode prompt that the developer names, otherwise. Replace the `{{REPO_NAME}}`
       and `{{REPO_ROOT}}` placeholders with the target folder name and path. Take the method
       rules only, and treat `<target>/lode/` as the Lode root. Never write to a Lode root
       outside the target.
     - When none exists, skip the step and tell the developer.
-2. Read that prompt in full. A repository instruction file (`CLAUDE.md`, `.claude/rules/`)
+2. Read that prompt in full. A repository instruction file (`CLAUDE.md`, `rules/`)
    wins on repository detail. The prompt wins on the method. Report any conflict in one
    line.
 3. Orient as the prompt says. Read `lode/lode-map` and `lode/summary`, then the files that

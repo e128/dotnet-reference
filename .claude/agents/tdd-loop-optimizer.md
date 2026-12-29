@@ -33,7 +33,7 @@ You receive one of:
 
 Classify each finding by risk tier:
 
-**AUTO, apply without approval, no test needed.** This tier matches `.claude/rules/auto-approvals.md` exactly. Add nothing to it:
+**AUTO, apply without approval, no test needed.** This tier matches `rules/auto-approvals.md` exactly. Add nothing to it:
 - IDE0005: unused using (remove), and sorting `using` directives
 - IDE0161: file-scoped namespace
 - Missing `[Trait("Category", "CI")]` on test methods
@@ -62,7 +62,7 @@ style/formatting/syntax = AUTO. Logic improvements = BATCH. Nullability/contract
 Apply all AUTO-tier fixes in parallel (all Edits in a single message).
 Do NOT run any tests yet. Log: "Applied N auto-fixes to M files (no test run, AUTO tier)."
 
-If `scripts/format.sh --changed` ran, run `scripts/format-invalidate.sh` and re-read every file it lists before the next Edit (`.claude/rules/read-before-edit.md`).
+If `scripts/format.sh --changed` ran, run `scripts/format-invalidate.sh` and re-read every file it lists before the next Edit (`rules/read-before-edit.md`).
 
 ### Phase 3: Batch Fix + Targeted Test Loop
 
@@ -133,7 +133,7 @@ Follow the budget exhaustion protocol in `lode/infrastructure/agent-patterns.md`
 
 - **Never run the full suite after each individual fix**: batch first
 - **Use targeted tests between BATCH groups**: full suite only at end
-- **AUTO-tier fixes need no approval**: `.claude/rules/auto-approvals.md` covers exactly these
+- **AUTO-tier fixes need no approval**: `rules/auto-approvals.md` covers exactly these
 - **Never use `#pragma warning disable`**: fix the code, not the warning
 - **Never suppress CS8600-CS8604 with `!`**: flag for manual review instead
 - **Preserve all `[Trait("Category", "CI")]` traits**: never remove test attributes

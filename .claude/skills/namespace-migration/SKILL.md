@@ -64,7 +64,7 @@ scripts/build.sh
 
 If build errors remain, they are almost always residual using directives or fully-qualified type references. Read the error, find the file, apply the fix. Re-run until clean.
 
-Then run the gate once (`.claude/rules/quality-gates.md`):
+Then run the gate once (`rules/quality-gates.md`):
 ```bash
 scripts/check.sh
 ```

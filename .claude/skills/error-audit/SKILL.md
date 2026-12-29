@@ -115,7 +115,7 @@ Apply these additions? (yes / no)
 
 ### 5e: Apply approved additions
 
-Edit `.claude/settings.json` to add approved commands. Editing `.claude/settings.json` needs approval (`.claude/rules/auto-approvals.md`), so confirm it with the `AskUserQuestion` answer from Step 5d. Preserve existing entries and formatting.
+Edit `.claude/settings.json` to add approved commands. Editing `.claude/settings.json` needs approval (`rules/auto-approvals.md`), so confirm it with the `AskUserQuestion` answer from Step 5d. Preserve existing entries and formatting.
 
 ## Step 6: Propose targeted rule additions (if applicable)
 

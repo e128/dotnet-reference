@@ -22,6 +22,6 @@ The method, schema, and invariants live in
 - Put project configuration in `.claude/`, not user-level configuration.
 - Guardrail hooks live in `.claude/hooks/`. opencode uses `.opencode/plugins/` and `opencode.json` permissions.
 
-Portable policy lives in `AGENTS.md` and `.claude/rules/`.
+Portable policy lives in `AGENTS.md` and `rules/`.
 Task-specific reference pointers live in `AGENTS.md`. Use them before editing their subject.
 The harness layout lives in [Harness Maintenance](lode/infrastructure/claude-code-maintenance.md).

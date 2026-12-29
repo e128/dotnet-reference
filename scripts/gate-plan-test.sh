@@ -126,7 +126,7 @@ case_agent_definition() {
 
 case_instruction_rule() {
     make_fixture
-    commit_file .claude/rules/probe.md "rule"
+    commit_file rules/probe.md "rule"
     plan
     expect "prose gate runs" has_gate prose
     expect "docs only" test "$(field docs_only)" = "true"

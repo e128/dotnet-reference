@@ -42,7 +42,7 @@ In this mode:
 
 | Flag | Mechanical fix |
 |------|---------------|
-| `APPROVAL_CONFLICT` | Find the prompt gate described in Details. Remove it or replace with a comment noting the operation is auto-approved per `.claude/rules/auto-approvals.md` |
+| `APPROVAL_CONFLICT` | Find the prompt gate described in Details. Remove it or replace with a comment noting the operation is auto-approved per `rules/auto-approvals.md` |
 | `ABSOLUTE_PATH` | Find `/Users/...` or `/home/...` paths. Replace with relative paths or `~/repos/<name>/` notation |
 | `SERIAL_BOTTLENECK` | Merge the sequential reads or calls described in Details into one step. Do not add prescriptive parallelism text.  |
 | `PROCEDURAL_ENUM` | Replace the numbered micro-steps described in Details with one outcome statement. Keep numbering only where step N+1 needs the result of step N. |
@@ -60,7 +60,7 @@ Read: .claude/skills/{skill-name}/SKILL.md
 Glob: .claude/skills/{skill-name}/steps/*.md  (if referenced)
 ```
 
-Read all referenced step files. Follow `.claude/rules/read-before-edit.md` for file freshness.
+Read all referenced step files. Follow `rules/read-before-edit.md` for file freshness.
 
 ### Step 2: Parse the improvement request
 
@@ -103,7 +103,7 @@ If adding a new step, determine whether it belongs:
 ### Step 4: Apply the change
 
 Use Edit tool to make targeted, minimal changes. Make one exact replacement per Edit call.
-- **Edit only from a current Read.** Follow `.claude/rules/read-before-edit.md` after an invalidation trigger.
+- **Edit only from a current Read.** Follow `rules/read-before-edit.md` after an invalidation trigger.
 - **Do not rewrite sections that were not requested**
 - **Preserve all surrounding structure** (headers, indentation, code blocks)
 - **Match the existing formatting style** (bullet depth, code fence language, etc.)

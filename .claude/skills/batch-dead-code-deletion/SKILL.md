@@ -44,7 +44,7 @@ For each symbol, confirm it is dead before touching it. Classify into one of:
 
 ## Step 3: Execute Deletions (skip in DRY_RUN)
 
-Deleting a file outside `lode/` needs approval (`.claude/rules/auto-approvals.md`).
+Deleting a file outside `lode/` needs approval (`rules/auto-approvals.md`).
 List the files to delete and the multi-type edits, then ask once with `AskUserQuestion`.
 Stop when the answer is no.
 

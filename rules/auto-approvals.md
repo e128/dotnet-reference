@@ -50,4 +50,4 @@ opencode policies can tighten the permission decision.
 
 The raw-command hooks enforce routing, not every action inside a script.
 Script guards must enforce their own branch and failure boundaries.
-See [opencode Guardrails](../../lode/infrastructure/opencode-guardrails.md) for the mapping and configuration contract.
+See [opencode Guardrails](../lode/infrastructure/opencode-guardrails.md) for the mapping and configuration contract.
