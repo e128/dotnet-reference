@@ -90,6 +90,59 @@ public sealed class UnionSwitchNullArmAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenAnOrPatternOrParenthesizedPatternHandlesNull()
+    {
+        return VerifyAsync(
+            UnionSource + """
+
+            internal static class Switcher
+            {
+                internal static int OrNull(GreetingResult result)
+                {
+                    return result switch
+                    {
+                        Greeting or null => 1,
+                        GreetingError => 2
+                    };
+                }
+
+                internal static int ParenthesizedNull(GreetingResult result)
+                {
+                    return result switch
+                    {
+                        Greeting => 1,
+                        GreetingError => 2,
+                        (null) => 0
+                    };
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenTheOnlyCatchAllHasAWhenClause()
+    {
+        return VerifyAsync(
+            UnionSource + """
+
+            internal static class Switcher
+            {
+                internal static int Switch(GreetingResult result)
+                {
+                    return result {|E128436:switch|}
+                    {
+                        Greeting => 1,
+                        GreetingError => 2,
+                        _ when result.GetHashCode() > 0 => 0
+                    };
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheSwitchHasADiscardArm()
     {
         return VerifyAsync(

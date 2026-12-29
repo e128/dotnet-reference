@@ -1,7 +1,7 @@
 # Agent Judgment Eval Seeds
-*Updated: 2026-12-23T02:00:54Z*
+*Updated: 2026-12-29T15:23:12Z*
 
-Hooks and gates enforce the mechanical rules. A judgment rule (ask or act, scope, evidence) needs a model run to score. This page holds the seed cases for the judgment eval harness (task P6-3 in `plans/agent-hardening/agent-hardening-tasks.md`). No harness exists yet.
+Hooks and gates enforce mechanical rules. A model run scores judgment rules for approval, scope, and evidence. The [roadmap](../../plans/roadmap.md) tracks the judgment eval harness.
 
 ## Status
 

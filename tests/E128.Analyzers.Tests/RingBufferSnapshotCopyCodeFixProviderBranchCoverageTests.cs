@@ -125,7 +125,7 @@ public sealed class RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests
             OneLineSource,
             OneLineSource.Replace(
                 "{|E128458:for (var i = 0; i < take; i++) { cancellationToken.ThrowIfCancellationRequested(); if (index < 0) { index = size - 1; } result[i] = items[index]; index--; }|}",
-                "if (take > 0)\n{\n    var start = _next - take;\n    if (start >= 0)\n    {\n        items.CopyTo(start, result, 0, take);\n    }\n    else\n    {\n        start += size;\n        var first = size - start;\n        items.CopyTo(start, result, 0, first);\n        items.CopyTo(0, result, first, take - first);\n    }\n    Array.Reverse(result);\n}",
+                "if (take > 0 && !cancellationToken.CanBeCanceled && items is not null && size == items.Count && take <= size && index < size && result is not null && result.Length == take)\n{\n    var start = (index < 0 ? size : index + 1) - take;\n    if (start >= 0)\n    {\n        items.CopyTo(start, result, 0, take);\n    }\n    else\n    {\n        start += size;\n        var first = size - start;\n        items.CopyTo(start, result, 0, first);\n        items.CopyTo(0, result, first, take - first);\n    }\n    Array.Reverse(result);\n}\nelse\n{\n    for (var i = 0; i < take; i++) { cancellationToken.ThrowIfCancellationRequested(); if (index < 0) { index = size - 1; } result[i] = items[index]; index--; }\n}",
                 StringComparison.Ordinal),
             options: CodeFixTestRunner.StrictWarnings);
     }
@@ -183,9 +183,9 @@ public sealed class RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests
                 var result = new string[take];
                 var index = _next - 1;
 
-        if (take > 0)
+        if (take > 0 && !cancellationToken.CanBeCanceled && items is not null && size == items.Count && take <= size && index < size && result is not null && result.Length == take)
         {
-            var start = _next - take;
+            var start = (index < 0 ? size : index + 1) - take;
             if (start >= 0)
             {
                 items.CopyTo(start, result, 0, take);
@@ -198,6 +198,20 @@ public sealed class RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests
                 items.CopyTo(0, result, first, take - first);
             }
             Array.Reverse(result);
+        }
+        else
+        {
+            for (var i = 0; i < take; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (index < 0)
+                {
+                    index = size - 1;
+                }
+
+                result[i] = items[index];
+                index--;
+            }
         } return result;
             }
         }
@@ -264,9 +278,9 @@ public sealed class RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests
                 var take = Math.Clamp(count, 0, size);
                 var result = new string[take];
                 var index = _next - 1;
-                if (take > 0)
+                if (take > 0 && !cancellationToken.CanBeCanceled && items is not null && size == items.Count && take <= size && index < size && result is not null && result.Length == take)
                 {
-                    var start = _next - take;
+                    var start = (index < 0 ? size : index + 1) - take;
                     if (start >= 0)
                     {
                         items.CopyTo(start, result, 0, take);
@@ -279,6 +293,20 @@ public sealed class RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests
                         items.CopyTo(0, result, first, take - first);
                     }
                     Array.Reverse(result);
+                }
+                else
+                {
+                    for (var i = 0; i < take; i++)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        if (index < 0)
+                        {
+                            index = size - 1;
+                        }
+
+                        result[i] = items[index];
+                        index--;
+                    }
                 } return result;
             }
         }

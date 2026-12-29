@@ -41,16 +41,10 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
 
         private bool TryReadIndexInitializer(VariableDeclaratorSyntax declarator)
         {
-            if (declarator.Initializer?.Value is not BinaryExpressionSyntax subtract
-                || !subtract.IsKind(SyntaxKind.SubtractExpression)
-                || !IsNumericLiteral(subtract.Right, "1")
-                || !IsSimpleFieldOrLocalExpression(subtract.Left))
-            {
-                return false;
-            }
-
-            _initialBase = subtract.Left;
-            return true;
+            return declarator.Initializer?.Value is BinaryExpressionSyntax subtract
+                   && subtract.IsKind(SyntaxKind.SubtractExpression)
+                   && IsNumericLiteral(subtract.Right, "1")
+                   && IsSimpleFieldOrLocalExpression(subtract.Left);
         }
 
         private bool TryReadSourceAndTargetDeclarations()

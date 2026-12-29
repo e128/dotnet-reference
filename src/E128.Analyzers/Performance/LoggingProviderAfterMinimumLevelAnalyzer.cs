@@ -155,7 +155,7 @@ public sealed class LoggingProviderAfterMinimumLevelAnalyzer : DiagnosticAnalyze
         CancellationToken cancellationToken)
     {
         var scope = setMinimumLevel.Ancestors()
-            .FirstOrDefault(static ancestor => ancestor is CompilationUnitSyntax or MemberDeclarationSyntax);
+            .FirstOrDefault(static ancestor => ancestor is CompilationUnitSyntax or (MemberDeclarationSyntax and not GlobalStatementSyntax));
         if (scope is null)
         {
             return false;

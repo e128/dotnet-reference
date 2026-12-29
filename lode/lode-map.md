@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-28T17:10:20Z*
+*Updated: 2026-12-29T16:21:37Z*
 
 ## Generated Docs
 
@@ -166,7 +166,7 @@
 - [codex-harness.md](infrastructure/codex-harness.md): Codex project trust, configuration, hooks, permissions, skills, agents, and launcher
 - [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged analyzer package, the opt-in build switch, the local stage, and the CI baseline gate
 - [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
-- [agent-eval-seeds.md](infrastructure/agent-eval-seeds.md): Seed cases and the contract for the judgment eval harness (P6-3)
+- [agent-eval-seeds.md](infrastructure/agent-eval-seeds.md): Seed cases and the contract for the judgment eval harness
 - [branch-protection-runbook.md](infrastructure/branch-protection-runbook.md): Maintainer steps for the main ruleset, the pull request CI trigger, Renovate auto-merge, and image digest pins
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs
 - [opencode-guardrails.md](infrastructure/opencode-guardrails.md): opencode v2 plugin hook mapping for Claude Code guardrails, permission and shell hook contracts

@@ -91,10 +91,7 @@ while IFS= read -r gate; do
     if [[ "$SKIP_TESTS" == true ]]; then
         case "$gate" in build | build-release | test) continue ;; esac
     fi
-    if [[ "$CHECK_STAMP_GATES" == *" $gate "* ]]; then
-        continue
-    fi
-    if [[ "$gate" == test && "$CHECK_STAMP_GATES" == *" test+coverage "* ]]; then
+    if stamp_satisfies "$gate"; then
         continue
     fi
     missing+=("$gate")

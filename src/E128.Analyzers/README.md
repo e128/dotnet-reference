@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.47.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.47.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -97,7 +97,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128017 | Use primary constructor parameter directly                                                           | Yes      |
 | E128019 | Do not pass `CancellationToken` by `in` reference                                                    | Yes      |
 | E128021 | Do not use `in` modifier with ref struct parameters (default: Error)                                 | Yes      |
-| E128030 | Do not compare `FileSystemInfo` types by reference (default: Info)                                   | Yes      |
+| E128030 | Do not compare `FileSystemInfo` types by reference                                   | Yes      |
 | E128032 | Concrete-only DI registration with available interface                                               | Yes      |
 | E128036 | `Task.Run` wrapping async lambda — unnecessary thread pool hop                                       | Yes      |
 | E128042 | `Convert.ToInt32`/`ToInt64` wrapping `ExecuteScalar` without null guard                              | Yes      |
@@ -205,7 +205,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128194 | Lazy<T> field without thread safety                                                   | Yes      |
 | E128195 | Configuration key absent from the appsettings files                                   | No       |
 | E128196 | JsonSerializerOptions mutated after first use                                         | No       |
-| E128197 | Fixed day count used as a calendar month (default: Info)                              | No       |
+| E128197 | Fixed day count used as a calendar month                              | No       |
 | E128198 | Substring count built from a length minus a constant                                  | No       |
 | E128234 | A FileStream position is shared across parallel readers                               | No       |
 | E128238 | Array comparison uses reference equality, not element equality                        | Yes      |
@@ -247,8 +247,8 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128316 | Thread assertion inside a conditional or loop body                                    | No       |
 | E128317 | Thread assertion in an async method                                                   | Yes      |
 | E128318 | Dropped awaitable in a function that is not async                                     | No       |
-| E128319 | Type implements only the VS `IAsyncDisposable` (default: Info)                        | Yes      |
-| E128320 | Type test on only the VS `IAsyncDisposable` (default: Info)                           | No       |
+| E128319 | Type implements only the VS `IAsyncDisposable`                        | Yes      |
+| E128320 | Type test on only the VS `IAsyncDisposable`                           | No       |
 | E128321 | `null` returned from a `Task`-returning member                                        | Yes      |
 | E128322 | `JoinableTaskContext` created with a null `SynchronizationContext`                    | Yes      |
 | E128323 | `ThreadStatic` on an instance member                                                  | No       |
@@ -369,7 +369,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128223 | Hand-rolled child-process capture (use `Process.RunAndCaptureText`)                                             | No       |
 | E128224 | Read-only `MemoryStream` over a string or byte array                                                            | No       |
 | E128226 | Comparer set built by constructor and `Add` loop                                                                | Yes      |
-| E128271 | MemoryStream round trip copies a byte array (default: Info)                                                     | No       |
+| E128271 | MemoryStream round trip copies a byte array                                                     | No       |
 | E128229 | Middleware binds the `Func<Task>` next delegate                                                                | Yes      |
 | E128230 | Static files served through the runtime pipeline                                                               | No       |
 | E128231 | `string.Split` result enumerated without a stored array                                                        | Yes      |
@@ -389,9 +389,9 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128361 | Use Span membership instead of IndexOf membership comparison                                                     | Yes      |
 | E128362 | Unnecessary async and await                                                                                      | No       |
 | E128345 | Large temporary array allocated per call                                                                          | No       |
-| E128371 | `ToArray` copy before a span overload (default: Info)                                                             | No       |
-| E128372 | Certificate `RawData` allocates a copy (default: Info)                                                            | Yes      |
-| E128373 | gRPC metadata key is not lowercase (default: Info)                                                                | Yes      |
+| E128371 | `ToArray` copy before a span overload                                                             | No       |
+| E128372 | Certificate `RawData` allocates a copy                                                            | Yes      |
+| E128373 | gRPC metadata key is not lowercase                                                                | Yes      |
 | E128377 | Type resolution runs for every node                                                                               | No       |
 | E128399 | Struct equality uses default `ValueType.Equals`                                                                   | No       |
 | E128400 | Generic switch boxes nullable and enum values                                                                     | No       |
@@ -405,7 +405,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128408 | `ConcurrentDictionary.GetOrAdd` factory lambda captures a per-call argument                                       | Yes      |
 | E128409 | Non-generic `IEnumerator` or `IEnumerable` enumeration boxes value-type elements                                  | No       |
 | E128410 | Generic virtual method call on a hot path                                                                         | No       |
-| E128411 | Async method awaits a ValueTask after synchronous work (default: Info)                                            | No       |
+| E128411 | Async method awaits a ValueTask after synchronous work                                            | No       |
 | E128415 | `StringBuilder` snapshot through `ToString` plus `Clear`                                                          | Yes      |
 | E128416 | `IPAddress.TryParse` with a discarded result                                                                    | Yes      |
 | E128417 | Prefix-count loop reimplements `CommonPrefixLength`                                                             | Yes      |
@@ -443,7 +443,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128167 | Deferred-work comment with no work-item reference                              | No       |
 | E128168 | Skipped test with no work-item reference in its reason                         | No       |
 | E128169 | `[Obsolete]` with no message                                                   | No       |
-| E128184 | Recursive delete outside a proven safe root (default: Info)                    | No       |
+| E128184 | Recursive delete outside a proven safe root                    | No       |
 | E128191 | PFX import without EphemeralKeySet                                             | No       |
 | E128202 | Unvalidated JWT claims used as an identity                                     | No       |
 | E128222 | `Path.Combine` of a root `.FullName` and an uncontained leaf                   | Yes      |
@@ -458,7 +458,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128266 | Certificate chain result ignored or policy weakened                            | Yes      |
 | E128267 | Decompression loop has no output bound                                         | Yes      |
 | E128268 | Symmetric key set from a text encoding                                         | No       |
-| E128272 | Post-quantum migration review (opt-in, default: Info)                           | No       |
+| E128272 | Post-quantum migration review (opt-in)                           | No       |
 | E128275 | Authorization result is discarded                                              | No       |
 | E128281 | Endpoint has no authorization                                                  | Yes      |
 | E128282 | JWT signing key is hardcoded                                                   | No       |
@@ -503,7 +503,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128094 | `#pragma warning disable` before file-scoped namespace (default: Error)                 | Yes      |
 | E128300 | Async suffix does not match the return type (code fix renames private methods only)     | Yes      |
 | E128374 | Variable is named underscore                                                            | No       |
-| E128398 | Elapsed time measured by wall-clock subtraction (default: Info)                         | Yes      |
+| E128398 | Elapsed time measured by wall-clock subtraction                         | Yes      |
 
 ### Testing
 
@@ -872,7 +872,7 @@ A lambda that converts to `Expression<T>` and an `IQueryable` query clause stay 
 
 ### E128030 &mdash; FileSystemInfo reference equality
 
-Flags `==`, `!=`, and `.Equals()` comparisons on `FileInfo` and `DirectoryInfo`. These types do not override `Equals` or `operator==`, so comparisons use reference equality from `System.Object` &mdash; two objects pointing to the same path are never equal. Compare `.FullName` instead. Default severity: **Info**.
+Flags `==`, `!=`, and `.Equals()` comparisons on `FileInfo` and `DirectoryInfo`. These types do not override `Equals` or `operator==`, so comparisons use reference equality from `System.Object` &mdash; two objects pointing to the same path are never equal. Compare `.FullName` instead. Default severity: **Warning**.
 
 ```csharp
 // Before (warns)
@@ -2347,7 +2347,7 @@ await winner;
 
 ### E128184: Recursive delete outside a recognized safe root
 
-Flags a recursive `Directory.Delete` or `DirectoryInfo.Delete` when the path is a parameter that no safe call site bounds, a field read, a property read, or a `Path.Combine` whose first argument is one of those. The severity is Info, because a false positive on a build gate blocks work for no gain.
+Flags a recursive `Directory.Delete` or `DirectoryInfo.Delete` when the path is a parameter that no safe call site bounds, a field read, a property read, or a `Path.Combine` whose first argument is one of those. The severity is Warning.
 
 A path under `Path.GetTempPath()`, a relative string literal, a const field, and a `Path.GetFullPath` over a safe value are recognized as safe. A local that holds one of those is also safe, and a local alias counts as the value it holds. A `DirectoryInfo` created over a safe path is safe too. A parameter of a private method is safe when every call site in the same type part passes a safe path, so a cleanup helper keeps the provenance of its caller. A rooted literal reports, for example `"/etc/nginx"` or `"C:\Data"`, because the rule cannot prove the directory is disposable. A readonly field, a get-only property, and a mutable field report, because the value is computed at run time.
 
@@ -2593,7 +2593,7 @@ var json = JsonSerializer.Serialize(value, options);
 
 ### E128197: Fixed day count used as a calendar month
 
-Flags a `TimeSpan.FromDays(28)` to `TimeSpan.FromDays(31)` call added to or subtracted from a `DateTime` or a `DateTimeOffset`. The span stands in for a calendar month, and a calendar month holds 28 to 31 days, so the result drifts from the calendar. The rule reads the `Add` and `Subtract` methods, the `+` and `-` operators, and the `+=` and `-=` assignments. The severity is Info, because a 30-day span is often a fixed retention window. It reads an inline call with a constant argument only. A span held in a variable, a constant field, or a computed value is not reported, because the rule cannot tell a month from a 30 day window. `DateTime.AddDays(30)` is not reported either, because the caller asked for days.
+Flags a `TimeSpan.FromDays(28)` to `TimeSpan.FromDays(31)` call added to or subtracted from a `DateTime` or a `DateTimeOffset`. The span stands in for a calendar month, and a calendar month holds 28 to 31 days, so the result drifts from the calendar. The rule reads the `Add` and `Subtract` methods, the `+` and `-` operators, and the `+=` and `-=` assignments. The severity is Warning. It reads an inline call with a constant argument only. A span held in a variable, a constant field, or a computed value is not reported, because the rule cannot tell a month from a 30 day window. `DateTime.AddDays(30)` is not reported either, because the caller asked for days.
 
 ```csharp
 // Before (warns)
@@ -4369,7 +4369,7 @@ finally
 
 ### E128271 &mdash; MemoryStream round trip copies a byte array
 
-Flags `new MemoryStream(bytes).ToArray()` when `bytes` is a `byte[]` and the creation carries one argument. `MemoryStream` wraps the array without a copy, and `ToArray` allocates a second array with the same bytes. Use the original array for a read-only view, or `Clone` it when the caller needs an independent copy. A stream held in a local, a creation with more than one argument, and any other `ToArray` source stay silent. The rule reports at info and carries no code fix, because the copy is sometimes the ownership boundary.
+Flags `new MemoryStream(bytes).ToArray()` when `bytes` is a `byte[]` and the creation carries one argument. `MemoryStream` wraps the array without a copy, and `ToArray` allocates a second array with the same bytes. Use the original array for a read-only view, or `Clone` it when the caller needs an independent copy. A stream held in a local, a creation with more than one argument, and any other `ToArray` source stay silent. The rule reports at warning and carries no code fix, because the copy is sometimes the ownership boundary.
 
 ```csharp
 // Warns: the copy repeats the array
@@ -4381,7 +4381,7 @@ ReadOnlyMemory<byte> view = bytes;
 
 ### E128272: Post-Quantum Migration Review
 
-This opt-in rule reports RSA encryption, RSA and ECDSA signing, and ECDH key agreement calls. It suggests `System.Security.Cryptography.MLKem` for key encapsulation and `System.Security.Cryptography.MLDsa` for signatures. The rule reports at info and is disabled by default. To enable it, add this setting to your `.editorconfig`:
+This opt-in rule reports RSA encryption, RSA and ECDSA signing, and ECDH key agreement calls. It suggests `System.Security.Cryptography.MLKem` for key encapsulation and `System.Security.Cryptography.MLDsa` for signatures. The rule reports at warning and is disabled by default. To enable it, add this setting to your `.editorconfig`:
 
 ```ini
 [*.cs]
@@ -5131,7 +5131,7 @@ This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threa
 
 ### E128319: Type Implements Only the VS `IAsyncDisposable`
 
-Flags a type whose base list names the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` when `System.IAsyncDisposable` does not reach the type. The default severity is Info. The rule reports the base-list entry. It stays silent when the compilation lacks either interface.
+Flags a type whose base list names the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` when `System.IAsyncDisposable` does not reach the type. The default severity is Warning. The rule reports the base-list entry. It stays silent when the compilation lacks either interface.
 
 ```csharp
 // Before (reports)
@@ -5155,7 +5155,7 @@ This rule is an E128 implementation inspired by the Microsoft.VisualStudio.Threa
 
 ### E128320: Type Test on Only the VS `IAsyncDisposable`
 
-Flags a type test, cast, or `as` conversion to the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` in a member that never tests for `System.IAsyncDisposable`. The default severity is Info. A switch or property pattern that names either interface counts as a test.
+Flags a type test, cast, or `as` conversion to the obsolete `Microsoft.VisualStudio.Threading.IAsyncDisposable` in a member that never tests for `System.IAsyncDisposable`. The default severity is Warning. A switch or property pattern that names either interface counts as a test.
 
 ```csharp
 // Before (reports)
@@ -5301,17 +5301,17 @@ Flags a pointer local from `fixed (T* p = ...)` that leaves the block through `r
 
 ### E128371: ToArray copy before a span overload
 
-Flags a `ToArray()` call on a byte array, `ReadOnlySpan<byte>`, or `ReadOnlyMemory<byte>` passed to `SHA256.HashData`, `SHA512.HashData`, `CryptographicOperations.FixedTimeEquals`, `Convert.ToBase64String`, `Convert.ToHexString`, or `Encoding.GetString` when a span overload exists for that argument position. The rule reports the copy, not the target call. A target with no span sibling and a non-byte element type stay silent. No code fix. The default severity is Info.
+Flags a `ToArray()` call on a byte array, `ReadOnlySpan<byte>`, or `ReadOnlyMemory<byte>` passed to `SHA256.HashData`, `SHA512.HashData`, `CryptographicOperations.FixedTimeEquals`, `Convert.ToBase64String`, `Convert.ToHexString`, or `Encoding.GetString` when a span overload exists for that argument position. The rule reports the copy, not the target call. A target with no span sibling and a non-byte element type stay silent. No code fix. The default severity is Warning.
 
 ### E128372: Certificate RawData allocates a copy
 
-Flags a read of `X509Certificate2.RawData` when the target framework provides `RawDataMemory`. The property copies the certificate bytes, and `RawDataMemory.Span` reads the same bytes without the copy. The rule runs only when `RawDataMemory` exists. A `nameof` argument stays silent. The default severity is Info.
+Flags a read of `X509Certificate2.RawData` when the target framework provides `RawDataMemory`. The property copies the certificate bytes, and `RawDataMemory.Span` reads the same bytes without the copy. The rule runs only when `RawDataMemory` exists. A `nameof` argument stays silent. The default severity is Warning.
 
 The code fix replaces `cert.RawData` with `cert.RawDataMemory.Span`. It declines when the rewritten statement would not compile, for example an assignment to a `byte[]`.
 
 ### E128373: gRPC metadata key is not lowercase
 
-Flags a `Metadata.Entry(string, string)` constructor whose key is a string literal with an ASCII uppercase letter. The call lowercases the key on every call, so the literal allocates a copy. A lowercase literal, a non-literal key, and the `byte[]` value overload stay silent. The default severity is Info. The code fix lowercases the literal.
+Flags a `Metadata.Entry(string, string)` constructor whose key is a string literal with an ASCII uppercase letter. The call lowercases the key on every call, so the literal allocates a copy. A lowercase literal, a non-literal key, and the `byte[]` value overload stay silent. The default severity is Warning. The code fix lowercases the literal.
 
 ### E128374: Variable is named underscore
 
@@ -5413,7 +5413,7 @@ Flags `Assembly.GetTypes` without a surrounding handler that catches `Reflection
 
 ### E128398: Elapsed time measured by wall-clock subtraction
 
-Flags a local initialized from `DateTime.Now`, `DateTime.UtcNow`, `DateTimeOffset.Now`, or `DateTimeOffset.UtcNow` and then subtracted from a second read in the same method. A stored, returned, passed, logged, interpolated, or reassigned local stays silent, and so does a local used as the minuend. The default severity is Info.
+Flags a local initialized from `DateTime.Now`, `DateTime.UtcNow`, `DateTimeOffset.Now`, or `DateTimeOffset.UtcNow` and then subtracted from a second read in the same method. A stored, returned, passed, logged, interpolated, or reassigned local stays silent, and so does a local used as the minuend. The default severity is Warning.
 
 The code fix replaces the local with a `long` from `Stopwatch.GetTimestamp()` and each subtraction with `Stopwatch.GetElapsedTime(local)`. It declines when the compilation lacks the `Stopwatch.GetElapsedTime` overload.
 
@@ -5606,13 +5606,13 @@ Assert.SkipWhen(!File.Exists("fixture.html"), "The fixture is missing.");
 
 ### E128429: Process kill catch omits documented exceptions
 
-Flags a filtered catch around `Process.Kill(entireProcessTree: true)` whose positive type pattern omits `AggregateException`, `NotSupportedException`, `Win32Exception`, or `InvalidOperationException`. A sibling or outer catch-all, a full pattern, and an unfiltered catch stay silent. `Kill()` and `Kill(false)` stay silent.
+Flags a filtered catch around `Process.Kill(entireProcessTree: true)` whose positive type pattern omits `AggregateException`, `NotSupportedException`, `Win32Exception`, or `InvalidOperationException`. A `||` chain of type tests counts each tested type. A sibling or outer catch-all, a full pattern, and an unfiltered catch stay silent. `Kill()` and `Kill(false)` stay silent.
 
-The code fix adds each missing type to the is-pattern filter with `or`. It declines a negated pattern and a filter that is not an is pattern.
+The code fix adds each missing exception type to the filter with `or`. It qualifies a type when its short name does not resolve to that type. It declines negated patterns, patterns that declare a variable, and filters without an `is` pattern.
 
 ### E128430: Concurrent dictionary count gate before TryGetValue is redundant
 
-Flags `Count > 0`, `Count != 0`, the reversed forms, or `!IsEmpty` combined with `TryGetValue` on the same `ConcurrentDictionary` in one `&&` condition. `Count` and `IsEmpty` acquire every bucket lock, and `TryGetValue` already returns false for a missing key. A count read for reporting and a probe of a different dictionary stay silent.
+Flags `Count > 0`, `Count != 0`, the reversed forms, or `!IsEmpty` before a direct `TryGetValue` operand in an `&&` condition. Both operands must use the same local, parameter, or readonly field. The lookup key must be a constant, local, or parameter. Only local or parameter reads can separate the operands. `Count` and `IsEmpty` acquire bucket locks. `TryGetValue` already returns false for a missing key.
 
 The code fix drops the gate operand and keeps the other operands.
 
@@ -5650,7 +5650,7 @@ Flags a switch statement over a union or a closed hierarchy that has no arm for 
 
 Ships in the Roslyn 5.12 build, so it needs the .NET SDK 11.0 or later.
 
-Flags an exhaustive switch expression over a union or a closed hierarchy that has no null arm. A default union has a null `Value`, so the switch expression throws `SwitchExpressionException` at runtime with no compiler warning. A switch with a null arm or a catch-all arm, a switch with a missing case type, and an open base type stay silent. E128220 owns the discard or `var` arm. No code fix: the null arm body is a design choice.
+Flags an exhaustive switch expression over a union or a closed hierarchy that has no null arm. A default union has a null `Value`, so the switch expression throws `SwitchExpressionException` at runtime with no compiler warning. An unguarded null, discard, or `var` pattern stays silent, including inside parentheses or an `or` pattern. A switch with a missing case type and an open base type stay silent. E128220 owns the discard or `var` arm. No code fix: the null arm body is a design choice.
 
 ### E128437: Union with multiple object-shaped cases has no JSON classifier
 
@@ -5662,7 +5662,7 @@ Flags a union that a `System.Text.Json.JsonSerializer` call uses in the compilat
 
 Flags a descending `for` loop that copies a `List<T>` ring-buffer snapshot into an array one element at a time. The loop walks an index from a value minus one, wraps at zero to `size - 1`, assigns `result[i] = source[index]`, decrements the index, and checks cancellation on every element. The list length must be clamped to the loop bound with `Math.Clamp(..., 0, size)`, and the target array must use that same bound. The rule stays silent when the loop has another statement, the source is an array, the bound is not clamped, or a written local changes before the loop.
 
-The code fix replaces the loop with a guard for a zero count, `List<T>.CopyTo` over one or two contiguous segments, and `Array.Reverse`. It derives the start from the initial ring index minus the count and adds `using System;` when `Array` is not in scope.
+The code fix uses `List<T>.CopyTo` and `Array.Reverse` when a stable token cannot be canceled and the bounds permit a bulk copy. It keeps the original loop for other cases and skips token evaluation when the count is zero. It offers no fix when it cannot preserve token evaluation or when code outside the loop uses the index.
 
 ### E128459: Logging providers remain after raising the minimum log level
 
@@ -5670,7 +5670,7 @@ Flags an `ILoggingBuilder.SetMinimumLevel` call with `Warning`, `Error`, `Critic
 
 ### E128460: Non-async Task method returns `Task.FromResult`
 
-Reports a non-async method that returns `Task` or `Task<T>` and returns `Task.FromResult(...)` on at least one path. A completed path allocates a Task object; a `ValueTask` return avoids that allocation. The rule is silent unless the project sets `e128_prefer_valuetask_return = true`, because changing the return type changes the API contract. It skips async methods, iterators, `ValueTask` returns, and `FromResult` calls inside a nested function or lambda. No code fix: the return type change needs an API review.
+Reports a non-async method that returns `Task` or `Task<T>` and returns `Task.FromResult(...)` on at least one path. A completed path allocates a Task object; a `ValueTask` return avoids that allocation. The rule is silent unless the project sets `e128_prefer_valuetask_return = true`, because changing the return type changes the API contract. It skips async methods, iterators, `ValueTask` returns, overrides, virtual methods, interface implementations, and `FromResult` calls inside a nested function or lambda. No code fix: the return type change needs an API review.
 
 ## Requirements
 

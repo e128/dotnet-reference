@@ -89,10 +89,13 @@ public sealed class TaskFromResultValueTaskAnalyzer : DiagnosticAnalyzer
             {
                 MethodKind: MethodKind.Ordinary,
                 IsAsync: false,
-                IsIterator: false
+                IsIterator: false,
+                IsOverride: false,
+                IsVirtual: false
             } method
             || !IsTaskReturn(method.ReturnType, taskTypes, taskOfTTypes)
             || !HasTaskFromResultReturn(context.OperationBlocks, taskTypes, context.CancellationToken)
+            || InterfaceMembers.Implements(method)
             || method.DeclaringSyntaxReferences.Length is 0
             || method.DeclaringSyntaxReferences[0].GetSyntax(context.CancellationToken) is not MethodDeclarationSyntax declaration)
         {

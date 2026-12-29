@@ -13,14 +13,16 @@ internal sealed class RingBufferSnapshotCopyMatch
         string target,
         string size,
         string bound,
-        string initialBase)
+        string index,
+        RingBufferSnapshotCopyBindings bindings)
     {
         Loop = loop;
         Source = source;
         Target = target;
         Size = size;
         Bound = bound;
-        InitialBase = initialBase;
+        Index = index;
+        Bindings = bindings;
     }
 
     internal ForStatementSyntax Loop { get; }
@@ -33,5 +35,7 @@ internal sealed class RingBufferSnapshotCopyMatch
 
     internal string Bound { get; }
 
-    internal string InitialBase { get; }
+    internal string Index { get; }
+
+    internal RingBufferSnapshotCopyBindings Bindings { get; }
 }

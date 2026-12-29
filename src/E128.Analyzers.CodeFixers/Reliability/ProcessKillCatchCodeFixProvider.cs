@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
@@ -37,7 +38,8 @@ public sealed class ProcessKillCatchCodeFixProvider : E128CodeFixProviderBase
             return;
         }
 
-        if (TryBuildReplacement(unwrapped, missing) is not { } replacement)
+        var names = ResolveTypeNames(semanticModel, unwrapped.SpanStart, missing);
+        if (names.IsEmpty || TryBuildReplacement(unwrapped, names) is not { } replacement)
         {
             return;
         }
@@ -50,6 +52,31 @@ public sealed class ProcessKillCatchCodeFixProvider : E128CodeFixProviderBase
             "Add the missing exception types to the catch filter",
             nameof(ProcessKillCatchCodeFixProvider),
             _ => Task.FromResult(changed));
+    }
+
+    private static ImmutableArray<string> ResolveTypeNames(SemanticModel model, int position, ImmutableArray<string> missing)
+    {
+        var names = ImmutableArray.CreateBuilder<string>(missing.Length);
+        foreach (var (metadataName, shortName) in ProcessKillCatchAnalyzer.RequiredTypes)
+        {
+            if (!missing.Contains(shortName, StringComparer.Ordinal))
+            {
+                continue;
+            }
+
+            var type = model.Compilation.GetTypeByMetadataName(metadataName);
+            if (type is null)
+            {
+                return [];
+            }
+
+            var symbols = model.LookupSymbols(position, name: shortName);
+            names.Add(symbols.Length is 1 && SymbolEqualityComparer.Default.Equals(symbols[0], type)
+                ? shortName
+                : "global::" + metadataName);
+        }
+
+        return names.ToImmutable();
     }
 
     private static IsPatternExpressionSyntax? TryBuildReplacement(ExpressionSyntax unwrapped, ImmutableArray<string> missing)
@@ -82,7 +109,7 @@ public sealed class ProcessKillCatchCodeFixProvider : E128CodeFixProviderBase
     private static BinaryPatternSyntax OrTypePattern(PatternSyntax left, string shortName)
     {
         var typePattern = SyntaxFactory.ConstantPattern(
-            SyntaxFactory.IdentifierName(shortName));
+            SyntaxFactory.ParseExpression(shortName));
         return SyntaxFactory.BinaryPattern(
             SyntaxKind.OrPattern,
             left,
@@ -98,7 +125,7 @@ public sealed class ProcessKillCatchCodeFixProvider : E128CodeFixProviderBase
         {
             switch (pending.Pop())
             {
-                case TypePatternSyntax or DeclarationPatternSyntax or ConstantPatternSyntax:
+                case TypePatternSyntax or DeclarationPatternSyntax { Designation: DiscardDesignationSyntax } or ConstantPatternSyntax:
                     break;
                 case BinaryPatternSyntax binary:
                     pending.Push(binary.Right);

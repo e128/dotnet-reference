@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2026-12-29T16:51:25Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -38,11 +38,11 @@ flowchart TD
     G --> H[git push -u origin BRANCH]
 ```
 
-The diagram shows the plan step and the pipeline steps after validation. The replay step runs only with `--replay` and adds one step to the count. The performance gate step runs only with `--perf`, and the script reports it as skipped otherwise. Each step runs only when the step before it succeeds.
+The diagram shows the plan and the pipeline after validation. The script reports eight steps, or nine with `--replay`. Without `--perf`, the script reports the performance gate as skipped. A failure stops the pipeline.
 
 1. Format the changed files.
 2. Bump the version when `gate-plan.sh` reports `version_bump=true`. The bump comes before the check, so the check verifies the final file contents.
-3. Run `scripts/check.sh --ship`. The check includes the format check. The script never passes `--no-format`. The check runs the gates that the change set needs, as [Gate Plan](#gate-plan) describes. CI runs every gate directly, so a gate outside the ship set still runs after the push. `--skip-tests` adds `--no-build-test`, which drops the build and the test gate from any change set.
+3. Run `scripts/check.sh --ship`. The [gate plan](#gate-plan) selects checks for the change set. The format check always runs. With `--skip-tests`, the script passes `--no-build-test` to skip builds and tests.
 4. Run `scripts/fix-replay.sh` when `--replay` is set, and `scripts/perf-gate.sh` when `--perf` is set. A failure stops the run before staging. See [performance-gate.md](performance-gate.md).
 5. Stage every change, including new files.
 6. Squash the unpushed commits with a soft reset.
@@ -98,15 +98,15 @@ The ship keeps the push path short. The deep checks run in `scripts/check.sh` an
 
 A path under `src/`, `tests/`, or a project, props, targets, solution, `global.json`, or `nuget.config` file adds `build` and `test`. A docs or script change compiles no C# code, so it runs neither. An empty change set runs the floor plus `build` and `test`, because nothing else proves the tree compiles.
 
-The ship and a bare check run the test gate with `scripts/test.sh`. Only `--all` runs `scripts/coverage.sh`, and CI owns the coverage floor.
+A bare check runs `scripts/test.sh`. The `--ship` and `--all` modes run `scripts/coverage.sh` when the gate plan requires tests.
 
-`scripts/check.sh` writes the change-set hash, the code hash, and the gates that passed to `.claude/tmp/check-pass` after a green run. A later run on the same tree reuses the stamp in under a second, so a check during development is not repeated by the ship. `--no-reuse` forces a full run on request. A stamp from `--all` satisfies a later ship, because it holds the coverage run. A ship stamp never satisfies `--all`.
+After a green run, `scripts/check.sh` records the tree hashes and passed gates in `.claude/tmp/check-pass`. A coverage token includes the resolved base commit because the per-file floor depends on the diff. A plain test token cannot satisfy a coverage gate. Use `--no-reuse` to run every requested gate again.
 
 `lib.sh` computes the change-set hash with `change_set_hash`. The function builds a tree from a temporary index, so the hash does not depend on the staging state. `code_change_set_hash` builds the same tree with `lode/` and `plans/` held at the base, and it keeps `lode/decisions/` because the architecture tests read it. A Lode edit or a timestamp bump therefore changes only the change-set hash. The next run reuses `format`, `build`, `build-release`, `dogfood`, and `test`, and reruns every other gate. Ceiling: a deleted Lode file that a `docs/` link names keeps the code hash. CI runs the link test on every push.
 
 The check runs `build` first. A failed build stops the run, because a compile error makes later results noise. A failed gate prints the last 30 lines of its output, so the cause shows without a second run. `--json` adds a `seconds` object per gate and a `ratchets` array. The text summary prints each ratchet trend, as [Allowlist Ratchets](#allowlist-ratchets) describes.
 
-A commit made outside the ship must run `scripts/check.sh --ship` first. [Commit Guard](#commit-guard) lists what `commit.sh` verifies.
+A commit outside the ship can use a plain test stamp if it includes all required gates. [Commit Guard](#commit-guard) lists what `commit.sh` verifies.
 
 ## Allowlist Ratchets
 
@@ -123,7 +123,7 @@ The ship set leaves out `runtime-matrix`, `lint-yaml`, `hook-test`, `permission-
 
 The CI job installs the SDK from `global.json` before the version gate. The gate runs the semver tool with `dotnet run`, so a runner image with an older SDK patch fails the tool. The gate then reports the tool error, not a bad version. A patch bump of the SDK pin can break this gate on the next push.
 
-The ship script bumps `E128.Analyzers` only. The bump script computes the target from the version on the merge base, so a repeat run gives the same version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump, and the bump script updates the README install version in the same change. Package metadata counts as a source change.
+The ship script bumps `E128.Analyzers` only. It passes the same pending base to the version bump and the release check. A repeat run against that base computes the same target version. The ship script runs the bump only when `gate-plan.sh` reports `version_bump=true`, which needs a changed file under `src/E128.Analyzers/`. A change to the analyzer README alone skips the bump, and the bump script updates the README install version in the same change. Package metadata counts as a source change.
 
 ## Validation
 

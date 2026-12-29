@@ -896,7 +896,7 @@ public sealed partial class BranchCoverageExtraCodeFixersDirectTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public async Task ProcessKillCatch_Fix_AddsMissingTypesToDeclarationPattern()
+    public async Task ProcessKillCatch_NoFix_WhenPatternDeclaresAVariable()
     {
         const string source = """
             using System;
@@ -919,13 +919,7 @@ public sealed partial class BranchCoverageExtraCodeFixersDirectTests
             0,
             anchor.Length,
             "E128429");
-        var changed = await run.ApplyFirstAsync(TestContext.Current.CancellationToken);
-        var text = (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
-
-        Assert.Contains(
-            "ex is Win32Exception win32 or AggregateException or NotSupportedException or InvalidOperationException",
-            text,
-            StringComparison.Ordinal);
+        Assert.Empty(run.Actions);
     }
 
     [Fact]
@@ -990,7 +984,7 @@ public sealed partial class BranchCoverageExtraCodeFixersDirectTests
         var text = (await changed.GetTextAsync(TestContext.Current.CancellationToken)).ToString();
 
         Assert.Contains(
-            "ex is null or AggregateException or NotSupportedException or Win32Exception or InvalidOperationException",
+            "ex is null or AggregateException or NotSupportedException or global::System.ComponentModel.Win32Exception or InvalidOperationException",
             text,
             StringComparison.Ordinal);
     }

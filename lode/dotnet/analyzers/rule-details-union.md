@@ -1,5 +1,5 @@
 # Rule Detail Notes: Union and Hierarchy Rules
-*Updated: 2026-12-28T15:05:32Z*
+*Updated: 2026-12-29T16:21:37Z*
 
 Detection shape for the union rule family E128219 to E128221 and E128433 to
 E128437. The complete rule table lives in `src/E128.Analyzers/README.md`. The
@@ -128,9 +128,9 @@ the first case type with no arm. No code fix.
 
 ### E128436: Union or closed-hierarchy switch expression has no null arm
 
-Registers on `SwitchExpression`. The switch must be exhaustive by
-`SwitchCaseCoverage`, carry no null arm, and carry no discard or `var` arm. No
-code fix.
+Registers on `SwitchExpression`. The switch must cover every case type under
+`SwitchCaseCoverage`. An unguarded `null`, discard, or `var` pattern covers
+null, including inside parentheses or an `or` pattern. No code fix.
 
 ### E128437: Union with multiple object-shaped cases has no JSON classifier
 
