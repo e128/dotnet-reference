@@ -1,3 +1,14 @@
+## Release 3.48.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128001 | E128-Design | Warning | E128-Design | Warning | Matches path words, not substrings, so direction and profile stay silent. Skips an override and an interface implementation, because the parameter type is fixed. Ignores a local that the method assigns again.
+E128003 | E128-Design | Warning | E128-Design | Warning | Stays silent inside nameof.
+E128006 | E128-Style | Warning | E128-Style | Warning | Targets Encoding.Default on .NET 10 and later, stays silent inside nameof, and the fix keeps UTF-8 without a byte order mark.
+E128008 | E128-Design | Warning | E128-Design | Warning | Stays silent inside nameof, and reports GetAwaiter only when GetResult follows.
+
 ## Release 3.47.0
 
 ### Changed Rules

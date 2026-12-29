@@ -84,9 +84,11 @@ public sealed class OrderByFirstCodeFixProvider : E128CodeFixProviderBase
 
     /// <summary>
     ///     First() throws on an empty sequence for every element type, while MinBy and MaxBy throw
-    ///     only for a non-nullable value type. MinBy and MaxBy also skip a null key, while OrderBy
-    ///     sorts a null key first. The fix declines a reference-type or nullable element for First,
-    ///     and a reference-type or nullable key for every shape.
+    ///     only for a non-nullable value type. FirstOrDefault() returns default on an empty sequence,
+    ///     so MinBy and MaxBy match it only for a reference-type or nullable element. MinBy and MaxBy
+    ///     also skip a null key, while OrderBy sorts a null key first. The fix declines a
+    ///     reference-type or nullable element for First, a non-nullable value-type element for
+    ///     FirstOrDefault, and a reference-type or nullable key for every shape.
     /// </summary>
     private static bool PreservesSelection(
         InvocationExpressionSyntax outerInvocation,
@@ -95,20 +97,15 @@ public sealed class OrderByFirstCodeFixProvider : E128CodeFixProviderBase
         SemanticModel semanticModel,
         CancellationToken cancellationToken)
     {
-        if (!HasMinByAndMaxBy(semanticModel.Compilation))
-        {
-            return false;
-        }
-
         var elementType = semanticModel.GetTypeInfo(outerInvocation, cancellationToken).Type;
         var isFirst = string.Equals(outerAccess.Name.Identifier.ValueText, "First", StringComparison.Ordinal);
-        if (isFirst && !IsNonNullableValueType(elementType))
+        if (isFirst != IsNonNullableValueType(elementType))
         {
             return false;
         }
 
-        if (outerAccess.Expression is not InvocationExpressionSyntax orderBy
-            || orderBy.ArgumentList.Arguments.Count is not 1)
+        var orderBy = (InvocationExpressionSyntax)outerAccess.Expression;
+        if (orderBy.ArgumentList.Arguments.Count is not 1)
         {
             return false;
         }
@@ -133,22 +130,11 @@ public sealed class OrderByFirstCodeFixProvider : E128CodeFixProviderBase
             && type.OriginalDefinition.SpecialType is not SpecialType.System_Nullable_T;
     }
 
-    private static bool HasMinByAndMaxBy(Compilation compilation)
-    {
-        var enumerable = compilation.GetTypeByMetadataName("System.Linq.Enumerable");
-        return enumerable is not null
-            && !enumerable.GetMembers("MinBy").IsEmpty
-            && !enumerable.GetMembers("MaxBy").IsEmpty;
-    }
-
     private static bool IsEnumerableMinByOrMaxBy(IMethodSymbol method)
     {
         var original = method.ReducedFrom ?? method;
         return (string.Equals(original.Name, "MinBy", StringComparison.Ordinal)
                 || string.Equals(original.Name, "MaxBy", StringComparison.Ordinal))
-            && string.Equals(
-                original.ContainingType?.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
-                "global::System.Linq.Enumerable",
-                StringComparison.Ordinal);
+            && TypeSymbols.IsNamed(original.ContainingType, "Enumerable", "System.Linq");
     }
 }

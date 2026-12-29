@@ -75,10 +75,9 @@ public sealed class OrderByFirstE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task CodeFix_ReplacesOrderByFirstOrDefault_WithMinBy()
+    public Task NoFix_ForFirstOrDefaultOverAValueType()
     {
-        return VerifyFixAsync(
-            """
+        return CodeFixTestRunner.NoFixAsync<OrderByFirstAnalyzer, OrderByFirstCodeFixProvider>("""
             using System.Collections.Generic;
             using System.Linq;
             class C
@@ -87,18 +86,6 @@ public sealed class OrderByFirstE128CodeFixTests
                 {
                     var list = new List<int> { 3, 1, 2 };
                     var x = {|E128009:list.OrderBy(i => i).FirstOrDefault()|};
-                }
-            }
-            """,
-            """
-            using System.Collections.Generic;
-            using System.Linq;
-            class C
-            {
-                void M()
-                {
-                    var list = new List<int> { 3, 1, 2 };
-                    var x = list.MinBy(i => i);
                 }
             }
             """);

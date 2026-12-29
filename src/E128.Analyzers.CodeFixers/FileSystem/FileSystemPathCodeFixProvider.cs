@@ -17,13 +17,13 @@ public sealed class FileSystemPathCodeFixProvider : E128CodeFixProviderBase
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [FileSystemPathAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
         if (!diagnostic.Properties.TryGetValue(FileSystemPathAnalyzer.SuggestedTypeKey, out var suggested)
             || suggested is null)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         var node = root.FindNode(diagnostic.Location.SourceSpan);
@@ -31,7 +31,12 @@ public sealed class FileSystemPathCodeFixProvider : E128CodeFixProviderBase
         var isAmbiguous = string.Equals(suggested, FileSystemPathAnalyzer.SuggestedAmbiguous, StringComparison.Ordinal);
         if (node is ParameterSyntax && !isAmbiguous)
         {
-            return Task.CompletedTask;
+            return;
+        }
+
+        if (await DeclinesAsync(context, node).ConfigureAwait(false))
+        {
+            return;
         }
 
         if (isAmbiguous)
@@ -43,8 +48,50 @@ public sealed class FileSystemPathCodeFixProvider : E128CodeFixProviderBase
         {
             RegisterFix(context, diagnostic, node, suggested);
         }
+    }
 
-        return Task.CompletedTask;
+    private static async Task<bool> DeclinesAsync(CodeFixContext context, SyntaxNode node)
+    {
+        return node switch
+        {
+            ParameterSyntax parameter => !await CanChangeParameterTypeAsync(context, parameter).ConfigureAwait(false),
+            PredefinedTypeSyntax => node.FirstAncestorOrSelf<ObjectCreationExpressionSyntax>() is { } creation
+                && DependsOnDeclaredTarget(creation),
+            _ => false,
+        };
+    }
+
+    private static async Task<bool> CanChangeParameterTypeAsync(CodeFixContext context, ParameterSyntax parameter)
+    {
+        if (parameter.Default is not null)
+        {
+            return false;
+        }
+
+        if (parameter.Parent?.Parent is MethodDeclarationSyntax method
+            && (method.Modifiers.Any(SyntaxKind.OverrideKeyword) || method.ExplicitInterfaceSpecifier is not null))
+        {
+            return false;
+        }
+
+        if (parameter.Parent?.Parent is not MethodDeclarationSyntax declared)
+        {
+            return true;
+        }
+
+        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        return semanticModel?.GetDeclaredSymbol(declared, context.CancellationToken) is not IMethodSymbol symbol
+            || !InterfaceMembers.Implements(symbol);
+    }
+
+    private static bool DependsOnDeclaredTarget(ObjectCreationExpressionSyntax creation)
+    {
+        return creation.Parent switch
+        {
+            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax { Type: IdentifierNameSyntax { IsVar: true } } } } => false,
+            EqualsValueClauseSyntax or AssignmentExpressionSyntax or ReturnStatementSyntax or ArrowExpressionClauseSyntax => true,
+            _ => false,
+        };
     }
 
     private static void RegisterFix(

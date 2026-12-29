@@ -42,6 +42,28 @@ public sealed class FileSystemPathCodeFixBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoFix_WhenTheOptionIsAssignedToAnExplicitlyTypedLocal()
+    {
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            OptionStub + """class C { void M() { Option<string> opt = new Option<{|E128001:string|}>("--file"); } }""",
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("""class C { Option<string> opt; void M() { opt = new Option<{|E128001:string|}>("--file"); } }""")]
+    [InlineData("""class C { Option<string> M() { return new Option<{|E128001:string|}>("--file"); } }""")]
+    [InlineData("""class C { Option<string> M() => new Option<{|E128001:string|}>("--file"); }""")]
+    [InlineData("""class C { Option<string> opt = new Option<{|E128001:string|}>("--file"); }""")]
+    public Task NoFix_WhenTheCreationFeedsADeclaredTarget(string source)
+    {
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            OptionStub + source,
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_ForAParameterUsedOnlyByStaticFileIo()
     {
         const string code = """

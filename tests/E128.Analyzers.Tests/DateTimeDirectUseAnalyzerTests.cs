@@ -24,6 +24,20 @@ public sealed class DateTimeDirectUseAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task DateTime_PropertiesInsideNameof_DoNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<DateTimeDirectUseAnalyzer>("""
+            using System;
+            class C
+            {
+                string NowName() => nameof(DateTime.Now);
+                string UtcName() => nameof(DateTimeOffset.UtcNow);
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task DateTime_UtcNow_InMethod_Fires()
     {
         return AnalyzerTestRunner.VerifyAsync<DateTimeDirectUseAnalyzer>("""

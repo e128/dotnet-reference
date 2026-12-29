@@ -260,7 +260,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/AsyncVoidE128CodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1826,7 +1826,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerOptionTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1910,7 +1910,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2216,7 +2216,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -2750,7 +2750,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/DateTimeDirectUseAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3548,7 +3548,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3584,7 +3584,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/EncodingDefaultE128AnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -6170,7 +6170,7 @@
       "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
     },
     "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-26T20:04:31Z",
       "registered_commit": "25b6cdc6f776336b825162a8cec9e106d26de476"
@@ -6270,6 +6270,66 @@
       "verified_baseline": false,
       "registered_at": "2026-12-29T16:58:01Z",
       "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/Architecture.Tests/DependencyInjectionTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:11:20Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/Architecture.Tests/AwaitExpressionConstructionTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:11:20Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/Architecture.Tests/CategoryDependencyTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:11:20Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/Architecture.Tests/DirectReferenceBoundaryTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:11:20Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:32:04Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:39:55Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T17:39:55Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/E128.Analyzers.Tests/PathNamePatternsPropertyTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T18:39:52Z",
+      "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.ReviewFollowups.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T19:04:28Z",
+      "registered_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.Constructors.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T19:04:28Z",
+      "registered_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84"
     }
   },
   "tests": {
@@ -86282,6 +86342,1816 @@
       "verified_baseline": true,
       "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
       "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/Architecture.Tests/DependencyInjectionTests.cs::Architecture.Tests.DependencyInjectionTests.ValidateOnBuild_RejectsAnUnconstructableType": {
+      "test_file": "tests/Architecture.Tests/DependencyInjectionTests.cs",
+      "test_name": "Architecture.Tests.DependencyInjectionTests.ValidateOnBuild_RejectsAnUnconstructableType",
+      "method_name": "ValidateOnBuild_RejectsAnUnconstructableType",
+      "class_name": "Architecture.Tests.DependencyInjectionTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs::Architecture.Tests.DocumentationTests.TheCheckedFilesIncludeTheLodeAndTheInstructionTier": {
+      "test_file": "tests/Architecture.Tests/DocumentationTests.cs",
+      "test_name": "Architecture.Tests.DocumentationTests.TheCheckedFilesIncludeTheLodeAndTheInstructionTier",
+      "method_name": "TheCheckedFilesIncludeTheLodeAndTheInstructionTier",
+      "class_name": "Architecture.Tests.DocumentationTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AotCompatibilityTests.cs::Architecture.Tests.AotCompatibilityTests.TheAppScanFindsTheCliAndWebProjects": {
+      "test_file": "tests/Architecture.Tests/AotCompatibilityTests.cs",
+      "test_name": "Architecture.Tests.AotCompatibilityTests.TheAppScanFindsTheCliAndWebProjects",
+      "method_name": "TheAppScanFindsTheCliAndWebProjects",
+      "class_name": "Architecture.Tests.AotCompatibilityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AotCompatibilityTests.cs::Architecture.Tests.AotCompatibilityTests.EveryShippedAppSetsIsAotCompatible": {
+      "test_file": "tests/Architecture.Tests/AotCompatibilityTests.cs",
+      "test_name": "Architecture.Tests.AotCompatibilityTests.EveryShippedAppSetsIsAotCompatible",
+      "method_name": "EveryShippedAppSetsIsAotCompatible",
+      "class_name": "Architecture.Tests.AotCompatibilityTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/PackageReferenceTests.cs::Architecture.Tests.PackageReferenceTests.EveryCentralPinIsAnExactVersion": {
+      "test_file": "tests/Architecture.Tests/PackageReferenceTests.cs",
+      "test_name": "Architecture.Tests.PackageReferenceTests.EveryCentralPinIsAnExactVersion",
+      "method_name": "EveryCentralPinIsAnExactVersion",
+      "class_name": "Architecture.Tests.PackageReferenceTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/PackageReferenceTests.cs::Architecture.Tests.PackageReferenceTests.ProjectToPackageEdgesStayFrozen": {
+      "test_file": "tests/Architecture.Tests/PackageReferenceTests.cs",
+      "test_name": "Architecture.Tests.PackageReferenceTests.ProjectToPackageEdgesStayFrozen",
+      "method_name": "ProjectToPackageEdgesStayFrozen",
+      "class_name": "Architecture.Tests.PackageReferenceTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DependencyInjectionTests.cs::Architecture.Tests.DependencyInjectionTests.Registrations_BuildWithValidation": {
+      "test_file": "tests/Architecture.Tests/DependencyInjectionTests.cs",
+      "test_name": "Architecture.Tests.DependencyInjectionTests.Registrations_BuildWithValidation",
+      "method_name": "Registrations_BuildWithValidation",
+      "class_name": "Architecture.Tests.DependencyInjectionTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/HelperCatalogTests.cs::Architecture.Tests.HelperCatalogTests.EveryHelperClassIsCatalogued": {
+      "test_file": "tests/Architecture.Tests/HelperCatalogTests.cs",
+      "test_name": "Architecture.Tests.HelperCatalogTests.EveryHelperClassIsCatalogued",
+      "method_name": "EveryHelperClassIsCatalogued",
+      "class_name": "Architecture.Tests.HelperCatalogTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/FixerStatementEditTests.cs::Architecture.Tests.FixerStatementEditTests.RemovalViolations_FlagsASeededFixer": {
+      "test_file": "tests/Architecture.Tests/FixerStatementEditTests.cs",
+      "test_name": "Architecture.Tests.FixerStatementEditTests.RemovalViolations_FlagsASeededFixer",
+      "method_name": "RemovalViolations_FlagsASeededFixer",
+      "class_name": "Architecture.Tests.FixerStatementEditTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AwaitExpressionConstructionTests.cs::Architecture.Tests.AwaitExpressionConstructionTests.OnlyFixSyntax_ConstructsAwaitExpressions": {
+      "test_file": "tests/Architecture.Tests/AwaitExpressionConstructionTests.cs",
+      "test_name": "Architecture.Tests.AwaitExpressionConstructionTests.OnlyFixSyntax_ConstructsAwaitExpressions",
+      "method_name": "OnlyFixSyntax_ConstructsAwaitExpressions",
+      "class_name": "Architecture.Tests.AwaitExpressionConstructionTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerCategoryMatchesItsFolder": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerCategoryMatchesItsFolder",
+      "method_name": "EveryAnalyzerCategoryMatchesItsFolder",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryFixerDerivesFromTheBase": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryFixerDerivesFromTheBase",
+      "method_name": "EveryFixerDerivesFromTheBase",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/HelperCatalogTests.cs::Architecture.Tests.HelperCatalogTests.EveryRuleLocalRowNamesADeclaredRule": {
+      "test_file": "tests/Architecture.Tests/HelperCatalogTests.cs",
+      "test_name": "Architecture.Tests.HelperCatalogTests.EveryRuleLocalRowNamesADeclaredRule",
+      "method_name": "EveryRuleLocalRowNamesADeclaredRule",
+      "class_name": "Architecture.Tests.HelperCatalogTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/HelperCatalogTests.cs::Architecture.Tests.HelperCatalogTests.Uncatalogued_NamesAHelperThatOnlyAPrefixMatches": {
+      "test_file": "tests/Architecture.Tests/HelperCatalogTests.cs",
+      "test_name": "Architecture.Tests.HelperCatalogTests.Uncatalogued_NamesAHelperThatOnlyAPrefixMatches",
+      "method_name": "Uncatalogued_NamesAHelperThatOnlyAPrefixMatches",
+      "class_name": "Architecture.Tests.HelperCatalogTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.AnalyzersLiveOnlyInTheAnalyzerAssemblies": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.AnalyzersLiveOnlyInTheAnalyzerAssemblies",
+      "method_name": "AnalyzersLiveOnlyInTheAnalyzerAssemblies",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs::Architecture.Tests.DocumentationTests.EveryRelativeLinkResolves": {
+      "test_file": "tests/Architecture.Tests/DocumentationTests.cs",
+      "test_name": "Architecture.Tests.DocumentationTests.EveryRelativeLinkResolves",
+      "method_name": "EveryRelativeLinkResolves",
+      "class_name": "Architecture.Tests.DocumentationTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs::Architecture.Tests.DocumentationTests.TheScriptPatternSkipsANestedScriptsDirectory": {
+      "test_file": "tests/Architecture.Tests/DocumentationTests.cs",
+      "test_name": "Architecture.Tests.DocumentationTests.TheScriptPatternSkipsANestedScriptsDirectory",
+      "method_name": "TheScriptPatternSkipsANestedScriptsDirectory",
+      "class_name": "Architecture.Tests.DocumentationTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/FileLengthTests.cs::Architecture.Tests.FileLengthTests.SourceFilesDoNotExceedTheirRecordedLength": {
+      "test_file": "tests/Architecture.Tests/FileLengthTests.cs",
+      "test_name": "Architecture.Tests.FileLengthTests.SourceFilesDoNotExceedTheirRecordedLength",
+      "method_name": "SourceFilesDoNotExceedTheirRecordedLength",
+      "class_name": "Architecture.Tests.FileLengthTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs::Architecture.Tests.DocumentationTests.EveryCitedScriptExists": {
+      "test_file": "tests/Architecture.Tests/DocumentationTests.cs",
+      "test_name": "Architecture.Tests.DocumentationTests.EveryCitedScriptExists",
+      "method_name": "EveryCitedScriptExists",
+      "class_name": "Architecture.Tests.DocumentationTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DocumentationTests.cs::Architecture.Tests.DocumentationTests.EveryCitedRuleIsReleased": {
+      "test_file": "tests/Architecture.Tests/DocumentationTests.cs",
+      "test_name": "Architecture.Tests.DocumentationTests.EveryCitedRuleIsReleased",
+      "method_name": "EveryCitedRuleIsReleased",
+      "class_name": "Architecture.Tests.DocumentationTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.NoGenericTypeQueryHelper": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.NoGenericTypeQueryHelper",
+      "method_name": "NoGenericTypeQueryHelper",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerEnablesConcurrencyAndSkipsGeneratedCode": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerEnablesConcurrencyAndSkipsGeneratedCode",
+      "method_name": "EveryAnalyzerEnablesConcurrencyAndSkipsGeneratedCode",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryFixerIsExportedAndShared": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryFixerIsExportedAndShared",
+      "method_name": "EveryFixerIsExportedAndShared",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.FixersLiveOnlyInTheFixerAssembly": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.FixersLiveOnlyInTheFixerAssembly",
+      "method_name": "FixersLiveOnlyInTheFixerAssembly",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/FixerStatementEditTests.cs::Architecture.Tests.FixerStatementEditTests.EveryRawNodeListEditIsGuardedOrReviewed": {
+      "test_file": "tests/Architecture.Tests/FixerStatementEditTests.cs",
+      "test_name": "Architecture.Tests.FixerStatementEditTests.EveryRawNodeListEditIsGuardedOrReviewed",
+      "method_name": "EveryRawNodeListEditIsGuardedOrReviewed",
+      "class_name": "Architecture.Tests.FixerStatementEditTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.NoPrivateUnwrapHelper": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.NoPrivateUnwrapHelper",
+      "method_name": "NoPrivateUnwrapHelper",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryFixerNamesADeclaredDiagnostic": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryFixerNamesADeclaredDiagnostic",
+      "method_name": "EveryFixerNamesADeclaredDiagnostic",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/FixerStatementEditTests.cs::Architecture.Tests.FixerStatementEditTests.EveryStatementRemovalCallsCanRemoveStatement": {
+      "test_file": "tests/Architecture.Tests/FixerStatementEditTests.cs",
+      "test_name": "Architecture.Tests.FixerStatementEditTests.EveryStatementRemovalCallsCanRemoveStatement",
+      "method_name": "EveryStatementRemovalCallsCanRemoveStatement",
+      "class_name": "Architecture.Tests.FixerStatementEditTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerIsNamedByATest": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.EveryAnalyzerIsNamedByATest",
+      "method_name": "EveryAnalyzerIsNamedByATest",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/AnalyzerStructureTests.cs::Architecture.Tests.AnalyzerStructureTests.ErrorSeverityIsAllowlisted": {
+      "test_file": "tests/Architecture.Tests/AnalyzerStructureTests.cs",
+      "test_name": "Architecture.Tests.AnalyzerStructureTests.ErrorSeverityIsAllowlisted",
+      "method_name": "ErrorSeverityIsAllowlisted",
+      "class_name": "Architecture.Tests.AnalyzerStructureTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/ConversionWalkTests.cs::Architecture.Tests.ConversionWalkTests.NoConversionWalkOutsideOperationUnwrapper": {
+      "test_file": "tests/Architecture.Tests/ConversionWalkTests.cs",
+      "test_name": "Architecture.Tests.ConversionWalkTests.NoConversionWalkOutsideOperationUnwrapper",
+      "method_name": "NoConversionWalkOutsideOperationUnwrapper",
+      "class_name": "Architecture.Tests.ConversionWalkTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/ConversionWalkTests.cs::Architecture.Tests.ConversionWalkTests.ConversionWalks_FindsARenamedCopy": {
+      "test_file": "tests/Architecture.Tests/ConversionWalkTests.cs",
+      "test_name": "Architecture.Tests.ConversionWalkTests.ConversionWalks_FindsARenamedCopy",
+      "method_name": "ConversionWalks_FindsARenamedCopy",
+      "class_name": "Architecture.Tests.ConversionWalkTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/CategoryDependencyTests.cs::Architecture.Tests.CategoryDependencyTests.CategoryFolders_ShouldNotDependOnSiblingCategories": {
+      "test_file": "tests/Architecture.Tests/CategoryDependencyTests.cs",
+      "test_name": "Architecture.Tests.CategoryDependencyTests.CategoryFolders_ShouldNotDependOnSiblingCategories",
+      "method_name": "CategoryFolders_ShouldNotDependOnSiblingCategories",
+      "class_name": "Architecture.Tests.CategoryDependencyTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/Architecture.Tests/DirectReferenceBoundaryTests.cs::Architecture.Tests.DirectReferenceBoundaryTests.Projects_DependOnlyOnDirectReferences": {
+      "test_file": "tests/Architecture.Tests/DirectReferenceBoundaryTests.cs",
+      "test_name": "Architecture.Tests.DirectReferenceBoundaryTests.Projects_DependOnlyOnDirectReferences",
+      "method_name": "Projects_DependOnlyOnDirectReferences",
+      "class_name": "Architecture.Tests.DirectReferenceBoundaryTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:11:20Z"
+    },
+    "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests.cs::E128.Analyzers.Tests.HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests.Fix_IsNotOfferedForACallWhoseNamedArgumentsWouldNotBindAfterTheInsert": {
+      "test_file": "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests.cs",
+      "test_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests.Fix_IsNotOfferedForACallWhoseNamedArgumentsWouldNotBindAfterTheInsert",
+      "method_name": "Fix_IsNotOfferedForACallWhoseNamedArgumentsWouldNotBindAfterTheInsert",
+      "class_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/AsyncVoidE128CodeFixTests.cs::E128.Analyzers.Tests.AsyncVoidE128CodeFixTests.AsyncVoid_NoFix_WhenMethodImplicitlyImplementsAnInterface": {
+      "test_file": "tests/E128.Analyzers.Tests/AsyncVoidE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.AsyncVoidE128CodeFixTests.AsyncVoid_NoFix_WhenMethodImplicitlyImplementsAnInterface",
+      "method_name": "AsyncVoid_NoFix_WhenMethodImplicitlyImplementsAnInterface",
+      "class_name": "E128.Analyzers.Tests.AsyncVoidE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.UseSiteParameter_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.UseSiteParameter_OffersNoFix",
+      "method_name": "UseSiteParameter_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_RecordPrimaryConstructor_FixChangesToFileInfo": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_RecordPrimaryConstructor_FixChangesToFileInfo",
+      "method_name": "NamePattern_RecordPrimaryConstructor_FixChangesToFileInfo",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_OverrideMethod_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_OverrideMethod_OffersNoFix",
+      "method_name": "NamePattern_OverrideMethod_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ImplicitInterfaceImplementation_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ImplicitInterfaceImplementation_OffersNoFix",
+      "method_name": "NamePattern_ImplicitInterfaceImplementation_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ParameterWithDefaultValue_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ParameterWithDefaultValue_OffersNoFix",
+      "method_name": "NamePattern_ParameterWithDefaultValue_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_AddsTheHttpNamespace_WhenTheCreationIsFullyQualified": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_AddsTheHttpNamespace_WhenTheCreationIsFullyQualified",
+      "method_name": "CodeFix_AddsTheHttpNamespace_WhenTheCreationIsFullyQualified",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.IndexOfAnyToSearchValues_AddsOneFieldPerReceiver": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.IndexOfAnyToSearchValues_AddsOneFieldPerReceiver",
+      "method_name": "IndexOfAnyToSearchValues_AddsOneFieldPerReceiver",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AsyncVoid_AddsTheUsingOnceForTwoMethods": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AsyncVoid_AddsTheUsingOnceForTwoMethods",
+      "method_name": "AsyncVoid_AddsTheUsingOnceForTwoMethods",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticNumericIncrement_RewritesTwoIncrementsInOneDocument": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticNumericIncrement_RewritesTwoIncrementsInOneDocument",
+      "method_name": "StaticNumericIncrement_RewritesTwoIncrementsInOneDocument",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticNumericIncrement_AddsTheUsingOnceForTwoIncrements": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticNumericIncrement_AddsTheUsingOnceForTwoIncrements",
+      "method_name": "StaticNumericIncrement_AddsTheUsingOnceForTwoIncrements",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticReadonlyFrozenCollection_AddsTheUsingOnceForTwoFields": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.StaticReadonlyFrozenCollection_AddsTheUsingOnceForTwoFields",
+      "method_name": "StaticReadonlyFrozenCollection_AddsTheUsingOnceForTwoFields",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.MutableStaticReadonlyArray_AddsTheUsingOnceForTwoFields": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.MutableStaticReadonlyArray_AddsTheUsingOnceForTwoFields",
+      "method_name": "MutableStaticReadonlyArray_AddsTheUsingOnceForTwoFields",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/OrderByFirstE128AnalyzerTests.cs::E128.Analyzers.Tests.OrderByFirstE128AnalyzerTests.CustomFirstExtension_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/OrderByFirstE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.OrderByFirstE128AnalyzerTests.CustomFirstExtension_DoesNotFire",
+      "method_name": "CustomFirstExtension_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.OrderByFirstE128AnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.SearchValuesHoisting_HoistsOneFieldPerMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.SearchValuesHoisting_HoistsOneFieldPerMethod",
+      "method_name": "SearchValuesHoisting_HoistsOneFieldPerMethod",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AsyncDisposableWithoutDisposable_AddsTheUsingOnceForTwoTypes": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AsyncDisposableWithoutDisposable_AddsTheUsingOnceForTwoTypes",
+      "method_name": "AsyncDisposableWithoutDisposable_AddsTheUsingOnceForTwoTypes",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.SealedByDefault_SealsTwoPartialClasses": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.SealedByDefault_SealsTwoPartialClasses",
+      "method_name": "SealedByDefault_SealsTwoPartialClasses",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideCatchFilter": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideCatchFilter",
+      "method_name": "NoFix_WhenResultSitsInsideCatchFilter",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs::E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AlternateLookup_RewritesTwoLookupsInOneMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/FixAllMultipleDiagnosticsTests.cs",
+      "test_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests.AlternateLookup_RewritesTwoLookupsInOneMethod",
+      "method_name": "AlternateLookup_RewritesTwoLookupsInOneMethod",
+      "class_name": "E128.Analyzers.Tests.FixAllMultipleDiagnosticsTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideQueryExpression": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideQueryExpression",
+      "method_name": "NoFix_WhenResultSitsInsideQueryExpression",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodAlreadyReturnsATaskWithoutAsync": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodAlreadyReturnsATaskWithoutAsync",
+      "method_name": "NoFix_WhenMethodAlreadyReturnsATaskWithoutAsync",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenGetAwaiterIsNotFollowedByGetResult": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenGetAwaiterIsNotFollowedByGetResult",
+      "method_name": "NoFix_WhenGetAwaiterIsNotFollowedByGetResult",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideUnsafeBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideUnsafeBlock",
+      "method_name": "NoFix_WhenResultSitsInsideUnsafeBlock",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs::E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Reports_WhenTheSecondParameterIsNotAnEventArgs": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Reports_WhenTheSecondParameterIsNotAnEventArgs",
+      "method_name": "Reports_WhenTheSecondParameterIsNotAnEventArgs",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs::E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassSealedInTheSecondDocument_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassSealedInTheSecondDocument_NoFire",
+      "method_name": "PartialClassSealedInTheSecondDocument_NoFire",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs::E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Reports_WhenTheSecondParameterIsAnEventArgsArray": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Reports_WhenTheSecondParameterIsAnEventArgsArray",
+      "method_name": "Reports_WhenTheSecondParameterIsAnEventArgsArray",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs::E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Initialize_NullContext_Throws": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.Initialize_NullContext_Throws",
+      "method_name": "Initialize_NullContext_Throws",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs::E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.IsEventHandlerSignature_FalseWhenTheSecondParameterHasNoType": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraGroupBAsyncVoidTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests.IsEventHandlerSignature_FalseWhenTheSecondParameterHasNoType",
+      "method_name": "IsEventHandlerSignature_FalseWhenTheSecondParameterHasNoType",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraGroupBAsyncVoidTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs::E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassInTwoDocuments_FiresOnceOnTheFirstPart": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassInTwoDocuments_FiresOnceOnTheFirstPart",
+      "method_name": "PartialClassInTwoDocuments_FiresOnceOnTheFirstPart",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodReturnsAFullyQualifiedTask": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodReturnsAFullyQualifiedTask",
+      "method_name": "NoFix_WhenMethodReturnsAFullyQualifiedTask",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs::E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassWithASubclassInTheSecondDocument_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassWithASubclassInTheSecondDocument_NoFire",
+      "method_name": "PartialClassWithASubclassInTheSecondDocument_NoFire",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheOptionIsAssignedToAnExplicitlyTypedLocal": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheOptionIsAssignedToAnExplicitlyTypedLocal",
+      "method_name": "NoFix_WhenTheOptionIsAssignedToAnExplicitlyTypedLocal",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodIsAnIterator": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodIsAnIterator",
+      "method_name": "NoFix_WhenMethodIsAnIterator",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs::E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassWithTheBaseInTheSecondDocument_Fires": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests.PartialClassWithTheBaseInTheSecondDocument_Fires",
+      "method_name": "PartialClassWithTheBaseInTheSecondDocument_Fires",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.Silent_ForAParameterUsedOnlyByStaticFileIo": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.Silent_ForAParameterUsedOnlyByStaticFileIo",
+      "method_name": "Silent_ForAParameterUsedOnlyByStaticFileIo",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs::E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForFirstOrDefaultOverAValueType": {
+      "test_file": "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForFirstOrDefaultOverAValueType",
+      "method_name": "NoFix_ForFirstOrDefaultOverAValueType",
+      "class_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodHasAnOutParameter": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodHasAnOutParameter",
+      "method_name": "NoFix_WhenMethodHasAnOutParameter",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs::E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForFirstOverAReferenceType": {
+      "test_file": "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForFirstOverAReferenceType",
+      "method_name": "NoFix_ForFirstOverAReferenceType",
+      "class_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenGetAwaiterIsReadForIsCompleted": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenGetAwaiterIsReadForIsCompleted",
+      "method_name": "NoFix_WhenGetAwaiterIsReadForIsCompleted",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs::E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.Fix_ForFirstOrDefaultOverAReferenceType": {
+      "test_file": "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.Fix_ForFirstOrDefaultOverAReferenceType",
+      "method_name": "Fix_ForFirstOrDefaultOverAReferenceType",
+      "class_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideLockStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenResultSitsInsideLockStatement",
+      "method_name": "NoFix_WhenResultSitsInsideLockStatement",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodImplicitlyImplementsAnInterface": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoFix_WhenMethodImplicitlyImplementsAnInterface",
+      "method_name": "NoFix_WhenMethodImplicitlyImplementsAnInterface",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs::E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForAReferenceTypeKey": {
+      "test_file": "tests/E128.Analyzers.Tests/OrderByFirstE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests.NoFix_ForAReferenceTypeKey",
+      "method_name": "NoFix_ForAReferenceTypeKey",
+      "class_name": "E128.Analyzers.Tests.OrderByFirstE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs::E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassOverridingMembers_StillGetsTheFix": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassOverridingMembers_StillGetsTheFix",
+      "method_name": "ClassOverridingMembers_StillGetsTheFix",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs::E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassDeclaringANewVirtualMember_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassDeclaringANewVirtualMember_OffersNoFix",
+      "method_name": "ClassDeclaringANewVirtualMember_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs::E128.Analyzers.Tests.SealedByDefaultCodeFixTests.PartialClassInTwoDocuments_FixSealsOnlyTheReportedPart": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests.PartialClassInTwoDocuments_FixSealsOnlyTheReportedPart",
+      "method_name": "PartialClassInTwoDocuments_FixSealsOnlyTheReportedPart",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs::E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassDeclaringANewProtectedMember_OffersNoFix": {
+      "test_file": "tests/E128.Analyzers.Tests/SealedByDefaultCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests.ClassDeclaringANewProtectedMember_OffersNoFix",
+      "method_name": "ClassDeclaringANewProtectedMember_OffersNoFix",
+      "class_name": "E128.Analyzers.Tests.SealedByDefaultCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SqliteSize_RewritesAPropertyReceiver": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SqliteSize_RewritesAPropertyReceiver",
+      "method_name": "SqliteSize_RewritesAPropertyReceiver",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesANullableKey": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesANullableKey",
+      "method_name": "OrderByFirst_DeclinesANullableKey",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.FrozenCollection_ReusesAnExistingFrozenNamespaceImport": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.FrozenCollection_ReusesAnExistingFrozenNamespaceImport",
+      "method_name": "FrozenCollection_ReusesAnExistingFrozenNamespaceImport",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesFirstForNullableElements": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesFirstForNullableElements",
+      "method_name": "OrderByFirst_DeclinesFirstForNullableElements",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesWhenMinByWouldBindToAnotherType": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesWhenMinByWouldBindToAnotherType",
+      "method_name": "OrderByFirst_DeclinesWhenMinByWouldBindToAnotherType",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SortHoist_DeclinesWhenTheComparerVariesByIteration": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SortHoist_DeclinesWhenTheComparerVariesByIteration",
+      "method_name": "SortHoist_DeclinesWhenTheComparerVariesByIteration",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesDescendingFirstOrDefaultForValueElements": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_DeclinesDescendingFirstOrDefaultForValueElements",
+      "method_name": "OrderByFirst_DeclinesDescendingFirstOrDefaultForValueElements",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SqliteSize_DeclinesAnUnbracedValueAssignment": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SqliteSize_DeclinesAnUnbracedValueAssignment",
+      "method_name": "SqliteSize_DeclinesAnUnbracedValueAssignment",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SortHoist_DeclinesWhenTheLoopOverwritesAnArrayElement": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.SortHoist_DeclinesWhenTheLoopOverwritesAnArrayElement",
+      "method_name": "SortHoist_DeclinesWhenTheLoopOverwritesAnArrayElement",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.StringBuilderCapacity_RewritesTargetTypedCreationForAnArray": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.StringBuilderCapacity_RewritesTargetTypedCreationForAnArray",
+      "method_name": "StringBuilderCapacity_RewritesTargetTypedCreationForAnArray",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.MiddlewareNext_RewritesNextWithoutChangingOtherCalls": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.MiddlewareNext_RewritesNextWithoutChangingOtherCalls",
+      "method_name": "MiddlewareNext_RewritesNextWithoutChangingOtherCalls",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs::E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_RewritesDescendingFirstOrDefault": {
+      "test_file": "tests/E128.Analyzers.Tests/FocusedFixerCoverageAdditionalTests.cs",
+      "test_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests.OrderByFirst_RewritesDescendingFirstOrDefault",
+      "method_name": "OrderByFirst_RewritesDescendingFirstOrDefault",
+      "class_name": "E128.Analyzers.Tests.FocusedFixerCoverageAdditionalTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:32:04Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheBaseTypeIsOpen": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheBaseTypeIsOpen",
+      "method_name": "Silent_WhenTheBaseTypeIsOpen",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheDefaultThrows": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheDefaultThrows",
+      "method_name": "Silent_WhenTheDefaultThrows",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenEveryUnionCaseIsHandled": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenEveryUnionCaseIsHandled",
+      "method_name": "Silent_WhenEveryUnionCaseIsHandled",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenADeclarationPatternHasAGuard": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenADeclarationPatternHasAGuard",
+      "method_name": "Reports_WhenADeclarationPatternHasAGuard",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenARecursivePatternMakesCoverageUncertain": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenARecursivePatternMakesCoverageUncertain",
+      "method_name": "Silent_WhenARecursivePatternMakesCoverageUncertain",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenAParenthesizedPatternCoversBothCases": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenAParenthesizedPatternCoversBothCases",
+      "method_name": "Silent_WhenAParenthesizedPatternCoversBothCases",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenEveryClosedHierarchyCaseIsHandled": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenEveryClosedHierarchyCaseIsHandled",
+      "method_name": "Silent_WhenEveryClosedHierarchyCaseIsHandled",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheDefaultBlockEndsWithAThrow": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheDefaultBlockEndsWithAThrow",
+      "method_name": "Silent_WhenTheDefaultBlockEndsWithAThrow",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchIsAnExpression": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchIsAnExpression",
+      "method_name": "Silent_WhenTheSwitchIsAnExpression",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchEndsInACatchAllPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchEndsInACatchAllPattern",
+      "method_name": "Silent_WhenTheSwitchEndsInACatchAllPattern",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenAClosedHierarchyCaseIsMissing": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenAClosedHierarchyCaseIsMissing",
+      "method_name": "Reports_WhenAClosedHierarchyCaseIsMissing",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchEndsInANullPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Silent_WhenTheSwitchEndsInANullPattern",
+      "method_name": "Silent_WhenTheSwitchEndsInANullPattern",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenTheDefaultDoesNotThrow": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenTheDefaultDoesNotThrow",
+      "method_name": "Reports_WhenTheDefaultDoesNotThrow",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenAUnionCaseIsMissing": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchStatementMissingCaseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests.Reports_WhenAUnionCaseIsMissing",
+      "method_name": "Reports_WhenAUnionCaseIsMissing",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchStatementMissingCaseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Reports_WhenTheReceiverIsAnOrderedEnumerable": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Reports_WhenTheReceiverIsAnOrderedEnumerable",
+      "method_name": "Reports_WhenTheReceiverIsAnOrderedEnumerable",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReceiverHasAnInstanceIndexer": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReceiverHasAnInstanceIndexer",
+      "method_name": "Silent_WhenTheReceiverHasAnInstanceIndexer",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheExtensionIndexerIsNotOnAnEnumerable": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheExtensionIndexerIsNotOnAnEnumerable",
+      "method_name": "Silent_WhenTheExtensionIndexerIsNotOnAnEnumerable",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReadIsOutsideALoop": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReadIsOutsideALoop",
+      "method_name": "Silent_WhenTheReadIsOutsideALoop",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Reports_WhenAnIndexedLoopReadsTheExtensionIndexer": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Reports_WhenAnIndexedLoopReadsTheExtensionIndexer",
+      "method_name": "Reports_WhenAnIndexedLoopReadsTheExtensionIndexer",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReadIsInsideALambda": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheReadIsInsideALambda",
+      "method_name": "Silent_WhenTheReadIsInsideALambda",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs::E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheLoopUsesAConstantIndex": {
+      "test_file": "tests/E128.Analyzers.Tests/DeferredExtensionIndexerLoopAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests.Silent_WhenTheLoopUsesAConstantIndex",
+      "method_name": "Silent_WhenTheLoopUsesAConstantIndex",
+      "class_name": "E128.Analyzers.Tests.DeferredExtensionIndexerLoopAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T17:39:55Z"
+    },
+    "tests/E128.Analyzers.Tests/EncodingDefaultE128AnalyzerTests.cs::E128.Analyzers.Tests.EncodingDefaultE128AnalyzerTests.EncodingDefault_InsideNameof_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/EncodingDefaultE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.EncodingDefaultE128AnalyzerTests.EncodingDefault_InsideNameof_DoesNotFire",
+      "method_name": "EncodingDefault_InsideNameof_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.EncodingDefaultE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:05:08Z"
+    },
+    "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs::E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_PreservesBomlessFileOutput": {
+      "test_file": "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_PreservesBomlessFileOutput",
+      "method_name": "EncodingDefault_CodeFix_PreservesBomlessFileOutput",
+      "class_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:08:02Z"
+    },
+    "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs::E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_ReplacesWithBomlessUtf8": {
+      "test_file": "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_ReplacesWithBomlessUtf8",
+      "method_name": "EncodingDefault_CodeFix_ReplacesWithBomlessUtf8",
+      "class_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:05:08Z"
+    },
+    "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs::E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_DeclinesWhenReplacementWouldDropAComment": {
+      "test_file": "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_DeclinesWhenReplacementWouldDropAComment",
+      "method_name": "EncodingDefault_CodeFix_DeclinesWhenReplacementWouldDropAComment",
+      "class_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:05:08Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerOptionTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerOptionTests.Option_PathWordsAndBareAliases_ReportWithoutMatchingUnrelatedOptions": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerOptionTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerOptionTests.Option_PathWordsAndBareAliases_ReportWithoutMatchingUnrelatedOptions",
+      "method_name": "Option_PathWordsAndBareAliases_ReportWithoutMatchingUnrelatedOptions",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerOptionTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ImplicitInterfaceImplementation_ReportsNothing": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_ImplicitInterfaceImplementation_ReportsNothing",
+      "method_name": "NamePattern_ImplicitInterfaceImplementation_ReportsNothing",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs::E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.TaskResult_InsideNameof_DoesNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncE128AnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests.TaskResult_InsideNameof_DoesNotFire",
+      "method_name": "TaskResult_InsideNameof_DoesNotFire",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncE128AnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_OverrideMethod_ReportsNothing": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests.NamePattern_OverrideMethod_ReportsNothing",
+      "method_name": "NamePattern_OverrideMethod_ReportsNothing",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerBranchCoverageGapTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerBranchCoverageGapTests.Silent_ForAnExpressionBodiedConstructorWithoutFileIo": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerBranchCoverageGapTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerBranchCoverageGapTests.Silent_ForAnExpressionBodiedConstructorWithoutFileIo",
+      "method_name": "Silent_ForAnExpressionBodiedConstructorWithoutFileIo",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerBranchCoverageGapTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/DateTimeDirectUseAnalyzerTests.cs::E128.Analyzers.Tests.DateTimeDirectUseAnalyzerTests.DateTime_PropertiesInsideNameof_DoNotFire": {
+      "test_file": "tests/E128.Analyzers.Tests/DateTimeDirectUseAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.DateTimeDirectUseAnalyzerTests.DateTime_PropertiesInsideNameof_DoNotFire",
+      "method_name": "DateTime_PropertiesInsideNameof_DoNotFire",
+      "class_name": "E128.Analyzers.Tests.DateTimeDirectUseAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoDiagnostic_WhenGetAwaiterIsReadForIsCompleted": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoDiagnostic_WhenGetAwaiterIsReadForIsCompleted",
+      "method_name": "NoDiagnostic_WhenGetAwaiterIsReadForIsCompleted",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_FileReadAllText_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_FileReadAllText_NoFire",
+      "method_name": "UseSite_FileReadAllText_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_PathCombineThenFileInfo_FiresOneHop": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_PathCombineThenFileInfo_FiresOneHop",
+      "method_name": "UseSite_PathCombineThenFileInfo_FiresOneHop",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_DirectoryGetFiles_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerUseSiteTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests.UseSite_DirectoryGetFiles_NoFire",
+      "method_name": "UseSite_DirectoryGetFiles_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerUseSiteTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs::E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoDiagnostic_WhenGetAwaiterIsNotFollowedByGetResult": {
+      "test_file": "tests/E128.Analyzers.Tests/SyncOverAsyncCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests.NoDiagnostic_WhenGetAwaiterIsNotFollowedByGetResult",
+      "method_name": "NoDiagnostic_WhenGetAwaiterIsNotFollowedByGetResult",
+      "class_name": "E128.Analyzers.Tests.SyncOverAsyncCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_AbstractMember_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_AbstractMember_NoFire",
+      "method_name": "NamePattern_AbstractMember_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerTests.UseSite_InterfaceImplementationWithFixedSignature_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests.UseSite_InterfaceImplementationWithFixedSignature_NoFire",
+      "method_name": "UseSite_InterfaceImplementationWithFixedSignature_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_ExpressionBodiedMethod_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_ExpressionBodiedMethod_NoFire",
+      "method_name": "NamePattern_ExpressionBodiedMethod_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_BodylessMember_NoFire": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_BodylessMember_NoFire",
+      "method_name": "NamePattern_BodylessMember_NoFire",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs::E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_MatchesPathWordsButNotSubstrings": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests.NamePattern_MatchesPathWordsButNotSubstrings",
+      "method_name": "NamePattern_MatchesPathWordsButNotSubstrings",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a",
+      "first_green_at": "2026-12-29T18:21:13Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_OffersBothTypesForAnAmbiguousConstructorParameter": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_OffersBothTypesForAnAmbiguousConstructorParameter",
+      "method_name": "FileSystemPath_OffersBothTypesForAnAmbiguousConstructorParameter",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { void M(string path) { } }\", anchor: \"string path\", offset: 0, length: 11, suggested: null)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { void M(string path) { } }\", anchor: \"string path\", offset: 0, length: 11, suggested: null)",
+      "method_name": "FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { void M(string path) { } }\", anchor: \"string path\", offset: 0, length: 11, suggested: \"\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { void M(string path) { } }\", anchor: \"string path\", offset: 0, length: 11, suggested: \"\")",
+      "method_name": "FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"abstract class B { public abstract void M(string p\"···, anchor: \"string value\", offset: 0, length: 12, suggested: \"Ambiguous\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"abstract class B { public abstract void M(string p\"···, anchor: \"string value\", offset: 0, length: 12, suggested: \"Ambiguous\")",
+      "method_name": "FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"interface I { void M(string path); } class C : I {\"···, anchor: \"string value\", offset: 0, length: 12, suggested: \"Ambiguous\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"interface I { void M(string path); } class C : I {\"···, anchor: \"string value\", offset: 0, length: 12, suggested: \"Ambiguous\")",
+      "method_name": "FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { int path; }\", anchor: \"path\", offset: 0, length: 4, suggested: \"Ambiguous\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange(source: \"class C { int path; }\", anchor: \"path\", offset: 0, length: 4, suggested: \"Ambiguous\")",
+      "method_name": "FileSystemPath_DeclinesWhenDiagnosticContextDoesNotPermitAChange",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeAlsoHasAnInaccessibleConstructor": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeAlsoHasAnInaccessibleConstructor",
+      "method_name": "CodeFix_OffersFix_WhenTheBaseTypeAlsoHasAnInaccessibleConstructor",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs::E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests.Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAnInvocation": {
+      "test_file": "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests.Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAnInvocation",
+      "method_name": "Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAnInvocation",
+      "class_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs::E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests.Fix_IsNotOffered_WhenTheCompletionOptionTypeIsMissing": {
+      "test_file": "tests/E128.Analyzers.Tests/HttpClientResponseHeadersReadE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests.Fix_IsNotOffered_WhenTheCompletionOptionTypeIsMissing",
+      "method_name": "Fix_IsNotOffered_WhenTheCompletionOptionTypeIsMissing",
+      "class_name": "E128.Analyzers.Tests.HttpClientResponseHeadersReadE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs::E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_AcceptsLineBreaksWithinTheAccess": {
+      "test_file": "tests/E128.Analyzers.Tests/EncodingDefaultE128CodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests.EncodingDefault_CodeFix_AcceptsLineBreaksWithinTheAccess",
+      "method_name": "EncodingDefault_CodeFix_AcceptsLineBreaksWithinTheAccess",
+      "class_name": "E128.Analyzers.Tests.EncodingDefaultE128CodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeHasAnOptionalParameterConstructor": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeHasAnOptionalParameterConstructor",
+      "method_name": "CodeFix_OffersFix_WhenTheBaseTypeHasAnOptionalParameterConstructor",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs::E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnsupportedDateTimeOffsetMember": {
+      "test_file": "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnsupportedDateTimeOffsetMember",
+      "method_name": "Fix_IsNotOffered_ForAnUnsupportedDateTimeOffsetMember",
+      "class_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs::E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnsupportedDateTimeMember": {
+      "test_file": "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnsupportedDateTimeMember",
+      "method_name": "Fix_IsNotOffered_ForAnUnsupportedDateTimeMember",
+      "class_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersNoFix_WhenTheConstructorAssignsWithACoalesceFallback": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersNoFix_WhenTheConstructorAssignsWithACoalesceFallback",
+      "method_name": "CodeFix_OffersNoFix_WhenTheConstructorAssignsWithACoalesceFallback",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs::E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnrelatedTypeMember": {
+      "test_file": "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_ForAnUnrelatedTypeMember",
+      "method_name": "Fix_IsNotOffered_ForAnUnrelatedTypeMember",
+      "class_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs::E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAMemberAccess": {
+      "test_file": "tests/E128.Analyzers.Tests/DateTimeDirectUseCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests.Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAMemberAccess",
+      "method_name": "Fix_IsNotOffered_WhenTheDiagnosticDoesNotCoverAMemberAccess",
+      "class_name": "E128.Analyzers.Tests.DateTimeDirectUseCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesIfMinByResolvesToAnInstanceMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesIfMinByResolvesToAnInstanceMethod",
+      "method_name": "OrderByFirst_DeclinesIfMinByResolvesToAnInstanceMethod",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesADiagnosticOutsideAMethod": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesADiagnosticOutsideAMethod",
+      "method_name": "AsyncVoid_DeclinesADiagnosticOutsideAMethod",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(x => x, Comparer<int>.Default).First\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(x => x, Comparer<int>.Default).First\"···)",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"First()\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"First()\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.First()\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.First()\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"Sort(items).First()\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"Sort(items).First()\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(1).First()\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(1).First()\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(x => (int?)x).First()\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.OrderBy(x => (int?)x).First()\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.Length\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten(expression: \"items.Length\")",
+      "method_name": "OrderByFirst_DeclinesWhenTheDiagnosticCannotBeRewritten",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenPatternDeclaresAVariable": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.ProcessKillCatch_NoFix_WhenPatternDeclaresAVariable",
+      "method_name": "ProcessKillCatch_NoFix_WhenPatternDeclaresAVariable",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersNoFix_WhenTheOnlyConstructorIsExpressionBodied": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersNoFix_WhenTheOnlyConstructorIsExpressionBodied",
+      "method_name": "CodeFix_OffersNoFix_WhenTheOnlyConstructorIsExpressionBodied",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsThisField": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsThisField",
+      "method_name": "CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsThisField",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenAConstructorChainsToThis": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenAConstructorChainsToThis",
+      "method_name": "CodeFix_ReusesAnExistingFactory_WhenAConstructorChainsToThis",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsWithACoalesceThrow": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsWithACoalesceThrow",
+      "method_name": "CodeFix_ReusesAnExistingFactory_WhenTheConstructorAssignsWithACoalesceThrow",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M() => GetAwaiter(); int GetAwaiter(\"···, anchor: \"GetAwaiter()\", offset: 0, length: 10)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M() => GetAwaiter(); int GetAwaiter(\"···, anchor: \"GetAwaiter()\", offset: 0, length: 10)",
+      "method_name": "SyncOverAsync_DeclinesAnIncompleteAwaiterChain",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter; int GetAwait\"···, anchor: \"c.GetAwaiter\", offset: 2, length: 10)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter; int GetAwait\"···, anchor: \"c.GetAwaiter\", offset: 2, length: 10)",
+      "method_name": "SyncOverAsync_DeclinesAnIncompleteAwaiterChain",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M() => GetAwaiter; int GetAwaiter = \"···, anchor: \"GetAwaiter;\", offset: 0, length: 10)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M() => GetAwaiter; int GetAwaiter = \"···, anchor: \"GetAwaiter;\", offset: 0, length: 10)",
+      "method_name": "SyncOverAsync_DeclinesAnIncompleteAwaiterChain",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter(); int GetAwa\"···, anchor: \"c.GetAwaiter()\", offset: 2, length: 10)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter(); int GetAwa\"···, anchor: \"c.GetAwaiter()\", offset: 2, length: 10)",
+      "method_name": "SyncOverAsync_DeclinesAnIncompleteAwaiterChain",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter().GetResult; \"···, anchor: \"c.GetAwaiter()\", offset: 2, length: 10)": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.SyncOverAsync_DeclinesAnIncompleteAwaiterChain(source: \"class C { int M(C c) => c.GetAwaiter().GetResult; \"···, anchor: \"c.GetAwaiter()\", offset: 2, length: 10)",
+      "method_name": "SyncOverAsync_DeclinesAnIncompleteAwaiterChain",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeHasAParamsConstructor": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_OffersFix_WhenTheBaseTypeHasAParamsConstructor",
+      "method_name": "CodeFix_OffersFix_WhenTheBaseTypeHasAParamsConstructor",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_AddsConstructorAndField_WhenTheCreationIsInAnIndexer": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_AddsConstructorAndField_WhenTheCreationIsInAnIndexer",
+      "method_name": "CodeFix_AddsConstructorAndField_WhenTheCreationIsInAnIndexer",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs::E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorHasInertLiteralAssignments": {
+      "test_file": "tests/E128.Analyzers.Tests/DirectHttpClientInstantiationCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests.CodeFix_ReusesAnExistingFactory_WhenTheConstructorHasInertLiteralAssignments",
+      "method_name": "CodeFix_ReusesAnExistingFactory_WhenTheConstructorHasInertLiteralAssignments",
+      "class_name": "E128.Analyzers.Tests.DirectHttpClientInstantiationCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:08:44Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesWithoutAClassMethodSymbol(source: \"namespace N { async void M() { } }\", anchor: \"M\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesWithoutAClassMethodSymbol(source: \"namespace N { async void M() { } }\", anchor: \"M\")",
+      "method_name": "AsyncVoid_DeclinesWithoutAClassMethodSymbol",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "first_green_commit": null,
+      "first_green_at": null
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesWithoutAClassMethodSymbol(source: \"class C { int field; }\", anchor: \"field\")": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_DeclinesWithoutAClassMethodSymbol(source: \"class C { int field; }\", anchor: \"field\")",
+      "method_name": "AsyncVoid_DeclinesWithoutAClassMethodSymbol",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_OffersFixWhenTheMethodHasNoSymbol": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.FileSystemPath_OffersFixWhenTheMethodHasNoSymbol",
+      "method_name": "FileSystemPath_OffersFixWhenTheMethodHasNoSymbol",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> M() => new Option<{|E1280\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> M() => new Option<{|E1280\"···)",
+      "method_name": "NoFix_WhenTheCreationFeedsADeclaredTarget",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> M() { return new Option<{\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> M() { return new Option<{\"···)",
+      "method_name": "NoFix_WhenTheCreationFeedsADeclaredTarget",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> opt; void M() { opt = new\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> opt; void M() { opt = new\"···)",
+      "method_name": "NoFix_WhenTheCreationFeedsADeclaredTarget",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs::E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> opt = new Option<{|E12800\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/FileSystemPathCodeFixBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests.NoFix_WhenTheCreationFeedsADeclaredTarget(source: \"class C { Option<string> opt = new Option<{|E12800\"···)",
+      "method_name": "NoFix_WhenTheCreationFeedsADeclaredTarget",
+      "class_name": "E128.Analyzers.Tests.FileSystemPathCodeFixBranchCoverageTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:20:59Z"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs::E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_CannotRetypeWithoutASemanticModel": {
+      "test_file": "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.cs",
+      "test_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests.AsyncVoid_CannotRetypeWithoutASemanticModel",
+      "method_name": "AsyncVoid_CannotRetypeWithoutASemanticModel",
+      "class_name": "E128.Analyzers.Tests.BranchCoverageExtraCodeFixersDirectTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "4ad7b3d8b62ff7ca507f1ba27279870dc7947c84",
+      "first_green_at": "2026-12-29T19:23:32Z"
     }
   }
 }

@@ -15,10 +15,10 @@ namespace E128.Analyzers.Tests;
 public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMoreTests
 {
     /// <summary>
-    ///     Applies the offered action directly and returns the resulting text. The test framework
-    ///     rejects a fix that is offered and changes nothing.
+    ///     Registers the fixes for the single diagnostic in the source and returns how many actions
+    ///     the provider offered.
     /// </summary>
-    private static async Task<string> ApplyOfferedFixAsync(string source)
+    private static async Task<int> CountOfferedActionsAsync(string source)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         var references = await ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, cancellationToken);
@@ -41,12 +41,7 @@ public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMo
         var context = new CodeFixContext(document, diagnostic, (action, _) => actions.Add(action), cancellationToken);
         await new HttpClientResponseHeadersReadCodeFixProvider().RegisterCodeFixesAsync(context);
 
-        var operations = await Assert.Single(actions).GetOperationsAsync(cancellationToken);
-        var changedDocument = Assert.Single(operations.OfType<ApplyChangesOperation>())
-            .ChangedSolution.GetDocument(document.Id);
-        Assert.NotNull(changedDocument);
-
-        return (await changedDocument.GetTextAsync(cancellationToken)).ToString();
+        return actions.Count;
     }
 
     [Fact]
@@ -80,7 +75,7 @@ public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMo
 
     [Fact]
     [Trait("Category", "CI")]
-    public async Task Fix_LeavesACallWhoseNamedArgumentsWouldNotBindAfterTheInsert()
+    public async Task Fix_IsNotOfferedForACallWhoseNamedArgumentsWouldNotBindAfterTheInsert()
     {
         const string code = """
             using System.Net.Http;
@@ -95,6 +90,6 @@ public sealed class HttpClientResponseHeadersReadCodeFixProviderBranchCoverageMo
             }
             """;
 
-        Assert.Equal(code, await ApplyOfferedFixAsync(code));
+        Assert.Equal(0, await CountOfferedActionsAsync(code));
     }
 }

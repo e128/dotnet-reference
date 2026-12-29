@@ -42,8 +42,10 @@ public sealed class PathNamePatternsPropertyTests
     public void CliName_AcceptsFileWord()
     {
         SafePrefix.Sample(static prefix =>
-            !PathNamePatterns.IsPathName(prefix + "file")
-            && PathNamePatterns.IsPathCliName(prefix + "file"));
+            !PathNamePatterns.IsPathName(prefix + "-file")
+            && PathNamePatterns.IsPathCliName(prefix + "-file")
+            && PathNamePatterns.IsPathCliName(prefix + "File")
+            && (prefix.Length is 0 || !PathNamePatterns.IsPathCliName(prefix + "file")));
     }
 
     [Fact]
@@ -51,6 +53,6 @@ public sealed class PathNamePatternsPropertyTests
     public void Classify_DirectoryWinsOverFile()
     {
         SafePrefix.Sample(static prefix =>
-            PathNamePatterns.Classify(prefix + "dirfile") is PathNameKind.Directory);
+            PathNamePatterns.Classify(prefix + "_dir_file") is PathNameKind.Directory);
     }
 }

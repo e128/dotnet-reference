@@ -42,6 +42,19 @@ public sealed class SyncOverAsyncE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task TaskResult_InsideNameof_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SyncOverAsyncAnalyzer>("""
+            using System.Threading.Tasks;
+            class C
+            {
+                string M(Task<int> task) => nameof(task.Result);
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task TaskResult_InStaticMain_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<SyncOverAsyncAnalyzer>("""

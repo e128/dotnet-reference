@@ -13,7 +13,7 @@ public sealed class EncodingDefaultE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task EncodingDefault_CodeFix_ReplacesWithUtf8()
+    public Task EncodingDefault_CodeFix_ReplacesWithBomlessUtf8()
     {
         const string source = """
                               using System.Text;
@@ -32,7 +32,7 @@ public sealed class EncodingDefaultE128CodeFixTests
                                  {
                                      void M()
                                      {
-                                         var bytes = Encoding.UTF8.GetBytes("test");
+                                         var bytes = ((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)).GetBytes("test");
                                      }
                                  }
                                  """;
@@ -42,14 +42,14 @@ public sealed class EncodingDefaultE128CodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
-    public Task EncodingDefault_CodeFix_KeepsTheQualifiedReceiver()
+    public Task EncodingDefault_CodeFix_PreservesBomlessFileOutput()
     {
         const string source = """
                               class C
                               {
-                                  void M()
+                                  void M(string path)
                                   {
-                                      var bytes = {|E128006:System.Text.Encoding.Default|}.GetBytes("test");
+                                      System.IO.File.WriteAllText(path, "test", {|E128006:System.Text.Encoding.Default|});
                                   }
                               }
                               """;
@@ -57,13 +57,48 @@ public sealed class EncodingDefaultE128CodeFixTests
         const string fixedCode = """
                                  class C
                                  {
-                                     void M()
+                                     void M(string path)
                                      {
-                                         var bytes = System.Text.Encoding.UTF8.GetBytes("test");
+                                         System.IO.File.WriteAllText(path, "test", ((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)));
                                      }
                                  }
                                  """;
 
+        return VerifyFixAsync(source, fixedCode);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task EncodingDefault_CodeFix_DeclinesWhenReplacementWouldDropAComment()
+    {
+        return CodeFixTestRunner.NoFixAsync<EncodingDefaultAnalyzer, EncodingDefaultCodeFixProvider>("""
+            using System.Text;
+            class C
+            {
+                Encoding M() => {|E128006:Encoding /* keep this note */ .Default|};
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task EncodingDefault_CodeFix_AcceptsLineBreaksWithinTheAccess()
+    {
+        const string source = """
+            using System.Text;
+            class C
+            {
+                Encoding M() => {|E128006:Encoding
+                    .Default|};
+            }
+            """;
+        const string fixedCode = """
+            using System.Text;
+            class C
+            {
+                Encoding M() => ((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            }
+            """;
         return VerifyFixAsync(source, fixedCode);
     }
 
@@ -89,8 +124,8 @@ public sealed class EncodingDefaultE128CodeFixTests
                                  {
                                      void M()
                                      {
-                                         var a = Encoding.UTF8.GetBytes("x");
-                                         var b = Encoding.UTF8.GetString(new byte[] { 0 });
+                                         var a = ((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)).GetBytes("x");
+                                         var b = ((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false)).GetString(new byte[] { 0 });
                                      }
                                  }
                                  """;

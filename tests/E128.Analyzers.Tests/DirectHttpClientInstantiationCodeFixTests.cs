@@ -5,7 +5,7 @@ using Xunit;
 
 namespace E128.Analyzers.Tests;
 
-public sealed class DirectHttpClientInstantiationCodeFixTests
+public sealed partial class DirectHttpClientInstantiationCodeFixTests
 {
     private static readonly ReferenceAssemblies Net100WithHttp = TestReferences.Net100WithDependencyInjectionAndHttp;
 
@@ -123,6 +123,39 @@ public sealed class DirectHttpClientInstantiationCodeFixTests
                     _name = name;
                 }
 
+                void M()
+                {
+                    var client = _httpClientFactory.CreateClient();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CodeFix_AddsTheHttpNamespace_WhenTheCreationIsFullyQualified()
+    {
+        return VerifyFixAsync(
+            """
+            class C
+            {
+                void M()
+                {
+                    var client = {|E128004:new System.Net.Http.HttpClient()|};
+                }
+            }
+            """,
+            """
+            using System.Net.Http;
+
+            class C
+            {
+                private readonly global::System.Net.Http.IHttpClientFactory _httpClientFactory;
+
+                public C(global::System.Net.Http.IHttpClientFactory httpClientFactory)
+                {
+                    _httpClientFactory = httpClientFactory;
+                }
                 void M()
                 {
                     var client = _httpClientFactory.CreateClient();

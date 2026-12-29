@@ -61,7 +61,8 @@ public sealed class SyncOverAsyncAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (Reliability.AsyncContractGuard.IsSynchronousContractBody(context.SemanticModel, memberAccess, context.CancellationToken))
+        if (NameofChecks.IsInsideNameof(memberAccess, context.SemanticModel, context.CancellationToken)
+            || Reliability.AsyncContractGuard.IsSynchronousContractBody(context.SemanticModel, memberAccess, context.CancellationToken))
         {
             return;
         }
@@ -78,7 +79,12 @@ public sealed class SyncOverAsyncAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (!string.Equals(memberAccess.Name.Identifier.ValueText, "GetAwaiter", StringComparison.Ordinal))
+        if (!string.Equals(memberAccess.Name.Identifier.ValueText, "GetAwaiter", StringComparison.Ordinal)
+            || invocation.Parent is not MemberAccessExpressionSyntax
+            {
+                Name.Identifier.ValueText: "GetResult",
+                Parent: InvocationExpressionSyntax { ArgumentList.Arguments.Count: 0 }
+            })
         {
             return;
         }

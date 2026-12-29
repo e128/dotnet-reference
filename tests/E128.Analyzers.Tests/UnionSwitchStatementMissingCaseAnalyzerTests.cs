@@ -223,6 +223,94 @@ public sealed class UnionSwitchStatementMissingCaseAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenADeclarationPatternHasAGuard()
+    {
+        return VerifyAsync(
+            UnionSource + """
+
+            internal static class Switcher
+            {
+                internal static int Switch(GreetingResult result, bool includeErrors)
+                {
+                    {|E128435:switch|} (result)
+                    {
+                        case Greeting _: return 1;
+                        case GreetingError _ when includeErrors: return 2;
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenAParenthesizedPatternCoversBothCases()
+    {
+        return VerifyAsync(
+            ClosedShapeSource + """
+
+            internal static class Switcher
+            {
+                internal static int Switch(Shape shape)
+                {
+                    switch (shape)
+                    {
+                        case (Circle or Square): return 1;
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenARecursivePatternMakesCoverageUncertain()
+    {
+        return VerifyAsync(
+            ClosedShapeSource + """
+
+            internal static class Switcher
+            {
+                internal static int Switch(Shape shape)
+                {
+                    switch (shape)
+                    {
+                        case Circle { }: return 1;
+                    }
+
+                    return 0;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheDefaultBlockEndsWithAThrow()
+    {
+        return VerifyAsync(
+            UnionSource + """
+
+            internal static class Switcher
+            {
+                internal static int Switch(GreetingResult result)
+                {
+                    switch (result)
+                    {
+                        case Greeting: return 1;
+                        default: { throw new System.InvalidOperationException(); }
+                    }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheBaseTypeIsOpen()
     {
         return VerifyAsync(

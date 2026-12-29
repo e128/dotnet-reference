@@ -75,6 +75,32 @@ public sealed class FileSystemPathAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NamePattern_MatchesPathWordsButNotSubstrings()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
+            class C
+            {
+                void Move(string direction, string dispatch, string {|E128001:log_path|}, string {|E128001:XMLPath|}) { }
+            }
+            """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UseSite_InterfaceImplementationWithFixedSignature_NoFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
+            using System.IO;
+            interface I { void Open(string path); }
+            class C : I
+            {
+                void I.Open(string path) => _ = new FileInfo(path);
+            }
+            """, options: Options);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NamePattern_MessageParam_NoFire()
     {
         return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""

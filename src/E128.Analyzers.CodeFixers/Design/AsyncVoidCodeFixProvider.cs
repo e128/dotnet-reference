@@ -19,7 +19,7 @@ public sealed class AsyncVoidCodeFixProvider : E128CodeFixProviderBase
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [AsyncVoidAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
         var node = root.FindNode(diagnostic.Location.SourceSpan);
@@ -27,30 +27,31 @@ public sealed class AsyncVoidCodeFixProvider : E128CodeFixProviderBase
         var method = node.FirstAncestorOrSelf<MethodDeclarationSyntax>();
         if (method is null)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         if (method.Modifiers.Any(SyntaxKind.OverrideKeyword) || method.ExplicitInterfaceSpecifier is not null)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        CodeFixRegistration.Register(context, diagnostic, "Change return type to Task", nameof(AsyncVoidCodeFixProvider), ct => ApplyFixAsync(context.Document, method, ct));
+        var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (!CanRetype(semanticModel, method, context.CancellationToken))
+        {
+            return;
+        }
 
-        return Task.CompletedTask;
+        CodeFixRegistration.Register(context, diagnostic, "Change return type to Task", nameof(AsyncVoidCodeFixProvider), _ => Task.FromResult(ApplyFix(context.Document, root, method)));
     }
 
-    private static async Task<Document> ApplyFixAsync(
-        Document document,
-        MethodDeclarationSyntax method,
-        CancellationToken cancellationToken)
+    internal static bool CanRetype(SemanticModel? semanticModel, MethodDeclarationSyntax method, CancellationToken cancellationToken)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null)
-        {
-            return document;
-        }
+        return semanticModel?.GetDeclaredSymbol(method, cancellationToken) is IMethodSymbol symbol
+            && !InterfaceMembers.Implements(symbol);
+    }
 
+    private static Document ApplyFix(Document document, SyntaxNode root, MethodDeclarationSyntax method)
+    {
         var taskType = SyntaxFactory.IdentifierName(TaskTypeName)
             .WithTriviaFrom(method.ReturnType);
 

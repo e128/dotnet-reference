@@ -14,8 +14,8 @@ public sealed class EncodingDefaultAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
-        "Use Encoding.UTF8 instead of Encoding.Default",
-        "Use Encoding.UTF8 instead of Encoding.Default — Encoding.Default is platform-specific",
+        "Explicit UTF-8 Encoding",
+        "Use explicit UTF-8 without a byte order mark instead of Encoding.Default",
         "E128-Style",
         DiagnosticSeverity.Warning,
         true);
@@ -44,23 +44,13 @@ public sealed class EncodingDefaultAnalyzer : DiagnosticAnalyzer
         }
 
         var symbolInfo = context.SemanticModel.GetSymbolInfo(memberAccess, context.CancellationToken);
-        if (symbolInfo.Symbol is not IPropertySymbol property)
-        {
-            return;
-        }
-
-        var containingType = property.ContainingType;
-        if (containingType is null || !IsSystemTextEncoding(containingType))
+        if (symbolInfo.Symbol is not IPropertySymbol property
+            || !TypeSymbols.IsNamed(property.ContainingType, "Encoding", "System.Text")
+            || NameofChecks.IsInsideNameof(memberAccess, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
         context.ReportDiagnostic(Diagnostic.Create(Rule, memberAccess.GetLocation()));
-    }
-
-    private static bool IsSystemTextEncoding(INamedTypeSymbol type)
-    {
-        return string.Equals(type.Name, "Encoding", StringComparison.Ordinal)
-               && Namespaces.Equals(type.ContainingNamespace, "System.Text");
     }
 }

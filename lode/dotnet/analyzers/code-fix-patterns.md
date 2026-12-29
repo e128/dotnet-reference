@@ -1,5 +1,5 @@
 # Code Fix Patterns
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-29T18:04:28Z*
 
 Implementation patterns and gotchas for Roslyn code fix providers in E128.Analyzers.
 The emitted text rules live in [code-fix-output.md](code-fix-output.md). The
@@ -211,9 +211,11 @@ later call. E128017 did that, and the reference pass matched nothing.
 
 ## Keep the Receiver
 
-Rewrite the member name, not the whole member access. `Encoding.Default` may
-carry a qualified receiver such as `System.Text.Encoding`. E128006 swaps
-`Name` only.
+When the replacement uses the same receiver, rewrite only the member name.
+This preserves the receiver's qualification and trivia.
+
+When the replacement needs a different expression, preserve its static type.
+E128006 casts a BOM-free `UTF8Encoding` instance to `Encoding` to preserve overload resolution.
 
 ## Redundant Fix-All Overrides
 

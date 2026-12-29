@@ -115,6 +115,28 @@ public sealed class AsyncVoidE128CodeFixTests
                                 """);
     }
 
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task AsyncVoid_NoFix_WhenMethodImplicitlyImplementsAnInterface()
+    {
+        return VerifyNoFixAsync("""
+                                using System.Threading.Tasks;
+
+                                interface IFoo
+                                {
+                                    void Run();
+                                }
+
+                                class C : IFoo
+                                {
+                                    public async void {|E128007:Run|}()
+                                    {
+                                        await Task.Delay(1);
+                                    }
+                                }
+                                """);
+    }
+
     private static Task VerifyNoFixAsync(string code)
     {
         return CodeFixTestRunner.NoFixAsync<AsyncVoidAnalyzer, AsyncVoidCodeFixProvider>(code);
