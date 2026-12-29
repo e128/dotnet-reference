@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,6 +8,42 @@ namespace E128.Analyzers.FileSystem;
 
 internal static class FileSystemPathHelpers
 {
+    internal static ParameterListSyntax? GetParameterList(SyntaxNode node, out SyntaxNode? body)
+    {
+        switch (node)
+        {
+            case MethodDeclarationSyntax method:
+                body = method.Body ?? (SyntaxNode?)method.ExpressionBody?.Expression;
+                return method.ParameterList;
+
+            case ConstructorDeclarationSyntax ctor:
+                body = ctor.Body ?? (SyntaxNode?)ctor.ExpressionBody?.Expression;
+                return ctor.ParameterList;
+
+            case RecordDeclarationSyntax { ParameterList: { } recordParams }:
+                body = null;
+                return recordParams;
+
+            default:
+                body = null;
+                return null;
+        }
+    }
+
+    internal static ImmutableHashSet<string> CollectWrittenNames(SyntaxNode body)
+    {
+        var names = ImmutableHashSet.CreateBuilder(StringComparer.Ordinal);
+        foreach (var node in body.DescendantNodes())
+        {
+            if (node is IdentifierNameSyntax identifier && SyntaxWriteChecks.IsWriteTarget(identifier))
+            {
+                _ = names.Add(identifier.Identifier.ValueText);
+            }
+        }
+
+        return names.ToImmutable();
+    }
+
     internal static bool IsPathMethodCall(InvocationExpressionSyntax invocation)
     {
         return invocation.Expression is MemberAccessExpressionSyntax

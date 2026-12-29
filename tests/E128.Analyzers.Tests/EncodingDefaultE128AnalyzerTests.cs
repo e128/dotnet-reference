@@ -40,6 +40,19 @@ public sealed class EncodingDefaultE128AnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task EncodingDefault_InsideNameof_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<EncodingDefaultAnalyzer>("""
+                           using System.Text;
+                           class C
+                           {
+                               string M() => nameof(Encoding.Default);
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task EncodingAscii_InMethod_DoesNotFire()
     {
         return AnalyzerTestRunner.VerifyAsync<EncodingDefaultAnalyzer>("""

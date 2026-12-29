@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
-using System.Threading;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -21,28 +21,26 @@ public sealed class EncodingDefaultCodeFixProvider : E128CodeFixProviderBase
         RegisterNodeFix<MemberAccessExpressionSyntax>(
             context,
             root,
-            "Replace Encoding.Default with Encoding.UTF8",
+            "Use UTF-8 without a byte order mark",
             nameof(EncodingDefaultCodeFixProvider),
-            (memberAccess, ct) => ApplyFixAsync(context.Document, memberAccess, ct));
+            CanReplace,
+            (memberAccess, _) => Task.FromResult(Replace(context.Document, root, memberAccess)),
+            getInnermostNodeForTie: true);
 
         return Task.CompletedTask;
     }
 
-    private static async Task<Document> ApplyFixAsync(
-        Document document,
-        MemberAccessExpressionSyntax encodingDefaultNode,
-        CancellationToken cancellationToken)
+    private static bool CanReplace(MemberAccessExpressionSyntax memberAccess)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        if (root is null)
-        {
-            return document;
-        }
+        return !memberAccess.WithoutTrivia().DescendantTrivia().Any(static trivia =>
+            trivia.Kind() is not (SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia));
+    }
 
-        var encodingUtf8 = encodingDefaultNode.WithName(
-            SyntaxFactory.IdentifierName("UTF8").WithTriviaFrom(encodingDefaultNode.Name));
-
-        var newRoot = root.ReplaceNode(encodingDefaultNode, encodingUtf8);
-        return document.WithSyntaxRoot(newRoot);
+    private static Document Replace(Document document, SyntaxNode root, MemberAccessExpressionSyntax memberAccess)
+    {
+        var replacement = SyntaxFactory.ParseExpression(
+                "((global::System.Text.Encoding)new global::System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false))")
+            .WithTriviaFrom(memberAccess);
+        return document.WithSyntaxRoot(root.ReplaceNode(memberAccess, replacement));
     }
 }

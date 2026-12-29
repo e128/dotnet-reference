@@ -52,8 +52,11 @@ public sealed class DateTimeDirectUseCodeFixProvider : E128CodeFixProviderBase
             return memberName switch
             {
                 "UtcNow" => BuildChain(timeProviderSystem, "GetUtcNow", "UtcDateTime"),
-                "Now" => BuildChain(timeProviderSystem, "GetLocalNow", "DateTime"),
-                "Today" => BuildChain(timeProviderSystem, "GetLocalNow", "Date"),
+                "Now" => BuildChain(timeProviderSystem, "GetLocalNow", "LocalDateTime"),
+                "Today" => SyntaxFactory.MemberAccessExpression(
+                    SyntaxKind.SimpleMemberAccessExpression,
+                    BuildChain(timeProviderSystem, "GetLocalNow", "LocalDateTime"),
+                    SyntaxFactory.IdentifierName("Date")),
                 _ => null
             };
         }

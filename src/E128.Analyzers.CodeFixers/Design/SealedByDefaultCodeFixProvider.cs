@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -22,7 +23,7 @@ public sealed class SealedByDefaultCodeFixProvider : E128CodeFixProviderBase
         var node = root.FindNode(diagnostic.Location.SourceSpan);
 
         var classDecl = node.FirstAncestorOrSelf<ClassDeclarationSyntax>();
-        if (classDecl is null)
+        if (classDecl is null || classDecl.Members.Any(DeclaresNewVirtualOrProtectedMember))
         {
             return Task.CompletedTask;
         }
@@ -30,6 +31,13 @@ public sealed class SealedByDefaultCodeFixProvider : E128CodeFixProviderBase
         CodeFixRegistration.Register(context, diagnostic, "Add sealed modifier", nameof(SealedByDefaultCodeFixProvider), ct => AddSealedModifierAsync(context.Document, classDecl, ct));
 
         return Task.CompletedTask;
+    }
+
+    private static bool DeclaresNewVirtualOrProtectedMember(MemberDeclarationSyntax member)
+    {
+        var modifiers = member.Modifiers;
+        return !modifiers.Any(SyntaxKind.OverrideKeyword)
+            && (modifiers.Any(SyntaxKind.VirtualKeyword) || modifiers.Any(SyntaxKind.ProtectedKeyword));
     }
 
     private static async Task<Document> AddSealedModifierAsync(

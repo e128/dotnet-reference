@@ -72,6 +72,57 @@ public sealed class SealedByDefaultCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task ClassDeclaringANewVirtualMember_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<SealedByDefaultAnalyzer, SealedByDefaultCodeFixProvider>(
+            """
+            class Base { }
+            class {|E128005:Derived|} : Base
+            {
+                public virtual void Run() { }
+            }
+            """,
+            behaviors: CodeFixTestBehaviors.SkipLocalDiagnosticCheck);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ClassDeclaringANewProtectedMember_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<SealedByDefaultAnalyzer, SealedByDefaultCodeFixProvider>(
+            """
+            class Base { }
+            class {|E128005:Derived|} : Base
+            {
+                protected void Run() { }
+            }
+            """,
+            behaviors: CodeFixTestBehaviors.SkipLocalDiagnosticCheck);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task ClassOverridingMembers_StillGetsTheFix()
+    {
+        return VerifyFixAsync(
+            """
+            class Base { protected virtual void Run() { } }
+            class {|E128005:Derived|} : Base
+            {
+                protected override void Run() { }
+            }
+            """,
+            """
+            class Base { protected virtual void Run() { } }
+            sealed class Derived : Base
+            {
+                protected override void Run() { }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task PartialClassInTwoDocuments_FixSealsOnlyTheReportedPart()
     {
         const string secondPart = """

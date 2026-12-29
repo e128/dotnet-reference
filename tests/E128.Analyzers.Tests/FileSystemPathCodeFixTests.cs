@@ -117,6 +117,41 @@ public sealed class FileSystemPathCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NamePattern_ParameterWithDefaultValue_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            """
+            class C { void M(string {|E128001:path|} = "x") { } }
+            """,
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NamePattern_OverrideMethod_ReportsNothing()
+    {
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            """
+            abstract class B { public abstract void M(string path); }
+            class C : B { public override void M(string path) { } }
+            """,
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NamePattern_ImplicitInterfaceImplementation_ReportsNothing()
+    {
+        return CodeFixTestRunner.NoFixAsync<FileSystemPathAnalyzer, FileSystemPathCodeFixProvider>(
+            """
+            interface I { void M(string path); }
+            class C : I { public void M(string path) { } }
+            """,
+            new CodeFixTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task UseSiteParameter_OffersNoFix()
     {
         // A concrete use-site suggestion would change the parameter type and every caller,

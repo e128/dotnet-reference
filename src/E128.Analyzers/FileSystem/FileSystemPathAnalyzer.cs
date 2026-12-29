@@ -70,7 +70,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeNode(SyntaxNodeAnalysisContext context)
     {
-        var paramList = GetParameterList(context.Node, out var body);
+        var paramList = FileSystemPathHelpers.GetParameterList(context.Node, out var body);
         if (paramList is null)
         {
             return;
@@ -86,7 +86,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
             }
         }
 
-        if (stringParameters.Count is 0)
+        if (stringParameters.Count is 0 || HasFixedSignature(context))
         {
             return;
         }
@@ -103,6 +103,14 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        ReportUseSiteMatches(context, body, stringParameters);
+    }
+
+    private static void ReportUseSiteMatches(
+        SyntaxNodeAnalysisContext context,
+        SyntaxNode body,
+        List<ParameterSyntax> stringParameters)
+    {
         var localRoots = CollectLocalRoots(body);
         var sites = CollectIoSites(context, body);
 
@@ -123,26 +131,11 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    private static ParameterListSyntax? GetParameterList(SyntaxNode node, out SyntaxNode? body)
+    private static bool HasFixedSignature(SyntaxNodeAnalysisContext context)
     {
-        switch (node)
-        {
-            case MethodDeclarationSyntax method:
-                body = method.Body ?? (SyntaxNode?)method.ExpressionBody?.Expression;
-                return method.ParameterList;
-
-            case ConstructorDeclarationSyntax ctor:
-                body = ctor.Body ?? (SyntaxNode?)ctor.ExpressionBody?.Expression;
-                return ctor.ParameterList;
-
-            case RecordDeclarationSyntax { ParameterList: { } recordParams }:
-                body = null;
-                return recordParams;
-
-            default:
-                body = null;
-                return null;
-        }
+        return context.Node is MethodDeclarationSyntax method
+               && context.SemanticModel.GetDeclaredSymbol(method, context.CancellationToken) is { } symbol
+               && (symbol.IsOverride || InterfaceMembers.Implements(symbol));
     }
 
     private static void ReportForBodyless(
@@ -178,6 +171,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
     {
         var roots = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var pathCalls = new List<(string Local, string Source)>();
+        var writtenNames = FileSystemPathHelpers.CollectWrittenNames(body);
 
         foreach (var node in body.DescendantNodes())
         {
@@ -188,7 +182,7 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
 
             foreach (var variable in statement.Declaration.Variables)
             {
-                CollectVariableRoots(variable, roots, pathCalls);
+                CollectVariableRoots(variable, writtenNames, roots, pathCalls);
             }
         }
 
@@ -219,10 +213,16 @@ public sealed class FileSystemPathAnalyzer : DiagnosticAnalyzer
 
     private static void CollectVariableRoots(
         VariableDeclaratorSyntax variable,
+        ImmutableHashSet<string> writtenNames,
         Dictionary<string, HashSet<string>> roots,
         List<(string Local, string Source)> pathCalls)
     {
         var localName = variable.Identifier.ValueText;
+        if (writtenNames.Contains(localName))
+        {
+            return;
+        }
+
         var rhs = variable.Initializer?.Value;
 
         if (rhs is IdentifierNameSyntax id)

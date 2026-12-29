@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-28T15:05:32Z*
+*Updated: 2026-12-29T18:35:52Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -32,6 +32,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `TypeSymbols.WalkBaseTypes` | Walks the type and its base chain against a predicate. `includeSelf: false` starts at the direct base type. |
 | `TypeSymbols.FindBaseType` | Returns the first type in the base chain that matches the predicate, or null. |
 | `TypeSymbols.Implements` | True when a type is, or implements, a target interface. A null interface matches nothing. |
+| `NameofChecks.IsInsideNameof` | True when a node sits inside a `nameof` operator. The semantic model separates the operator from a method with the same name. A rule about a member's runtime effect stays silent there. |
 | `SyntaxWriteChecks.IsWriteTarget` | True when an expression is assigned, incremented, decremented, or passed by `ref` or `out`. Parentheses are ignored. |
 | `SyntaxWriteChecks.IsAssignmentTarget` | True when an expression is only the left side of an assignment. |
 | `SyntaxBoundary.IsInsideNestedFunction` | True when a node sits inside a lambda or local function before the walk reaches the boundary. |

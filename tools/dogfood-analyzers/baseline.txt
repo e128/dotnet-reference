@@ -336,7 +336,6 @@
 1|E128269|src/E128.Analyzers/Reliability/BlockingTaskWaitAnalyzer.cs|'GetSyntax' on a declaring reference can return a node from another syntax tree: compare 'SyntaxTree' with the semantic model's tree first
 1|E128269|src/E128.Analyzers/Security/ConstantSources.cs|'GetSyntax' on a declaring reference can return a node from another syntax tree: compare 'SyntaxTree' with the semantic model's tree first
 1|E128376|src/E128.Analyzers.CodeFixers/Performance/HttpClientResponseHeadersReadCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
-1|E128376|src/E128.Analyzers.CodeFixers/Performance/OrderByFirstCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 3|E128376|src/E128.Analyzers.CodeFixers/Reliability/TaskWhenAllCancellationPropagationCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 1|E128376|src/E128.Analyzers.CodeFixers/Security/UncontainedRootJoinCodeFixProvider.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 1|E128376|src/E128.Analyzers/Design/ExecuteScalarNullGuardAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols

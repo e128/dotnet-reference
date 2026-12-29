@@ -54,6 +54,25 @@ public sealed class FileSystemPathAnalyzerOptionTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Option_PathWordsAndBareAliases_ReportWithoutMatchingUnrelatedOptions()
+    {
+        return VerifyAsync("""
+            class C
+            {
+                void M()
+                {
+                    _ = new Option<string>("--profile");
+                    _ = new Option<string>("--output-format");
+                    _ = new Option<string>("--input-mode");
+                    _ = new Option<{|E128001:string|}>("--output");
+                    _ = new Option<{|E128001:string|}>("--output-file");
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Argument_StringPath_Fires()
     {
         return VerifyAsync("""

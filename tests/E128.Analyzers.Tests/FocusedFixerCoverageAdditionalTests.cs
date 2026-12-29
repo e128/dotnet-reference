@@ -176,16 +176,39 @@ public sealed class FocusedFixerCoverageAdditionalTests
         return CodeFixTestRunner.RunAsync<OrderByFirstAnalyzer, OrderByFirstCodeFixProvider>(
             """
             using System.Linq;
+            class Item
+            {
+                public int Rank { get; set; }
+            }
             class C
             {
-                int M(int[] values) => {|E128009:values.OrderByDescending(x => x).FirstOrDefault()|};
+                Item M(Item[] values) => {|E128009:values.OrderByDescending(x => x.Rank).FirstOrDefault()|};
             }
             """,
             """
             using System.Linq;
+            class Item
+            {
+                public int Rank { get; set; }
+            }
             class C
             {
-                int M(int[] values) => values.MaxBy(x => x);
+                Item M(Item[] values) => values.MaxBy(x => x.Rank);
+            }
+            """,
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task OrderByFirst_DeclinesDescendingFirstOrDefaultForValueElements()
+    {
+        return CodeFixTestRunner.NoFixAsync<OrderByFirstAnalyzer, OrderByFirstCodeFixProvider>(
+            """
+            using System.Linq;
+            class C
+            {
+                int M(int[] values) => {|E128009:values.OrderByDescending(x => x).FirstOrDefault()|};
             }
             """,
             options: CodeFixTestRunner.StrictWarnings);

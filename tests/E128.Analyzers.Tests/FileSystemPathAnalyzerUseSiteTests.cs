@@ -78,6 +78,26 @@ public sealed class FileSystemPathAnalyzerUseSiteTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task UseSite_ReassignedAlias_DoesNotReportOriginalParameter()
+    {
+        return AnalyzerTestRunner.VerifyAsync<FileSystemPathAnalyzer>("""
+            using System.IO;
+            class C
+            {
+                void Open(string input, string {|E128001:other|})
+                {
+                    var path = input;
+                    path = "fixed";
+                    _ = new FileInfo(path);
+                    var alias = other;
+                    _ = new FileInfo(alias);
+                }
+            }
+            """, options: new AnalyzerTestOptions { MarkupOptions = MarkupOptions.UseFirstDescriptor });
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task UseSite_PathCombineThenFileInfo_FiresOneHop()
     {
         return VerifyAsync("""

@@ -23,17 +23,27 @@ public sealed class HttpClientResponseHeadersReadCodeFixProvider : E128CodeFixPr
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [HttpClientResponseHeadersReadAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
+        var node = root.FindNode(context.Diagnostics[0].Location.SourceSpan, getInnermostNodeForTie: true);
+        if (node is not InvocationExpressionSyntax invocation)
+        {
+            return;
+        }
+
+        var editor = await DocumentEditor.CreateAsync(context.Document, context.CancellationToken).ConfigureAwait(false);
+        if (TryBuildCandidate(editor, invocation, context.CancellationToken) is null)
+        {
+            return;
+        }
+
         RegisterNodeFix<InvocationExpressionSyntax>(
             context,
             root,
             "Add HttpCompletionOption.ResponseHeadersRead",
             nameof(HttpClientResponseHeadersReadCodeFixProvider),
-            (invocation, ct) => InsertResponseHeadersReadAsync(context.Document, invocation, ct),
+            (target, ct) => InsertResponseHeadersReadAsync(context.Document, target, ct),
             getInnermostNodeForTie: true);
-
-        return Task.CompletedTask;
     }
 
     private static async Task<Document> InsertResponseHeadersReadAsync(
@@ -43,11 +53,25 @@ public sealed class HttpClientResponseHeadersReadCodeFixProvider : E128CodeFixPr
     {
         var editor = await DocumentEditor.CreateAsync(document, cancellationToken).ConfigureAwait(false);
 
+        if (TryBuildCandidate(editor, invocation, cancellationToken) is not { } candidate)
+        {
+            return document;
+        }
+
+        editor.ReplaceNode(invocation, candidate);
+        return editor.GetChangedDocument();
+    }
+
+    private static InvocationExpressionSyntax? TryBuildCandidate(
+        DocumentEditor editor,
+        InvocationExpressionSyntax invocation,
+        CancellationToken cancellationToken)
+    {
         var semanticModel = editor.SemanticModel;
         var optionType = semanticModel.Compilation.GetTypeByMetadataName(OptionTypeName);
         if (optionType is null)
         {
-            return document;
+            return null;
         }
 
         var argument = SyntaxFactory.Argument(
@@ -59,13 +83,9 @@ public sealed class HttpClientResponseHeadersReadCodeFixProvider : E128CodeFixPr
         var candidate = invocation.WithArgumentList(
             invocation.ArgumentList.WithArguments(arguments.Insert(insertIndex, argument)));
 
-        if (!BindsAfterImport(editor, invocation, candidate, optionType, insertIndex))
-        {
-            return document;
-        }
-
-        editor.ReplaceNode(invocation, candidate);
-        return editor.GetChangedDocument();
+        return BindsAfterImport(editor, invocation, candidate, optionType, insertIndex)
+            ? candidate
+            : null;
     }
 
     /// <summary>

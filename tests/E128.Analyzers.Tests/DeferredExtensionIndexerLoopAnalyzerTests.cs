@@ -59,6 +59,66 @@ public sealed class DeferredExtensionIndexerLoopAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Reports_WhenTheReceiverIsAnOrderedEnumerable()
+    {
+        return VerifyAsync(
+            ExtensionsSource + """
+
+            internal static class Reader
+            {
+                internal static int Sum(IEnumerable<int> values, int count)
+                {
+                    var ordered = values.OrderBy(static value => value);
+                    var sum = 0;
+                    for (var i = 0; i < count; i++)
+                    {
+                        sum += {|E128434:ordered[i]|};
+                    }
+
+                    return sum;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTheExtensionIndexerIsNotOnAnEnumerable()
+    {
+        return VerifyAsync(
+            """
+            internal sealed class Pair(int first, int second)
+            {
+                internal int First => first;
+                internal int Second => second;
+            }
+
+            internal static class Extensions
+            {
+                extension(Pair pair)
+                {
+                    public int this[int index] => index == 0 ? pair.First : pair.Second;
+                }
+            }
+
+            internal static class Reader
+            {
+                internal static int Sum(Pair values)
+                {
+                    var sum = 0;
+                    for (var i = 0; i < 2; i++)
+                    {
+                        sum += values[i];
+                    }
+
+                    return sum;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenTheLoopUsesAConstantIndex()
     {
         return VerifyAsync(

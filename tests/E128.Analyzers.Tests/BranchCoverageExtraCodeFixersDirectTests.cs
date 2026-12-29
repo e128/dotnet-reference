@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -890,7 +891,7 @@ public sealed partial class BranchCoverageExtraCodeFixersDirectTests
 
         internal Document Document { get; }
 
-        internal IReadOnlyList<CodeAction> Actions => _actions.AsReadOnly();
+        internal ReadOnlyCollection<CodeAction> Actions => _actions.AsReadOnly();
 
         internal async Task<Document> ApplyFirstAsync(CancellationToken cancellationToken)
         {

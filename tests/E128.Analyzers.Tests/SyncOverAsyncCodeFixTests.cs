@@ -304,6 +304,136 @@ public sealed class SyncOverAsyncCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task NoDiagnostic_WhenGetAwaiterIsNotFollowedByGetResult()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System;
+            using System.Threading.Tasks;
+            class C
+            {
+                void M(Task task, Action callback)
+                {
+                    task.GetAwaiter().OnCompleted(callback);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoDiagnostic_WhenGetAwaiterIsReadForIsCompleted()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            class C
+            {
+                bool M(Task task)
+                {
+                    return task.GetAwaiter().IsCompleted;
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenMethodImplicitlyImplementsAnInterface()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            interface IReader
+            {
+                int Read(Task<int> task);
+
+                Task<int> ReadAsync(Task<int> task);
+            }
+            class C : IReader
+            {
+                public int Read(Task<int> task)
+                {
+                    return {|E128008:task.Result|};
+                }
+
+                public Task<int> ReadAsync(Task<int> task) => task;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenMethodHasAnOutParameter()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            class C
+            {
+                void M(Task<int> task, out int value)
+                {
+                    value = {|E128008:task.Result|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenMethodIsAnIterator()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+            class C
+            {
+                IEnumerable<int> M(Task<int> task)
+                {
+                    yield return {|E128008:task.Result|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenMethodAlreadyReturnsATaskWithoutAsync()
+    {
+        return VerifyNoFixAsync(
+            """
+            using System.Threading.Tasks;
+            class C
+            {
+                Task<int> M(Task<int> task)
+                {
+                    var value = {|E128008:task.Result|};
+                    return Task.FromResult(value);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenMethodReturnsAFullyQualifiedTask()
+    {
+        return VerifyNoFixAsync(
+            """
+            class C
+            {
+                System.Threading.Tasks.Task<int> M(System.Threading.Tasks.Task<int> task)
+                {
+                    var value = {|E128008:task.Result|};
+                    return System.Threading.Tasks.Task.FromResult(value);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task NoFix_WhenResultSitsInsideUnsafeBlock()
     {
         return CodeFixTestRunner.NoFixAsync<SyncOverAsyncAnalyzer, SyncOverAsyncCodeFixProvider>(

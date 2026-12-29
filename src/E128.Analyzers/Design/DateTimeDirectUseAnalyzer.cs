@@ -45,7 +45,8 @@ public sealed class DateTimeDirectUseAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (IsInStaticFieldInitializer(memberAccess))
+        if (IsInStaticFieldInitializer(memberAccess)
+            || NameofChecks.IsInsideNameof(memberAccess, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

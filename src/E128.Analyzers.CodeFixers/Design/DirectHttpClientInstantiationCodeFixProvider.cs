@@ -371,22 +371,16 @@ public sealed class DirectHttpClientInstantiationCodeFixProvider : E128CodeFixPr
 
         var newRoot = root.ReplaceNode(creation, replacement);
 
-        if (!plan.AddMembers)
+        if (plan.AddMembers
+            && newRoot.GetAnnotatedNodes(annotation).FirstOrDefault()?.FirstAncestorOrSelf<ClassDeclarationSyntax>() is { } newClassDecl)
         {
-            return document.WithSyntaxRoot(newRoot);
+            newRoot = newRoot.ReplaceNode(newClassDecl, AddFieldAndConstructorParameter(newClassDecl, plan));
         }
 
-        var newClassDecl = newRoot.GetAnnotatedNodes(annotation)
-            .FirstOrDefault()
-            ?.FirstAncestorOrSelf<ClassDeclarationSyntax>();
-
-        if (newClassDecl is null)
+        if (plan.FactoryType is not IdentifierNameSyntax)
         {
-            return document.WithSyntaxRoot(newRoot);
+            newRoot = UsingDirectives.AddIfMissing(newRoot, "System.Net.Http");
         }
-
-        var updatedClass = AddFieldAndConstructorParameter(newClassDecl, plan);
-        newRoot = newRoot.ReplaceNode(newClassDecl, updatedClass);
 
         return document.WithSyntaxRoot(newRoot);
     }

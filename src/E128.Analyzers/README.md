@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.47.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.48.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -491,7 +491,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | Rule    | Title                                                                                   | Code Fix |
 | ------- | --------------------------------------------------------------------------------------- | -------- |
 | E128002 | Use `string.Empty` instead of `""`                                                      | Yes      |
-| E128006 | Use `Encoding.UTF8` instead of `Encoding.Default`                                       | Yes      |
+| E128006 | Explicit UTF-8 encoding                                                                 | Yes      |
 | E128024 | Non-XML-doc comment above method declaration                                            | Yes      |
 | E128025 | Use `Path.GetRandomFileName()` instead of `Guid.NewGuid()` in temp paths                | Yes      |
 | E128043 | Do not use the null-forgiving operator                                                  | Yes      |
@@ -561,7 +561,15 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 
 ### E128001 &mdash; File system path types
 
-Flags a `string` parameter that looks like a file system path and reaches a `FileInfo`, `DirectoryInfo`, `StreamReader`, `StreamWriter`, or `FileStream` constructor, directly or through a `Path` call. It also flags a record positional parameter by name. Suggests `FileInfo` or `DirectoryInfo` instead. A bodyless member, an abstract member, and an interface member stay silent, because no body can prove the use. A string that only feeds a `File.*` or `Directory.*` static call stays silent, because those APIs accept no `FileInfo`. An `Option<string>` or `Argument<string>` path option reports by name.
+Flags a `string` parameter that reaches a file or directory constructor, such as `FileInfo` or `StreamReader`.
+The parameter can reach the constructor directly or through a `Path` call.
+A local that the method assigns again does not count as an alias of the parameter.
+The rule skips overrides, interface implementations, and strings that only feed static `File` or `Directory` methods.
+
+For empty bodies and positional record parameters, the rule checks the name instead.
+It matches path words such as `dir` and also accepts compounds such as `filepath`.
+For `Option<string>` and `Argument<string>`, it also accepts file words such as `filename` and exact names such as `input` and `output`.
+Names such as `direction`, `--profile`, and `--output-format` stay silent when the rule checks the name.
 
 ```csharp
 // Before (warns)
@@ -579,7 +587,7 @@ void Load(string filePath) => File.ReadAllText(filePath);
 
 ### E128003 &mdash; TimeProvider over DateTime
 
-Flags `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now`, and `DateTimeOffset.UtcNow`. These are untestable &mdash; inject `TimeProvider` via DI instead.
+Flags `DateTime.Now`, `DateTime.UtcNow`, `DateTime.Today`, `DateTimeOffset.Now`, and `DateTimeOffset.UtcNow`. These are untestable, so inject `TimeProvider` via DI instead. A static field initializer and a `nameof` operand stay silent. The code fix maps `Now` to `GetLocalNow().LocalDateTime` and `Today` to `GetLocalNow().LocalDateTime.Date`, which keeps the local time zone.
 
 ```csharp
 // Before (warns)
@@ -597,19 +605,23 @@ The code fix replaces the call with `CreateClient()` on an `IHttpClientFactory` 
 
 ### E128005 &mdash; Sealed by default
 
-Flags non-abstract, non-static classes with no derived types in the compilation. Sealing enables devirtualization and communicates design intent. The rule never reports a class that any type parameter, method, or local function names as a generic constraint, because a sealed class cannot be a constraint (CS0701).
+Flags an unsealed, concrete class that extends a class other than `object` and has no subclasses in the compilation.
+The rule skips records and classes that appear as generic constraints.
+The code fix declines a class that introduces a `virtual` or `protected` member. It can still seal a class that overrides an inherited member.
 
 ```csharp
+public abstract class Service { }
+
 // Before (warns)
-public class MyService { }
+public class MyService : Service { }
 
 // After
-public sealed class MyService { }
+public sealed class MyService : Service { }
 ```
 
 ### E128007 &mdash; Async void
 
-Flags `async void` methods that are not event handlers. Exceptions in `async void` crash the process.
+Flags `async void` methods that are not event handlers. Exceptions in `async void` crash the process. The code fix declines an override and any interface implementation, because the return type must match the interface member.
 
 ```csharp
 // Before (warns)
@@ -621,7 +633,7 @@ async Task LoadData() { await db.QueryAsync(); }
 
 ### E128008 &mdash; Sync-over-async
 
-Flags `.Result`, `.GetAwaiter().GetResult()`, and `.Wait()` on tasks. These block the calling thread and risk deadlocks.
+Flags `.Result` and `.GetAwaiter().GetResult()` on tasks. These block the calling thread and risk deadlocks. A `GetAwaiter()` call that `GetResult()` does not follow stays silent, and so does a `nameof` operand. E128302 reports `.Wait()`. The code fix declines an override, an interface implementation, an iterator, a `ref` return, and a method with a by-reference parameter, because the method cannot become `async`.
 
 The rule stays silent inside a synchronous-only contract. A method that overrides a base member, or implements an interface member, whose owning type declares no `Async` sibling cannot make its body async. This is the same guard E128093 uses. `IPostConfigureOptions<T>.PostConfigure` and `IDisposable.Dispose` are examples. A plain synchronous method still warns, because it can become async.
 
@@ -652,7 +664,7 @@ class OptionsConfig : IPostConfigureOptions<MyOptions>
 
 ### E128009 &mdash; OrderBy + First
 
-Flags `OrderBy(...).First()`, `OrderBy(...).FirstOrDefault()`, and the `OrderByDescending` forms. `MinBy`/`MaxBy` run in O(n) instead of O(n log n). The rule binds both calls to `System.Linq.Enumerable`, so a project extension named `First` or `OrderBy` stays silent. The fix declines a reference-type or nullable element for `First()`, because `First()` throws on an empty sequence while `MinBy` and `MaxBy` return `null`. It declines a reference-type or nullable key for every shape, because `MinBy` and `MaxBy` skip a null key while `OrderBy` sorts it first.
+Flags `OrderBy(...).First()`, `OrderBy(...).FirstOrDefault()`, and the `OrderByDescending` forms. `MinBy`/`MaxBy` run in O(n) instead of O(n log n). The rule binds both calls to `System.Linq.Enumerable`, so a project extension named `First` or `OrderBy` stays silent. The fix checks empty-sequence behavior: `First()` requires non-nullable value-type elements, while `FirstOrDefault()` requires reference-type or nullable elements. It declines a reference-type or nullable key for every shape, because `MinBy` and `MaxBy` skip a null key while `OrderBy` sorts it first.
 
 ```csharp
 // Before (warns)
@@ -664,7 +676,10 @@ var cheapest = products.MinBy(p => p.Price);
 
 ### E128010 &mdash; HttpClient response buffering
 
-Flags `GetAsync`, `PostAsync`, `SendAsync`, etc. called without `HttpCompletionOption.ResponseHeadersRead`. Without it, the entire response body is buffered into memory before control returns.
+Flags `HttpClient.GetAsync` and `HttpClient.SendAsync` calls that use an overload without `HttpCompletionOption`.
+These overloads buffer the response body before the task completes.
+The fix adds `ResponseHeadersRead` if the resulting call binds to a compatible overload.
+With `ResponseHeadersRead`, the task can complete before the body arrives. If you need the body, read it before you dispose the response.
 
 ```csharp
 // Before (warns)
@@ -1016,9 +1031,11 @@ The code fix applies to a single-atom body, such as `(a+)+` or `(a*)*`. A multi-
 
 Flags empty string literals (`""`). `string.Empty` is clearer and avoids allocation ambiguity.
 
-### E128006 &mdash; Encoding.UTF8
+### E128006: Explicit UTF-8 Encoding
 
-Flags `Encoding.Default` and `Encoding.ASCII`. `Encoding.Default` is platform-specific; `Encoding.ASCII` silently drops non-ASCII characters. Use `Encoding.UTF8`.
+Flags `Encoding.Default` outside `nameof`. On .NET 10 and later, `Encoding.Default` uses UTF-8 without a byte order mark (BOM).
+The fix uses `new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)` to keep that behavior explicit.
+`Encoding.UTF8` supplies a BOM that writers such as `StreamWriter` can add to the output.
 
 ### E128054 &mdash; Temp directory cleanup
 
