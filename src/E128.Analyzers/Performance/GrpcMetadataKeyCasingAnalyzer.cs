@@ -32,7 +32,7 @@ public sealed class GrpcMetadataKeyCasingAnalyzer : DiagnosticAnalyzer
         "gRPC metadata key is not lowercase",
         "gRPC metadata key '{0}' is not lowercase; the call allocates a lowercased copy on every call",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "Write the metadata key in lowercase so the call does not allocate a lowercased copy.");
 

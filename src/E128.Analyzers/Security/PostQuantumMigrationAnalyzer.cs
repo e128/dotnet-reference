@@ -30,7 +30,7 @@ public sealed class PostQuantumMigrationAnalyzer : DiagnosticAnalyzer
         "Review classical cryptography for post-quantum migration",
         "Review '{0}' for migration to System.Security.Cryptography.{1}; verify protocol, key format, and platform support",
         "E128-Security",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         false,
         "Classical public-key cryptography is vulnerable to quantum attacks. Review MLKem for key encapsulation " +
         "and MLDsa for signatures. These APIs are not drop-in replacements. Check API stability, runtime support, " +

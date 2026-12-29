@@ -24,7 +24,7 @@ public sealed class MemoryStreamRoundTripCopyAnalyzer : DiagnosticAnalyzer
         "MemoryStream round trip copies a byte array",
         "'new MemoryStream({0}).ToArray()' copies the array; use the array directly, or Clone it when an independent copy is required",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "MemoryStream wraps a byte array without copying it. ToArray then allocates a second array. " +
         "Use the original array when a read-only view is enough, or Clone it when the caller needs an " +

@@ -59,7 +59,7 @@ public sealed class UnnecessaryAsyncAwaitAnalyzer : DiagnosticAnalyzer
         "Unnecessary async and await",
         "Return the task directly instead of awaiting it in this async method",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "An async method that only awaits one task and returns its result adds a state machine for no benefit. Return the task directly.");
 

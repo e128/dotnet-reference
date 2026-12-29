@@ -1,3 +1,26 @@
+## Release 3.47.0
+
+### Changed Rules
+
+Rule ID | New Category | New Severity | Old Category | Old Severity | Notes
+--------|--------------|--------------|--------------|--------------|-------
+E128030 | E128-Design | Warning | E128-Design | Info | Default severity raised from Info to Warning.
+E128184 | E128-Security | Warning | E128-Security | Info | Default severity raised from Info to Warning.
+E128197 | E128-Reliability | Warning | E128-Reliability | Info | Default severity raised from Info to Warning.
+E128202 | E128-Security | Warning | E128-Security | Info | Default severity raised from Info to Warning.
+E128271 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+E128272 | E128-Security | Warning | E128-Security | Info | Default severity raised from Info to Warning.
+E128319 | E128-Reliability | Warning | E128-Reliability | Info | Default severity raised from Info to Warning.
+E128320 | E128-Reliability | Warning | E128-Reliability | Info | Default severity raised from Info to Warning.
+E128324 | E128-Reliability | Warning | E128-Reliability | Info | Default severity raised from Info to Warning.
+E128362 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+E128364 | E128-Testing | Warning | E128-Testing | Info | Default severity raised from Info to Warning.
+E128371 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+E128372 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+E128373 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+E128398 | E128-Style | Warning | E128-Style | Info | Default severity raised from Info to Warning.
+E128411 | E128-Performance | Warning | E128-Performance | Info | Default severity raised from Info to Warning.
+
 ## Release 3.46.0
 
 ### New Rules

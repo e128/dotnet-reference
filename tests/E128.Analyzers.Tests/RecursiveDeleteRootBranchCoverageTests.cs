@@ -15,7 +15,7 @@ public sealed class RecursiveDeleteRootBranchCoverageTests
 
     private static Task VerifyNameAsync(string code, string name)
     {
-        var expected = new DiagnosticResult("E128184", DiagnosticSeverity.Info)
+        var expected = new DiagnosticResult("E128184", DiagnosticSeverity.Warning)
             .WithLocation(0)
             .WithArguments(name);
 

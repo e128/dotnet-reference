@@ -28,7 +28,7 @@ public sealed class ToArrayCopyToSpanOverloadAnalyzer : DiagnosticAnalyzer
         "ToArray copy before a span overload",
         "ToArray copies the buffer before a span overload that needs no copy",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "Pass the buffer directly. The span overload reads it without a copy.");
 

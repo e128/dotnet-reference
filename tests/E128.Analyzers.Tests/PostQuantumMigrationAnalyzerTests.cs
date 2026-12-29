@@ -40,7 +40,7 @@ public sealed class PostQuantumMigrationAnalyzerTests
                   }
               }
               """,
-            new DiagnosticResult("E128272", DiagnosticSeverity.Info).WithLocation(0).WithArguments(algorithm, replacement),
+            new DiagnosticResult("E128272", DiagnosticSeverity.Warning).WithLocation(0).WithArguments(algorithm, replacement),
             Enabled);
     }
 
@@ -83,10 +83,10 @@ public sealed class PostQuantumMigrationAnalyzerTests
                 }
             }
             """,
-            new DiagnosticResult("E128272", DiagnosticSeverity.Info)
+            new DiagnosticResult("E128272", DiagnosticSeverity.Warning)
                 .WithLocation(0)
                 .WithArguments("RSACryptoServiceProvider", "MLKem"),
-            new DiagnosticResult("E128272", DiagnosticSeverity.Info)
+            new DiagnosticResult("E128272", DiagnosticSeverity.Warning)
                 .WithLocation(1)
                 .WithArguments("RSACryptoServiceProvider", "MLDsa"),
             Enabled);
@@ -206,7 +206,7 @@ public sealed class PostQuantumMigrationAnalyzerTests
     public void Descriptor_IsInformationalAndDisabled_ByDefault()
     {
         var descriptor = Assert.Single(new PostQuantumMigrationAnalyzer().SupportedDiagnostics);
-        Assert.Equal(DiagnosticSeverity.Info, descriptor.DefaultSeverity);
+        Assert.Equal(DiagnosticSeverity.Warning, descriptor.DefaultSeverity);
         Assert.False(descriptor.IsEnabledByDefault);
     }
 

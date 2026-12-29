@@ -24,6 +24,20 @@ public sealed class UnnecessaryAsyncStateMachineAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenMethodIsNotAsync()
+    {
+        return VerifyAsync("""
+            using System.Threading.Tasks;
+
+            class C
+            {
+                Task M() => Task.CompletedTask;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenTaskOfTMethodReturnsTheAwaitedTask()
     {
         return VerifyAsync("""

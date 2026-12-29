@@ -15,7 +15,7 @@ public sealed class WallClockElapsedAnalyzerTests
 
     private static DiagnosticResult Diag(int markupKey, params int[] subtractionKeys)
     {
-        var result = new DiagnosticResult("E128398", DiagnosticSeverity.Info).WithLocation(markupKey);
+        var result = new DiagnosticResult("E128398", DiagnosticSeverity.Warning).WithLocation(markupKey);
         foreach (var key in subtractionKeys)
         {
             result = result.WithLocation(key);

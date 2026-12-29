@@ -17,7 +17,7 @@ public sealed class FileSystemInfoEqualityAnalyzer : DiagnosticAnalyzer
         "Do not compare FileSystemInfo types by reference",
         "'{0}' compares FileSystemInfo by reference — compare .FullName instead",
         "E128-Design",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "FileInfo and DirectoryInfo do not override Equals or operator==. " +
         "Equality comparisons use reference equality from System.Object, which " +

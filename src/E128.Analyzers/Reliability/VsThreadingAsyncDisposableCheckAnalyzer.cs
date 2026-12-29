@@ -30,7 +30,7 @@ public sealed class VsThreadingAsyncDisposableCheckAnalyzer : DiagnosticAnalyzer
         "Check for System.IAsyncDisposable",
         "This member tests for the obsolete Microsoft.VisualStudio.Threading.IAsyncDisposable but never for System.IAsyncDisposable. Add the second test.",
         "E128-Reliability",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "A member that tests for only the obsolete interface skips every object that implements only System.IAsyncDisposable.");
 
