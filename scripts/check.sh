@@ -44,7 +44,7 @@ trap 'release_dir_lock "$LOCK"' EXIT
 # --all is the full superset: every local gate, including the fixture suites
 # and the package tests. --ship asks gate-plan.sh which gates the change set
 # needs, so a docs change runs no build and a script change runs no analyzer
-# gate. CI runs each script directly, so a gate left out of a ship still runs.
+# gate. Some deep checks run only in local check modes.
 ALL_GATES="shell commit-identity integrity comment-scan suppression suppression-test lode frontmatter clone-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml roslyn-band ci-category verify-and-ship-test analyzer-release-check-test tdd-track-test gate-plan-test integrity-guard-test ratchet-gates-test tool-self-tests test-affected-test pr-body-test hook-test permission-parity harness-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror codex-mirror analyzer-release package-tests dogfood format build build-release rule-count release-metadata test"
 DEFAULT_GATES="shell commit-identity integrity comment-scan suppression suppression-test lode frontmatter clone-scan readme-diff prose severity-reason severity-reason-test runtime-matrix lint-yaml roslyn-band ci-category integrity-guard-test ratchet-gates-test test-affected-test pr-body-test hook-test permission-parity harness-parity fixer-decline fixer-strict fixer-await fixer-await-test coverage-fixtures analyzer-metadata-test dogfood-test renumber-test rule-count-test opencode-mirror codex-mirror analyzer-release format build build-release rule-count release-metadata test"
 
@@ -80,17 +80,12 @@ full_hash="$(change_set_hash "$base")"
 code_hash="$(code_change_set_hash "$base")"
 
 read_check_stamp "$ROOT"
-stamp_gates="$CHECK_STAMP_GATES"
-
-stamp_has() {
-    [[ "$stamp_gates" == *" $1 "* ]] && return 0
-    [[ "$1" == test && "$stamp_gates" == *" test+coverage "* ]]
-}
+stamp_has() { stamp_satisfies "$1" "$base"; }
 
 read -r -a REQUESTED <<< "$GATES"
 REQUESTED_TOKENS=()
 for gate in "${REQUESTED[@]}"; do
-    if [[ "$MODE" == all && "$gate" == test ]]; then
+    if [[ "$gate" == test && ( "$MODE" == all || "$MODE" == ship ) ]]; then
         REQUESTED_TOKENS+=("test+coverage")
     else
         REQUESTED_TOKENS+=("$gate")
@@ -275,7 +270,8 @@ else
         DURATIONS+=(0)
     done
     if [[ $EXIT -eq 0 ]]; then
-        write_check_stamp "$ROOT" "$(change_set_hash "$base")" "${REQUESTED_TOKENS[*]}" "$(code_change_set_hash "$base")"
+        stamp_tokens="$(stamp_bind_coverage "$base" "${REQUESTED_TOKENS[@]}")"
+        write_check_stamp "$ROOT" "$(change_set_hash "$base")" "$stamp_tokens" "$(code_change_set_hash "$base")"
     fi
 fi
 

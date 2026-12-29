@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-28T14:17:02Z*
+*Updated: 2026-12-29T16:21:37Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -62,8 +62,9 @@ holds the change-to-test mapping, which `scripts/test-affected.sh` calls.
 `tools/pr-body` holds the pull request body renderer, which
 `scripts/pr-body.sh` calls. `tools/clone-scan` holds the duplicate method body
 gate, which `scripts/clone-scan.sh` calls. `tools/candidate-register` searches
-and appends rows in the analyzer candidate register, which
-`scripts/candidate-register.sh` calls. See [Clone Scan](#clone-scan). See
+and appends rows in the analyzer candidate register through
+`scripts/candidate-register.sh`. Both `search` and `add` accept `--root DIR`.
+A recognized flag cannot supply a missing option value. See [Clone Scan](#clone-scan). See
 [Package Version Alignment](package-version-alignment.md) and
 [Agent Workflow Scripts](agent-workflow-scripts.md). The comment and
 semver apps carry `self-test` and `prop-test` modes, and the property mode uses

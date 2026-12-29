@@ -26,7 +26,7 @@ internal static class SelfTests
 
         | Pattern | Source | Score | Status | Notes |
         |---------|--------|-------|--------|-------|
-        | Existing pattern alpha | source-a | 3/5 | new | Notes alpha. |
+        | IDisposable pattern alpha | source-a | 3/5 | new | Notes alpha. |
 
         ## Deferred Candidates
 
@@ -77,6 +77,8 @@ internal static class SelfTests
             await WriteFixtureAsync(scratch).ConfigureAwait(false);
             passed += await SearchTestsAsync(scratch, failures).ConfigureAwait(false);
             passed += await DuplicateTestsAsync(scratch, failures).ConfigureAwait(false);
+            passed += ParseTests(scratch, failures);
+            passed += await CommandTestsAsync(scratch, failures).ConfigureAwait(false);
             passed += await TableTestsAsync(scratch, failures).ConfigureAwait(false);
             passed += await LedgerTestsAsync(scratch, failures).ConfigureAwait(false);
             passed += FormattingTests(failures);
@@ -151,12 +153,12 @@ internal static class SelfTests
         var passed = 0;
         var entries = await RegisterFiles.LoadEntriesAsync(root).ConfigureAwait(false);
         Record(
-            RegisterFiles.FindDuplicates(entries, "existing pattern alpha").Count is 1,
+            RegisterFiles.FindDuplicates(entries, "idisposable pattern alpha").Count is 1,
             "duplicate exact match",
             failures,
             ref passed);
         Record(
-            RegisterFiles.FindDuplicates(entries, "Existing pattern alpha with more words").Count is 1,
+            RegisterFiles.FindDuplicates(entries, "IDisposable pattern alpha with more words").Count is 1,
             "duplicate containment match",
             failures,
             ref passed);
@@ -165,6 +167,68 @@ internal static class SelfTests
             "non-duplicate stays clear",
             failures,
             ref passed);
+        return passed;
+    }
+
+    private static int ParseTests(string root, List<string> failures)
+    {
+        var passed = 0;
+        string[] required = ["add", "--section", "open", "--pattern", "P", "--source", "S", "--score", "3/5"];
+        var withRoot = ToolOptions.TryParse([.. required, "--notes", "N", "--root", root], out _);
+        Record(
+            withRoot is not null && string.Equals(withRoot.Flags.Root, root, StringComparison.Ordinal),
+            "add accepts --root",
+            failures,
+            ref passed);
+
+        var swallowed = ToolOptions.TryParse([.. required, "--notes", "--dry-run"], out var error);
+        Record(
+            swallowed is null && error.StartsWith("missing value", StringComparison.Ordinal),
+            "a flag is not consumed as an option value",
+            failures,
+            ref passed);
+        return passed;
+    }
+
+    private static async Task<int> CommandTestsAsync(string root, List<string> failures)
+    {
+        var passed = 0;
+        var help = await App.RunAsync(["search", "-h", "--extra"]).ConfigureAwait(false);
+        Record(help is { ExitCode: 0, Error.Length: 0 } && Is(help.Output, ToolOptions.HelpText + "\n"),
+            "help stops parsing and writes usage to stdout", failures, ref passed);
+
+        const int usageError = 2;
+        var unknown = await App.RunAsync(["add", "--extra", "--help"]).ConfigureAwait(false);
+        Record(unknown is { ExitCode: usageError, Output.Length: 0 }
+            && Is(unknown.Error, "unknown flag: --extra\n" + ToolOptions.HelpText + "\n"),
+            "an earlier unknown flag writes usage to stderr", failures, ref passed);
+
+        var search = await App.RunAsync(["search", "ALPHA", "--json", "--root", root]).ConfigureAwait(false);
+        Record(search is { ExitCode: 0, Error.Length: 0 }
+            && search.Output.StartsWith("{\"status\":\"ok\",\"count\":1,", StringComparison.Ordinal)
+            && search.Output.Contains("\"pattern\":\"IDisposable pattern alpha\"", StringComparison.Ordinal),
+            "search writes JSON for matches at the specified root", failures, ref passed);
+
+        return passed + await DryRunCommandTestsAsync(root, failures).ConfigureAwait(false);
+    }
+
+    private static async Task<int> DryRunCommandTestsAsync(string root, List<string> failures)
+    {
+        var passed = 0;
+        var path = Path.Combine(root, RegisterFiles.IndexPath);
+        var before = await File.ReadAllTextAsync(path, CancellationToken.None).ConfigureAwait(false);
+        string[] args = ["add", "--section", "open", "--pattern", "IDisposable pattern alpha",
+            "--source", "test", "--score", "4/5", "--notes", "Notes.", "--dry-run", "--root", root];
+        var duplicate = await App.RunAsync(args).ConfigureAwait(false);
+        Record(duplicate is { ExitCode: 1, Error.Length: 0 }
+            && duplicate.Output.EndsWith("Pass --force to add the row anyway.\n", StringComparison.Ordinal),
+            "a duplicate exits with its own status", failures, ref passed);
+
+        var forced = await App.RunAsync([.. args, "--pattern", " IDisposable pattern alpha ", "--force", "--json"]).ConfigureAwait(false);
+        var after = await File.ReadAllTextAsync(path, CancellationToken.None).ConfigureAwait(false);
+        Record(forced is { ExitCode: 0, Error.Length: 0 }
+            && forced.Output.StartsWith("{\"status\":\"would-add\",", StringComparison.Ordinal)
+            && Is(before, after), "a forced dry run reports but does not write", failures, ref passed);
         return passed;
     }
 
@@ -246,6 +310,15 @@ internal static class SelfTests
         Record(second.Detail.Contains("occurrence 2 of 3", StringComparison.Ordinal), "ledger repeat detail", failures, ref passed);
         Record(updated.Contains("### Captured: Brand new observation shape (2/3): score pending", StringComparison.Ordinal), "ledger heading count bumped", failures, ref passed);
         Record(updated.Contains("occurrence 2 of 3", StringComparison.Ordinal), "ledger source count bumped", failures, ref passed);
+
+        var parenthesized = values with { Pattern = "Prefer Foo() (1/3)" };
+        _ = await RegisterWriter.AddLedgerAsync(root, parenthesized, dryRun: false).ConfigureAwait(false);
+        _ = await RegisterWriter.AddLedgerAsync(root, parenthesized, dryRun: false).ConfigureAwait(false);
+        var promoted = await RegisterWriter.AddLedgerAsync(root, parenthesized, dryRun: false).ConfigureAwait(false);
+        var promotedText = await File.ReadAllTextAsync(capturePath, CancellationToken.None).ConfigureAwait(false);
+        Record(Is(promoted.Detail, "occurrence 3 of 3"), "parenthesized pattern reaches the promotion threshold", failures, ref passed);
+        Record(promotedText.Contains("### Captured: Prefer Foo() (1/3) (3/3): score pending", StringComparison.Ordinal),
+            "only the count suffix changes", failures, ref passed);
 
         var existing = new AddValues(
             "ledger",

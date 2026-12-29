@@ -1,32 +1,54 @@
+using System;
+using System.Collections.Frozen;
+using System.Collections.Generic;
+
 namespace CandidateRegister;
 
 internal sealed class AddParseState
 {
-    internal bool Json { get; set; }
+    private static readonly FrozenSet<string> ValueOptions = FrozenSet.ToFrozenSet(
+        ["--section", "--pattern", "--source", "--score", "--status", "--notes",
+            "--why", "--class", "--lang", "--file", "--root"],
+        StringComparer.Ordinal);
 
-    internal bool DryRun { get; set; }
+    private static readonly FrozenSet<string> Switches = FrozenSet.ToFrozenSet(
+        ["--json", "--dry-run", "--force"],
+        StringComparer.Ordinal);
 
-    internal bool Force { get; set; }
+    private readonly Dictionary<string, string> _options = [with(StringComparer.Ordinal)];
 
-    internal string Section { get; set; } = string.Empty;
+    internal static bool IsValueOption(string option) => ValueOptions.Contains(option);
 
-    internal string Pattern { get; set; } = string.Empty;
+    internal static bool IsSwitch(string option) => Switches.Contains(option);
 
-    internal string Source { get; set; } = string.Empty;
+    internal void Set(string option, string value)
+    {
+        _options[option] = value;
+    }
 
-    internal string Score { get; set; } = string.Empty;
+    internal AddValues ToValues()
+    {
+        return new AddValues(
+            Value("--section"),
+            Value("--pattern"),
+            Value("--source"),
+            Value("--score"),
+            Value("--status"),
+            Value("--notes"),
+            Value("--why"),
+            Value("--class", "design"),
+            Value("--lang", "cs"),
+            Value("--file", "(none)"));
+    }
 
-    internal string Status { get; set; } = string.Empty;
+    internal AddFlags ToFlags()
+    {
+        return new AddFlags(_options.GetValueOrDefault("--root"), Json: _options.ContainsKey("--json"),
+            DryRun: _options.ContainsKey("--dry-run"), Force: _options.ContainsKey("--force"));
+    }
 
-    internal string Notes { get; set; } = string.Empty;
-
-    internal string Why { get; set; } = string.Empty;
-
-    internal string ClassName { get; set; } = "design";
-
-    internal string Lang { get; set; } = "cs";
-
-    internal string File { get; set; } = "(none)";
-
-    internal string? Root { get; set; }
+    private string Value(string option, string fallback = "")
+    {
+        return _options.GetValueOrDefault(option, fallback);
+    }
 }

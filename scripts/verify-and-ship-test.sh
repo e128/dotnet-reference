@@ -30,6 +30,7 @@ origin_sha() { git -C "$ORIGIN" rev-parse --verify -q "refs/heads/$1" || echo no
 steps() { awk '{printf "%s%s", sep, $1; sep=" "}' "$LOG"; }
 has_text() { rg -qF -- "$2" "$1"; }
 lacks_text() { ! rg -qF -- "$2" "$1"; }
+has_text_value() { printf '%s\n' "$1" | rg -qF -- "$2"; }
 commit_file() { printf '%s\n' "$2" > "$WORK/$1"; g add "$1"; g commit -q -m "$3"; }
 
 expect() {
@@ -394,7 +395,7 @@ case_ships_one_commit_over_existing_upstream() {
     run_ship -m "feat: ship it"
     expect "exit code is zero" test "$RC" -eq 0
     expect "gates run in order, bump before check" test "$(steps)" = "format bump check precommit"
-    expect "bump receives the final message" has_text "$LOG" "bump E128.Analyzers --message feat: ship it"
+    expect "bump receives the final message and the pending base" has_text "$LOG" "bump E128.Analyzers --message feat: ship it --base $pushed"
     expect "check runs the proportional ship gate" has_text "$LOG" "check --ship"
     expect "check scopes to the pending base" has_text "$LOG" "check --ship --base $pushed"
     expect "check keeps the format step" lacks_text "$LOG" "--no-format"
@@ -425,6 +426,7 @@ case_ships_one_commit_without_upstream() {
     base="$(sha main)"
     run_ship -m "feat: first push"
     expect "exit code is zero" test "$RC" -eq 0
+    expect "progress ends at the total" has_text "$FIX/out.txt" "[8/8]"
     expect "origin has the branch" test "$(origin_sha feature/y)" = "$(sha HEAD)"
     expect "one commit above main" test "$(g rev-list --count "$base..HEAD")" = 1
     expect "base is the parent" test "$(sha HEAD^)" = "$base"
@@ -483,6 +485,7 @@ case_perf_flag_runs_the_gate() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "the gate runs after check and before precommit" test "$(steps)" = "format bump check perf-gate precommit"
     expect "the gate receives no extra flags" has_text "$LOG" "perf-gate "
+    expect "progress ends at the performance total" has_text "$FIX/out.txt" "[8/8]"
     expect "the branch is pushed" test "$(origin_sha feature/p)" = "$(sha HEAD)"
 }
 
@@ -494,6 +497,7 @@ case_replay_flag_runs_the_gate() {
     expect "exit code is zero" test "$RC" -eq 0
     expect "the replay runs after check and before precommit" test "$(steps)" = "format bump check replay precommit"
     expect "the replay receives the message" has_text "$LOG" "replay --message feat: r"
+    expect "progress ends at the replay total" has_text "$FIX/out.txt" "[9/9]"
     local head
     head="$(sha HEAD)"
     echo more >> "$WORK/README.txt"
@@ -529,10 +533,19 @@ case_check_reuse_and_failure_detail() {
     g push -q origin main
     g checkout -q -b feature/c
 
+    printf '#!/usr/bin/env bash\nprintf "test\\n"\n' > "$WORK/scripts/internal/gate-plan.sh"
+    chmod +x "$WORK/scripts/internal/gate-plan.sh"
+    g add scripts/internal/gate-plan.sh
+    g commit -qm 'stub ship gate selection'
+    local earlier_base
+    earlier_base="$(sha HEAD~2)"
+
     run_check() {
         RC=0
         : > "$clog"
-        (cd "$WORK" && CHECK_LOG="$clog" CHECK_FAIL="${1:-}" ./scripts/check.sh) > "$FIX/check.out" 2>&1 || RC=$?
+        local fail="${1:-}"
+        if [[ $# -gt 0 ]]; then shift; fi
+        (cd "$WORK" && CHECK_LOG="$clog" CHECK_FAIL="$fail" ./scripts/check.sh "$@") > "$FIX/check.out" 2>&1 || RC=$?
     }
 
     run_check
@@ -562,6 +575,14 @@ case_check_reuse_and_failure_detail() {
 
     run_check prose-gate
     expect "a quiet gate failure prints its detail" has_text "$FIX/check.out" "detail from prose-gate"
+
+    run_check
+    run_check '' --ship
+    expect "ship runs coverage after a plain test run" has_text "$clog" "coverage"
+    run_check '' --ship
+    expect "ship reuses coverage for the same base" test ! -s "$clog"
+    run_check '' --ship --base "$earlier_base"
+    expect "ship reruns coverage for a different base" has_text "$clog" "coverage"
 }
 
 case_perf_gate_failure_stops_ship() {
@@ -672,6 +693,31 @@ case_commit_accepts_a_matching_stamp() {
     expect "the commit lands" has_text "$FIX/out.txt" "Committed"
 }
 
+# lib.sh owns the stamp token grammar: a plain test token and a coverage token for the same base
+# satisfy the test gate, and only the matching base satisfies the coverage gate.
+case_stamp_helpers_own_the_token_grammar() {
+    local out
+    out="$(bash -c '
+        source "$1/lib.sh"
+        CHECK_STAMP_GATES=" format test "
+        stamp_satisfies test && echo plain-test
+        stamp_satisfies test+coverage abc || echo plain-lacks-coverage
+        CHECK_STAMP_GATES=" format test+coverage@abc "
+        stamp_satisfies test && echo coverage-covers-test
+        stamp_satisfies test+coverage abc && echo same-base
+        stamp_satisfies test+coverage def || echo other-base
+        stamp_satisfies test+coverage || echo no-base
+        stamp_bind_coverage abc format test+coverage
+    ' _ "$SCRIPTS_DIR")"
+    expect "a plain test token satisfies test" has_text_value "$out" "plain-test"
+    expect "a plain test token lacks coverage" has_text_value "$out" "plain-lacks-coverage"
+    expect "a coverage token satisfies test" has_text_value "$out" "coverage-covers-test"
+    expect "the same base satisfies coverage" has_text_value "$out" "same-base"
+    expect "another base does not satisfy coverage" has_text_value "$out" "other-base"
+    expect "a missing base does not satisfy coverage" has_text_value "$out" "no-base"
+    expect "binding writes the base into the token" has_text_value "$out" "format test+coverage@abc"
+}
+
 # Run commit.sh in the fixture with ARGS. Sets RC and writes out.txt.
 run_commit() {
     RC=0
@@ -780,6 +826,7 @@ run_case "restores history when the commit fails" case_commit_failure_restores_h
 run_case "blocks a commit with no green check" case_commit_requires_a_green_check
 run_case "accepts a commit with a matching stamp" case_commit_accepts_a_matching_stamp
 run_case "verifies the commit claims" case_commit_verifies_claims
+run_case "owns the stamp token grammar in lib.sh" case_stamp_helpers_own_the_token_grammar
 run_case "requires a Failure-Class on a fix commit" case_fix_commit_needs_a_failure_class
 run_case "real precommit blocks an email from an earlier unpushed commit" \
     case_real_precommit_blocks_earlier_unpushed_content email "email address detected"

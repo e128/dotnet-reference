@@ -405,6 +405,35 @@ read_check_stamp() {
     done < "$stamp"
 }
 
+# True when the stamp read by read_check_stamp satisfies GATE. Gate `test` accepts a plain test
+# token or any coverage token. Gate `test+coverage` needs the token for BASE. Any other gate needs
+# its own token.
+# Usage: stamp_satisfies GATE [BASE]
+stamp_satisfies() {
+    local gate="$1" base="${2:-}"
+    if [[ "$gate" == test+coverage ]]; then
+        [[ -n "$base" && "$CHECK_STAMP_GATES" == *" test+coverage@$base "* ]]
+        return
+    fi
+    [[ "$CHECK_STAMP_GATES" == *" $gate "* ]] && return 0
+    [[ "$gate" == test && "$CHECK_STAMP_GATES" == *" test+coverage@"* ]]
+}
+
+# Print TOKENS with the coverage token bound to BASE, ready for write_check_stamp.
+# Usage: stamp_bind_coverage BASE TOKEN...
+stamp_bind_coverage() {
+    local base="$1" token out=()
+    shift
+    for token in "$@"; do
+        if [[ "$token" == test+coverage ]]; then
+            out+=("test+coverage@$base")
+        else
+            out+=("$token")
+        fi
+    done
+    printf '%s' "${out[*]}"
+}
+
 # Write the stamp under ROOT through a temporary file, so a reader never sees half a stamp.
 # Usage: write_check_stamp ROOT HASH GATES [CODE_HASH]
 write_check_stamp() {

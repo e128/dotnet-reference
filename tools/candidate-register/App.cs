@@ -19,14 +19,14 @@ internal static class App
             CommandKind.Help => new ToolResult(0, ToolOptions.HelpText + "\n", string.Empty),
             CommandKind.SelfTest => await SelfTests.RunAsync().ConfigureAwait(false),
             CommandKind.Search => await RunSearchAsync(options).ConfigureAwait(false),
-            CommandKind.Add => await RunAddAsync(options).ConfigureAwait(false),
+            CommandKind.Add when options.Values is { } values => await RunAddAsync(options.Flags, values).ConfigureAwait(false),
             _ => new ToolResult(2, string.Empty, "unknown command\n"),
         };
     }
 
     private static async Task<ToolResult> RunSearchAsync(ToolOptions options)
     {
-        var root = RegisterFiles.FindRoot(options.Root);
+        var root = RegisterFiles.FindRoot(options.Flags.Root);
         if (root is null)
         {
             return MissingRegister();
@@ -34,42 +34,31 @@ internal static class App
 
         var entries = await RegisterFiles.LoadEntriesAsync(root).ConfigureAwait(false);
         var matches = RegisterFiles.Search(entries, options.Terms);
-        return new ToolResult(0, ReportWriter.RenderMatches("ok", matches, options.Json), string.Empty);
+        return new ToolResult(0, ReportWriter.RenderMatches("ok", matches, options.Flags.Json), string.Empty);
     }
 
-    private static async Task<ToolResult> RunAddAsync(ToolOptions options)
+    private static async Task<ToolResult> RunAddAsync(AddFlags flags, AddValues values)
     {
-        var root = RegisterFiles.FindRoot(options.Root);
+        var root = RegisterFiles.FindRoot(flags.Root);
         if (root is null)
         {
             return MissingRegister();
         }
 
-        var values = new AddValues(
-            options.Section,
-            options.Pattern,
-            options.Source,
-            options.Score,
-            options.Status,
-            options.Notes,
-            options.Why,
-            options.ClassName,
-            options.Lang,
-            options.File);
-        if (string.Equals(options.Section, "ledger", StringComparison.Ordinal))
+        if (string.Equals(values.Section, "ledger", StringComparison.Ordinal))
         {
-            var ledgerOutcome = await RegisterWriter.AddLedgerAsync(root, values, options.DryRun).ConfigureAwait(false);
-            return FinishAdd(ledgerOutcome, options.Json);
+            var ledgerOutcome = await RegisterWriter.AddLedgerAsync(root, values, flags.DryRun).ConfigureAwait(false);
+            return FinishAdd(ledgerOutcome, flags.Json);
         }
 
-        if (!options.Force)
+        if (!flags.Force)
         {
             var entries = await RegisterFiles.LoadEntriesAsync(root).ConfigureAwait(false);
-            var duplicates = RegisterFiles.FindDuplicates(entries, options.Pattern);
+            var duplicates = RegisterFiles.FindDuplicates(entries, values.Pattern);
             if (duplicates.Count > 0)
             {
-                var output = ReportWriter.RenderMatches("duplicate", duplicates, options.Json);
-                if (!options.Json)
+                var output = ReportWriter.RenderMatches("duplicate", duplicates, flags.Json);
+                if (!flags.Json)
                 {
                     output += "Pass --force to add the row anyway.\n";
                 }
@@ -78,8 +67,8 @@ internal static class App
             }
         }
 
-        var outcome = await RegisterWriter.AddTableAsync(root, values, options.DryRun).ConfigureAwait(false);
-        return FinishAdd(outcome, options.Json);
+        var outcome = await RegisterWriter.AddTableAsync(root, values, flags.DryRun).ConfigureAwait(false);
+        return FinishAdd(outcome, flags.Json);
     }
 
     private static ToolResult FinishAdd(AddOutcome outcome, bool json)

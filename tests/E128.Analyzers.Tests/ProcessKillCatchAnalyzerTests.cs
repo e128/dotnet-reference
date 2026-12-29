@@ -67,6 +67,44 @@ public sealed class ProcessKillCatchAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenALogicalOrFilterNamesEveryDocumentedType()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ProcessKillCatchAnalyzer>("""
+            using System;
+            using System.ComponentModel;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when (ex is AggregateException || ex is NotSupportedException || (ex is Win32Exception || ex is InvalidOperationException)) { }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenALogicalOrFilterNamesOnlySomeDocumentedTypes()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ProcessKillCatchAnalyzer>("""
+            using System;
+            using System.ComponentModel;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when ({|E128429:ex is AggregateException || ex is NotSupportedException|}) { }
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenACatchAllHandlesTheRest()
     {
         return AnalyzerTestRunner.VerifyAsync<ProcessKillCatchAnalyzer>("""

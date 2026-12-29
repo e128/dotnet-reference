@@ -296,14 +296,13 @@ internal static class RegisterFiles
 
     private static bool IsTableHeaderOrRule(string line)
     {
-        var trimmed = line.Trim();
-        if (trimmed.StartsWith("| Pattern", StringComparison.Ordinal)
-            || trimmed.StartsWith("| ID", StringComparison.Ordinal))
+        var cells = SplitCells(line);
+        if (cells is ["Pattern", "Source", ..] or ["ID", "Name", ..])
         {
             return true;
         }
 
-        foreach (var cell in SplitCells(trimmed))
+        foreach (var cell in cells)
         {
             if (cell.Length is 0 || cell.Trim('-').Length > 0)
             {

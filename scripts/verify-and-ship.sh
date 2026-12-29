@@ -112,9 +112,9 @@ plan_field() { printf '%s\n' "$PLAN" | sed -n "s/^$1=//p"; }
 
 # ── Pipeline ──────────────────────────────────────
 step=0
-total=7
+total=8
 if [[ "$REPLAY" == true ]]; then
-    total=8
+    total=9
 fi
 report_step() {
     step=$((step + 1))
@@ -142,7 +142,7 @@ run_gate() {
 run_gate "Formatting changed files" "$ROOT/scripts/format.sh" --changed
 
 if [[ "$VERSION_BUMP" == true && "$(plan_field version_bump)" == true ]]; then
-    run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE"
+    run_gate "Bumping version" "$ROOT/scripts/internal/version-bump.sh" E128.Analyzers --message "$MESSAGE" --base "$SQUASH_BASE"
 else
     report_step "Skipping version bump"
 fi

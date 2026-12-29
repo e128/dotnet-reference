@@ -12,84 +12,23 @@ internal sealed class ToolOptions
     private const char ScoreSlash = '/';
     private const decimal MaxScore = 5m;
 
-    private static readonly AddValues EmptyValues = new(
-        string.Empty,
-        string.Empty,
-        string.Empty,
-        string.Empty,
-        string.Empty,
-        string.Empty,
-        string.Empty,
-        "design",
-        "cs",
-        "(none)");
-
     private static readonly AddFlags NoFlags = new(null, Json: false, DryRun: false, Force: false);
 
-    private static readonly ImmutableHashSet<string> ValueOptions = ImmutableHashSet.Create(
-        StringComparer.Ordinal,
-        "--section",
-        "--pattern",
-        "--source",
-        "--score",
-        "--status",
-        "--notes",
-        "--why",
-        "--class",
-        "--lang",
-        "--file");
-
-    private ToolOptions(CommandKind kind, ImmutableArray<string> terms, AddValues values, AddFlags flags)
+    private ToolOptions(CommandKind kind, ImmutableArray<string> terms, AddFlags flags, AddValues? values = null)
     {
         Kind = kind;
         Terms = terms;
-        Section = values.Section;
-        Pattern = values.Pattern;
-        Source = values.Source;
-        Score = values.Score;
-        Status = values.Status;
-        Notes = values.Notes;
-        Why = values.Why;
-        ClassName = values.ClassName;
-        Lang = values.Lang;
-        File = values.File;
-        Root = flags.Root;
-        Json = flags.Json;
-        DryRun = flags.DryRun;
-        Force = flags.Force;
+        Flags = flags;
+        Values = values;
     }
 
     internal CommandKind Kind { get; }
 
     internal ImmutableArray<string> Terms { get; }
 
-    internal string Section { get; }
+    internal AddFlags Flags { get; }
 
-    internal string Pattern { get; }
-
-    internal string Source { get; }
-
-    internal string Score { get; }
-
-    internal string Status { get; }
-
-    internal string Notes { get; }
-
-    internal string Why { get; }
-
-    internal string ClassName { get; }
-
-    internal string Lang { get; }
-
-    internal string File { get; }
-
-    internal string? Root { get; }
-
-    internal bool Json { get; }
-
-    internal bool DryRun { get; }
-
-    internal bool Force { get; }
+    internal AddValues? Values { get; }
 
     internal static string HelpText { get; } = """
         usage: candidate-register search <term>... [--json] [--root DIR]
@@ -136,7 +75,7 @@ internal sealed class ToolOptions
 
     private static ToolOptions HelpOptions()
     {
-        return new ToolOptions(CommandKind.Help, [], EmptyValues, NoFlags);
+        return new ToolOptions(CommandKind.Help, [], NoFlags);
     }
 
     private static ToolOptions? Fail(string message, out string error)
@@ -153,7 +92,7 @@ internal sealed class ToolOptions
         }
 
         error = string.Empty;
-        return new ToolOptions(CommandKind.SelfTest, [], EmptyValues, NoFlags);
+        return new ToolOptions(CommandKind.SelfTest, [], NoFlags);
     }
 
     private static ToolOptions? ParseSearch(string[] args, out string error)
@@ -201,7 +140,7 @@ internal sealed class ToolOptions
         }
 
         error = string.Empty;
-        return new ToolOptions(CommandKind.Search, terms.ToImmutable(), EmptyValues, new AddFlags(root, json, DryRun: false, Force: false));
+        return new ToolOptions(CommandKind.Search, terms.ToImmutable(), new AddFlags(root, json, DryRun: false, Force: false));
     }
 
     private static ToolOptions? ParseAdd(string[] args, out string error)
@@ -216,12 +155,13 @@ internal sealed class ToolOptions
                 return HelpOptions();
             }
 
-            if (TryApplyAddFlag(argument, state))
+            if (AddParseState.IsSwitch(argument))
             {
+                state.Set(argument, string.Empty);
                 continue;
             }
 
-            if (!ValueOptions.Contains(argument))
+            if (!AddParseState.IsValueOption(argument))
             {
                 return Fail($"unknown flag: {argument}", out error);
             }
@@ -231,96 +171,10 @@ internal sealed class ToolOptions
                 return null;
             }
 
-            if (!TryApplyAddValue(argument, value, state))
-            {
-                return Fail($"unsupported option: {argument}", out error);
-            }
+            state.Set(argument, value);
         }
 
-        var values = new AddValues(
-            state.Section,
-            state.Pattern,
-            state.Source,
-            state.Score,
-            state.Status,
-            state.Notes,
-            state.Why,
-            state.ClassName,
-            state.Lang,
-            state.File);
-        var flags = new AddFlags(state.Root, state.Json, state.DryRun, state.Force);
-        return ValidateAdd(values, flags, out error);
-    }
-
-    private static bool TryApplyAddFlag(string argument, AddParseState state)
-    {
-        switch (argument)
-        {
-            case "--json":
-                state.Json = true;
-                return true;
-            case "--dry-run":
-                state.DryRun = true;
-                return true;
-            case "--force":
-                state.Force = true;
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private static bool TryApplyAddValue(string argument, string value, AddParseState state)
-    {
-        return TryApplyCoreValue(argument, value, state) || TryApplyDetailValue(argument, value, state);
-    }
-
-    private static bool TryApplyCoreValue(string argument, string value, AddParseState state)
-    {
-        switch (argument)
-        {
-            case "--section":
-                state.Section = value;
-                return true;
-            case "--pattern":
-                state.Pattern = value;
-                return true;
-            case "--source":
-                state.Source = value;
-                return true;
-            case "--score":
-                state.Score = value;
-                return true;
-            case "--status":
-                state.Status = value;
-                return true;
-            default:
-                return false;
-        }
-    }
-
-    private static bool TryApplyDetailValue(string argument, string value, AddParseState state)
-    {
-        switch (argument)
-        {
-            case "--notes":
-                state.Notes = value;
-                return true;
-            case "--why":
-                state.Why = value;
-                return true;
-            case "--class":
-                state.ClassName = value;
-                return true;
-            case "--lang":
-                state.Lang = value;
-                return true;
-            case "--file":
-                state.File = value;
-                return true;
-            default:
-                return false;
-        }
+        return ValidateAdd(state.ToValues(), state.ToFlags(), out error);
     }
 
     private static ToolOptions? ValidateAdd(AddValues values, AddFlags flags, out string error)
@@ -353,7 +207,7 @@ internal sealed class ToolOptions
         }
 
         error = string.Empty;
-        return new ToolOptions(CommandKind.Add, [], values, flags);
+        return new ToolOptions(CommandKind.Add, [], flags, values);
     }
 
     private static bool ValidateLedgerFields(AddValues values, out string error)
@@ -418,7 +272,7 @@ internal sealed class ToolOptions
 
     private static bool TryNextValue(string[] args, ref int index, string option, out string value, out string error)
     {
-        if (index + 1 >= args.Length)
+        if (index + 1 >= args.Length || IsKnownOption(args[index + 1]))
         {
             value = string.Empty;
             error = $"missing value for {option}";
@@ -429,6 +283,11 @@ internal sealed class ToolOptions
         value = args[index].Trim();
         error = string.Empty;
         return true;
+    }
+
+    private static bool IsKnownOption(string argument)
+    {
+        return AddParseState.IsValueOption(argument) || AddParseState.IsSwitch(argument);
     }
 
     private static bool IsHelp(string argument)

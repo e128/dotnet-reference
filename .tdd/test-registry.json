@@ -6222,6 +6222,54 @@
       "verified_baseline": false,
       "registered_at": "2026-12-27T13:44:23Z",
       "registered_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d"
+    },
+    "tests/E128.Analyzers.Tests/LoggingProviderAfterMinimumLevelAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T15:23:04Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tools/candidate-register/SelfTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T15:23:04Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:13:59Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:13:59Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:18:04Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:18:05Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:58:01Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs": {
+      "origin": "human-written",
+      "verified_baseline": false,
+      "registered_at": "2026-12-29T16:58:01Z",
+      "registered_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760"
     }
   },
   "tests": {
@@ -84604,6 +84652,1636 @@
       "verified_baseline": true,
       "first_green_commit": "6952cf1cc2ba888eeec8f700aba57aa0cb5f9f0d",
       "first_green_at": "2026-12-27T14:36:04Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenTheLookupKeyReadsAProperty": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenTheLookupKeyReadsAProperty",
+      "method_name": "Silent_WhenTheLookupKeyReadsAProperty",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_ForAReadonlyFieldAndAThisReceiver": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Reports_ForAReadonlyFieldAndAThisReceiver",
+      "method_name": "Reports_ForAReadonlyFieldAndAThisReceiver",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenRemovingTheGateCanChangeBehavior": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenRemovingTheGateCanChangeBehavior",
+      "method_name": "Silent_WhenRemovingTheGateCanChangeBehavior",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenTheLookupKeyIsComputedByACall": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests.Silent_WhenTheLookupKeyIsComputedByACall",
+      "method_name": "Silent_WhenTheLookupKeyIsComputedByACall",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenALogicalOrFilterNamesEveryDocumentedType": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Silent_WhenALogicalOrFilterNamesEveryDocumentedType",
+      "method_name": "Silent_WhenALogicalOrFilterNamesEveryDocumentedType",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs::E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenALogicalOrFilterNamesOnlySomeDocumentedTypes": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests.Reports_WhenALogicalOrFilterNamesOnlySomeDocumentedTypes",
+      "method_name": "Reports_WhenALogicalOrFilterNamesOnlySomeDocumentedTypes",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenANonAsyncTaskMethodReturnsTaskFromResult": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenANonAsyncTaskMethodReturnsTaskFromResult",
+      "method_name": "Reports_WhenANonAsyncTaskMethodReturnsTaskFromResult",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodIsAsync": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodIsAsync",
+      "method_name": "Silent_WhenTheMethodIsAsync",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodReturnsValueTask": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodReturnsValueTask",
+      "method_name": "Silent_WhenTheMethodReturnsValueTask",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheFromResultCallIsInsideANestedFunction": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheFromResultCallIsInsideANestedFunction",
+      "method_name": "Silent_WhenTheFromResultCallIsInsideANestedFunction",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodOverridesOrImplementsAnInterface": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_WhenTheMethodOverridesOrImplementsAnInterface",
+      "method_name": "Silent_WhenTheMethodOverridesOrImplementsAnInterface",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenTheTaskReturnIsNonGeneric": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenTheTaskReturnIsNonGeneric",
+      "method_name": "Reports_WhenTheTaskReturnIsNonGeneric",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_ByDefaultWithoutTheOption": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Silent_ByDefaultWithoutTheOption",
+      "method_name": "Silent_ByDefaultWithoutTheOption",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs::E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenAnExpressionBodyReturnsTaskFromResult": {
+      "test_file": "tests/E128.Analyzers.Tests/TaskFromResultValueTaskAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests.Reports_WhenAnExpressionBodyReturnsTaskFromResult",
+      "method_name": "Reports_WhenAnExpressionBodyReturnsTaskFromResult",
+      "class_name": "E128.Analyzers.Tests.TaskFromResultValueTaskAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs::E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenOnlySetFallbackPolicyProtectsMinimalApis": {
+      "test_file": "tests/E128.Analyzers.Tests/MissingEndpointAuthorizationAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests.Silent_WhenOnlySetFallbackPolicyProtectsMinimalApis",
+      "method_name": "Silent_WhenOnlySetFallbackPolicyProtectsMinimalApis",
+      "class_name": "E128.Analyzers.Tests.MissingEndpointAuthorizationAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenAnExhaustiveUnionSwitchHasNoNullArm": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenAnExhaustiveUnionSwitchHasNoNullArm",
+      "method_name": "Reports_WhenAnExhaustiveUnionSwitchHasNoNullArm",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasAThrowingDiscardArm": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasAThrowingDiscardArm",
+      "method_name": "Silent_WhenTheSwitchHasAThrowingDiscardArm",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchOmitsACase": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchOmitsACase",
+      "method_name": "Silent_WhenTheSwitchOmitsACase",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenTheOnlyCatchAllHasAWhenClause": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenTheOnlyCatchAllHasAWhenClause",
+      "method_name": "Reports_WhenTheOnlyCatchAllHasAWhenClause",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasADiscardArm": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasADiscardArm",
+      "method_name": "Silent_WhenTheSwitchHasADiscardArm",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenAClosedHierarchySwitchHasNoNullArm": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Reports_WhenAClosedHierarchySwitchHasNoNullArm",
+      "method_name": "Reports_WhenAClosedHierarchySwitchHasNoNullArm",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasANullArm": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheSwitchHasANullArm",
+      "method_name": "Silent_WhenTheSwitchHasANullArm",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheBaseTypeIsOpen": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheBaseTypeIsOpen",
+      "method_name": "Silent_WhenTheBaseTypeIsOpen",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheTypeIsNotAUnionOrClosedType": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenTheTypeIsNotAUnionOrClosedType",
+      "method_name": "Silent_WhenTheTypeIsNotAUnionOrClosedType",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:14:00Z"
+    },
+    "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs::E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenAnOrPatternOrParenthesizedPatternHandlesNull": {
+      "test_file": "tests/E128.Analyzers.Tests/UnionSwitchNullArmAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests.Silent_WhenAnOrPatternOrParenthesizedPatternHandlesNull",
+      "method_name": "Silent_WhenAnOrPatternOrParenthesizedPatternHandlesNull",
+      "class_name": "E128.Analyzers.Tests.UnionSwitchNullArmAnalyzerTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:19:45Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheLoopContainsADirective": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheLoopContainsADirective",
+      "method_name": "NoFix_WhenTheLoopContainsADirective",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_UsesAUniqueStartLocalName": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_UsesAUniqueStartLocalName",
+      "method_name": "CodeFix_UsesAUniqueStartLocalName",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_AvoidsAParameterOutsideTheLoopBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_AvoidsAParameterOutsideTheLoopBlock",
+      "method_name": "CodeFix_AvoidsAParameterOutsideTheLoopBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs::E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_QualifiesATypeThatIsNotInScope": {
+      "test_file": "tests/E128.Analyzers.Tests/ProcessKillCatchCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests.Fix_QualifiesATypeThatIsNotInScope",
+      "method_name": "Fix_QualifiesATypeThatIsNotInScope",
+      "class_name": "E128.Analyzers.Tests.ProcessKillCatchCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_ReplacesTheRingLoopWithCopyToAndReverse": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_ReplacesTheRingLoopWithCopyToAndReverse",
+      "method_name": "CodeFix_ReplacesTheRingLoopWithCopyToAndReverse",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesTheIndentation_WhenBothTriviaListsLackALineBreak": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesTheIndentation_WhenBothTriviaListsLackALineBreak",
+      "method_name": "CodeFix_UsesTheIndentation_WhenBothTriviaListsLackALineBreak",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.NoFix_WhenTheLoopDoesNotMatchTheRingPattern": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.NoFix_WhenTheLoopDoesNotMatchTheRingPattern",
+      "method_name": "NoFix_WhenTheLoopDoesNotMatchTheRingPattern",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesALineFeed_WhenTheLoopCarriesNoLineBreak": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesALineFeed_WhenTheLoopCarriesNoLineBreak",
+      "method_name": "CodeFix_UsesALineFeed_WhenTheLoopCarriesNoLineBreak",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesTheLeadingLineBreak_WhenTheLoopTrailingTriviaHasNone": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.CodeFix_UsesTheLeadingLineBreak_WhenTheLoopTrailingTriviaHasNone",
+      "method_name": "CodeFix_UsesTheLeadingLineBreak_WhenTheLoopTrailingTriviaHasNone",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.NoFix_WhenTheDiagnosticDoesNotPointAtALoop": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests.NoFix_WhenTheDiagnosticDoesNotPointAtALoop",
+      "method_name": "NoFix_WhenTheDiagnosticDoesNotPointAtALoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixProviderBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DropsTheIsEmptyGateAndKeepsOtherOperands": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DropsTheIsEmptyGateAndKeepsOtherOperands",
+      "method_name": "Fix_DropsTheIsEmptyGateAndKeepsOtherOperands",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DropsTheCountGate": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DropsTheCountGate",
+      "method_name": "Fix_DropsTheCountGate",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs::E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DeclinesAParenthesizedGate": {
+      "test_file": "tests/E128.Analyzers.Tests/ConcurrentDictionaryCountGateCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests.Fix_DeclinesAParenthesizedGate",
+      "method_name": "Fix_DeclinesAParenthesizedGate",
+      "class_name": "E128.Analyzers.Tests.ConcurrentDictionaryCountGateCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:18:05Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i += 1\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i += 1\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i <= take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i <= take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i--\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i--\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; ++i\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; ++i\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i++; j++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; i++; j++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = start; i < take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = start; i < take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; ; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; ; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; j < take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; j < take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0, j = 0; i < take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0, j = 0; i < take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < items.Count; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < items.Count; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take;\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; 0 < take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; 0 < take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; arr[i]++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; arr[i]++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; j++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < take; j++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < 3; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 0; i < 3; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 1; i < take; i++\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"var i = 1; i < take; i++\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"; ;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopHeaderDoesNotMatch(header: \"; ;\")",
+      "method_name": "Rejects_WhenTheLoopHeaderDoesNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_TheBaselineSnapshot": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_TheBaselineSnapshot",
+      "method_name": "Matches_TheBaselineSnapshot",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceDeclarationSitsInAnOuterBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceDeclarationSitsInAnOuterBlock",
+      "method_name": "Rejects_WhenTheSourceDeclarationSitsInAnOuterBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size - 2; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size - 2; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = count - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = count - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { this._fieldIndex = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { this._fieldIndex = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index -= 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index -= 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index++; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index++; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index <= 0) { index = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index <= 0) { index = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size - 1; } else { index \"···, matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size - 1; } else { index \"···, matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) index = size - 1;\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) index = size - 1;\", matches: True)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (_fieldIndex < 0) { _fieldIndex = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (_fieldIndex < 0) { _fieldIndex = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size + 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = size + 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 1) { index = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 1) { index = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = 4 - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { index = 4 - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (0 > index) { index = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (0 > index) { index = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { _other = size - 1; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) { _other = size - 1; }\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) ;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheWrapStatement(wrap: \"if (index < 0) ;\", matches: False)",
+      "method_name": "Reads_TheWrapStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] += items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] += items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = _fieldItems[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = _fieldItems[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[0, 0] = items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[0, 0] = items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = items[index];\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = items[index];\", matches: True)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[0] = items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[0] = items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"items[i] = result[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"items[i] = result[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"var x = items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"var x = items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = items[0];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = items[0];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"GetResult()[i] = items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"GetResult()[i] = items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = GetItems()[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"result[i] = GetItems()[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"_fieldResult[i] = items[index];\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCopyStatement(copy: \"_fieldResult[i] = items[index];\", matches: False)",
+      "method_name": "Reads_TheCopyStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceAndTargetElementTypesDiffer": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceAndTargetElementTypesDiffer",
+      "method_name": "Rejects_WhenTheSourceAndTargetElementTypesDiffer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSizeIsWrittenAfterItsDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSizeIsWrittenAfterItsDeclaration",
+      "method_name": "Rejects_WhenTheSizeIsWrittenAfterItsDeclaration",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyHasTooFewStatements": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyHasTooFewStatements",
+      "method_name": "Rejects_WhenTheLoopBodyHasTooFewStatements",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyHasAnotherStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyHasAnotherStatement",
+      "method_name": "Rejects_WhenTheLoopBodyHasAnotherStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheSourceIsAField": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheSourceIsAField",
+      "method_name": "Matches_WhenTheSourceIsAField",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceIsWrittenAfterItsDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceIsWrittenAfterItsDeclaration",
+      "method_name": "Rejects_WhenTheSourceIsWrittenAfterItsDeclaration",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheTargetIsAssignedAfterItsDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheTargetIsAssignedAfterItsDeclaration",
+      "method_name": "Matches_WhenTheTargetIsAssignedAfterItsDeclaration",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsSitInAnOuterBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsSitInAnOuterBlock",
+      "method_name": "Rejects_WhenTheDeclarationsSitInAnOuterBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheBoundIsWrittenAfterItsDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheBoundIsWrittenAfterItsDeclaration",
+      "method_name": "Rejects_WhenTheBoundIsWrittenAfterItsDeclaration",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheTargetIsWrittenAfterItsInitialization": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheTargetIsWrittenAfterItsInitialization",
+      "method_name": "Rejects_WhenTheTargetIsWrittenAfterItsInitialization",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"take = 1; \\n        ++take; \\n        take++;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"take = 1; \\n        ++take; \\n        take++;\")",
+      "method_name": "Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"--take; \\n        take--;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"--take; \\n        take--;\")",
+      "method_name": "Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"M(ref take);\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop(extra: \"M(ref take);\")",
+      "method_name": "Rejects_WhenAWriteAppearsBetweenTheDeclarationAndTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationHasNoInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationHasNoInitializer",
+      "method_name": "Rejects_WhenTheIndexDeclarationHasNoInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSizeDeclarationSitsInAnOuterBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSizeDeclarationSitsInAnOuterBlock",
+      "method_name": "Rejects_WhenTheSizeDeclarationSitsInAnOuterBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationSitsInAnOuterBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationSitsInAnOuterBlock",
+      "method_name": "Rejects_WhenTheIndexDeclarationSitsInAnOuterBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopIsNotInsideABlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopIsNotInsideABlock",
+      "method_name": "Rejects_WhenTheLoopIsNotInsideABlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceIsAProperty": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceIsAProperty",
+      "method_name": "Rejects_WhenTheSourceIsAProperty",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheBoundDeclarationSitsInAnOuterBlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheBoundDeclarationSitsInAnOuterBlock",
+      "method_name": "Rejects_WhenTheBoundDeclarationSitsInAnOuterBlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"++_other; \\n        _other++;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"++_other; \\n        _other++;\")",
+      "method_name": "Matches_WhenTheWriteTargetsAnotherSymbol",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"M(ref _other);\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"M(ref _other);\")",
+      "method_name": "Matches_WhenTheWriteTargetsAnotherSymbol",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"_fieldResult = [];\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"_fieldResult = [];\")",
+      "method_name": "Matches_WhenTheWriteTargetsAnotherSymbol",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"_other = 1; \\n        _arr[0] = 1;\")": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheWriteTargetsAnotherSymbol(extra: \"_other = 1; \\n        _arr[0] = 1;\")",
+      "method_name": "Matches_WhenTheWriteTargetsAnotherSymbol",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationIsNotTheStatementBeforeTheLoop": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheIndexDeclarationIsNotTheStatementBeforeTheLoop",
+      "method_name": "Rejects_WhenTheIndexDeclarationIsNotTheStatementBeforeTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next - 2\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next - 2\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"GetNext()\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"GetNext()\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next - count\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next - count\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"GetNext() - 1\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"GetNext() - 1\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next + 1\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_next + 1\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"Next - 1\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"Next - 1\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_holder.Value - 1\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"_holder.Value - 1\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"count - 1\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"count - 1\", matches: False)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"this._next - 1\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheIndexInitializer(indexInit: \"this._next - 1\", matches: True)",
+      "method_name": "Reads_TheIndexInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyIsNotABlock": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheLoopBodyIsNotABlock",
+      "method_name": "Rejects_WhenTheLoopBodyIsNotABlock",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceDeclarationHasNoInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheSourceDeclarationHasNoInitializer",
+      "method_name": "Rejects_WhenTheSourceDeclarationHasNoInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"cancellationToken.ThrowIfCancellationRequested();\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"cancellationToken.ThrowIfCancellationRequested();\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"--index;\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"--index;\", matches: True)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index = index - 1;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index = index - 1;\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index -= 2;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index -= 2;\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index--;\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index--;\", matches: True)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"_other--;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"_other--;\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index++;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index++;\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index += 1;\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index += 1;\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index -= 1;\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"index -= 1;\", matches: True)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"{ index--; }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheDecrementStatement(decrement: \"{ index--; }\", matches: False)",
+      "method_name": "Reads_TheDecrementStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Count;\\n var \"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Count;\\n var \"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var min = 0;\\n var size = item\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var min = 0;\\n var size = item\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n int size;\\n var take = Math.Cl\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n int size;\\n var take = Math.Cl\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = Math.Min(count, 1)\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = Math.Min(count, 1)\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = this._items.Count;\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = this._items.Count;\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Count;\\n long\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Count;\\n long\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var other = new List<string>(\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var other = new List<string>(\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Capacity;\\n v\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n var size = items.Capacity;\\n v\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n long size = items.Count;\\n var\"···)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Rejects_WhenTheDeclarationsDoNotMatch(declarations: \"var items = _items;\\n long size = items.Count;\\n var\"···)",
+      "method_name": "Rejects_WhenTheDeclarationsDoNotMatch",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"Missing();\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"Missing();\", matches: False)",
+      "method_name": "Reads_TheCancellationStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"cancellationToken.ThrowIfCancellationRequested();\", matches: True)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"cancellationToken.ThrowIfCancellationRequested();\", matches: True)",
+      "method_name": "Reads_TheCancellationStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"if (true) { }\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"if (true) { }\", matches: False)",
+      "method_name": "Reads_TheCancellationStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"cancellationToken.GetType();\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"cancellationToken.GetType();\", matches: False)",
+      "method_name": "Reads_TheCancellationStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"OtherToken.ThrowIfCancellationRequested();\", matches: False)": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Reads_TheCancellationStatement(cancellation: \"OtherToken.ThrowIfCancellationRequested();\", matches: False)",
+      "method_name": "Reads_TheCancellationStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheTargetDeclarationHasNoInitializer": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyMatcherBranchCoverageTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests.Matches_WhenTheTargetDeclarationHasNoInitializer",
+      "method_name": "Matches_WhenTheTargetDeclarationHasNoInitializer",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyMatcherBranchCoverageTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_GuardsTheBulkCopyOnAnUnwrittenLocalToken": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_GuardsTheBulkCopyOnAnUnwrittenLocalToken",
+      "method_name": "CodeFix_GuardsTheBulkCopyOnAnUnwrittenLocalToken",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsReassignedBeforeTheLoop": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsReassignedBeforeTheLoop",
+      "method_name": "NoFix_WhenTheTokenIsReassignedBeforeTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_GuardsTheBulkCopyOnAReadonlyFieldToken": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_GuardsTheBulkCopyOnAReadonlyFieldToken",
+      "method_name": "CodeFix_GuardsTheBulkCopyOnAReadonlyFieldToken",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheLoopCounterIsNotAnInt": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheLoopCounterIsNotAnInt",
+      "method_name": "NoFix_WhenTheLoopCounterIsNotAnInt",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsAMutableField": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsAMutableField",
+      "method_name": "NoFix_WhenTheTokenIsAMutableField",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTargetArrayIsCovariant": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTargetArrayIsCovariant",
+      "method_name": "NoFix_WhenTheTargetArrayIsCovariant",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsPassedByReference": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsPassedByReference",
+      "method_name": "NoFix_WhenTheTokenIsPassedByReference",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsAProperty": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsAProperty",
+      "method_name": "NoFix_WhenTheTokenIsAProperty",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheIndexIsCapturedByALocalFunction": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheIndexIsCapturedByALocalFunction",
+      "method_name": "NoFix_WhenTheIndexIsCapturedByALocalFunction",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_KeepsAnEscapedTokenName": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_KeepsAnEscapedTokenName",
+      "method_name": "CodeFix_KeepsAnEscapedTokenName",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheSourceIsAnArray": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheSourceIsAnArray",
+      "method_name": "Silent_WhenTheSourceIsAnArray",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheBoundIsNotClampedToTheSize": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheBoundIsNotClampedToTheSize",
+      "method_name": "Silent_WhenTheBoundIsNotClampedToTheSize",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Reports_WhenTheTargetArrayIsAssignedAfterItsDeclaration": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Reports_WhenTheTargetArrayIsAssignedAfterItsDeclaration",
+      "method_name": "Reports_WhenTheTargetArrayIsAssignedAfterItsDeclaration",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Reports_WhenTheRingSnapshotLoopCopiesOneElementAtATime": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Reports_WhenTheRingSnapshotLoopCopiesOneElementAtATime",
+      "method_name": "Reports_WhenTheRingSnapshotLoopCopiesOneElementAtATime",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheLoopBodyHasAnotherStatement": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheLoopBodyHasAnotherStatement",
+      "method_name": "Silent_WhenTheLoopBodyHasAnotherStatement",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheLoopHasNoCancellationCheck": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyAnalyzerTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests.Silent_WhenTheLoopHasNoCancellationCheck",
+      "method_name": "Silent_WhenTheLoopHasNoCancellationCheck",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyAnalyzerTests",
+      "origin": "human-written",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_QualifiesArray_WhenATypeNamedArrayIsInScope": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.CodeFix_QualifiesArray_WhenATypeNamedArrayIsInScope",
+      "method_name": "CodeFix_QualifiesArray_WhenATypeNamedArrayIsInScope",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenALambdaCanWriteTheToken": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenALambdaCanWriteTheToken",
+      "method_name": "NoFix_WhenALambdaCanWriteTheToken",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsReadFromAMember": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheTokenIsReadFromAMember",
+      "method_name": "NoFix_WhenTheTokenIsReadFromAMember",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
+    },
+    "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs::E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheIndexIsReadAfterTheLoop": {
+      "test_file": "tests/E128.Analyzers.Tests/RingBufferSnapshotCopyCodeFixTests.cs",
+      "test_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests.NoFix_WhenTheIndexIsReadAfterTheLoop",
+      "method_name": "NoFix_WhenTheIndexIsReadAfterTheLoop",
+      "class_name": "E128.Analyzers.Tests.RingBufferSnapshotCopyCodeFixTests",
+      "origin": "llm-generated",
+      "verified_baseline": true,
+      "first_green_commit": "addbace8e5a9abc21b5c60dc8c632c8bd32fe760",
+      "first_green_at": "2026-12-29T16:58:01Z"
     }
   }
 }

@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using E128.Analyzers.Performance;
+using Microsoft.CodeAnalysis;
 using Xunit;
 
 namespace E128.Analyzers.Tests;
@@ -90,6 +91,22 @@ public sealed class LoggingProviderAfterMinimumLevelAnalyzerTests
                            Logging.ClearProviders();
                            Logging.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Warning);
                    """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenTopLevelStatementsClearTheSameBuilder()
+    {
+        return AnalyzerTestRunner.VerifyAsync<LoggingProviderAfterMinimumLevelAnalyzer>(
+            """
+            using Microsoft.Extensions.Logging;
+            var builder = new Builder();
+            builder.ClearProviders();
+            builder.SetMinimumLevel(LogLevel.Warning);
+            sealed class Builder : ILoggingBuilder { }
+
+            """ + LoggingStubs,
+            options: new AnalyzerTestOptions { OutputKind = OutputKind.ConsoleApplication });
     }
 
     [Fact]

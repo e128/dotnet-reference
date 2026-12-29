@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace E128.Analyzers.Performance;
 
@@ -84,11 +84,12 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
 
         var operands = new List<ExpressionSyntax>();
         FlattenAnd(node, operands);
-        foreach (var operand in operands)
+        for (var index = 0; index < operands.Count; index++)
         {
-            if (TryGetGateReceiver(operand, context.SemanticModel, dictionaryType, context.CancellationToken, out var receiverSymbol)
-                && receiverSymbol is not null
-                && HasTryGetValue(operands, receiverSymbol, context.SemanticModel, dictionaryType, context.CancellationToken))
+            var operand = operands[index];
+            if (TryGetGateReceiver(operand, context.SemanticModel, dictionaryType, context.CancellationToken, out var receiver)
+                && receiver is not null
+                && HasFollowingLookup(operands, index, receiver, context.SemanticModel, dictionaryType, context.CancellationToken))
             {
                 context.ReportDiagnostic(Diagnostic.Create(Rule, operand.GetLocation()));
             }
@@ -111,12 +112,12 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken,
-        out ISymbol? receiverSymbol)
+        out ExpressionSyntax? gateReceiver)
     {
-        receiverSymbol = null;
+        gateReceiver = null;
         var unwrapped = ExpressionUnwrapper.Parentheses(operand);
-        return TryGetIsEmptyReceiver(unwrapped, semanticModel, dictionaryType, cancellationToken, out receiverSymbol)
-               || TryGetCountReceiver(unwrapped, semanticModel, dictionaryType, cancellationToken, out receiverSymbol);
+        return TryGetIsEmptyReceiver(unwrapped, semanticModel, dictionaryType, cancellationToken, out gateReceiver)
+               || TryGetCountReceiver(unwrapped, semanticModel, dictionaryType, cancellationToken, out gateReceiver);
     }
 
     private static bool TryGetIsEmptyReceiver(
@@ -124,14 +125,14 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken,
-        out ISymbol? receiverSymbol)
+        out ExpressionSyntax? gateReceiver)
     {
-        receiverSymbol = null;
+        gateReceiver = null;
         return unwrapped is PrefixUnaryExpressionSyntax negation
                && negation.IsKind(SyntaxKind.LogicalNotExpression)
                && ExpressionUnwrapper.Parentheses(negation.Operand) is MemberAccessExpressionSyntax isEmptyAccess
                && string.Equals(isEmptyAccess.Name.Identifier.ValueText, "IsEmpty", StringComparison.Ordinal)
-               && TryGetReceiverSymbol(isEmptyAccess.Expression, semanticModel, dictionaryType, cancellationToken, out receiverSymbol);
+               && TryGetReceiverSymbol(isEmptyAccess.Expression, semanticModel, dictionaryType, cancellationToken, out gateReceiver);
     }
 
     private static bool TryGetCountReceiver(
@@ -139,18 +140,18 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken,
-        out ISymbol? receiverSymbol)
+        out ExpressionSyntax? gateReceiver)
     {
-        receiverSymbol = null;
+        gateReceiver = null;
         if (unwrapped is not BinaryExpressionSyntax comparison)
         {
             return false;
         }
 
         return (IsCountForm(ExpressionUnwrapper.Parentheses(comparison.Left), comparison.Right, comparison.Kind(), semanticModel, cancellationToken, out var access)
-                && TryGetReceiverSymbol(access.Expression, semanticModel, dictionaryType, cancellationToken, out receiverSymbol))
+                && TryGetReceiverSymbol(access.Expression, semanticModel, dictionaryType, cancellationToken, out gateReceiver))
                || (IsCountForm(ExpressionUnwrapper.Parentheses(comparison.Right), comparison.Left, Flip(comparison.Kind()), semanticModel, cancellationToken, out var reversedAccess)
-                   && TryGetReceiverSymbol(reversedAccess.Expression, semanticModel, dictionaryType, cancellationToken, out receiverSymbol));
+                   && TryGetReceiverSymbol(reversedAccess.Expression, semanticModel, dictionaryType, cancellationToken, out gateReceiver));
     }
 
     private static bool IsCountForm(
@@ -175,7 +176,7 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
             return SyntaxKind.GreaterThanExpression;
         }
 
-        return kind;
+        return kind is SyntaxKind.GreaterThanExpression ? SyntaxKind.LessThanExpression : kind;
     }
 
     private static bool IsZero(ExpressionSyntax expression, SemanticModel semanticModel, CancellationToken cancellationToken)
@@ -188,9 +189,9 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken,
-        out ISymbol? receiverSymbol)
+        out ExpressionSyntax? gateReceiver)
     {
-        receiverSymbol = null;
+        gateReceiver = null;
         if (semanticModel.GetTypeInfo(receiver, cancellationToken).Type is not INamedTypeSymbol receiverType)
         {
             return false;
@@ -202,30 +203,36 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
         }
 
         var symbol = semanticModel.GetSymbolInfo(receiver, cancellationToken).Symbol;
-        if (symbol is not (ILocalSymbol or IParameterSymbol or IFieldSymbol or IPropertySymbol))
+        if (symbol is not (ILocalSymbol or IParameterSymbol or IFieldSymbol { IsReadOnly: true }))
         {
             return false;
         }
 
-        receiverSymbol = symbol;
-        return true;
+        gateReceiver = ExpressionUnwrapper.Parentheses(receiver);
+        return gateReceiver is IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax };
     }
 
-    private static bool HasTryGetValue(
+    private static bool HasFollowingLookup(
         List<ExpressionSyntax> operands,
-        ISymbol receiverSymbol,
+        int gateIndex,
+        ExpressionSyntax gateReceiver,
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken)
     {
-        foreach (var operand in operands)
+        for (var index = gateIndex + 1; index < operands.Count; index++)
         {
-            foreach (var invocation in operand.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
+            var operand = ExpressionUnwrapper.Parentheses(operands[index]);
+            if (operand is InvocationExpressionSyntax invocation
+                && IsTryGetValueOn(invocation, gateReceiver, semanticModel, dictionaryType, cancellationToken))
             {
-                if (IsTryGetValueOn(invocation, receiverSymbol, semanticModel, dictionaryType, cancellationToken))
-                {
-                    return true;
-                }
+                return true;
+            }
+
+            if (operand is not IdentifierNameSyntax
+                || semanticModel.GetSymbolInfo(operand, cancellationToken).Symbol is not (ILocalSymbol or IParameterSymbol))
+            {
+                return false;
             }
         }
 
@@ -234,7 +241,7 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
 
     private static bool IsTryGetValueOn(
         InvocationExpressionSyntax invocation,
-        ISymbol receiverSymbol,
+        ExpressionSyntax gateReceiver,
         SemanticModel semanticModel,
         INamedTypeSymbol dictionaryType,
         CancellationToken cancellationToken)
@@ -245,8 +252,18 @@ public sealed class ConcurrentDictionaryCountGateAnalyzer : DiagnosticAnalyzer
                && method.ContainingType is not null
                && SymbolEqualityComparer.Default.Equals(method.ContainingType.OriginalDefinition, dictionaryType)
                && invocation.Expression is MemberAccessExpressionSyntax access
-               && SymbolEqualityComparer.Default.Equals(
-                   semanticModel.GetSymbolInfo(access.Expression, cancellationToken).Symbol,
-                   receiverSymbol);
+               && SyntaxFactory.AreEquivalent(ExpressionUnwrapper.Parentheses(access.Expression), gateReceiver)
+               && HasSimpleKey(invocation, semanticModel, cancellationToken);
+    }
+
+    private static bool HasSimpleKey(
+        InvocationExpressionSyntax invocation,
+        SemanticModel semanticModel,
+        CancellationToken cancellationToken)
+    {
+        return semanticModel.GetOperation(invocation, cancellationToken) is IInvocationOperation lookup
+               && ArgumentLookup.At(lookup.Arguments, 0)?.Value is { } key
+               && (key.ConstantValue is { HasValue: true, Value: not null }
+                   || key is ILocalReferenceOperation or IParameterReferenceOperation);
     }
 }

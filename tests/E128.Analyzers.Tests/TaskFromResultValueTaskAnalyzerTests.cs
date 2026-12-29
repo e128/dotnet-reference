@@ -33,6 +33,37 @@ public sealed class TaskFromResultValueTaskAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenTheMethodOverridesOrImplementsAnInterface()
+    {
+        return AnalyzerTestRunner.VerifyAsync<TaskFromResultValueTaskAnalyzer>("""
+                           using System.Threading.Tasks;
+
+                           interface IReader
+                           {
+                               Task<int> ReadAsync();
+                           }
+
+                           abstract class Base
+                           {
+                               public abstract Task<int> LoadAsync();
+                           }
+
+                           sealed class C : Base, IReader
+                           {
+                               public Task<int> ReadAsync() => Task.FromResult(1);
+
+                               public override Task<int> LoadAsync() => Task.FromResult(2);
+                           }
+
+                           sealed class D : IReader
+                           {
+                               Task<int> IReader.ReadAsync() => Task.FromResult(3);
+                           }
+                           """, options: EnabledOptions);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenAnExpressionBodyReturnsTaskFromResult()
     {
         return AnalyzerTestRunner.VerifyAsync<TaskFromResultValueTaskAnalyzer>("""

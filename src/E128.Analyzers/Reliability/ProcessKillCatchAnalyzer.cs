@@ -201,14 +201,24 @@ public sealed class ProcessKillCatchAnalyzer : DiagnosticAnalyzer
         CancellationToken cancellationToken)
     {
         var covered = new HashSet<string>(StringComparer.Ordinal);
-        var unwrapped = ExpressionUnwrapper.Parentheses(filterExpression);
-        if (unwrapped is IsPatternExpressionSyntax isPattern)
+        var pending = new Stack<ExpressionSyntax>();
+        pending.Push(filterExpression);
+        while (pending.Count > 0)
         {
-            CollectPatternTypes(isPattern.Pattern, semanticModel, covered, cancellationToken);
-        }
-        else if (unwrapped is BinaryExpressionSyntax binary && binary.IsKind(SyntaxKind.IsExpression))
-        {
-            AddConstantPatternType(binary.Right, semanticModel, covered, cancellationToken);
+            var current = ExpressionUnwrapper.Parentheses(pending.Pop());
+            if (current is IsPatternExpressionSyntax isPattern)
+            {
+                CollectPatternTypes(isPattern.Pattern, semanticModel, covered, cancellationToken);
+            }
+            else if (current is BinaryExpressionSyntax binary && binary.IsKind(SyntaxKind.IsExpression))
+            {
+                AddConstantPatternType(binary.Right, semanticModel, covered, cancellationToken);
+            }
+            else if (current is BinaryExpressionSyntax logicalOr && logicalOr.IsKind(SyntaxKind.LogicalOrExpression))
+            {
+                pending.Push(logicalOr.Right);
+                pending.Push(logicalOr.Left);
+            }
         }
 
         if (covered.Contains("System.Exception"))

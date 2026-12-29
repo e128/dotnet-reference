@@ -26,7 +26,8 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
         private IdentifierNameSyntax? _sourceName;
         private IdentifierNameSyntax? _targetName;
         private VariableDeclaratorSyntax? _sizeDeclarator;
-        private ExpressionSyntax? _initialBase;
+        private IdentifierNameSyntax? _indexName;
+        private ExpressionSyntax? _cancellationReceiver;
 
         internal Matcher(
             ForStatementSyntax loop,
@@ -48,9 +49,9 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
                 || !TryReadInitialBase()
                 || _sourceName is null
                 || _targetName is null
-                || _sizeSymbol is null
+                || _sizeDeclarator is null
                 || _boundName is null
-                || _initialBase is null)
+                || _indexName is null)
             {
                 return null;
             }
@@ -59,9 +60,10 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
                 _loop,
                 Text(_sourceName),
                 Text(_targetName),
-                _sizeSymbol.Name,
+                _sizeDeclarator.Identifier.Text,
                 Text(_boundName),
-                Text(_initialBase));
+                Text(_indexName),
+                new RingBufferSnapshotCopyBindings(_cancellationReceiver, _indexSymbol, _targetSymbol));
         }
 
         private bool TryReadHeader()
@@ -237,6 +239,7 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
                 return false;
             }
 
+            _cancellationReceiver = (invocation.Expression as MemberAccessExpressionSyntax)?.Expression;
             return invocation.ArgumentList.Arguments.Count is 0;
         }
 
@@ -258,6 +261,7 @@ public sealed partial class RingBufferSnapshotCopyAnalyzer
             }
 
             _indexSymbol = index;
+            _indexName = indexLeft;
             return true;
         }
 

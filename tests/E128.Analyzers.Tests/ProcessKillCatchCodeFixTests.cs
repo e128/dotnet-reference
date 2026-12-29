@@ -44,6 +44,38 @@ public sealed class ProcessKillCatchCodeFixTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_QualifiesATypeThatIsNotInScope()
+    {
+        return CodeFixTestRunner.RunAsync<ProcessKillCatchAnalyzer, ProcessKillCatchCodeFixProvider>(
+            """
+            using System;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when ({|E128429:ex is InvalidOperationException|}) { }
+                }
+            }
+            """,
+            """
+            using System;
+            using System.Diagnostics;
+            class C
+            {
+                void M(Process process)
+                {
+                    try { process.Kill(true); }
+                    catch (Exception ex) when (ex is InvalidOperationException or AggregateException or NotSupportedException or global::System.ComponentModel.Win32Exception) { }
+                }
+            }
+            """,
+            options: CodeFixTestRunner.StrictWarnings);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Fix_DeclinesANegatedPatternFilter()
     {
         return CodeFixTestRunner.NoFixAsync<ProcessKillCatchAnalyzer, ProcessKillCatchCodeFixProvider>("""

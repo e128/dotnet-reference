@@ -119,9 +119,13 @@ internal static class RegisterWriter
         var newCount = Math.Min(MaxOccurrence, existing.Count + 1);
         var countText = existing.Count.ToString(CultureInfo.InvariantCulture);
         var newCountText = newCount.ToString(CultureInfo.InvariantCulture);
-        file.SetLine(
-            existing.HeadingIndex,
-            file.Lines[existing.HeadingIndex].Replace($"({countText}/3)", $"({newCountText}/3)", StringComparison.Ordinal));
+        var heading = file.Lines[existing.HeadingIndex];
+        var marker = $"({countText}/3):";
+        var markerIndex = heading.LastIndexOf(marker, StringComparison.Ordinal);
+        if (markerIndex >= 0)
+        {
+            file.SetLine(existing.HeadingIndex, heading[..markerIndex] + $"({newCountText}/3):" + heading[(markerIndex + marker.Length)..]);
+        }
         if (existing.SourceIndex >= 0)
         {
             file.SetLine(
@@ -248,8 +252,8 @@ internal static class RegisterWriter
 
     private static int ParseCount(string heading)
     {
-        var open = heading.IndexOf('(', StringComparison.Ordinal);
-        var close = heading.IndexOf("/3)", StringComparison.Ordinal);
+        var close = heading.LastIndexOf("/3):", StringComparison.Ordinal);
+        var open = close < 0 ? -1 : heading.AsSpan(0, close).LastIndexOf('(');
         if (open < 0 || close < 0 || close <= open + 1)
         {
             return 1;

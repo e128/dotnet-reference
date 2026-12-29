@@ -22,7 +22,7 @@ public sealed class UnionSwitchNullArmAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Union or closed-hierarchy switch expression has no null arm",
-        "Switch expression over '{0}' has no null arm. A default union has a null Value and throws at runtime.",
+        "Switch expression over '{0}' has no arm that handles null. A null input throws at runtime.",
         "E128-Design",
         DiagnosticSeverity.Warning,
         true);
@@ -55,7 +55,7 @@ public sealed class UnionSwitchNullArmAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (switchExpression.Arms.Any(static arm => IsNullOrCatchAll(arm.Pattern)))
+        if (switchExpression.Arms.Any(static arm => arm.WhenClause is null && IsNullOrCatchAll(arm.Pattern)))
         {
             return;
         }
@@ -81,14 +81,10 @@ public sealed class UnionSwitchNullArmAnalyzer : DiagnosticAnalyzer
 
     private static bool IsNullOrCatchAll(PatternSyntax pattern)
     {
-        return pattern switch
-        {
-            DiscardPatternSyntax or VarPatternSyntax => true,
-            ConstantPatternSyntax
-            {
-                Expression: LiteralExpressionSyntax { RawKind: (int)SyntaxKind.NullLiteralExpression }
-            } => true,
-            _ => false
-        };
+        return pattern.DescendantNodesAndSelf(static node => node is ParenthesizedPatternSyntax
+                or BinaryPatternSyntax { RawKind: (int)SyntaxKind.OrPattern })
+            .Any(static node => node is DiscardPatternSyntax or VarPatternSyntax
+                || node is ConstantPatternSyntax constant
+                && ExpressionUnwrapper.Parentheses(constant.Expression).IsKind(SyntaxKind.NullLiteralExpression));
     }
 }

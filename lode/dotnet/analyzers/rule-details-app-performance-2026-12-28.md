@@ -1,5 +1,5 @@
 # Rule Details: App Performance E128458 to E128460
-*Updated: 2026-12-28T17:10:20Z*
+*Updated: 2026-12-29T16:58:48Z*
 
 Detection shape and code-fix behavior for the rules captured from the reference
 app performance pass. The complete rule table lives in
@@ -19,10 +19,14 @@ The target array uses `take` as its length. The index starts as `base - 1` in
 the statement directly before the loop. `base` must be a field or local. No
 tracked local may change between its declaration and the loop.
 
-The code fix replaces the loop with a zero-count guard, one or two
-`List<T>.CopyTo` segments, and `Array.Reverse`. The start is `base - take`.
-The fixer picks unique `start` and `first` names and adds `using System;` when
-`Array` is not in scope.
+The code fix uses one or two `List<T>.CopyTo` segments and `Array.Reverse`
+when a stable token cannot be canceled and the bounds permit a bulk copy.
+It computes the start from the initialized index and keeps the original loop
+as a fallback. A zero count skips token evaluation.
+The fixer declines when the token is unstable or code outside the loop uses
+the index. It also declines a non-`int` loop counter or a covariant target array.
+The fixer checks the enclosing member for `start` and `first` name collisions.
+It qualifies `System.Array` when another symbol shadows `Array`.
 
 The rule stays silent for a loop without a per-element cancellation check, an
 array source, a bound that is not clamped, an extra statement in the body, or a
@@ -32,9 +36,9 @@ tracked local written before the loop.
 
 The analyzer finds a reduced extension call to
 `LoggingBuilderExtensions.SetMinimumLevel` at `Warning`, `Error`, `Critical`,
-or `None`. It scans the enclosing member or compilation unit for a
-`ClearProviders` call on the same logging builder. The comparison follows
-member chains, identifiers, and parentheses by symbol.
+or `None`. It scans the enclosing member for a `ClearProviders` call on the
+same logging builder. For top-level statements, it scans the compilation unit.
+The comparison follows member chains, identifiers, and parentheses by symbol.
 
 The rule stays silent for `Information` and lower, for a `ClearProviders` call
 on a different builder, and for a chained
@@ -49,8 +53,9 @@ non-async ordinary method that returns `Task` or `Task<T>`. It reports the
 method name when at least one return value is `Task.FromResult(...)` outside a
 nested lambda or local function.
 
-The rule stays silent without the option, for an async method, for an iterator,
-for a `ValueTask` return, and for a `FromResult` call inside a nested function.
+The rule skips async methods, iterators, and methods that return `ValueTask`.
+It also skips overrides, virtual methods, and interface implementations.
+It ignores `FromResult` calls inside nested functions.
 The rule gates on `ValueTask` and `ValueTask<T>` in the compilation. It offers
 no code fix because the return type change alters the API contract.
 
