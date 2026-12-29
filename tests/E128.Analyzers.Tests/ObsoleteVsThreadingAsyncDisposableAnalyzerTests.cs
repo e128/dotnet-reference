@@ -219,4 +219,33 @@ public sealed class ObsoleteVsThreadingAsyncDisposableAnalyzerTests
                 References = ReferenceAssemblies.NetStandard.NetStandard20
             });
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenCompilationLacksTheVsThreadingInterface()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ObsoleteVsThreadingAsyncDisposableAnalyzer>("""
+            using System;
+            using System.Threading.Tasks;
+
+            class Test : IAsyncDisposable
+            {
+                public ValueTask DisposeAsync() => default;
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenBaseListIsOnAnEnum()
+    {
+        return AnalyzerTestRunner.VerifyAsync<ObsoleteVsThreadingAsyncDisposableAnalyzer>(
+            """
+            enum E : int
+            {
+                A = 0
+            }
+            """,
+            options: StubOptions);
+    }
 }

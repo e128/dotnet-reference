@@ -1,5 +1,5 @@
 # Roadmap
-*Updated: 2026-12-23T15:44:12Z*
+*Updated: 2026-12-29T01:50:37Z*
 
 Unplanned work awaiting a plan.
 
@@ -11,12 +11,7 @@ shape lives in
 
 ## Active
 
-- [Agent hardening](agent-hardening/agent-hardening-plan.md)
-  - **Added:** 2026-12-08T18:55:37Z
-  - **Scope:** close the gap between the compile-time gate and semantic defects in the analyzer package. The plan covers pull request CI, fixer test strictness, guard hooks, release metadata, a corpus behavior net, structural invariants, instruction debt, and deeper test techniques.
-  - **Phase:** Phases 0 to 5 are complete. The audit agent, the `/yeet` wrapper, the model preflight, and the duplicate-phrase scan landed. Phase 6 holds P6-1 (property modes in `tools/`) and P6-4 (branch floor of 85 against a measured 85.99). P6-2 stays blocked by a Stryker defect that ignores the mutate filter, and the latest release is still 5.2.0. P6-3 waits on a maintainer cost decision for live eval runs. The Agent tool works, and the seed cases live in `lode/infrastructure/agent-eval-seeds.md`. The backlog is complete except B-1, which is deferred.
-  - **Backlog:** category and folder agree by test, the package edges are frozen, source files are ratcheted at 400 lines, and the `docs/` pages are checked for links, scripts, and rule IDs. The no-op fixers state their real reason, the seven infixed analyzer types are renamed, and `violation-scan.sh` and its hook are gone.
-  - **Source:** the 2026-12-08 hardening audit. Evidence lives in [agent-hardening-context.md](agent-hardening/agent-hardening-context.md).
+None.
 
 ## Waiting
 
@@ -32,22 +27,21 @@ shape lives in
     - Split monoliths. Reduce `GeneratedRegexHelpers.cs`, `RecursiveDeleteRootAnalyzer.cs`, `UnvalidatedJwtIdentityAnalyzer.cs`, `PathContainmentPrefixAnalyzer.cs`, and `FipsSymbolHelpers.cs` below 700 lines.
     - OpenTelemetry traces and metrics. The web app now returns problem details. It has no trace or metric export.
     - CI parallel split. Measure whether separate Release and coverage jobs beat the sequential build.
+    - Descriptor literal factory (B-1, deferred). Replace the 316 descriptor literals with a typed factory only if a second invariant needs it or the literals drift again.
   - **Source:** the 2026-12-09 hardening audit and the implementation pass. Blocked items P6-2 and P6-3 also live in [agent-hardening-tasks.md](agent-hardening/agent-hardening-tasks.md).
 
-## Closed
-
-### Conditional fixer candidate
-- **Added:** 2026-12-04T12:38:07Z
-- **Closed:** the 2026-12-07 fixer ships in `FunctionPointerTypeCodeFixProvider`.
-- **Source:** the 2026-12-04 re-review. E128200 (`delegate*` in a field,
-  parameter, return, or local) can carry a fixer once the rule proves the
-  pointer never reaches native code, because a delegate at a native boundary
-  recreates the E128128 unrooted-delegate hazard. The prior eleven
-  candidates are settled: nine implemented, E128162 and
-  E128193 demoted to declines.
-- **Outcome:** the native-escape proof is the reference shape. The fix accepts
-  a local whose every reference is a direct invocation, and declines every
-  local that reaches another local, a method argument, a field, or a return.
-  That proof covers the local case, which is the only case where a delegate
-  type keeps the signature unchanged. See
-  [Code fixers: other](../lode/decisions/code-fixers-other.md).
+- Hardening audit 2026-12-22 follow-ups
+  - **Added:** 2026-12-29T01:45:48Z
+  - **Scope:** remaining valid items from `plans/2026-12-22T234147Z-hardening-audit-report.md` (removed after this move).
+  - **Items:**
+    - A6-1 hosted half. Confirm the live ruleset and apply `lode/infrastructure/branch-protection-runbook.md`. This is an external action.
+    - A1-5. PublicAPI baseline files stay stale and RS0016/RS0017 stay off. Changing either needs approval.
+    - A3-2. Stub conformance covers `tests/E128.Analyzers.Tests/TestStubs.cs` only, with 80 known drift entries.
+    - A3-5. Decline allowlist reasons are not checked by a gate.
+    - A3-8. A stale dogfood row still passes.
+    - A3-12. The TRX test-count floor exists but CI does not run it.
+    - A3-13. Three type-level rules need multi-part partial tests.
+    - E128062 rule gap. `TestReferences.Net80Consumer` and `Net90Consumer` use a constructor form the rule does not detect.
+    - Ratchet-marker gap. A `# ratchet-approved:` line added in the same change can approve its own growth.
+    - A8-5/A8-7/A8-11. Ratchets block growth but do not force shrinkage. Consumer false positives and assertion strength remain partly addressed.
+  - **Source:** the 2026-12-22 hardening audit report repair-pass status.

@@ -19,14 +19,14 @@ public sealed class ThreadStaticTypeInitializerWriteAnalyzerTests
 
     [Theory]
     [InlineData("object", "new object()", DiagnosticSeverity.Warning)]
-    [InlineData("object", "default", DiagnosticSeverity.Info)]
-    [InlineData("object", "null", DiagnosticSeverity.Info)]
+    [InlineData("object", "default", DiagnosticSeverity.Warning)]
+    [InlineData("object", "null", DiagnosticSeverity.Warning)]
     [InlineData("int", "42", DiagnosticSeverity.Warning)]
-    [InlineData("int", "default", DiagnosticSeverity.Info)]
-    [InlineData("int", "0", DiagnosticSeverity.Info)]
-    [InlineData("bool", "false", DiagnosticSeverity.Info)]
-    [InlineData("char", "'\\0'", DiagnosticSeverity.Info)]
-    [InlineData("int?", "null", DiagnosticSeverity.Info)]
+    [InlineData("int", "default", DiagnosticSeverity.Warning)]
+    [InlineData("int", "0", DiagnosticSeverity.Warning)]
+    [InlineData("bool", "false", DiagnosticSeverity.Warning)]
+    [InlineData("char", "'\\0'", DiagnosticSeverity.Warning)]
+    [InlineData("int?", "null", DiagnosticSeverity.Warning)]
     [InlineData("object", "0", DiagnosticSeverity.Warning)]
     [Trait("Category", "CI")]
     public Task Reports_FieldInitializerWithSeverityFromTheValue(string type, string value, DiagnosticSeverity severity)
@@ -49,7 +49,7 @@ public sealed class ThreadStaticTypeInitializerWriteAnalyzerTests
 
     [Theory]
     [InlineData("new object()", DiagnosticSeverity.Warning)]
-    [InlineData("null", DiagnosticSeverity.Info)]
+    [InlineData("null", DiagnosticSeverity.Warning)]
     [Trait("Category", "CI")]
     public Task Reports_AutoPropertyInitializerWithSeverityFromTheValue(string value, DiagnosticSeverity severity)
     {

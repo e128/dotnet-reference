@@ -20,7 +20,7 @@ public sealed class AsyncValueTaskMethodAnalyzer : DiagnosticAnalyzer
         "Async method over a synchronously completed ValueTask",
         "Async method '{0}' awaits a ValueTask after synchronous work: check IsCompletedSuccessfully to skip the state machine",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "An async Task<T> method that awaits a ValueTask after synchronous work builds a state machine even when the " +
         "ValueTask completed synchronously. Check IsCompletedSuccessfully and return Task.FromResult on that path.");

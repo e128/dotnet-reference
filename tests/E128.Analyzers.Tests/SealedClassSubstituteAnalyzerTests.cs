@@ -220,4 +220,50 @@ public sealed class SealedClassSubstituteAnalyzerTests
                 """,
             ]);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenArrayContainsNoSealedClass()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedClassSubstituteAnalyzer>(
+            [
+                Preamble,
+                """
+                using NSubstitute;
+
+                interface IService
+                {
+                }
+
+                class C
+                {
+                    void M()
+                    {
+                        var proxy = Substitute.For(new[] { typeof(IService) }, new object[0]);
+                    }
+                }
+                """,
+            ]);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenArrayIsEmpty()
+    {
+        return AnalyzerTestRunner.VerifyAsync<SealedClassSubstituteAnalyzer>(
+            [
+                Preamble,
+                """
+                using NSubstitute;
+
+                class C
+                {
+                    void M()
+                    {
+                        var proxy = Substitute.For(new System.Type[0], new object[0]);
+                    }
+                }
+                """,
+            ]);
+    }
 }

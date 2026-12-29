@@ -30,7 +30,7 @@ public sealed class MonthTimeSpanAnalyzer : DiagnosticAnalyzer
         "Fixed day count used as a calendar month",
         "Use AddMonths instead of adding or subtracting TimeSpan.FromDays({0})",
         "E128-Reliability",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "A calendar month holds 28 to 31 days. A fixed span drifts from the calendar, so a monthly " +
         "boundary moves a day or more over time. AddMonths keeps the day of the month.");

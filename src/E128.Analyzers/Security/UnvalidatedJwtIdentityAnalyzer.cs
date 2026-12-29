@@ -63,7 +63,7 @@ public sealed partial class UnvalidatedJwtIdentityAnalyzer : DiagnosticAnalyzer
         "Unvalidated JWT claims used as an identity",
         "Claims from a decoded JWT create an authenticated identity used by '{0}'",
         "E128-Security",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "ReadJwtToken, ReadJsonWebToken, ReadToken, and the token constructors decode JWT claims without validating the token. Validate the token before you use its claims to create an authenticated identity.");
 

@@ -33,7 +33,7 @@ public sealed class ObsoleteVsThreadingAsyncDisposableAnalyzer : DiagnosticAnaly
         "Implement System.IAsyncDisposable",
         "Type '{0}' implements only the obsolete Microsoft.VisualStudio.Threading.IAsyncDisposable. Also implement System.IAsyncDisposable.",
         "E128-Reliability",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "Code that checks only for System.IAsyncDisposable cannot dispose a type that implements only the obsolete interface.");
 

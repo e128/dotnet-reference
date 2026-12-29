@@ -26,7 +26,7 @@ public sealed class WallClockElapsedAnalyzer : DiagnosticAnalyzer
         "Elapsed time measured by wall-clock subtraction",
         "Measure elapsed time with Stopwatch.GetTimestamp instead of subtracting wall-clock readings",
         "E128-Style",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "The wall clock can jump after a time-sync adjustment or a manual change, so the difference of two readings can be too long, too short or negative. Stopwatch.GetTimestamp and Stopwatch.GetElapsedTime read a monotonic counter and measure elapsed time. The rule reports a local that is initialized from Now or UtcNow on DateTime or DateTimeOffset, is assigned once, and has no use except as the right operand of a subtraction from the same property read in the same method. Any other use of the local, such as logging, storing, passing or returning it, means the timestamp itself is wanted, so the rule stays silent. The basis is advisory, not a standard. The fix replaces the local with a long that holds Stopwatch.GetTimestamp() and each subtraction with Stopwatch.GetElapsedTime(local), which needs the overload from .NET 7 and still returns a TimeSpan. It declines when the compilation lacks the overload.");
 

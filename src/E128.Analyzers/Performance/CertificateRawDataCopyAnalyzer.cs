@@ -32,7 +32,7 @@ public sealed class CertificateRawDataCopyAnalyzer : DiagnosticAnalyzer
         "Certificate RawData allocates a copy",
         "RawData copies the certificate; RawDataMemory.Span avoids the allocation",
         "E128-Performance",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "Read RawDataMemory.Span instead of RawData when the caller does not need an array.");
 

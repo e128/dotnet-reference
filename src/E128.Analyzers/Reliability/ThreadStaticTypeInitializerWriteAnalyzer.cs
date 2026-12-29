@@ -42,7 +42,7 @@ public sealed class ThreadStaticTypeInitializerWriteAnalyzer : DiagnosticAnalyze
         "Avoid initializing ThreadStatic members in a type initializer",
         "The initializer of the ThreadStatic member '{0}' assigns the default value and has no effect. Remove it.",
         "E128-Reliability",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "A ThreadStatic member starts at its default value on every thread, so an initializer that assigns the default value does nothing.");
 

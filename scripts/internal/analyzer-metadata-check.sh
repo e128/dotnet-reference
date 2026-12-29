@@ -136,7 +136,7 @@ if [[ -z "$source_tsv" ]]; then
     exit 1
 fi
 
-released_tsv="$(read_released "$SHIPPED" "$UNSHIPPED")"
+released_tsv="$(read_released "$UNSHIPPED" "$SHIPPED")"
 mismatches="$(compare_metadata "$source_tsv" "$released_tsv")"
 
 if [[ -n "$mismatches" ]]; then

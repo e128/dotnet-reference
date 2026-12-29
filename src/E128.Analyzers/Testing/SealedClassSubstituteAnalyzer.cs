@@ -41,7 +41,7 @@ public sealed class SealedClassSubstituteAnalyzer : DiagnosticAnalyzer
         "Sealed class passed to NSubstitute",
         "NSubstitute.Substitute.{0} is given the sealed class '{1}', which cannot be proxied by subclassing. This call throws TypeLoadException at run time.",
         "E128-Testing",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "NSubstitute.Substitute.For and Substitute.ForPartsOf create a proxy by subclassing the requested type. A sealed class cannot be subclassed, so passing one to either method compiles but throws System.TypeLoadException the first time the test runs it. Depend on an interface, or on a non-sealed base that the production code already depends on, instead.");
 

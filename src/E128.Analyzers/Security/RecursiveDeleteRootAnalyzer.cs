@@ -41,7 +41,7 @@ public sealed class RecursiveDeleteRootAnalyzer : DiagnosticAnalyzer
         "Recursive delete outside a recognized safe root",
         "'{0}' is deleted recursively, and the rule does not recognize the path as a temp directory or a fixed root",
         "E128-Security",
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         true,
         "A recursive delete of a path the rule does not recognize as safe can remove files outside the intended root. Build the path from Path.GetTempPath(), use a relative string literal, or guard it with StartsWith against a fixed root.");
 
