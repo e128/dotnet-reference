@@ -171,25 +171,7 @@ public sealed class CreatedDisposableNotDisposedAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (IsCaptured(identifier, scope) || TransfersOwnership(identifier))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsCaptured(IdentifierNameSyntax identifier, SyntaxNode scope)
-    {
-        foreach (var ancestor in identifier.Ancestors())
-        {
-            if (ancestor == scope)
-            {
-                return false;
-            }
-
-            if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
+            if (SyntaxBoundary.IsInsideNestedFunction(identifier, scope) || TransfersOwnership(identifier))
             {
                 return true;
             }

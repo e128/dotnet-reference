@@ -3,7 +3,6 @@ using System.Composition;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using E128.Analyzers.Design;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
@@ -54,7 +53,7 @@ public sealed class DisposableSingletonFactoryCodeFixProvider : E128CodeFixProvi
         }
 
         var nonMarkerInterfaces = returnType.AllInterfaces
-            .Where(static i => !ConcreteOnlyDiRegistrationAnalyzer.MarkerInterfaces.Contains(i.ToDisplayString()))
+            .Where(static i => !DiRegistrationNames.MarkerInterfaces.Contains(i.ToDisplayString()))
             .ToList();
 
         foreach (var iface in nonMarkerInterfaces)

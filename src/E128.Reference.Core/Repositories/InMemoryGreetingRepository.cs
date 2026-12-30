@@ -33,7 +33,7 @@ public sealed class InMemoryGreetingRepository : IGreetingRepository
     public InMemoryGreetingRepository(GreetingOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.MaxRetainedGreetings <= 0)
+        if (!options.HasValidMaxRetainedGreetings())
         {
             throw new ArgumentOutOfRangeException(nameof(options), "MaxRetainedGreetings must be positive.");
         }

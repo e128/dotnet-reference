@@ -1,4 +1,4 @@
-namespace E128.Analyzers.Reliability;
+namespace E128.Analyzers;
 
 internal enum AngleSharpCollectionKind
 {

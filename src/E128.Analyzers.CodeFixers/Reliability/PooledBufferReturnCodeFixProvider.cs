@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -22,6 +23,8 @@ namespace E128.Analyzers.Reliability;
 public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
 {
     private const string RentName = "Rent";
+
+    private const string ArrayPoolMetadataName = "System.Buffers.ArrayPool`1";
 
     private const string ZeroMemoryTypeMetadataName = "System.Security.Cryptography.CryptographicOperations";
 
@@ -46,12 +49,7 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
         }
 
         var semanticModel = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
-        if (semanticModel is null)
-        {
-            return;
-        }
-
-        if (!TryResolveZeroStatement(semanticModel, rent, bufferName, context.CancellationToken, out var zeroStatement))
+        if (!TryPrepareCleanup(semanticModel, rent, access.Expression, block, bufferName, context.CancellationToken, out var zeroStatement))
         {
             return;
         }
@@ -64,29 +62,60 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
             ct => FixAsync(context.Document, block, index, access.Expression.ToString(), bufferName, zeroStatement, ct));
     }
 
-    private static bool TryResolveZeroStatement(
-        SemanticModel semanticModel,
+    private static bool TryPrepareCleanup(
+        SemanticModel? semanticModel,
         InvocationExpressionSyntax rent,
+        ExpressionSyntax pool,
+        BlockSyntax block,
         string bufferName,
         CancellationToken cancellationToken,
         out string? zeroStatement)
     {
         zeroStatement = null;
 
-        return semanticModel.Compilation.GetTypeByMetadataName(ZeroMemoryTypeMetadataName) is null
-               || TryBuildZeroStatement(semanticModel, rent, bufferName, cancellationToken, out zeroStatement);
+        return semanticModel is not null
+               && IsStablePool(semanticModel, pool, block, cancellationToken)
+               && KeepsLocalOwnership(semanticModel, rent, block, cancellationToken)
+               && (semanticModel.Compilation.GetTypeByMetadataName(ZeroMemoryTypeMetadataName) is null
+                   || TryBuildZeroStatement(semanticModel, rent, bufferName, cancellationToken, out zeroStatement));
     }
 
-    private static bool TryBuildZeroStatement(
+    private static bool IsStablePool(
+        SemanticModel model,
+        ExpressionSyntax pool,
+        BlockSyntax block,
+        CancellationToken cancellationToken)
+    {
+        var symbol = model.GetSymbolInfo(pool, cancellationToken).Symbol;
+        if (symbol is IPropertySymbol { IsStatic: true } property
+            && string.Equals(property.Name, "Shared", StringComparison.Ordinal))
+        {
+            return SymbolEqualityComparer.Default.Equals(
+                property.ContainingType.OriginalDefinition,
+                model.Compilation.GetTypeByMetadataName(ArrayPoolMetadataName));
+        }
+
+        if (symbol is not (ILocalSymbol { RefKind: RefKind.None } or IParameterSymbol { RefKind: RefKind.None }))
+        {
+            return false;
+        }
+
+        var flow = model.AnalyzeDataFlow(block);
+        return flow is { Succeeded: true }
+               && !flow.WrittenInside.Contains(symbol, SymbolEqualityComparer.Default)
+               && !flow.Captured.Contains(symbol, SymbolEqualityComparer.Default);
+    }
+
+    internal static bool TryBuildZeroStatement(
         SemanticModel semanticModel,
-        InvocationExpressionSyntax rent,
+        ExpressionSyntax buffer,
         string bufferName,
         CancellationToken cancellationToken,
         [NotNullWhen(true)] out string? zeroStatement)
     {
         zeroStatement = null;
 
-        if (semanticModel.GetTypeInfo(rent, cancellationToken).Type is not IArrayTypeSymbol { Rank: 1 } array)
+        if (semanticModel.GetTypeInfo(buffer, cancellationToken).Type is not IArrayTypeSymbol { Rank: 1 } array)
         {
             return false;
         }
@@ -107,11 +136,84 @@ public sealed class PooledBufferReturnCodeFixProvider : E128CodeFixProviderBase
         return true;
     }
 
+    private static bool KeepsLocalOwnership(
+        SemanticModel semanticModel,
+        InvocationExpressionSyntax rent,
+        BlockSyntax block,
+        CancellationToken cancellationToken)
+    {
+        var target = rent.Parent switch
+        {
+            EqualsValueClauseSyntax
+            {
+                Parent: VariableDeclaratorSyntax
+                {
+                    Parent: VariableDeclarationSyntax { Variables.Count: 1, Parent: LocalDeclarationStatementSyntax }
+                } declarator
+            } => semanticModel.GetDeclaredSymbol(declarator, cancellationToken),
+            AssignmentExpressionSyntax { Parent: ExpressionStatementSyntax } assignment
+                when assignment.Right == rent && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) =>
+                semanticModel.GetSymbolInfo(assignment.Left, cancellationToken).Symbol,
+            _ => null
+        };
+
+        var scope = block.FirstAncestorOrSelf<SyntaxNode>(static node =>
+            node is MemberDeclarationSyntax or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax);
+        if (target is not ILocalSymbol { RefKind: RefKind.None } buffer || scope is null)
+        {
+            return false;
+        }
+
+        return UsesStayInsideCleanup(scope, buffer, rent, block, semanticModel, cancellationToken);
+    }
+
+    private static bool UsesStayInsideCleanup(
+        SyntaxNode scope,
+        ILocalSymbol buffer,
+        InvocationExpressionSyntax rent,
+        BlockSyntax block,
+        SemanticModel model,
+        CancellationToken cancellationToken)
+    {
+        var assignment = rent.Parent as AssignmentExpressionSyntax;
+        foreach (var identifier in scope.DescendantNodes().OfType<IdentifierNameSyntax>())
+        {
+            if (identifier == assignment?.Left
+                || !string.Equals(identifier.Identifier.ValueText, buffer.Name, StringComparison.Ordinal)
+                || !SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(identifier, cancellationToken).Symbol, buffer))
+            {
+                continue;
+            }
+
+            if (!block.Span.Contains(identifier.Span)
+                || identifier.SpanStart < rent.Span.End
+                || SyntaxBoundary.IsInsideNestedFunction(identifier, scope)
+                || !IsLocalUse(identifier))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsLocalUse(IdentifierNameSyntax identifier)
+    {
+        return identifier.Parent switch
+        {
+            ElementAccessExpressionSyntax access when access.Expression == identifier =>
+                access.Parent is AssignmentExpressionSyntax assignment && assignment.Left == access,
+            MemberAccessExpressionSyntax access => access.Expression == identifier
+                && string.Equals(access.Name.Identifier.ValueText, "Length", StringComparison.Ordinal),
+            _ => false
+        };
+    }
+
     private static string? GetBufferName(InvocationExpressionSyntax rent)
     {
         return rent.Parent switch
         {
-            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } => declarator.Identifier.ValueText,
+            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } => declarator.Identifier.Text,
             AssignmentExpressionSyntax assignment when assignment.Right == rent => assignment.Left.ToString(),
             _ => null
         };

@@ -114,8 +114,11 @@ jobs:
           # The coverage gate compares the full push, including multi-commit pushes.
           fetch-depth: 0
 
-      - name: Install ripgrep
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ripgrep
+      - name: Install ripgrep and fd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ripgrep fd-find
+          command -v fd >/dev/null || sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
 
       # The SDK must come from global.json so the image patch level cannot
       # drift from the repository pin.
@@ -146,6 +149,11 @@ jobs:
             --results-directory ./test-results \
             -- \
             --report-trx
+
+      # The guard reads the per-assembly TRX and skips the merged tree, so no
+      # count is doubled. A missing assembly or a count below its floor fails.
+      - name: "Gate: executed CI test count"
+        run: bash scripts/internal/ci-category-guard.sh --trx ./test-results
 
       - name: "Report: TDD regressions"
         # The report is noise on a green run. It runs only when the job has a
@@ -206,7 +214,7 @@ jobs:
       # The roslyn5.9 consumer leg builds under the .NET 10 SDK.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '10.0.404'
 
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

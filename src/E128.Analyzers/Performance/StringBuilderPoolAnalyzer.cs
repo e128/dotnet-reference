@@ -14,19 +14,17 @@ public sealed class StringBuilderPoolAnalyzer : DiagnosticAnalyzer
 
     internal const string StringBuilderPoolMetadataName = "Example.Core.Text.StringBuilderPool";
 
-    internal const string StringBuilderPoolNamespace = "Example.Core.Text";
-
     private const string StringBuilderMetadataName = "System.Text.StringBuilder";
 
     internal static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Use StringBuilderPool instead of new StringBuilder()",
-        "Use StringBuilderPool.Shared.Rent() instead of new StringBuilder() to reduce allocation pressure",
+        "Consider pooling this StringBuilder when you can preserve constructor behavior and return the builder after use",
         "E128-Performance",
         DiagnosticSeverity.Info,
         true,
-        "Direct StringBuilder allocations can be replaced with StringBuilderPool.Shared.Rent() " +
-        "from Example.Core.Text to reuse pooled instances and reduce GC pressure.");
+        "Use StringBuilderPool only when the caller owns the builder for its full lifetime. " +
+        "Preserve constructor argument evaluation and return the builder to the same pool in a finally block.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

@@ -175,6 +175,30 @@ public sealed class GreetingServiceTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => CreateService(options));
     }
 
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Constructor_AcceptsExactlyTheLengthsTheOptionsContractAccepts(int maxNameLength)
+    {
+        var options = new GreetingOptions { MaxNameLength = maxNameLength };
+
+        var accepted = true;
+        try
+        {
+            _ = CreateService(options);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            accepted = false;
+        }
+
+        Assert.Equal(options.HasValidMaxNameLength(), accepted);
+    }
+
     private GreetingService CreateService(GreetingOptions options)
     {
         return new GreetingService(new Greeter(), _repository, new FixedTimeProvider(FixedTime), options);

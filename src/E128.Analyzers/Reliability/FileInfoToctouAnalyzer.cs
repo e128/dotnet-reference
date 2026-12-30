@@ -21,7 +21,6 @@ public sealed class FileInfoToctouAnalyzer : DiagnosticAnalyzer
     internal const string DiagnosticId = "E128056";
 
     private const int HashMultiplier = 397;
-    private const string FileMetadataName = "System.IO.File";
     private const string FileSystemInfoMetadataName = "System.IO.FileSystemInfo";
 
     private static readonly DiagnosticDescriptor Rule = new(
@@ -48,7 +47,7 @@ public sealed class FileInfoToctouAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(static startContext =>
         {
             var compilation = startContext.Compilation;
-            var fileType = compilation.GetTypeByMetadataName(FileMetadataName);
+            var fileType = compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName);
             var fileSystemInfoType = compilation.GetTypeByMetadataName(FileSystemInfoMetadataName);
             if (fileType is null || fileSystemInfoType is null)
             {

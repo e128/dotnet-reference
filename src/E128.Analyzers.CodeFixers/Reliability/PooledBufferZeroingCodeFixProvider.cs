@@ -22,13 +22,13 @@ public sealed class PooledBufferZeroingCodeFixProvider : E128CodeFixProviderBase
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [PooledBufferZeroingAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
         if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax invocation
             || invocation.ArgumentList.Arguments.Count is 0)
         {
-            return Task.CompletedTask;
+            return;
         }
 
         var returnStatement = invocation.FirstAncestorOrSelf<StatementSyntax>();
@@ -36,20 +36,26 @@ public sealed class PooledBufferZeroingCodeFixProvider : E128CodeFixProviderBase
             || returnStatement.Parent is not BlockSyntax block
             || block.Parent is not FinallyClauseSyntax)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        var bufferText = invocation.ArgumentList.Arguments[0].Expression.ToString();
+        var buffer = invocation.ArgumentList.Arguments[0].Expression;
+        var model = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (model is null
+            || buffer is not IdentifierNameSyntax
+            || !PooledBufferReturnCodeFixProvider.TryBuildZeroStatement(
+                model, buffer, buffer.ToString(), context.CancellationToken, out var zeroingCode))
+        {
+            return;
+        }
 
-        CodeFixRegistration.Register(context, diagnostic, "Zero the buffer before Return", nameof(PooledBufferZeroingCodeFixProvider), ct => ZeroBufferAsync(context.Document, returnStatement, bufferText, ct));
-
-        return Task.CompletedTask;
+        CodeFixRegistration.Register(context, diagnostic, "Zero the buffer before Return", nameof(PooledBufferZeroingCodeFixProvider), ct => ZeroBufferAsync(context.Document, returnStatement, zeroingCode, ct));
     }
 
     private static async Task<Document> ZeroBufferAsync(
         Document document,
         StatementSyntax returnStatement,
-        string bufferText,
+        string zeroingCode,
         CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -59,7 +65,7 @@ public sealed class PooledBufferZeroingCodeFixProvider : E128CodeFixProviderBase
         }
 
         var zeroStatement = SyntaxFactory
-            .ParseStatement($"CryptographicOperations.ZeroMemory({bufferText});")
+            .ParseStatement(zeroingCode)
             .WithLeadingTrivia(returnStatement.GetLeadingTrivia())
             .WithTrailingTrivia(SyntaxFactory.ElasticLineFeed)
             .WithAdditionalAnnotations(Formatter.Annotation);

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -15,23 +14,6 @@ public sealed class UnsafeAsToBitCastAnalyzer : DiagnosticAnalyzer
     internal const string DiagnosticId = "E128112";
 
     private const int ExpectedTypeArgumentCount = 2;
-
-    private static readonly Dictionary<SpecialType, int> ElementSizes = new()
-    {
-        [SpecialType.System_Boolean] = 1,
-        [SpecialType.System_Byte] = 1,
-        [SpecialType.System_SByte] = 1,
-        [SpecialType.System_Int16] = 2,
-        [SpecialType.System_UInt16] = 2,
-        [SpecialType.System_Char] = 2,
-        [SpecialType.System_Int32] = 4,
-        [SpecialType.System_UInt32] = 4,
-        [SpecialType.System_Single] = 4,
-        [SpecialType.System_Int64] = 8,
-        [SpecialType.System_UInt64] = 8,
-        [SpecialType.System_Double] = 8,
-        [SpecialType.System_Decimal] = 16,
-    };
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -117,6 +99,6 @@ public sealed class UnsafeAsToBitCastAnalyzer : DiagnosticAnalyzer
             return underlying is not null && TryGetFixedSize(underlying, out size);
         }
 
-        return ElementSizes.TryGetValue(type.SpecialType, out size);
+        return FixedPrimitiveSizes.TryGet(type.SpecialType, out size);
     }
 }

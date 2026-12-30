@@ -1,5 +1,5 @@
 # Analyzers Summary
-*Updated: 2026-12-23T00:28:21Z*
+*Updated: 2026-12-30T17:11:07Z*
 
 `src/E128.Analyzers` holds every E128 Roslyn rule. `src/E128.Analyzers.CodeFixers`
 holds the fix providers. The analyzer assembly targets `netstandard2.0` and
@@ -52,8 +52,12 @@ train package to the highest pin of its major line and `Condition` chain. See
   never leaves the document unchanged.
 - The fix and the analyzer read one table. The table is `internal static
   readonly` on the analyzer.
-- A rule that scans a block for a later use skips a nested lambda body and a
-  local function body. The block order does not give the time that body runs.
+- To skip nested lambda and local function bodies, call
+  `SyntaxBoundary.IsInsideNestedFunction`. The walk stops before the supplied
+  boundary. The block order does not give the time that a nested body runs.
+- The `ToCharArray` analyzer and code fix share
+  `ToCharArrayCopyAnalyzer.IsIndexedOrIterated`. The predicate skips parentheses
+  and accepts only the indexed or iterated expression.
 
 ## Related
 

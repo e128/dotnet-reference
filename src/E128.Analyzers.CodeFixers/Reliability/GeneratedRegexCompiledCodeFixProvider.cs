@@ -24,6 +24,7 @@ public sealed class GeneratedRegexCompiledCodeFixProvider : E128CodeFixProviderB
             root,
             "Remove redundant RegexOptions.Compiled",
             nameof(GeneratedRegexCompiledCodeFixProvider),
+            static attribute => !attribute.ContainsDirectives,
             (attribute, ct) => ApplyFixAsync(context.Document, attribute, ct));
 
         return Task.CompletedTask;

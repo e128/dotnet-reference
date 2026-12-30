@@ -1,5 +1,5 @@
 # Performance Gate
-*Updated: 2026-12-28T13:46:14Z*
+*Updated: 2026-12-30T18:02:34Z*
 
 `scripts/perf-gate.sh` measures the analyzer package consumer path and compares it with a committed baseline. The gate blocks an allocation regression above 1 percent. Time growth warns above 3 percent and twice the run noise.
 
@@ -16,7 +16,7 @@ The default baseline is `benchmarks/baselines/package-analyzers.json`. `benchmar
 - Time above the baseline warns only when the runtime id matches the baseline runtime.
 - The gate keeps the lowest-allocation sample across the runs. Run-to-run allocation noise in the in-process toolchain makes a single run unreliable.
 - The default run count is 3. Each run uses the `--gate` short job in `EntryPoint`.
-- The script uses the podman Linux container by default. Pass `--runner host` to run on the host Linux runtime. The weekly workflow uses the host runner.
+- The script uses a Podman Linux container by default. The build and benchmark containers each have a limit of four CPUs and 4 GiB. Pass `--runner host` to run on the host. The weekly workflow uses the host runner.
 - A missing benchmark in the current run fails the gate. A new benchmark is reported as `newInCurrent`.
 - `--update` writes the baseline from the collected results. The timestamp comes from `scripts/ts.sh`.
 

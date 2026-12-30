@@ -166,7 +166,7 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/commit-identity-check.sh`  | Fail when a commit author or committer on `main` or an `origin/*` ref is not an approved identity (`--self-test`)         |
 | `internal/cr-diff-deliver.sh`        | Decide code-review diff delivery mode by size: inline (≤30KB), write (30-40KB), or split (>40KB) |
 | `internal/dogfood-check.sh`          | Fail when self-dogfood reports a finding outside `tools/dogfood-analyzers/baseline.txt` (`--update`) |
-| `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test and no allowlist entry, or the allowlist grew (`--json`) |
+| `internal/fixer-decline-coverage.sh` | Fail when a code fixer has no decline test bound to it and no allowlist entry, or the allowlist grew (`--json`, `--self-test`) |
 | `internal/fixer-strict-warnings.sh`  | Fail when a test that runs a fixer omits `StrictWarnings` and has no allowlist entry, or the allowlist grew (`--json`) |
 | `internal/fixer-await-guard.sh`      | Fail a fixer that inserts `await` without `CanAwaitAt` or `IsAwaitBlockedAt` (`--json`, `--self-test`) |
 | `internal/gate-plan.sh`              | Classify a change set into the check gates it needs (`--base`, `--json`, `--list`)         |

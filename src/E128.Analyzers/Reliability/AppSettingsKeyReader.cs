@@ -14,7 +14,6 @@ namespace E128.Analyzers.Reliability;
 internal sealed class AppSettingsKeyReader
 {
     private const int MaxDepth = 64;
-    private const int HexDigitCount = 4;
     private const int CommentMarkerLength = 2;
 
     private readonly string _json;
@@ -81,7 +80,7 @@ internal sealed class AppSettingsKeyReader
             '{' => ReadObject(prefix, depth),
             '[' => ReadArray(prefix, depth),
             '"' => ReadString(out _),
-            _ => SkipLiteral()
+            _ => JsonLiterals.TrySkip(_json, ref _position)
         };
     }
 
@@ -248,166 +247,10 @@ internal sealed class AppSettingsKeyReader
                 return true;
 
             case 'u':
-                return TryReadUnicodeEscape(builder);
+                return JsonLiterals.TryAppendUnicodeEscape(_json, ref _position, builder);
             default:
                 return false;
         }
-    }
-
-    private bool TryReadUnicodeEscape(StringBuilder builder)
-    {
-        if (_position + HexDigitCount > _json.Length
-            || !int.TryParse(
-                _json.Substring(_position, HexDigitCount),
-                NumberStyles.AllowHexSpecifier,
-                CultureInfo.InvariantCulture,
-                out var code))
-        {
-            return false;
-        }
-
-        _position += HexDigitCount;
-        builder.Append((char)code);
-
-        return true;
-    }
-
-    private bool SkipLiteral()
-    {
-        var start = _position;
-
-        while (_position < _json.Length && !IsLiteralEnd(_json[_position]))
-        {
-            _position++;
-        }
-
-        if (_position == start)
-        {
-            return false;
-        }
-
-        var token = _json.Substring(start, _position - start);
-
-        return string.Equals(token, "true", StringComparison.Ordinal)
-               || string.Equals(token, "false", StringComparison.Ordinal)
-               || string.Equals(token, "null", StringComparison.Ordinal)
-               || IsJsonNumber(token);
-    }
-
-    private static bool IsJsonNumber(string token)
-    {
-        var index = SkipInteger(token, 0);
-
-        if (index < 0)
-        {
-            return false;
-        }
-
-        index = SkipFraction(token, index);
-        if (index < 0)
-        {
-            return false;
-        }
-
-        index = SkipExponent(token, index);
-
-        return index == token.Length;
-    }
-
-    private static int SkipInteger(string token, int index)
-    {
-        if (index < token.Length && token[index] == '-')
-        {
-            index++;
-        }
-
-        if (index >= token.Length)
-        {
-            return -1;
-        }
-
-        if (token[index] == '0')
-        {
-            return index + 1;
-        }
-
-        if (token[index] is < '1' or > '9')
-        {
-            return -1;
-        }
-
-        index++;
-
-        while (index < token.Length && IsDigit(token[index]))
-        {
-            index++;
-        }
-
-        return index;
-    }
-
-    private static int SkipFraction(string token, int index)
-    {
-        if (index >= token.Length || token[index] != '.')
-        {
-            return index;
-        }
-
-        index++;
-
-        if (index >= token.Length || !IsDigit(token[index]))
-        {
-            return -1;
-        }
-
-        while (index < token.Length && IsDigit(token[index]))
-        {
-            index++;
-        }
-
-        return index;
-    }
-
-    private static int SkipExponent(string token, int index)
-    {
-        if (index >= token.Length || token[index] is not ('e' or 'E'))
-        {
-            return index;
-        }
-
-        index++;
-
-        if (index < token.Length && token[index] is '+' or '-')
-        {
-            index++;
-        }
-
-        if (index >= token.Length || !IsDigit(token[index]))
-        {
-            return -1;
-        }
-
-        return SkipDigits(token, index);
-    }
-
-    private static int SkipDigits(string token, int index)
-    {
-        while (index < token.Length && IsDigit(token[index]))
-        {
-            index++;
-        }
-
-        return index;
-    }
-
-    private static bool IsDigit(char character)
-    {
-        return character is >= '0' and <= '9';
-    }
-
-    private static bool IsLiteralEnd(char character)
-    {
-        return character is ',' or '}' or ']' or '/' || char.IsWhiteSpace(character);
     }
 
     private void SkipTrivia()
@@ -435,7 +278,7 @@ internal sealed class AppSettingsKeyReader
 
     private void SkipLineComment()
     {
-        while (_position < _json.Length && _json[_position] != '\n')
+        while (_position < _json.Length && _json[_position] is not ('\n' or '\r'))
         {
             _position++;
         }

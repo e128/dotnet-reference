@@ -288,12 +288,9 @@ public sealed partial class OdbcConnectionStringCredentialsAnalyzer : Diagnostic
 
     private static bool WritesLocal(IOperation node, ILocalSymbol local)
     {
-        return (node is IAssignmentOperation { Target: ILocalReferenceOperation target }
-                && SymbolEqualityComparer.Default.Equals(target.Local, local))
-            || (node is IIncrementOrDecrementOperation { Target: ILocalReferenceOperation incremented }
-                && SymbolEqualityComparer.Default.Equals(incremented.Local, local))
-            || (node is IArgumentOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out, Value: ILocalReferenceOperation byRef }
-                && SymbolEqualityComparer.Default.Equals(byRef.Local, local));
+        return node is ILocalReferenceOperation reference
+            && SymbolEqualityComparer.Default.Equals(reference.Local, local)
+            && FipsSymbolHelpers.IsWrite(reference);
     }
 
     private static bool ReadReachesConnection(ILocalReferenceOperation read, INamedTypeSymbol odbcConnection)

@@ -4,6 +4,7 @@ using E128.Reference.Core.Repositories;
 using E128.Reference.Core.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace E128.Reference.Web;
@@ -32,6 +33,10 @@ internal static class ReferenceWebRegistration
                 provider.GetRequiredService<IGreetingRepository>(),
                 provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredService<IOptions<GreetingOptions>>().Value));
+        _ = services.AddKeyedSingleton(nameof(IUnexpectedErrorSink),
+            static (_, _) => LoggerFactory.Create(static logging => logging.AddConsole()));
+        _ = services.AddSingleton<IUnexpectedErrorSink, LoggerErrorSink>();
+        _ = services.AddExceptionHandler<UnexpectedExceptionHandler>();
         _ = services.AddHealthChecks();
         _ = services.ConfigureHttpJsonOptions(static options =>
             options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonContext.Default));

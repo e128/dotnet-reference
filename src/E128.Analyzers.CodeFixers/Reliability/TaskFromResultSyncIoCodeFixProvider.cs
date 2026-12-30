@@ -152,7 +152,7 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
                 continue;
             }
 
-            if (TaskFromResultSyncIoAnalyzer.IsInNestedFunction(invocation, method))
+            if (SyntaxBoundary.IsInsideNestedFunction(invocation, method))
             {
                 continue;
             }
@@ -168,9 +168,7 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
                 continue;
             }
 
-            if (syncIoOwnerTypes.TryGetValue(expectedType, out var expectedTypeSymbol)
-                && expectedTypeSymbol is not null
-                && SymbolEqualityComparer.Default.Equals(calledMethod.ContainingType, expectedTypeSymbol))
+            if (SymbolEqualityComparer.Default.Equals(calledMethod.ContainingType, syncIoOwnerTypes[expectedType]))
             {
                 results.Add(invocation);
             }
@@ -217,7 +215,7 @@ public sealed class TaskFromResultSyncIoCodeFixProvider : E128CodeFixProviderBas
             .OfType<InvocationExpressionSyntax>()
             .Where(invocation => TaskFromResultSyncIoAnalyzer.IsFromResultInvocation(invocation, semanticModel, cancellationToken)
                                  && IsReturnedValue(invocation)
-                                 && !TaskFromResultSyncIoAnalyzer.IsInNestedFunction(invocation, method))
+                                 && !SyntaxBoundary.IsInsideNestedFunction(invocation, method))
             .ToList();
 
         return method.ReplaceNodes(fromResultCalls, static (_, rewritten) =>

@@ -1,5 +1,5 @@
 # ASP.NET Core Performance
-*Updated: 2026-12-28T16:30:39Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 Rules and measurements for the `E128.Reference.Web` entry point. The general
 method lives in [performance.md](performance.md).
@@ -72,8 +72,7 @@ fell from 29 to 24 us, 50 to 39 us, and 36 to 28 us. A loopback `ab -c 1` run
 moved median `GET /` throughput from 13.5k to 13.9k requests per second, a
 difference near the run noise.
 
-The tradeoff: the app writes no warning or error logs. Add a provider back
-when the app needs operational logs, and measure the cost at that point.
+The host logging pipeline has no providers. The exception handler routes unexpected errors to a separate sink. The default sink uses a keyed logger factory and does not restore routine request logs.
 
 ## See Also
 

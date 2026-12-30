@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -141,6 +142,58 @@ public sealed class InMemoryGreetingRepositoryTests
         _ = Assert.Throws<ArgumentOutOfRangeException>(() => new InMemoryGreetingRepository(options));
     }
 
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(int.MinValue)]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(int.MaxValue)]
+    public void Constructor_AcceptsExactlyTheCapacitiesTheOptionsContractAccepts(int capacity)
+    {
+        var options = new GreetingOptions { MaxRetainedGreetings = capacity };
+
+        var accepted = true;
+        try
+        {
+            _ = new InMemoryGreetingRepository(options);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            accepted = false;
+        }
+
+        Assert.Equal(options.HasValidMaxRetainedGreetings(), accepted);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    public async Task Repository_MatchesBoundedQueueModel_AfterEverySaveForEveryCount(int capacity)
+    {
+        var repository = new InMemoryGreetingRepository(new GreetingOptions { MaxRetainedGreetings = capacity });
+        var model = new Queue<Greeting>();
+
+        for (var saved = 0; saved < (capacity * 3) + 2; saved++)
+        {
+            var greeting = UniqueGreeting(saved);
+            await repository.SaveAsync(greeting, TestContext.Current.CancellationToken);
+            model.Enqueue(greeting);
+            if (model.Count > capacity)
+            {
+                _ = model.Dequeue();
+            }
+
+            var newestFirst = model.ToArray();
+            Array.Reverse(newestFirst);
+            await AssertReadsMatchModelAsync(repository, newestFirst, capacity);
+        }
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public async Task SaveAsync_IsThreadSafe_UnderConcurrentWritersAndReaders()
@@ -201,6 +254,138 @@ public sealed class InMemoryGreetingRepositoryTests
 
         var all = await _repository.GetRecentAsync(int.MaxValue, TestContext.Current.CancellationToken);
         Assert.Equal(writerCount * perWriter, all.Count);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task ConcurrentReads_PreservePerWriterOrderAndUniqueEntries()
+    {
+        const int writerCount = 4;
+        const int perWriter = 250;
+        const int capacity = 16;
+        var repository = new InMemoryGreetingRepository(new GreetingOptions { MaxRetainedGreetings = capacity });
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var snapshots = new ConcurrentQueue<Greeting[]>();
+
+        async Task WriteAsync(int writer)
+        {
+            for (var i = 0; i < perWriter; i++)
+            {
+                await Task.Yield();
+                await repository.SaveAsync(WriterGreeting(writer, i), cancellationToken);
+            }
+        }
+
+        async Task ReadAsync()
+        {
+            for (var i = 0; i < 200; i++)
+            {
+                await Task.Yield();
+                var read = await repository.GetRecentAsync(capacity, cancellationToken);
+                snapshots.Enqueue([.. read]);
+            }
+        }
+
+        await Task.WhenAll(Enumerable.Range(0, writerCount).Select(WriteAsync).Append(ReadAsync()));
+
+        var previousLength = 0;
+        foreach (var snapshot in snapshots)
+        {
+            Assert.Null(FindHistoryViolation(snapshot, perWriter, isFinal: false));
+            Assert.InRange(snapshot.Length, previousLength, capacity);
+            previousLength = snapshot.Length;
+        }
+
+        var final = await repository.GetRecentAsync(int.MaxValue, cancellationToken);
+        Assert.Equal(capacity, final.Count);
+        Assert.Null(FindHistoryViolation(final, perWriter, isFinal: true));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public void FindHistoryViolation_AcceptsLegalHistory_AndRejectsCountPreservingCorruption()
+    {
+        const int perWriter = 3;
+        var legal = new[] { WriterGreeting(0, 2), WriterGreeting(1, 2), WriterGreeting(0, 1) };
+        var duplicated = new[] { WriterGreeting(0, 2), WriterGreeting(0, 2), WriterGreeting(0, 1) };
+        var reordered = new[] { WriterGreeting(0, 1), WriterGreeting(1, 2), WriterGreeting(0, 2) };
+        var staleWriter = new[] { WriterGreeting(0, 2), WriterGreeting(1, 1), WriterGreeting(1, 0) };
+
+        Assert.Null(FindHistoryViolation(legal, perWriter, isFinal: true));
+        Assert.NotNull(FindHistoryViolation(duplicated, perWriter, isFinal: false));
+        Assert.NotNull(FindHistoryViolation(reordered, perWriter, isFinal: false));
+        Assert.Null(FindHistoryViolation(staleWriter, perWriter, isFinal: false));
+        Assert.NotNull(FindHistoryViolation(staleWriter, perWriter, isFinal: true));
+    }
+
+    private static Greeting UniqueGreeting(int index)
+    {
+        return new Greeting("msg-" + index.ToString(CultureInfo.InvariantCulture), "X", BaseTime.AddMinutes(index));
+    }
+
+    private static Greeting WriterGreeting(int writer, int index)
+    {
+        return new Greeting(index.ToString(CultureInfo.InvariantCulture), writer.ToString(CultureInfo.InvariantCulture), BaseTime);
+    }
+
+    private static async Task AssertReadsMatchModelAsync(InMemoryGreetingRepository repository, Greeting[] newestFirst, int capacity)
+    {
+        for (var count = -1; count <= capacity + 2; count++)
+        {
+            var expected = newestFirst[..Math.Clamp(count, 0, newestFirst.Length)];
+            var actual = await repository.GetRecentAsync(count, TestContext.Current.CancellationToken);
+
+            Assert.Equal<Greeting>(expected, actual);
+        }
+    }
+
+    /// <summary>
+    ///     Checks a newest-first read against the histories the repository may legally produce when each
+    ///     writer saves its own indexes in order: no duplicate entry, and each writer's retained
+    ///     entries are consecutive and oldest-first. A final read also ends at each writer's last index.
+    /// </summary>
+    /// <param name="newestFirst">The greetings a read returned.</param>
+    /// <param name="perWriter">The number of greetings each writer saved.</param>
+    /// <param name="isFinal">Whether every writer had finished before the read.</param>
+    /// <returns>The first violation, or <see langword="null" /> for a legal history.</returns>
+    private static string? FindHistoryViolation(IReadOnlyList<Greeting> newestFirst, int perWriter, bool isFinal)
+    {
+        var seen = new HashSet<(string Writer, string Index)>();
+        var lastIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        for (var position = newestFirst.Count - 1; position >= 0; position--)
+        {
+            var greeting = newestFirst[position];
+            if (!int.TryParse(greeting.Message, NumberStyles.None, CultureInfo.InvariantCulture, out var index))
+            {
+                return $"unexpected entry {greeting.RecipientName}:{greeting.Message}";
+            }
+
+            if (!seen.Add((greeting.RecipientName, greeting.Message)))
+            {
+                return $"duplicate entry {greeting.RecipientName}:{greeting.Message}";
+            }
+
+            if (lastIndex.TryGetValue(greeting.RecipientName, out var previous) && index != previous + 1)
+            {
+                return string.Create(CultureInfo.InvariantCulture, $"writer {greeting.RecipientName} read {index} after {previous}");
+            }
+
+            lastIndex[greeting.RecipientName] = index;
+        }
+
+        if (isFinal)
+        {
+            foreach (var (writer, index) in lastIndex)
+            {
+                if (index != perWriter - 1)
+                {
+                    return string.Create(CultureInfo.InvariantCulture, $"writer {writer} ended at {index} instead of {perWriter - 1}");
+                }
+            }
+        }
+
+        return null;
     }
 
     private static async Task SaveMessagesAsync(InMemoryGreetingRepository repository, int saved)

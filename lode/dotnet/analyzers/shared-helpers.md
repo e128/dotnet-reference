@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-30T00:45:37Z*
+*Updated: 2026-12-30T18:47:34Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -39,6 +39,11 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `SyntaxBoundary.DescendantsOutsideNestedFunctions` | Returns the descendants of a node without entering a lambda or local function body. The nested function node itself is returned. `includeSelf` also returns the start node. |
 | `SyntaxBoundary.CountStatementsOutsideNestedFunctions` | Counts the statements below a node and stops at a lambda or local function. A local function statement counts as one statement. |
 | `SyntaxBoundary.SingleLambdaParameter` | Returns the parameter of a lambda that declares exactly one parameter. |
+| `SyntaxBoundary.FindContainingMember` | Finds the containing member, accessor, or local function. Skips anonymous functions and stops at a type declaration. |
+| `SyntaxBoundary.FindInnermostFunction` | Finds the closest function boundary, including a lambda or anonymous method. |
+| `BoundOptionsTypeResolver.Resolve` | Resolves the options type for `Bind`, `BindConfiguration`, and `Configure<T>`. E128257 and E128421 share it. |
+| `FixedPrimitiveSizes.TryGet` | Returns the byte size of a primitive with a platform-independent size. Pointer-sized types do not match. |
+| `JsonLiterals` | Checks JSON literals and token boundaries for both appsettings readers. |
 | `CollectionComparers` | Finds the comparer passed when code constructs a dictionary or set. E128475 and E128476 share it. |
 | `OverloadTwin` | Checks for a matching method overload. E128461 and E128462 share it. |
 | `OperationUnwrapper.Conversions` | Strips every enclosing conversion, implicit or explicit. |
@@ -124,6 +129,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `TypeVisibility` | Reports whether a type is externally visible. |
 | `FrameworkRequiresUnsealed` | Matches classes that framework or benchmark rules require unsealed. |
 | `DiRegistrationNames.Lifetimes` | The `AddSingleton`, `AddScoped`, and `AddTransient` names. The two concrete-type DI rules and the E128035 fix read this one set. |
+| `DiRegistrationNames.MarkerInterfaces` | The disposable interface metadata names that the DI rules and fixers share. |
 | `PostQuantumImportSinks.SigningMethods` | The RSA and DSA signing method names. E128379 and the post-quantum migration rule read this one set. |
 | `NumericValue` | Reads numeric constants. `IsNumericZero` accepts any numeric zero, `IsInt32Zero` only an `int` zero, and `IsDefaultValueConstant` also accepts `false` and `'\0'`. |
 | `AnonymousFunctions` | Syntax queries for a lambda or an anonymous method. |
@@ -170,7 +176,8 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `FixSyntax.RemoveStatementAsync` | Removes a statement and its trivia. Gate it with `CanRemoveStatement`. |
 | `FixSyntax.IsSimpleReceiver` | True for a name, a member access, `this`, or `base`, which a fix can repeat with no side effect. |
 | `FixSyntax.TrimAttributeSuffix` | Removes a trailing `Attribute` from an attribute type name. |
-| `FixSyntax.UniqueName` | Returns the base name when no identifier token under the scope uses it. Otherwise it adds the first free numeric suffix from 2. |
+| `FixSyntax.UniqueName` | Scans only the supplied scope. Returns the base name or adds the first free numeric suffix from 2. |
+| `FixSyntax.LocalNameScope` | Returns the enclosing member, or the compilation unit for a top-level statement. |
 | `FixSyntax.FormatCap` | Formats a numeric cap as a C# literal with underscore digit separators. |
 | `FixSyntax.IndexInto` | Builds an element access on a target that `ParenthesizeIfNeeded` guards. |
 | `FixSyntax.MemberIndentation` | Returns the member indent, or four spaces. |
@@ -181,7 +188,7 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `RegexLiteralFix.ApplyRewriteAsync` | Applies a pattern rewrite to a `GeneratedRegex` literal and re-emits it with quotes and escapes. |
 | `LoopHoistHelper.TryHoistExpression` | Hoists one loop-invariant expression into a unique `var` local before the loop and rewrites the expression to the identifier. Declines a non-block loop parent, a discarded result, a read local written inside the loop, and a name that cannot be freed. |
 | `LoopHoistHelper.TryHoistDeclaration` | Moves a single-variable local declaration from inside the loop to before it, keeping the variable name. Declines a reassigned or captured local and a colliding name. |
-| `LoopHoistHelper.PickUniqueName` | Returns the first base name that no member declarator, parameter, or in-scope symbol holds. No numeric fallback. |
+| `LoopHoistHelper.PickUniqueName` | Returns the first free base name. Checks declarations, parameters, designations, `foreach` variables, catch variables, and in-scope symbols. |
 | `AsyncSiblingCodeFixHelper` | The shared async-sibling rewrite: rename to the `Async` member, await it, and promote the containing method. |
 | `CryptoFactorySuggestion.ForCreation` | The structured factory rewrite for E128142. `Display` builds the message text, so report and fix cannot drift. |
 

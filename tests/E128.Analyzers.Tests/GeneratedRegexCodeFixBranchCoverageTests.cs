@@ -47,6 +47,16 @@ public sealed class GeneratedRegexCodeFixBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Compiled_DeclinesWhenOptionsContainPreprocessorDirectives()
+    {
+        return CodeFixTestRunner.NoFixAsync<GeneratedRegexAnalyzer, GeneratedRegexCompiledCodeFixProvider>(
+            Wrap("{|E128012:GeneratedRegex(@\"\\d+\", RegexOptions.Compiled |\n"
+                 + "#if DEBUG\n    RegexOptions.IgnoreCase\n#else\n    RegexOptions.ExplicitCapture\n#endif\n"
+                 + "    , 1000)|}"));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Compiled_RepeatedOnBothSides_BecomesNone()
     {
         return CompiledFixAsync(
@@ -144,6 +154,14 @@ public sealed class GeneratedRegexCodeFixBranchCoverageTests
     {
         return CodeFixTestRunner.NoFixAsync<GeneratedRegexAnalyzer, GeneratedRegexNestedCodeFixProvider>(
             Wrap("{|E128014:GeneratedRegex(@\"" + pattern + "\", RegexOptions.None, 1000)|}"));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Overlapping_ThreeWildcardsWithoutWhitespace_OffersNoFix()
+    {
+        return CodeFixTestRunner.NoFixAsync<GeneratedRegexAnalyzer, GeneratedRegexOverlappingCodeFixProvider>(
+            Wrap("{|E128013:GeneratedRegex(@\".*error.*timeout.*\", RegexOptions.None, 1000)|}"));
     }
 
     [Fact]

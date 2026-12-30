@@ -51,7 +51,7 @@ public sealed class JoinableTaskRunInNonPublicMemberAnalyzer : DiagnosticAnalyze
             return;
         }
 
-        if (ThreadingRuleScopes.FindEnclosingFunction(invocation) is not BaseMethodDeclarationSyntax member
+        if (SyntaxBoundary.FindInnermostFunction(invocation) is not BaseMethodDeclarationSyntax member
             || member is not (MethodDeclarationSyntax or ConstructorDeclarationSyntax))
         {
             return;

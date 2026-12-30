@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using E128.Analyzers.Performance;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -106,6 +105,23 @@ public sealed class LoopHoistHelperDirectTests
         var picked = LoopHoistHelper.PickUniqueName(candidates.Split(','), FirstLoop(root), model);
 
         Assert.Equal(expected, picked);
+    }
+
+    [Theory]
+    [InlineData("if (int.TryParse(\"1\", out var found)) { }")]
+    [InlineData("if (o is string found) { }")]
+    [InlineData("foreach (var found in new int[0]) { }")]
+    [InlineData("try { } catch (System.Exception found) { }")]
+    [InlineData("var (found, other) = (1, 2);")]
+    [Trait("Category", "CI")]
+    public void PickUniqueName_SkipsNamesDeclaredLaterInNestedScopes(string laterStatement)
+    {
+        var (model, root) = Compile(
+            "class C { void M(object o) { for (var i = 0; i < 2; i++) { } " + laterStatement + " } }");
+
+        var picked = LoopHoistHelper.PickUniqueName(["found", "next"], FirstLoop(root), model);
+
+        Assert.Equal("next", picked);
     }
 
     private static StatementSyntax FirstLoop(SyntaxNode root)

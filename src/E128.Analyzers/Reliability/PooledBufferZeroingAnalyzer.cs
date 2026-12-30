@@ -26,14 +26,14 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
-        "Zero a pooled buffer in a finally block before Return",
-        "Zero '{0}' with CryptographicOperations.ZeroMemory (whole array) in the same finally block before Return",
+        "Zero a pooled buffer before Return",
+        "Zero '{0}' with CryptographicOperations.ZeroMemory (whole array) before Return in finally or on a guarded completion path",
         "E128-Reliability",
         DiagnosticSeverity.Warning,
         true,
         "A rented array is oversized and keeps its old contents. Call CryptographicOperations.ZeroMemory on the " +
-        "whole array in a finally block so every exit path clears it. Return(buffer, clearArray: true) is not " +
-        "the required guarantee.");
+        "whole array before returning it. Use finally only when all consumers have finished. On a guarded completion path, " +
+        "clear the array immediately before returning it. Return(buffer, clearArray: true) does not satisfy the rule.");
 
     private static readonly DiagnosticDescriptor UseAfterReturnRule = new(
         UseAfterReturnDiagnosticId,
@@ -124,8 +124,27 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
     {
         return bufferSymbol is not null
                && cryptoType is not null
-               && finallyClause is not null
-               && ZeroesWholeBufferBefore(finallyClause, invocation, bufferSymbol, cryptoType, context.SemanticModel, context.CancellationToken);
+               && (finallyClause is not null
+                   ? ZeroesWholeBufferBefore(finallyClause, invocation, bufferSymbol, cryptoType, context.SemanticModel, context.CancellationToken)
+                   : HasGuardedClear(invocation, bufferSymbol, cryptoType, context));
+    }
+
+    private static bool HasGuardedClear(
+        InvocationExpressionSyntax invocation,
+        ISymbol bufferSymbol,
+        INamedTypeSymbol cryptoType,
+        SyntaxNodeAnalysisContext context)
+    {
+        if (invocation.Parent is not ExpressionStatementSyntax statement
+            || statement.Parent is not BlockSyntax { Parent: IfStatementSyntax } block)
+        {
+            return false;
+        }
+
+        var index = block.Statements.IndexOf(statement);
+        return index > 0
+               && block.Statements[index - 1] is ExpressionStatementSyntax { Expression: InvocationExpressionSyntax clear }
+               && IsZeroMemoryOf(clear, bufferSymbol, cryptoType, context.SemanticModel, context.CancellationToken);
     }
 
     private static void ReportUseAfterReturn(
@@ -276,13 +295,16 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        var target = StripSpanAccess(call.ArgumentList.Arguments[0].Expression);
+        var target = StripSpanAccess(call.ArgumentList.Arguments[0].Expression, model, cancellationToken);
         return SymbolEqualityComparer.Default.Equals(
             model.GetSymbolInfo(target, cancellationToken).Symbol,
             bufferSymbol);
     }
 
-    private static ExpressionSyntax StripSpanAccess(ExpressionSyntax expression)
+    private static ExpressionSyntax StripSpanAccess(
+        ExpressionSyntax expression,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
     {
         while (expression is InvocationExpressionSyntax invocation)
         {
@@ -298,6 +320,10 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
             {
                 expression = invocation.ArgumentList.Arguments[0].Expression;
             }
+            else if (IsStaticWholeArraySpan(invocation, model, cancellationToken))
+            {
+                expression = invocation.ArgumentList.Arguments[0].Expression;
+            }
             else
             {
                 break;
@@ -305,5 +331,17 @@ public sealed class PooledBufferZeroingAnalyzer : DiagnosticAnalyzer
         }
 
         return expression;
+    }
+
+    private static bool IsStaticWholeArraySpan(
+        InvocationExpressionSyntax invocation,
+        SemanticModel model,
+        System.Threading.CancellationToken cancellationToken)
+    {
+        return invocation.ArgumentList.Arguments.Count is 1
+               && model.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol method
+               && string.Equals(method.Name, "AsSpan", StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(
+                   method.ContainingType, model.Compilation.GetTypeByMetadataName("System.MemoryExtensions"));
     }
 }

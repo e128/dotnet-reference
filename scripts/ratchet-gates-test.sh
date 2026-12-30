@@ -107,7 +107,7 @@ case_decline() {
     local s="$WORK/src/E128.Analyzers.CodeFixers" t="$WORK/tests/E128.Analyzers.Tests"
     printf '[ExportCodeFixProvider]\n' > "$s/AlphaCodeFixProvider.cs"
     printf '[ExportCodeFixProvider]\n' > "$s/BetaCodeFixProvider.cs"
-    printf 'Alpha\nawait CodeFixTestRunner.NoFixAsync(a);\n' > "$t/AlphaCodeFixTests.cs"
+    printf 'await CodeFixTestRunner.NoFixAsync<AlphaAnalyzer, AlphaCodeFixProvider>(a);\n' > "$t/AlphaCodeFixTests.cs"
     printf '# header\nBeta  # defensive guard\n' > "$WORK/$DECLINE_ALLOW"
     commit_all base
     run_gate fixer-decline-coverage.sh
@@ -190,9 +190,43 @@ case_ci_category() {
     expect_rc "category: a marker in the merge base approves the lowered floor" 0
 }
 
+write_trx() {
+    printf '<TestRun><ResultSummary><Counters total="%s" executed="%s" passed="%s" /></ResultSummary></TestRun>\n' "$1" "$1" "$1"
+}
+
+case_ci_trx_merged() {
+    new_repo trxmerged
+    local floor="$WORK/scripts/internal/ci-test-floor.txt" trx="$WORK/trx"
+    printf '# header\nE128.Analyzers.Tests 5\n' > "$floor"
+    commit_all base
+    mkdir -p "$trx/merged"
+
+    write_trx 3 > "$trx/E128.Analyzers.Tests_net11.0_arm64.trx"
+    write_trx 3 > "$trx/merged/E128.Analyzers.Tests_net11.0_arm64.trx"
+    run_gate ci-category-guard.sh --trx "$trx"
+    expect_rc "trx: a merged duplicate does not lift a below-floor count over the floor" 1
+
+    write_trx 5 > "$trx/E128.Analyzers.Tests_net11.0_arm64.trx"
+    write_trx 5 > "$trx/merged/E128.Analyzers.Tests_net11.0_arm64.trx"
+    run_gate ci-category-guard.sh --trx "$trx" --json
+    expect_rc "trx: a per-assembly count at the floor passes beside a merged duplicate" 0
+    if [[ "$OUT" == *'"executed":5,'* || "$OUT" == *'"executed":5}'* ]]; then
+        PASSED=$((PASSED + 1))
+        ok "trx: the merged duplicate is not added to the executed count"
+    else
+        FAILED=$((FAILED + 1))
+        err "trx: expected executed 5 in the JSON rows, got: $OUT"
+    fi
+
+    rm "$trx/E128.Analyzers.Tests_net11.0_arm64.trx"
+    run_gate ci-category-guard.sh --trx "$trx"
+    expect_rc "trx: a merged report alone does not satisfy a missing assembly" 1
+}
+
 case_strict
 case_decline
 case_ci_category
+case_ci_trx_merged
 
 echo
 echo "passed=$PASSED failed=$FAILED"

@@ -220,7 +220,7 @@ internal static class CacheFilePathAnalysis
         return false;
     }
 
-    private static bool IsReadMethod(string name)
+    internal static bool IsReadMethod(string name)
     {
         return FileReadMethods.Contains(name) || string.Equals(name, "Exists", StringComparison.Ordinal);
     }

@@ -69,7 +69,7 @@ public sealed class ConcreteOnlyDiRegistrationCodeFixProvider : E128CodeFixProvi
     {
         var concreteType = methodSymbol.TypeArguments[0];
         var nonMarkerInterfaces = concreteType.AllInterfaces
-            .Where(static i => !ConcreteOnlyDiRegistrationAnalyzer.MarkerInterfaces.Contains(i.ToDisplayString()))
+            .Where(static i => !DiRegistrationNames.MarkerInterfaces.Contains(i.ToDisplayString()))
             .ToList();
 
         foreach (var iface in nonMarkerInterfaces)

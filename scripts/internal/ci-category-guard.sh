@@ -8,7 +8,8 @@
 # not name. The allowlist holds one line per trait occurrence and is a ratchet
 # (allowlist_ratchet in lib.sh), so a new non-CI test needs maintainer approval.
 #
-# --trx DIR reads the TRX files of a CI test run and fails when an assembly ran
+# --trx DIR reads the per-assembly TRX files of a CI test run (the merged/ tree that
+# dotnet test writes is skipped, because it repeats every count) and fails when an assembly ran
 # fewer tests than its floor in ci-test-floor.txt, or ran no TRX at all. A floor
 # may rise. A lower floor than the merge base fails unless the merge base already
 # holds a "# ratchet-approved: COUNT REASON" line whose COUNT is at most the new
@@ -42,7 +43,7 @@ if [[ -n "$TRX_DIR" ]]; then
         name="${name%%_net*}"
         count="$(rg -o -m1 -r '$1' '<Counters [^>]*executed="([0-9]+)"' "$trx" || true)"
         executed[$name]=$(( ${executed[$name]:-0} + ${count:-0} ))
-    done < <(fd -e trx . "$TRX_DIR")
+    done < <(fd -u -e trx -E merged . "$TRX_DIR")
 
     base="$(merge_base_or_head "$(default_base_ref)")"
     base_floor="$(git -C "$ROOT" show "$base:${FLOOR#"$ROOT/"}" 2>/dev/null || true)"

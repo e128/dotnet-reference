@@ -47,18 +47,12 @@ public sealed class CategoryDependencyTests
             ],
             ["FileSystem"] = [],
             ["Maintainability"] = ["E128.Analyzers.Testing.XunitTestHelper"],
-            ["Performance"] =
-            [
-                "E128.Analyzers.Security.FipsSymbolHelpers",
-                "E128.Analyzers.Reliability.AngleSharpCollections"
-            ],
+            ["Performance"] = ["E128.Analyzers.Security.FipsSymbolHelpers"],
             ["Reliability"] =
             [
                 "E128.Analyzers.Testing.XunitTestHelper",
                 "E128.Analyzers.Testing.AssertionDelegates",
-                "E128.Analyzers.Security.FipsSymbolHelpers",
-                "E128.Analyzers.Design.ConcreteOnlyDiRegistrationAnalyzer",
-                "E128.Analyzers.Performance.LoopHoistHelper"
+                "E128.Analyzers.Security.FipsSymbolHelpers"
             ],
             ["Security"] = ["E128.Analyzers.Testing.XunitTestHelper"],
             ["Style"] = ["E128.Analyzers.Testing.XunitTestHelper"],

@@ -112,4 +112,36 @@ public sealed class UnsafeAsToBitCastAnalyzerTests
                            }
                            """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenACharAndAShortShareTheirSize()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnsafeAsToBitCastAnalyzer>("""
+                           using System.Runtime.CompilerServices;
+                           class C
+                           {
+                               short M(char value)
+                               {
+                                   return {|E128112:Unsafe.As<char, short>(ref value)|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenATypeHasAPointerDependentSize()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnsafeAsToBitCastAnalyzer>("""
+                           using System.Runtime.CompilerServices;
+                           class C
+                           {
+                               nint M(long value)
+                               {
+                                   return Unsafe.As<long, nint>(ref value);
+                               }
+                           }
+                           """);
+    }
 }

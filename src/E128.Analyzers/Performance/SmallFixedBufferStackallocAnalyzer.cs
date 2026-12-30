@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace E128.Analyzers.Performance;
 
@@ -14,9 +15,8 @@ namespace E128.Analyzers.Performance;
 ///     ZeroAlloc.Analyzers ZA0301.
 /// </summary>
 /// <remarks>
-///     A constant byte array of 256 bytes or fewer belongs on the stack. The rule reads a
-///     local declaration whose initializer is the array creation and which never escapes
-///     the member. E128109 owns the safety limits of the stack allocation.
+///     A small byte array can use stack storage when its local uses support a span.
+///     Preserve the array's zero initialization when converting to stack storage.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
@@ -28,11 +28,11 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Small fixed size buffer allocated on the heap",
-        "Use stackalloc for a small fixed size buffer",
+        "Use stackalloc for a small fixed size buffer and preserve zero initialization",
         "E128-Performance",
         DiagnosticSeverity.Warning,
         true,
-        "A stackalloc buffer of this size adds no heap allocation and leaves scope automatically.");
+        "Use a Span<byte> over stack storage. Clear the span before reading any byte that the code has not written.");
 
     /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
@@ -47,17 +47,37 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
 
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
-        context.RegisterSyntaxNodeAction(AnalyzeArrayCreation, SyntaxKind.ArrayCreationExpression);
+        context.RegisterCompilationStartAction(static start =>
+        {
+            var spanTypes = ImmutableArray.Create(
+                start.Compilation.GetTypeByMetadataName("System.Span`1"),
+                start.Compilation.GetTypeByMetadataName("System.ReadOnlySpan`1"));
+            start.RegisterSyntaxNodeAction(
+                nodeContext => AnalyzeArrayCreation(nodeContext, spanTypes),
+                SyntaxKind.ArrayCreationExpression);
+        });
     }
 
-    private static void AnalyzeArrayCreation(SyntaxNodeAnalysisContext context)
+    private static void AnalyzeArrayCreation(SyntaxNodeAnalysisContext context, ImmutableArray<INamedTypeSymbol?> spanTypes)
     {
         var creation = (ArrayCreationExpressionSyntax)context.Node;
         if (!IsSmallByteBuffer(creation)
             || creation.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
-            || declarator.Parent?.Parent is not LocalDeclarationStatementSyntax declaration
-            || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken) is not ILocalSymbol local
-            || Escapes(declaration, local, context))
+            || declarator.Parent is not VariableDeclarationSyntax
+            {
+                Variables.Count: 1,
+                Parent: LocalDeclarationStatementSyntax { Parent: BlockSyntax block } declaration
+            }
+            || LoopContext.IsWithinLoopInSameFunction(declaration)
+            || declaration.Ancestors().Any(static node => node is CatchClauseSyntax or FinallyClauseSyntax)
+            || context.SemanticModel.GetEnclosingSymbol(declaration.SpanStart, context.CancellationToken)
+                is not IMethodSymbol { IsAsync: false, IsIterator: false }
+            || context.SemanticModel.GetDeclaredSymbol(declarator, context.CancellationToken) is not ILocalSymbol
+            {
+                Type: IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_Byte, Rank: 1 },
+                RefKind: RefKind.None
+            } local
+            || !CanUseSpan(block, local, context, spanTypes))
         {
             return;
         }
@@ -86,86 +106,116 @@ public sealed class SmallFixedBufferStackallocAnalyzer : DiagnosticAnalyzer
         return length is > 0 and <= MaximumStackBytes;
     }
 
-    private static bool Escapes(
-        LocalDeclarationStatementSyntax declaration,
+    private static bool CanUseSpan(
+        BlockSyntax block,
         ILocalSymbol local,
-        SyntaxNodeAnalysisContext context)
+        SyntaxNodeAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol?> spanTypes)
     {
-        if (declaration.Parent is not BlockSyntax block)
+        foreach (var identifier in block.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
-            return true;
-        }
-
-        foreach (var node in block.DescendantNodes())
-        {
-            if (node is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
+            if (RefersToLocal(identifier, local, context)
+                && (SyntaxBoundary.IsInsideNestedFunction(identifier, block)
+                    || identifier.FirstAncestorOrSelf<QueryExpressionSyntax>() is not null
+                    || !SupportsSpan(identifier, local, context, spanTypes)))
             {
-                return true;
-            }
-
-            if (node is IdentifierNameSyntax identifier && IsReadOfLocal(identifier, local, context) && EscapesUse(identifier, context))
-            {
-                return true;
+                return false;
             }
         }
 
-        return false;
+        return true;
     }
 
-    private static bool IsReadOfLocal(
+    private static bool RefersToLocal(IdentifierNameSyntax identifier, ILocalSymbol local, SyntaxNodeAnalysisContext context)
+    {
+        return string.Equals(identifier.Identifier.ValueText, local.Name, StringComparison.Ordinal)
+               && SymbolEqualityComparer.Default.Equals(
+                   context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol,
+                   local);
+    }
+
+    private static bool SupportsSpan(
         IdentifierNameSyntax identifier,
         ILocalSymbol local,
-        SyntaxNodeAnalysisContext context)
+        SyntaxNodeAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol?> spanTypes)
     {
-        return SymbolEqualityComparer.Default.Equals(
-            context.SemanticModel.GetSymbolInfo(identifier, context.CancellationToken).Symbol,
-            local);
-    }
-
-    private static bool EscapesUse(IdentifierNameSyntax identifier, SyntaxNodeAnalysisContext context)
-    {
-        if (IsArrayOnlyAdapterReceiver(identifier))
+        ExpressionSyntax expression = identifier;
+        while (expression.Parent is ParenthesizedExpressionSyntax parentheses)
         {
-            return true;
+            expression = parentheses;
         }
 
-        var argument = identifier.Ancestors().OfType<ArgumentSyntax>().FirstOrDefault();
-        if (argument?.Parent is not BaseArgumentListSyntax argumentList
-            || argumentList.Parent is not InvocationExpressionSyntax invocation)
+        return expression.Parent switch
+        {
+            MemberAccessExpressionSyntax access when access.Expression == expression =>
+                string.Equals(access.Name.Identifier.ValueText, "Length", StringComparison.Ordinal),
+            ElementAccessExpressionSyntax element when element.Expression == expression =>
+                IsByteValueAccess(element, context),
+            ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax invocation } argument =>
+                AcceptsSpan(argument, invocation, identifier, local, context, spanTypes),
+            _ => false
+        };
+    }
+
+    private static bool IsByteValueAccess(ElementAccessExpressionSyntax element, SyntaxNodeAnalysisContext context)
+    {
+        var arguments = element.ArgumentList.Arguments;
+        if (arguments.Count is not 1
+            || context.SemanticModel.GetTypeInfo(arguments[0].Expression, context.CancellationToken).ConvertedType?.SpecialType
+                is not SpecialType.System_Int32)
         {
             return false;
         }
 
-        var index = argumentList.Arguments.IndexOf(argument);
-        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
-            || index < 0
-            || index >= method.Parameters.Length)
+        foreach (var ancestor in element.Ancestors().TakeWhile(static node => node is not StatementSyntax))
         {
-            return true;
+            if (ancestor is RefExpressionSyntax
+                || ancestor.IsKind(SyntaxKind.AddressOfExpression)
+                || ancestor.IsKind(SyntaxKind.MakeRefExpression)
+                || (ancestor is ArgumentSyntax argument
+                    && context.SemanticModel.GetOperation(argument, context.CancellationToken)
+                        is not IArgumentOperation { Parameter.RefKind: RefKind.None }))
+            {
+                return false;
+            }
         }
 
-        return !IsSpanLike(method.Parameters[index].Type);
+        return true;
     }
 
-    private static bool IsArrayOnlyAdapterReceiver(IdentifierNameSyntax identifier)
+    private static bool AcceptsSpan(
+        ArgumentSyntax argument,
+        InvocationExpressionSyntax invocation,
+        IdentifierNameSyntax identifier,
+        ILocalSymbol local,
+        SyntaxNodeAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol?> spanTypes)
     {
-        if (identifier.Parent is not MemberAccessExpressionSyntax access
-            || access.Expression != identifier)
+        var model = context.SemanticModel;
+        if (model.GetOperation(argument, context.CancellationToken) is not IArgumentOperation
+            {
+                Parameter: { RefKind: RefKind.None, ScopedKind: ScopedKind.ScopedValue, Type: INamedTypeSymbol type }
+            }
+            || type.TypeArguments.Length is not 1
+            || type.TypeArguments[0].SpecialType is not SpecialType.System_Byte
+            || !IsFrameworkSpan(type, spanTypes)
+            || model.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method
+            || invocation.DescendantNodes().OfType<IdentifierNameSyntax>().Any(other =>
+                other != identifier && RefersToLocal(other, local, context)))
         {
             return false;
         }
 
-        var name = access.Name.Identifier.ValueText;
-        return string.Equals(name, "AsSpan", StringComparison.Ordinal)
-               || string.Equals(name, "AsMemory", StringComparison.Ordinal);
+        var replacement = SyntaxFactory.DefaultExpression(SyntaxFactory.ParseTypeName("global::System.Span<byte>"));
+        var candidate = invocation.ReplaceNode(argument, argument.WithExpression(replacement));
+        var rebound = model.GetSpeculativeSymbolInfo(invocation.SpanStart, candidate, SpeculativeBindingOption.BindAsExpression);
+        return SymbolEqualityComparer.Default.Equals(method, rebound.Symbol);
     }
 
-    private static bool IsSpanLike(ITypeSymbol type)
+    private static bool IsFrameworkSpan(INamedTypeSymbol type, ImmutableArray<INamedTypeSymbol?> spanTypes)
     {
-        return type is INamedTypeSymbol named
-               && (string.Equals(named.Name, "Span", StringComparison.Ordinal)
-                   || string.Equals(named.Name, "ReadOnlySpan", StringComparison.Ordinal)
-                   || string.Equals(named.Name, "Memory", StringComparison.Ordinal)
-                   || string.Equals(named.Name, "ReadOnlyMemory", StringComparison.Ordinal));
+        return type.IsRefLikeType
+               && spanTypes.Any(span => span is not null && SymbolEqualityComparer.Default.Equals(type.OriginalDefinition, span));
     }
 }

@@ -63,8 +63,31 @@ internal static partial class FixSyntax
     }
 
     /// <summary>
+    ///     Returns the node in which a new local name must be unique: the enclosing member, or the
+    ///     compilation unit for a top-level statement. A local in a nested block conflicts with a
+    ///     parameter or a local of any enclosing scope, even one declared later.
+    /// </summary>
+    internal static SyntaxNode LocalNameScope(SyntaxNode node)
+    {
+        var scope = node;
+        foreach (var ancestor in node.AncestorsAndSelf())
+        {
+            if (ancestor is MemberDeclarationSyntax and not GlobalStatementSyntax)
+            {
+                return ancestor;
+            }
+
+            scope = ancestor;
+        }
+
+        return scope;
+    }
+
+    /// <summary>
     ///     Returns the base name when no identifier token under the scope uses it, otherwise the base
-    ///     name with the first free numeric suffix from 2.
+    ///     name with the first free numeric suffix from 2. The check reads only the scope node. For a
+    ///     new local, pass <see cref="LocalNameScope" /> so that a parameter or an enclosing local
+    ///     cannot collide with it.
     /// </summary>
     internal static string UniqueName(SyntaxNode scope, string baseName)
     {

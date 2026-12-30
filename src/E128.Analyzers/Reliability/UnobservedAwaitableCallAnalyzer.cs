@@ -48,7 +48,7 @@ public sealed class UnobservedAwaitableCallAnalyzer : DiagnosticAnalyzer
         var statement = (ExpressionStatementSyntax)context.Node;
         var dropped = GetDroppedCall(statement.Expression);
         if (dropped is null
-            || ThreadingRuleScopes.HasAsyncModifier(ThreadingRuleScopes.FindEnclosingFunction(statement)))
+            || ThreadingRuleScopes.HasAsyncModifier(SyntaxBoundary.FindInnermostFunction(statement)))
         {
             return;
         }

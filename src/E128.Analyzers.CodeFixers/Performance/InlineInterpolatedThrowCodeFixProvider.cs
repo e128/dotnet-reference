@@ -71,7 +71,7 @@ public sealed class InlineInterpolatedThrowCodeFixProvider : E128CodeFixProvider
             return false;
         }
 
-        function = InlineInterpolatedThrowAnalyzer.FindEnclosingFunction(throwStatement);
+        function = SyntaxBoundary.FindContainingMember(throwStatement);
         return function is not null;
     }
 

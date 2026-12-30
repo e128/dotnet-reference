@@ -49,7 +49,6 @@ DateTimeParseRoundtrip  # no decline branch. The fixer offers an action for ever
 HttpClientMissingOceCatch  # defensive guard. The analyzer reports only where the guard passes.
 LazyFieldThreadSafety  # defensive guard. The analyzer reports only where the guard passes.
 OptionsBindInit  # defensive guard. The analyzer reports only where the guard passes.
-PoolRentCapacityGuard  # defensive guard. The analyzer reports only where the guard passes.
 QuerySelectorAllMaterialization  # no decline branch. The fixer offers an action for every reported diagnostic.
 StackAllocSafety  # defensive guard. The analyzer reports only where the guard passes.
 TaskCompletionSourceOptions  # defensive guard. The analyzer reports only where the guard passes.

@@ -1,7 +1,7 @@
 using System;
 using Microsoft.CodeAnalysis;
 
-namespace E128.Analyzers.Reliability;
+namespace E128.Analyzers;
 
 /// <summary>
 ///     Classifies the AngleSharp DOM collections that change during iteration.
@@ -30,7 +30,7 @@ internal static class AngleSharpCollections
     {
         return string.Equals(property.Name, "All", StringComparison.Ordinal)
                && TypeSymbols.IsNamed(property.Type, "IHtmlAllCollection", "AngleSharp.Dom")
-               && IsAngleSharpNamespace(property.ContainingType?.ContainingNamespace);
+               && IsAngleSharpNamespace(property.ContainingNamespace);
     }
 
     private static bool IsAngleSharpNamespace(INamespaceSymbol? ns)

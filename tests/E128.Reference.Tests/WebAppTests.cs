@@ -180,6 +180,84 @@ public sealed class WebAppTests(WebApplicationFactory<Program> factory) : IClass
         AssertGreetingOptionsRejected(new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + nameof(GreetingOptions.MaxRecentCount)] = "1" });
     }
 
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData(-1)]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Options_ContractAgreesWithRegistration_ForEachLimit(int value)
+    {
+        var text = value.ToString(CultureInfo.InvariantCulture);
+        var properties = new[]
+        {
+            nameof(GreetingOptions.MaxNameLength),
+            nameof(GreetingOptions.MaxRetainedGreetings),
+            nameof(GreetingOptions.MaxRecentCount),
+            nameof(GreetingOptions.DefaultRecentCount),
+            nameof(GreetingOptions.MaxRequestBodyLength)
+        };
+
+        foreach (var property in properties)
+        {
+            var overrides = new Dictionary<string, string?>(StringComparer.Ordinal) { [GreetingOptions.SectionName + ":" + property] = text };
+            using var provider = BuildGreetingOptionsProvider(overrides);
+            var options = WithLimit(property, value);
+            var contractValid = options.HasValidMaxNameLength()
+                && options.HasValidMaxRetainedGreetings()
+                && options.HasValidMaxRecentCount()
+                && options.HasValidDefaultRecentCount()
+                && options.HasValidMaxRequestBodyLength();
+
+            var registrationValid = true;
+            try
+            {
+                _ = provider.GetRequiredService<IOptions<GreetingOptions>>().Value;
+            }
+            catch (OptionsValidationException)
+            {
+                registrationValid = false;
+            }
+
+            Assert.Equal(contractValid, registrationValid);
+        }
+    }
+
+    private static GreetingOptions WithLimit(string property, int value)
+    {
+        var options = new GreetingOptions();
+        switch (property)
+        {
+            case nameof(GreetingOptions.MaxNameLength):
+                options.MaxNameLength = value;
+                break;
+            case nameof(GreetingOptions.MaxRetainedGreetings):
+                options.MaxRetainedGreetings = value;
+                break;
+            case nameof(GreetingOptions.MaxRecentCount):
+                options.MaxRecentCount = value;
+                break;
+            case nameof(GreetingOptions.DefaultRecentCount):
+                options.DefaultRecentCount = value;
+                break;
+            case nameof(GreetingOptions.MaxRequestBodyLength):
+                options.MaxRequestBodyLength = value;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(property), property, "Unknown limit.");
+        }
+
+        return options;
+    }
+
+    private static ServiceProvider BuildGreetingOptionsProvider(Dictionary<string, string?> overrides)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(overrides).Build();
+        var services = new ServiceCollection();
+        _ = services.AddSingleton<IConfiguration>(configuration);
+        _ = services.AddGreetingOptions();
+        return services.BuildServiceProvider();
+    }
+
     private static void AssertGreetingOptionsRejected(Dictionary<string, string?> overrides)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(overrides).Build();

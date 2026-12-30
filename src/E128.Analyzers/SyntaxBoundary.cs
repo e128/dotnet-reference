@@ -41,6 +41,50 @@ internal static class SyntaxBoundary
     }
 
     /// <summary>
+    ///     Returns the innermost method, accessor, or local function that contains
+    ///     <paramref name="node" />. A lambda or anonymous method is transparent. Returns null for
+    ///     a node outside any such member, such as a field initializer.
+    /// </summary>
+    internal static SyntaxNode? FindContainingMember(SyntaxNode node)
+    {
+        foreach (var ancestor in node.Ancestors())
+        {
+            if (ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax)
+            {
+                return ancestor;
+            }
+
+            if (ancestor is TypeDeclarationSyntax)
+            {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    ///     Returns the innermost method, accessor, local function, lambda, or anonymous method that
+    ///     contains <paramref name="node" />. Unlike <see cref="FindContainingMember" />, a lambda
+    ///     is a boundary.
+    /// </summary>
+    internal static SyntaxNode? FindInnermostFunction(SyntaxNode node)
+    {
+        foreach (var ancestor in node.Ancestors())
+        {
+            if (ancestor is BaseMethodDeclarationSyntax
+                or AccessorDeclarationSyntax
+                or LocalFunctionStatementSyntax
+                or AnonymousFunctionExpressionSyntax)
+            {
+                return ancestor;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     ///     Returns true when <paramref name="node" /> sits inside a lambda or a local function
     ///     before the walk reaches <paramref name="boundary" />. That body runs later, so an
     ///     enclosing statement list says nothing about its execution order.

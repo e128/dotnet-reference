@@ -3,21 +3,16 @@
 # Every row is a reviewed, accepted finding. Removing a row is a fix.
 1|E128009|src/E128.Analyzers/Design/ImplicitStateMachineAnalyzer.cs|Replace OrderBy/OrderByDescending + First/FirstOrDefault with MinBy/MaxBy for O(n) instead of O(n log n)
 1|E128027|src/E128.Analyzers/Performance/DllImportToLibraryImportAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.SpecialType>' should be 'FrozenSet<Microsoft.CodeAnalysis.SpecialType>' for optimized read performance
-1|E128027|src/E128.Analyzers/Reliability/ConstructorNewDiRegisteredAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.Dictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' should be 'FrozenDictionary<string, E128.Analyzers.Reliability.DiskIoCatalog.IoKind>' for optimized read performance
 2|E128027|src/E128.Analyzers/Reliability/DiskIoCatalog.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Reliability/GetAttributeElementTypeAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
-1|E128027|src/E128.Analyzers/Reliability/StackAllocSafetyAnalyzer.cs|Static readonly 'System.Collections.Generic.Dictionary<Microsoft.CodeAnalysis.SpecialType, int>' should be 'FrozenDictionary<Microsoft.CodeAnalysis.SpecialType, int>' for optimized read performance
 2|E128027|src/E128.Analyzers/Reliability/TaskWhenAllCancellationPropagationAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
 1|E128027|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<Microsoft.CodeAnalysis.SpecialType>' should be 'FrozenSet<Microsoft.CodeAnalysis.SpecialType>' for optimized read performance
 2|E128027|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Static readonly 'System.Collections.Generic.HashSet<string>' should be 'FrozenSet<string>' for optimized read performance
-1|E128027|src/E128.Analyzers/Unsafe/UnsafeAsToBitCastAnalyzer.cs|Static readonly 'System.Collections.Generic.Dictionary<Microsoft.CodeAnalysis.SpecialType, int>' should be 'FrozenDictionary<Microsoft.CodeAnalysis.SpecialType, int>' for optimized read performance
 1|E128029|src/E128.Analyzers.CodeFixers/Reliability/EventUnsubscribeCodeFixProvider.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Design/ByteSizeUnwrapViaCastAnalyzer.cs|Replace 6 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Design/DateTimeDirectUseAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Performance/RedundantQuerySelectorAllMaterializationAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
-1|E128029|src/E128.Analyzers/Performance/SmallFixedBufferStackallocAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'named.Name' with a HashSet<string>.Contains() check
-1|E128029|src/E128.Analyzers/Reliability/AppSettingsKeyReader.cs|Replace 3 '||'-chained string equality tests on 'token' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Reliability/CollectionMutationInEnumerationAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Reliability/ConfigurationKeyMissingAnalyzer.cs|Replace 3 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
 1|E128029|src/E128.Analyzers/Reliability/CreatedDisposableNotDisposedAnalyzer.cs|Replace 4 '||'-chained string equality tests on 'name' with a HashSet<string>.Contains() check
@@ -366,4 +361,3 @@
 1|E128376|src/E128.Analyzers/Security/TimingSafeComparisonAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 1|E128376|src/E128.Analyzers/Security/UncontainedRootJoinAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
 2|E128376|src/E128.Analyzers/Unsafe/FunctionPointerDelegateLifetimeAnalyzer.cs|Symbol identity is compared by display string; a format change silently breaks the check, so compare symbols
-1|E128378|src/E128.Analyzers.CodeFixers/Performance/LoopHoistHelper.cs|KeepNoTrivia drops #if and #pragma lines with the removed statement and leaves a compiler error; keep the directives

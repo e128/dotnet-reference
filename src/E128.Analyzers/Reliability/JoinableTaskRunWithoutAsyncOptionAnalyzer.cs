@@ -50,7 +50,7 @@ public sealed class JoinableTaskRunWithoutAsyncOptionAnalyzer : DiagnosticAnalyz
         var invocation = (InvocationExpressionSyntax)context.Node;
         if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol callee
             || !ThreadingRuleSymbols.IsJoinableTaskFactoryRun(callee)
-            || ThreadingRuleScopes.FindEnclosingFunction(invocation) is not MethodDeclarationSyntax member
+            || SyntaxBoundary.FindInnermostFunction(invocation) is not MethodDeclarationSyntax member
             || context.SemanticModel.GetDeclaredSymbol(member, context.CancellationToken) is not IMethodSymbol owner)
         {
             return;

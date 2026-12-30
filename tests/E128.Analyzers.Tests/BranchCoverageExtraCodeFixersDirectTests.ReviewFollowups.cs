@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using E128.Analyzers.Design;
 using E128.Analyzers.FileSystem;
 using E128.Analyzers.Performance;
+using E128.Analyzers.Reliability;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
@@ -18,6 +19,65 @@ namespace E128.Analyzers.Tests;
 
 public sealed partial class BranchCoverageExtraCodeFixersDirectTests
 {
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("value")]
+    [InlineData("Copy(value)")]
+    [InlineData("value.ToCharArray()")]
+    public Task ToCharArray_DeclinesWhenTheAnchorCannotBeRewritten(string expression)
+    {
+        ArgumentNullException.ThrowIfNull(expression);
+        return AssertToCharArrayDeclinesAsync(expression);
+    }
+
+    private static async Task AssertToCharArrayDeclinesAsync(string expression)
+    {
+        var source = $$"""
+            class C
+            {
+                static object Copy(string text) => text;
+                object Read(string value) => {{expression}};
+            }
+            """;
+        var anchor = "=> " + expression;
+        using var run = await RunAsync<ToCharArrayCodeFixProvider>(source, anchor, "=> ".Length, expression.Length, "E128212");
+
+        Assert.Empty(run.Actions);
+    }
+
+    [Theory]
+    [Trait("Category", "CI")]
+    [InlineData("pool", "pool")]
+    [InlineData("pool.Return()", "pool.Return()")]
+    [InlineData("if (ready) pool.Return(buffer);", "pool.Return(buffer)")]
+    [InlineData("pool.Return(owner.Buffer);", "pool.Return(owner.Buffer)")]
+    public Task PooledBufferZeroing_DeclinesWhenTheReturnIsNotASafeInsertionPoint(string statement, string anchor)
+    {
+        ArgumentNullException.ThrowIfNull(anchor);
+        return AssertPooledBufferZeroingDeclinesAsync(statement, anchor);
+    }
+
+    private static async Task AssertPooledBufferZeroingDeclinesAsync(string statement, string anchor)
+    {
+        var source = $$"""
+            using System.Buffers;
+            class C
+            {
+                public byte[] Buffer { get; } = new byte[32];
+                void Cleanup(ArrayPool<byte> pool, byte[] buffer, C owner, bool ready)
+                {
+                    try { }
+                    finally { {{statement}}; }
+                }
+            }
+            """;
+        var exactAnchor = "{ " + statement;
+        var offset = exactAnchor.IndexOf(anchor, StringComparison.Ordinal);
+        using var run = await RunAsync<PooledBufferZeroingCodeFixProvider>(source, exactAnchor, offset, anchor.Length, "E128110");
+
+        Assert.Empty(run.Actions);
+    }
+
     [Theory]
     [Trait("Category", "CI")]
     [InlineData("First()")]

@@ -12,9 +12,9 @@ Use safe defaults. Do not hardcode these values in source:
 
 ## Pooled Buffers
 
-Clear every `ArrayPool<T>` and `MemoryPool<T>` buffer with `CryptographicOperations.ZeroMemory` before returning it.
-Zero the whole rented array, not only the used bytes.
-Zero it in a `finally` block so exceptions and early returns clear it.
+Use `CryptographicOperations.ZeroMemory` on the whole `ArrayPool<T>` or `MemoryPool<T>` buffer immediately before return.
+Zero and return the buffer in `finally` only when every consumer has finished.
+If work can still use the buffer after a failure, retain it on that path.
 Do not rely on `Return(buffer, clearArray: true)` for cryptographic zeroing.
 Pass an exact-length slice to an API that requires one. A rented array can be oversized.
 

@@ -1,5 +1,5 @@
 # Rule Details: Hotpath Candidates 2026-12-21
-*Updated: 2026-12-21T13:08:15Z*
+*Updated: 2026-12-30T18:47:34Z*
 
 Detection shapes for five rules added from the 2026-12-20 telemetry hotpath
 candidates and the shared-span code fix candidate. The source reads live in
@@ -14,8 +14,9 @@ The earlier three rules from the same batch live in
 - **E128423, `FindNode` omits the innermost tie break for an invocation.**
   Reports a `SyntaxNode.FindNode` call without a constant `true`
   `getInnermostNodeForTie` argument when the result feeds an
-  `InvocationExpressionSyntax` pattern, `as` expression, or cast. It also
-  follows a local declaration that feeds one of those forms. The rule reports a
+  `InvocationExpressionSyntax` pattern, `as` expression, or cast. The rule
+  matches negated and parenthesized type patterns by symbol. It also follows
+  a local declaration that feeds one of those forms. The rule reports a
   `RegisterNodeFix<InvocationExpressionSyntax>` call without the tie-break
   argument. The code fix appends `getInnermostNodeForTie: true` or replaces a
   `false` literal. It declines a non-constant flag expression.

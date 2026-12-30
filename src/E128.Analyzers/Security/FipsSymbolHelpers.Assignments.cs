@@ -151,7 +151,14 @@ internal static partial class FipsSymbolHelpers
         return written;
     }
 
-    private static bool IsWrite(IOperation reference)
+    /// <summary>
+    ///     Returns true when <paramref name="reference" /> writes its target: an assignment or compound
+    ///     assignment target, the value of a <c lang="csharp">ref</c> assignment, a <c lang="csharp">ref</c>
+    ///     or <c lang="csharp">out</c> argument, an increment, an address-of operand, a deconstruction
+    ///     target, a branch of a <c lang="csharp">ref</c> conditional, or the target of a writable
+    ///     <c lang="csharp">ref</c> alias.
+    /// </summary>
+    internal static bool IsWrite(IOperation reference)
     {
         return reference.Parent switch
         {

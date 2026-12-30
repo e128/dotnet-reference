@@ -1,5 +1,5 @@
 # C# Conventions
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 Write these idioms on the first pass. `.editorconfig` and the analyzer set
 cover most C# style. This file covers the gaps, the constructs to avoid, and
@@ -46,7 +46,7 @@ The null-forgiving operator ban lives in
 
 Choose buffer storage by size and lifetime. Do not pool only to avoid an allocation. A 16-byte buffer is often cheaper on the heap than in a pool.
 
-- Give every rented `ArrayPool<T>` buffer one owner. Return it from a `finally` block, and zero it first. E128110 and E128270 enforce this.
+- Give every rented `ArrayPool<T>` buffer one owner. Zero the whole array before `Return`. Return it from `finally` only when every consumer is finished. E128110 and E128270 enforce this.
 - Do not let a rented buffer outlive the method unless ownership moves with an explicit `return`. E128111 reports a use after `Return`.
 - Cap the rental size. Define a fallback for input above the cap, because the pool keeps the largest array it ever handed out.
 - Use `stackalloc` for a small fixed size outside a loop. No universal cap is safe, because recursion multiplies it. E128109 enforces a 1024-byte cap and rejects a loop.

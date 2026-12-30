@@ -19,8 +19,6 @@ public sealed class CacheFileWrittenInPlaceAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128422";
 
-    private const string FileMetadataName = "System.IO.File";
-
     private static readonly ImmutableHashSet<string> WriteMethodNames = ImmutableHashSet.Create(
         StringComparer.Ordinal,
         "Create",
@@ -66,7 +64,7 @@ public sealed class CacheFileWrittenInPlaceAnalyzer : DiagnosticAnalyzer
 
         context.RegisterCompilationStartAction(static start =>
         {
-            if (start.Compilation.GetTypeByMetadataName(FileMetadataName) is not { } fileType)
+            if (start.Compilation.GetTypeByMetadataName(DisposalSymbols.FileMetadataName) is not { } fileType)
             {
                 return;
             }
@@ -112,7 +110,7 @@ public sealed class CacheFileWrittenInPlaceAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol fileType)
     {
         if (CacheFilePathAnalysis.GetPathExpression(invocation) is not { } path
-            || FindContainingMember(invocation.Syntax) is not { } member
+            || SyntaxBoundary.FindContainingMember(invocation.Syntax) is not { } member
             || !ContainsSerializationCall(member, model, context.CancellationToken))
         {
             return null;
@@ -142,24 +140,6 @@ public sealed class CacheFileWrittenInPlaceAnalyzer : DiagnosticAnalyzer
 
         state.PathText = path.ToString();
         return state;
-    }
-
-    private static SyntaxNode? FindContainingMember(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax)
-            {
-                return ancestor;
-            }
-
-            if (ancestor is TypeDeclarationSyntax)
-            {
-                return null;
-            }
-        }
-
-        return null;
     }
 
     private static INamedTypeSymbol? FindEnclosingType(

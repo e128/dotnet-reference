@@ -1,5 +1,5 @@
 # Rule Detail Notes
-*Updated: 2026-12-23T05:41:27Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 Behavior notes for individual E128 rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. This
@@ -53,7 +53,7 @@ Flags `Rent(arg)` calls on pool types (`ArrayPool<T>`, `StringBuilderPool`, or a
 
 **Exclusions**: `Math.Min(value, cap)` as the direct argument or via a local variable. Small constant literals (for example `Rent(1024)`).
 
-`PoolRentCapacityGuardCodeFixProvider` wraps the argument in `Math.Min`. The cap comes from the `e128_pool_rent_max_capacity` option, which defaults to 1,048,576.
+`PoolRentCapacityGuardCodeFixProvider` wraps the argument in `Math.Min` only when the code never uses the rented array. A capped array can be shorter than the requested length. The cap comes from the `e128_pool_rent_max_capacity` option, which defaults to 1,048,576.
 
 Rules E128109, E128110, and E128111 cover `stackalloc` limits, pooled buffer zeroing, and use after Return. See [pooled-buffer-rules.md](pooled-buffer-rules.md). Rules E128112 to E128129 come from two published guidance documents. See [catalog.md](../analyzer-candidates/catalog.md) for the ID map and the excluded rows.
 
@@ -175,6 +175,7 @@ managed and the `unmanaged` forms both report. The node appears in a field, a
 parameter, a return type, a local, and a cast.
 
 S6640 reports the enclosing unsafe block only. This rule names the pointer type.
+E128200 enforces an unsafe-code policy. A pointer to a static method creates no delegate. E128128 checks the separate lifetime hazard when code marshals a delegate.
 
 The code fix rewrites a local as `Func<>` or `Action<>` when every reference to
 that local is a direct invocation. That condition proves the pointer never

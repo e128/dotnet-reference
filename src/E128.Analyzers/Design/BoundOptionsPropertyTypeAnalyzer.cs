@@ -119,7 +119,7 @@ public sealed class BoundOptionsPropertyTypeAnalyzer : DiagnosticAnalyzer
         ConcurrentDictionary<IPropertySymbol, bool> reported)
     {
         var invocation = (IInvocationOperation)context.Operation;
-        var optionsType = ResolveOptionsType(invocation, optionsBuilder, configureExtensions);
+        var optionsType = BoundOptionsTypeResolver.Resolve(invocation, optionsBuilder, configureExtensions);
 
         if (optionsType is null)
         {
@@ -327,55 +327,5 @@ public sealed class BoundOptionsPropertyTypeAnalyzer : DiagnosticAnalyzer
         }
 
         return false;
-    }
-
-    private static INamedTypeSymbol? ResolveOptionsType(
-        IInvocationOperation invocation,
-        INamedTypeSymbol? optionsBuilder,
-        INamedTypeSymbol? configureExtensions)
-    {
-        var method = invocation.TargetMethod;
-
-        if (IsBind(method.Name))
-        {
-            return ResolveFromBuilder(invocation, optionsBuilder);
-        }
-
-        return IsConfigure(method, configureExtensions)
-            ? method.TypeArguments[0] as INamedTypeSymbol
-            : null;
-    }
-
-    private static bool IsBind(string name)
-    {
-        return string.Equals(name, "Bind", StringComparison.Ordinal)
-               || string.Equals(name, "BindConfiguration", StringComparison.Ordinal);
-    }
-
-    private static INamedTypeSymbol? ResolveFromBuilder(
-        IInvocationOperation invocation,
-        INamedTypeSymbol? optionsBuilder)
-    {
-        var receiver = invocation.TargetMethod.IsExtensionMethod && !invocation.Arguments.IsEmpty
-            ? invocation.Arguments[0].Value
-            : invocation.Instance;
-
-        if (receiver?.Type is not INamedTypeSymbol builderType
-            || optionsBuilder is null
-            || !SymbolEqualityComparer.Default.Equals(builderType.OriginalDefinition, optionsBuilder)
-            || builderType.TypeArguments.Length is not 1)
-        {
-            return null;
-        }
-
-        return builderType.TypeArguments[0] as INamedTypeSymbol;
-    }
-
-    private static bool IsConfigure(IMethodSymbol method, INamedTypeSymbol? configureExtensions)
-    {
-        return string.Equals(method.Name, "Configure", StringComparison.Ordinal)
-               && configureExtensions is not null
-               && SymbolEqualityComparer.Default.Equals(method.ContainingType, configureExtensions)
-               && method.TypeArguments.Length is 1;
     }
 }

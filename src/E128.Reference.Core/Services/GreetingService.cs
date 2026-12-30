@@ -25,7 +25,7 @@ public sealed class GreetingService : IGreetingService
     public GreetingService(Greeter greeter, IGreetingRepository repository, TimeProvider timeProvider, GreetingOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        if (options.MaxNameLength <= 0)
+        if (!options.HasValidMaxNameLength())
         {
             throw new ArgumentOutOfRangeException(nameof(options), "MaxNameLength must be positive.");
         }
