@@ -1,5 +1,5 @@
 # Reliability Rule Details: Resources And Lifetime
-*Updated: 2026-12-18T21:49:00Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 Behavior notes for the reliability rules that cover resource lifetime and shared
 state. The complete rule table, the severity, and the code-fix status live in
@@ -89,9 +89,9 @@ The rule reads the receiver symbol as a local, a parameter, or a field.
 
 **Exclusions**:
 
-- A property receiver, because the getter can return a new instance.
-- A write before the first serializer call.
-- A write to an instance that the body never passes to the serializer.
+- A property receiver other than the built-in read-only `Default`, `Web`, or `Strict` preset.
+- A write before the first serializer call, unless it targets one of those presets.
+- A write to a mutable instance that the body never passes to the serializer.
 - A use in one body and a write in another body.
 - A serializer call inside a lambda or a local function.
 - A serializer call in the other branch of the same `if` as the write.

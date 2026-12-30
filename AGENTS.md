@@ -31,8 +31,8 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 - Build a repeated operation as a C# file-based app under `tools/` first. A shell script is the fallback: a shim that forwards to a tool, or a text pipeline too small to earn a compile step. Contract: `lode/infrastructure/tooling-home.md`. Run `scripts/help.sh` for the live catalog.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
 - Write no `//` or `/* */` comment in `src/`. The rule owner is `rules/quality-gates.md`.
-- Follow `rules/quality-gates.md` for verification after the final edit.
-- Test observable behavior. Validate user-facing changes in the real interface when applicable.
+- Follow `rules/quality-gates.md` for verification after the final edit. Validate user-facing changes in the real interface when applicable.
+- Cover each changed production C# file with behavior tests. Meet the branch floors in `scripts/coverage.sh`: 85% by default and 90% under `Security/`. Verify with `scripts/check.sh --ship` before handing off C# changes. [The 3.49.0 ship gate failed after all tests passed.]
 - Keep changes focused. Fix the root cause when a friction point repeats.
 - Search for existing code before writing a helper. Share internal code instead of copying it or widening a public API.
 - Use five subagents when five independent workstreams justify them. Use fewer when work overlaps or coordination costs outweigh the gain.

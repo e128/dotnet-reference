@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-28T17:10:20Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -215,6 +215,28 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128458 | ring-buffer-snapshot-copy            | implemented | 4/5   | 2026-12-28 |
 | E128459 | logging-provider-min-level           | implemented | 4/5   | 2026-12-28 |
 | E128460 | task-fromresult-valuetask            | implemented | 3/5   | 2026-12-28 |
+| E128461 | pipe-reader-json-deserialization     | implemented | 3/5   | 2026-12-30 |
+| E128462 | direct-utf8-json-serialization       | implemented | 3/5   | 2026-12-30 |
+| E128464 | task-wheneach-item-discarded         | implemented | 3/5   | 2026-12-30 |
+| E128465 | bounded-channel-trywrite-discarded   | implemented | 3/5   | 2026-12-30 |
+| E128466 | channel-writer-never-completed       | implemented | 3/5   | 2026-12-30 |
+| E128467 | parallel-body-collection-mutation    | implemented | 3/5   | 2026-12-30 |
+| E128468 | value-task-source-post-completion    | implemented | 3/5   | 2026-12-30 |
+| E128469 | whenany-drain-loop                   | implemented | 3/5   | 2026-12-30 |
+| E128470 | wait-registration-execution-context | implemented | 3/5   | 2026-12-30 |
+| E128471 | keyed-http-client-transient          | implemented | 3/5   | 2026-12-30 |
+| E128472 | http-json-fast-path-options          | implemented | 3/5   | 2026-12-30 |
+| E128473 | utf8-text-result-default-status     | implemented | 3/5   | 2026-12-30 |
+| E128474 | typed-header-collection-count       | implemented | 3/5   | 2026-12-30 |
+| E128475 | frozen-conversion-source-comparer    | implemented | 3/5   | 2026-12-30 |
+| E128476 | alternate-lookup-comparer-support    | implemented | 3/5   | 2026-12-30 |
+| E128477 | per-byte-hex-loop                    | implemented | 3/5   | 2026-12-30 |
+| E128481 | regex-match-count                    | implemented | 3/5   | 2026-12-30 |
+| E128482 | route-group-antiforgery-conflict     | implemented | 3/5   | 2026-12-30 |
+
+E128154 also checks `IOptionsSnapshot<T>` on a singleton constructor. E128196
+checks direct writes to read-only JSON presets. E128216 includes unbounded
+`BlockingCollection<T>` constructors.
 
 ## ID Maps And Owned Shapes
 

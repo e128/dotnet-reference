@@ -1,5 +1,5 @@
 # Performance Rule Details
-*Updated: 2026-12-20T13:13:02Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 Behavior notes for the performance rules. The complete rule table, the
 severity, and the code-fix status live in `src/E128.Analyzers/README.md`. The
@@ -196,6 +196,12 @@ per-iteration values.
 
 The fix hoists the construction into a local before the loop and offers no
 fix-all. It declines a loop body that writes any local the creation reads.
+
+### E128481: Regex Match Count Without Materialization
+
+Reports `regex.Matches(input).Count` as Info when the compilation exposes `Regex.Count(string)`.
+The rule skips calls with a start index and calls that use the match collection for other work.
+The rule has no automatic fix.
 
 The element-wise span loop rule E128255 lives in
 [rule-details-performance-spans.md](rule-details-performance-spans.md).

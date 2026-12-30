@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-29T14:36:03Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 ## Instruction Loads
 
@@ -181,9 +181,12 @@ The C# verification gate still runs after namespace and naming changes.
 repositories. It tests confirmed false positives in E128 and restores temporary
 client changes.
 
-`research-analyzer-candidates` surveys public C# and .NET articles for gaps in
-analyzer coverage. It records verified gaps in the [candidate queue](../dotnet/analyzer-candidates/index.md)
-and keeps normalized source URLs in the [reviewed sources ledger](../dotnet/analyzer-candidates/reviewed-sources.md).
+[`research-analyzer-candidates`](../../.claude/skills/research-analyzer-candidates/SKILL.md)
+surveys public C# and .NET blogs and articles for gaps in analyzer coverage.
+The search favors .NET 11 and .NET 10 and includes .NET 9 and later releases.
+.NET 9 sources inform research but do not change the supported targets.
+The skill records verified gaps in the [candidate queue](../dotnet/analyzer-candidates/index.md).
+It keeps normalized source URLs in the [reviewed sources ledger](../dotnet/analyzer-candidates/reviewed-sources.md).
 `scripts/sweep-sources.sh` rejects duplicate and non-canonical ledger rows. The survey does not implement analyzers or code fixes.
 
 `test-consolidation` reorganizes tests into behavior-level component integration tests.

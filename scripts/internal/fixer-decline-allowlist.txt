@@ -14,7 +14,6 @@ MemberlessAbstractBase  # defensive guard. The analyzer reports only where the g
 MutableCollectionExposure  # defensive guard. The analyzer reports only where the guard passes.
 PrimaryConstructorBackingField  # defensive guard. The analyzer reports only where the guard passes.
 ReadonlyStructInitProperty  # defensive guard. The analyzer reports only where the guard passes.
-SealedByDefault  # defensive guard. The analyzer reports only where the guard passes.
 UnusedInterfaceParam  # defensive guard. The analyzer reports only where the guard passes.
 CollectionPath  # defensive guard. The analyzer reports only where the guard passes.
 SwitchEnumExhaustiveness  # defensive guard. The analyzer reports only where the guard passes.
@@ -49,7 +48,6 @@ CollectionMutationInEnumeration  # defensive guard. The analyzer reports only wh
 DateTimeParseRoundtrip  # no decline branch. The fixer offers an action for every reported diagnostic.
 HttpClientMissingOceCatch  # defensive guard. The analyzer reports only where the guard passes.
 LazyFieldThreadSafety  # defensive guard. The analyzer reports only where the guard passes.
-OceWhenTokenFilter  # defensive guard. The analyzer reports only where the guard passes.
 OptionsBindInit  # defensive guard. The analyzer reports only where the guard passes.
 PoolRentCapacityGuard  # defensive guard. The analyzer reports only where the guard passes.
 QuerySelectorAllMaterialization  # no decline branch. The fixer offers an action for every reported diagnostic.
@@ -63,7 +61,6 @@ LogPathLeak  # defensive guard. The analyzer reports only where the guard passes
 MissingEndpointAuthorization  # defensive guard. The analyzer reports only where the guard passes.
 PathContainmentPrefix  # defensive guard. The analyzer reports only where the guard passes.
 EmptyStringLiteral  # no decline branch. The fixer offers an action for every reported diagnostic.
-EncodingDefault  # no decline branch. The fixer offers an action for every reported diagnostic.
 GuidNewGuidTempPath  # defensive guard. The analyzer reports only where the guard passes.
 NamingStyle  # defensive guard. The analyzer reports only where the guard passes.
 NonXmlDocComment  # no decline branch. The fixer offers an action for every reported diagnostic.

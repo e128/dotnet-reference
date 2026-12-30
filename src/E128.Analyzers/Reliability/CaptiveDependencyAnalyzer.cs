@@ -15,7 +15,9 @@ namespace E128.Analyzers.Reliability;
 ///     E128154: Reports a singleton registration whose implementation type takes a constructor
 ///     parameter of a type that an <c lang="csharp">AddScoped</c> call registers in the same
 ///     compilation. The container builds the singleton once, so it captures the first scoped
-///     instance for the lifetime of the application. The rule also reports an Entity Framework Core
+///     instance for the lifetime of the application. The rule treats <c lang="csharp">IOptionsSnapshot&lt;T&gt;</c>
+///     as scoped, because <c lang="csharp">AddOptions</c> registers it that way, unless the compilation
+///     registers the snapshot service type itself. The rule also reports an Entity Framework Core
 ///     <c lang="csharp">DbContext</c> registered as a singleton, because a context is scoped by
 ///     contract and a singleton context tracks every entity it materializes.
 /// </summary>
@@ -25,7 +27,7 @@ namespace E128.Analyzers.Reliability;
 ///     not model.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
+public sealed partial class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 {
     internal const string DiagnosticId = "E128154";
 
@@ -38,6 +40,8 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
     private const string ServiceCollectionMetadataName = "Microsoft.Extensions.DependencyInjection.IServiceCollection";
 
     private const string EntityFrameworkExtensionsMetadataName = "Microsoft.Extensions.DependencyInjection.EntityFrameworkServiceCollectionExtensions";
+
+    private const string OptionsSnapshotMetadataName = "Microsoft.Extensions.Options.IOptionsSnapshot`1";
 
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
@@ -107,17 +111,26 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
 
         var efCore = EfCoreTypes.Resolve(context.Compilation);
         var scopeAccessors = ScopeAccessorTypes.Resolve(context.Compilation);
+        var optionsSnapshot = new OptionsSnapshotRegistration(
+            MetadataTypes.Find(context.Compilation, OptionsSnapshotMetadataName));
         var scopedServices = new ConcurrentBag<INamedTypeSymbol>();
         var singletonCandidates = new ConcurrentBag<SingletonCandidate>();
         var dbContextCandidates = new ConcurrentBag<DbContextCandidate>();
 
         context.RegisterSyntaxNodeAction(
-            ctx => CollectRegistrations(ctx, scopedServices, singletonCandidates, dbContextCandidates, efCore),
+            ctx => CollectRegistrations(ctx, scopedServices, singletonCandidates, dbContextCandidates, efCore, optionsSnapshot),
             SyntaxKind.InvocationExpression);
+
+        if (optionsSnapshot.IsAvailable)
+        {
+            context.RegisterSyntaxNodeAction(
+                optionsSnapshot.ReadTypeOf,
+                SyntaxKind.TypeOfExpression);
+        }
 
         context.RegisterCompilationEndAction(ctx =>
         {
-            ReportCaptiveDependencies(ctx, scopedServices, singletonCandidates, scopeAccessors);
+            ReportCaptiveDependencies(ctx, scopedServices, singletonCandidates, scopeAccessors, optionsSnapshot);
             ReportDbContextSingletons(ctx, dbContextCandidates);
         });
     }
@@ -127,7 +140,8 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         ConcurrentBag<INamedTypeSymbol> scopedServices,
         ConcurrentBag<SingletonCandidate> singletonCandidates,
         ConcurrentBag<DbContextCandidate> dbContextCandidates,
-        EfCoreTypes efCore)
+        EfCoreTypes efCore,
+        OptionsSnapshotRegistration optionsSnapshot)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
 
@@ -137,6 +151,7 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         }
 
         var methodName = memberAccess.Name.Identifier.ValueText;
+        optionsSnapshot.ReadRegistration(context, memberAccess.Name, methodName);
         var lifetime = GetLifetime(methodName);
         var isDbContextRegistration = efCore.IsDbContextRegistration(methodName);
 
@@ -498,7 +513,8 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         CompilationAnalysisContext context,
         ConcurrentBag<INamedTypeSymbol> scopedServices,
         ConcurrentBag<SingletonCandidate> singletonCandidates,
-        ScopeAccessorTypes scopeAccessors)
+        ScopeAccessorTypes scopeAccessors,
+        OptionsSnapshotRegistration optionsSnapshot)
     {
         var scoped = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         foreach (var type in scopedServices)
@@ -506,14 +522,16 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
             scoped.Add(type);
         }
 
-        if (scoped.Count is 0)
+        var snapshotIsScoped = optionsSnapshot.IsBuiltInScoped;
+        if (scoped.Count is 0 && !snapshotIsScoped)
         {
             return;
         }
 
         foreach (var candidate in singletonCandidates)
         {
-            var scopedDependency = FindScopedDependency(candidate.Implementation, scoped, scopeAccessors);
+            var scopedDependency = FindScopedDependency(candidate.Implementation, scoped, scopeAccessors)
+                                   ?? (snapshotIsScoped ? optionsSnapshot.FindDependency(candidate.Implementation) : null);
 
             if (scopedDependency is not null)
             {
@@ -558,55 +576,6 @@ public sealed class CaptiveDependencyAnalyzer : DiagnosticAnalyzer
         }
 
         return null;
-    }
-
-    /// <summary>
-    ///     The scope accessors compare by symbol when the compilation references the type. The name
-    ///     set stays as a fallback for a compilation that omits the reference.
-    /// </summary>
-    private sealed class ScopeAccessorTypes
-    {
-        private static readonly ImmutableArray<string> MetadataNames =
-        [
-            "System.IServiceProvider",
-            "Microsoft.Extensions.DependencyInjection.IServiceScopeFactory",
-            "Microsoft.Extensions.DependencyInjection.IServiceScope"
-        ];
-
-        private readonly ImmutableArray<INamedTypeSymbol> _types;
-
-        private ScopeAccessorTypes(ImmutableArray<INamedTypeSymbol> types)
-        {
-            _types = types;
-        }
-
-        internal static ScopeAccessorTypes Resolve(Compilation compilation)
-        {
-            var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
-
-            foreach (var metadataName in MetadataNames)
-            {
-                if (compilation.GetTypeByMetadataName(metadataName) is { } type)
-                {
-                    builder.Add(type);
-                }
-            }
-
-            return new ScopeAccessorTypes(builder.ToImmutable());
-        }
-
-        internal bool Contains(ITypeSymbol type)
-        {
-            foreach (var accessorType in _types)
-            {
-                if (SymbolEqualityComparer.Default.Equals(accessorType, type))
-                {
-                    return true;
-                }
-            }
-
-            return ScopeAccessorNames.Contains(type.Name);
-        }
     }
 
     private sealed class SingletonCandidate

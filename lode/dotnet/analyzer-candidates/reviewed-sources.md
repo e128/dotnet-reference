@@ -1,5 +1,5 @@
 # Reviewed Sources
-*Updated: 2026-12-23T22:59:52Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 This ledger is the single source of truth for pages checked during analyzer candidate research.
 Record each page once, even if it yields no candidate. Keep findings in the [candidate queue](index.md).
@@ -126,3 +126,46 @@ Run `scripts/sweep-sources.sh hosts` to count pages by host.
 |https://mertozen.com/en/blog/system-text-json-derinlemesine-source-generation-jsonnode-streaming|System.Text.Json in Depth 2: Source Generation, JsonNode/Utf8JsonReader and Streaming Large JSON|Mert Özen|2026-11-14|read|
 |https://startdebugging.net/2026/09/how-to-disable-antiforgery-validation-for-a-single-minimal-api-endpoint-in-aspnetcore-11|How to disable antiforgery validation for a single minimal API form endpoint in ASP.NET Core 11|Start Debugging|2026-09-22|read|
 |https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md|Blazing Fast .NET Performance|EgorBo|2026-12-25|read|
+|https://blog.promptly.mt/dotnet-stream-adapters|.NET 11’s Stream Adapters: Stop Copying Buffers Around|Chris Vella|2026-07-17|read|
+|https://steven-giesel.com/blogPost/1fb10ed2-df84-4080-b660-72c04a4cc674|New runtime async is hitting .NET 11, Part 1|unknown|unknown|read|
+|https://startdebugging.net/2026/05/dotnet-11-span-based-deflate-gzip-compression|.NET 11 Adds Allocation-Free Deflate and GZip Compression|unknown|2026-05-23|read|
+|https://milanjovanovic.tech/blog/csharp-union-types-performance|C# Union Types vs the Result Pattern: Performance|Milan Jovanović|2026-11-21|read|
+|https://pyrzyk.net/zstandard-compression-in-dotnet-11|Zstd compression in C# and .NET 11: Zstandard vs GZip|Łukasz Pyrzyk|2026-12-15|read|
+|https://npgsqlrest.github.io/blog/benchmarks-2026-11/dotnet.html|.NET 10 and .NET 11: EF Core, Dapper, Plain Npgsql|unknown|unknown|read|
+|https://medium.com/@patelrajni31/zstd-is-built-into-net-11-now-i-benchmarked-it-against-brotli-and-gzip-c39c29897644|zstd Is Built Into .NET 11 Now. I Benchmarked It Against Brotli and GZip|Rajni Kavathiya|2026-11-12|read| <!-- prose-lint-exempt: article title -->
+|https://dotnet.news/p/the-net-insider-issue-29|The .NET Insider, Issue 29: .NET 11 RC1 & Performance|Levan Jintcharadze|2026-09-22|read|
+|https://ivankahl.com/blog/decompiling-the-new-csharp-14-field-keyword|Decompiling the New C# 14 field Keyword|Ivan Kahl|2025-12-17|read|
+|https://antondevtips.com/blog/new-features-in-dotnet-10-and-csharp-14|New Features in .NET 10 and C# 14|Anton Martyniuk|2025-11-11|read|
+|https://anthonygiretti.com/2026/03/02/net-10-system-text-json-improvements|.NET 10: System.Text.Json Improvements|Anthony Giretti|2026-03-02|read|
+|https://professionaldeveloper.net/2026/07/04/c-14-deep-dive|C# 14 Deep Dive|Rodrigo Silva|2026-07-04|read|
+|https://the-runtime.dev/articles/escape-analysis-object-stack-allocation-dotnet-10|Escape Analysis in .NET 10: How the JIT Eliminates Heap Allocations Automatically|unknown|2026-05-12|read|
+|https://mertozen.com/en/blog/ef-core-10-yenilikleri-named-query-filter-leftjoin-ve-jsonda-complex-type|What's New in EF Core 10: Named Query Filters, LeftJoin and Complex Types in JSON|Mert Özen|2026-11-05|read| <!-- prose-lint-exempt: article title -->
+|https://mertozen.com/en/blog/csharp-14-yenilikleri-extension-members-field-ve-null-conditional-atama|What's New in C# 14: Extension Members, field and Null-Conditional Assignment|Mert Özen|2026-11-07|read| <!-- prose-lint-exempt: article title -->
+|https://mertozen.com/en/blog/dotnet-6dan-dotnet-10a-io-ve-serializationda-gelenler|What Changed in I/O and Serialization from .NET 6 to .NET 10|Mert Özen|2026-11-14|read|
+|https://thomaslevesque.com/2025/04/11/interesting-new-csharp-14-features-coming-with-net-10|unknown|unknown|unknown|unverified|
+|https://blog.maartenballiauw.be/posts/2026-10-01-using-aspnet-core-passkeys-for-second-factor-authentication|Using ASP.NET Core Passkeys for Second Factor Authentication|Maarten Balliauw|2026-10-01|read|
+|https://anthonygiretti.com/2026/01/19/net-10-post-quantum-cryptography-comes-to-net|.NET 10: Post-Quantum Cryptography Comes to .NET|Anthony Giretti|2026-01-19|read|
+|https://strathweb.com/2025/02/ml-kem-and-ml-dsa-post-quantum-cryptography-in-net|ML-KEM and ML-DSA Post-Quantum Cryptography in .NET|Filip W.|2025-02-14|read|
+|https://fullstackcity.com/building-ssrf-resistant-http-clients-in-net|Building SSRF-Resistant HTTP Clients in .NET|unknown|unknown|read|
+|https://mykolaaleksandrov.dev/posts/2025/11/package-source-mapping|Package Source Mapping in NuGet: hardening mixed public/private feeds|Mykola Aleksandrov|2025-11-23|read|
+|https://nestenius.se/net/configuring-asp-net-core-forwarded-headers-middleware|Configuring ASP.NET Core Forwarded Headers Middleware|Tore Nestenius|2025-04-10|read|
+|https://blog.danmarshall.dev/articles/secure-csharp-by-design|Secure C# Starts with System Design|Dan Marshall|2026-07-25|read|
+|https://blog.ladeak.net/posts/params-readonlyspan|Params ReadOnlySpan|Laszlo|2025-12-28|read|
+|https://conradakunga.com/blog/ordered-dictionary-improvements-in-net-9|Ordered Dictionary Improvements In .NET 9|Conrad Akunga|2024-12-05|read|
+|https://the-runtime.dev/articles/searchvalues-high-performance-text-searching|SearchValues: The .NET Type That Turns Text Searching Into a SIMD Problem|unknown|2026-04-12|read|
+|https://okyrylchuk.dev/blog/whats-new-in-system-text-json-in-dotnet-9|What's New in System.Text.Json in .NET 9|Oleg Kyrylchuk|2024-11-01|read| <!-- prose-lint-exempt: article title -->
+|https://steven-giesel.com/blogPost/0594ba85-356b-47f1-89a9-70e9761c582e/three-new-linq-methods-in-net-9|Three New LINQ Methods in .NET 9|Steven Giesel|unknown|read|
+|https://amarozka.dev/dotnet9-linq-countby-aggregateby|CountBy & AggregateBy in .NET 9: Cleaner LINQ|amarozka|2025-11-04|read|
+|https://blog.ndepend.com/improve-c-code-performance-with-spant|Improve C# Code Performance with Span<T>|unknown|2026-06-01|read|
+|https://anthonygiretti.com/2025/03/05/c-13-introducing-system-threading-lock|C# 13: Introducing System.Threading.Lock|Anthony Giretti|2025-03-05|read|
+|https://levelup.gitconnected.com/4-hybridcache-gotchas-i-only-found-when-i-tested-my-own-sample-c896e40fc0bc|4 HybridCache Gotchas I Only Found When I Tested My Own Sample|Paul Thomas|2026-10-02|read|
+|https://renode.space/blog/dotnet-hosted-service-graceful-shutdown-and-systemd-stop-timeout|Graceful shutdown in .NET: SIGTERM, systemd and Docker|RE:NODE Team|2026-11-13|read|
+|https://codingbolt.net/2024/08/03/how-to-use-task-wheneach-in-net-9|How to use Task.WhenEach in .NET 9+|Evangelos Boltsis|2024-08-03|read|
+|https://antondevtips.com/blog/how-to-improve-performance-of-my-aspnetcore-web-api-in-18x-times-using-hybridcache-in-dotnet-9|How To Improve Performance Of My ASP.NET Core Web API In 18x Times Using HybridCache In .NET 9|Anton Martyniuk|2024-12-17|read|
+|https://remigiuszzalewski.com/blog/ef-core-bulk-operations-executeupdate-executedelete|Insane performance boost in EF core using bulk operations|Remigiusz Zalewski|2024-09-13|read|
+|https://the-runtime.dev/articles/system-threading-lock-dedicated-locking|System.Threading.Lock: The Purpose-Built Lock That Replaces Your object Hack|unknown|2026-04-15|read|
+|https://nikolatech.net/blogs/improvements-in-dotnet9|Improvements in .NET 9|Nikola Knezevic|2024-11-19|read|
+|https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.usermanager-1.addorupdatepasskeyasync|UserManager<TUser>.AddOrUpdatePasskeyAsync Method|Microsoft Learn|unknown|read|
+|https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ordereddictionary-2.tryadd|OrderedDictionary<TKey,TValue>.TryAdd Method|Microsoft Learn|unknown|read|
+|https://learn.microsoft.com/dotnet/core/extensions/options|Options pattern|Microsoft Learn|unknown|read|
+|https://github.com/dotnet/runtime/pull/111229|Add Try methods to JsonObject|Flu|2025-01-09|read|

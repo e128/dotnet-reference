@@ -93,4 +93,116 @@ public sealed class UnboundedChannelAnalyzerTests
             }
             """);
     }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BlockingCollectionWithoutCapacity_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                BlockingCollection<int> M()
+                {
+                    return {|E128216:new BlockingCollection<int>()|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BlockingCollectionOverUnboundedStore_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                BlockingCollection<int> M()
+                {
+                    return {|E128216:new BlockingCollection<int>(new ConcurrentQueue<int>())|};
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BlockingCollectionTargetTyped_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                private readonly BlockingCollection<int> _queue = {|E128216:new()|};
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BlockingCollectionWithCapacity_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                BlockingCollection<int> M()
+                {
+                    return new BlockingCollection<int>(10);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task BlockingCollectionOverStoreWithCapacity_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Concurrent;
+            class C
+            {
+                BlockingCollection<int> M()
+                {
+                    return new BlockingCollection<int>(new ConcurrentQueue<int>(), 10);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task CustomBlockingCollection_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            class BlockingCollection<T>
+            {
+            }
+
+            class C
+            {
+                BlockingCollection<int> M()
+                {
+                    return new BlockingCollection<int>();
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task OtherObjectCreation_Silent()
+    {
+        return AnalyzerTestRunner.VerifyAsync<UnboundedChannelAnalyzer>("""
+            using System.Collections.Generic;
+            class C
+            {
+                List<int> M()
+                {
+                    return new List<int>();
+                }
+            }
+            """);
+    }
 }

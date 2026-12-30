@@ -58,6 +58,17 @@ internal static class SyntaxBoundary
         return false;
     }
 
+    internal static ParameterSyntax? SingleLambdaParameter(AnonymousFunctionExpressionSyntax lambda)
+    {
+        return lambda switch
+        {
+            SimpleLambdaExpressionSyntax simple => simple.Parameter,
+            ParenthesizedLambdaExpressionSyntax { ParameterList.Parameters.Count: 1 } parenthesized =>
+                parenthesized.ParameterList.Parameters[0],
+            _ => null,
+        };
+    }
+
     private static bool IsNotNestedFunction(SyntaxNode node)
     {
         return node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
