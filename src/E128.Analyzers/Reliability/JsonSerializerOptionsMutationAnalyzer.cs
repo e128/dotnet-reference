@@ -12,11 +12,14 @@ namespace E128.Analyzers.Reliability;
 ///     E128196: Reports a write to a <c lang="csharp">JsonSerializerOptions</c> instance after the
 ///     same body passed the instance to <c lang="csharp">JsonSerializer</c>. The serializer freezes
 ///     the instance on first use, so the write throws
-///     <c lang="csharp">InvalidOperationException</c>.
+///     <c lang="csharp">InvalidOperationException</c>. A write to the read-only
+///     <c lang="csharp">Default</c>, <c lang="csharp">Web</c>, or <c lang="csharp">Strict</c> preset
+///     throws the same exception and reports with no earlier use.
 /// </summary>
 /// <remarks>
 ///     The rule reads one body at a time. A use in one method and a write in another method stay
-///     silent, because the rule does not follow a field across callers.
+///     silent, because the rule does not follow a field across callers. A preset held in a local or
+///     a field stays silent, because the rule does not track what the variable holds.
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
@@ -27,15 +30,20 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
 
     internal const string SerializerMetadataName = "System.Text.Json.JsonSerializer";
 
+    private static readonly ImmutableHashSet<string> PresetNames = ImmutableHashSet.Create(
+        StringComparer.Ordinal, "Default", "Web", "Strict");
+
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "JsonSerializerOptions mutated after first use",
-        "Set every JsonSerializerOptions member before the first serialize or deserialize call",
+        "This JsonSerializerOptions instance is read-only here. Set every member before the first use, " +
+        "and copy a preset with new JsonSerializerOptions(preset) before you change it.",
         "E128-Reliability",
         DiagnosticSeverity.Warning,
         true,
-        "JsonSerializer freezes a JsonSerializerOptions instance on first use. A later write to a " +
-        "member of that instance throws InvalidOperationException.");
+        "JsonSerializer freezes a JsonSerializerOptions instance on first use. The Default, Web, and " +
+        "Strict presets are read-only from the start. A write to a member of a frozen instance " +
+        "throws InvalidOperationException.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
@@ -85,13 +93,49 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
     {
         var assignment = (AssignmentExpressionSyntax)context.Node;
 
-        if (assignment.Left is not MemberAccessExpressionSyntax access
-            || !TryGetTrackedSymbol(access.Expression, optionsTypes, context, out var symbol))
+        if (assignment.Left is not MemberAccessExpressionSyntax access)
         {
             return;
         }
 
-        ReportIfUsedBefore(context, assignment, symbol, serializerTypes);
+        ReportMutation(context, assignment, access.Expression, optionsTypes, serializerTypes);
+    }
+
+    private static void ReportMutation(
+        SyntaxNodeAnalysisContext context,
+        SyntaxNode mutation,
+        ExpressionSyntax receiver,
+        ImmutableArray<INamedTypeSymbol> optionsTypes,
+        ImmutableArray<INamedTypeSymbol> serializerTypes)
+    {
+        if (IsPreset(receiver, optionsTypes, context))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(Rule, mutation.GetLocation()));
+            return;
+        }
+
+        if (!TryGetTrackedSymbol(receiver, optionsTypes, context, out var symbol))
+        {
+            return;
+        }
+
+        ReportIfUsedBefore(context, mutation, symbol, serializerTypes);
+    }
+
+    /// <summary>
+    ///     True when the expression reads the static <c lang="csharp">Default</c>,
+    ///     <c lang="csharp">Web</c>, or <c lang="csharp">Strict</c> preset of the options type. Each
+    ///     preset is read-only, so any write to it throws.
+    /// </summary>
+    private static bool IsPreset(
+        ExpressionSyntax receiver,
+        ImmutableArray<INamedTypeSymbol> optionsTypes,
+        SyntaxNodeAnalysisContext context)
+    {
+        return context.SemanticModel.GetSymbolInfo(receiver, context.CancellationToken).Symbol
+                   is IPropertySymbol { IsStatic: true } property
+               && PresetNames.Contains(property.Name)
+               && MetadataTypes.Contains(optionsTypes, property.ContainingType);
     }
 
     private static void AnalyzeConvertersCall(
@@ -103,13 +147,12 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
 
         if (invocation.Expression is not MemberAccessExpressionSyntax call
             || !IsConverterList(call, optionsTypes, context)
-            || call.Expression is not MemberAccessExpressionSyntax converters
-            || !TryGetTrackedSymbol(converters.Expression, optionsTypes, context, out var symbol))
+            || call.Expression is not MemberAccessExpressionSyntax converters)
         {
             return;
         }
 
-        ReportIfUsedBefore(context, invocation, symbol, serializerTypes);
+        ReportMutation(context, invocation, converters.Expression, optionsTypes, serializerTypes);
     }
 
     /// <summary>

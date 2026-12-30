@@ -1,6 +1,6 @@
 # Shared Analyzer Helpers
 
-*Updated: 2026-12-29T18:35:52Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 `src/E128.Analyzers` and `src/E128.Analyzers.CodeFixers` keep one class per
 shared concern. A new rule or fix calls an existing helper before it writes a
@@ -38,6 +38,9 @@ assembly reaches the analyzer internals through `InternalsVisibleTo`.
 | `SyntaxBoundary.IsInsideNestedFunction` | True when a node sits inside a lambda or local function before the walk reaches the boundary. |
 | `SyntaxBoundary.DescendantsOutsideNestedFunctions` | Returns the descendants of a node without entering a lambda or local function body. The nested function node itself is returned. `includeSelf` also returns the start node. |
 | `SyntaxBoundary.CountStatementsOutsideNestedFunctions` | Counts the statements below a node and stops at a lambda or local function. A local function statement counts as one statement. |
+| `SyntaxBoundary.SingleLambdaParameter` | Returns the parameter of a lambda that declares exactly one parameter. |
+| `CollectionComparers` | Finds the comparer passed when code constructs a dictionary or set. E128475 and E128476 share it. |
+| `OverloadTwin` | Checks for a matching method overload. E128461 and E128462 share it. |
 | `OperationUnwrapper.Conversions` | Strips every enclosing conversion, implicit or explicit. |
 | `OperationUnwrapper.NonUserDefinedConversions` | Strips every enclosing conversion that binds no user-defined operator. |
 | `OperationUnwrapper.IdentityOrReferenceConversions` | Strips every enclosing identity or reference conversion. |

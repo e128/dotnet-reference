@@ -1,4 +1,7 @@
 #nullable enable
+E128.Analyzers.Performance.Utf8JsonRoundTripCodeFixProvider
+E128.Analyzers.Performance.Utf8JsonRoundTripCodeFixProvider.Utf8JsonRoundTripCodeFixProvider() -> void
+override E128.Analyzers.Performance.Utf8JsonRoundTripCodeFixProvider.FixableDiagnosticIds.get -> System.Collections.Immutable.ImmutableArray<string!>
 E128.Analyzers.Design.AsyncDisposableWithoutDisposableCodeFixProvider
 E128.Analyzers.Design.AsyncDisposableWithoutDisposableCodeFixProvider.AsyncDisposableWithoutDisposableCodeFixProvider() -> void
 E128.Analyzers.Design.AsyncVoidCodeFixProvider

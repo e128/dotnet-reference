@@ -1,3 +1,28 @@
+## Release 3.49.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128461 | E128-Performance | Info | JsonSerializer can read a PipeReader directly instead of using a stream adapter.
+E128462 | E128-Performance | Info | Serialize JSON directly to UTF-8 bytes instead of encoding the serialized string.
+E128464 | E128-Reliability | Warning | A Task.WhenEach loop discards the completed task.
+E128465 | E128-Reliability | Warning | A bounded channel write discards the TryWrite result.
+E128466 | E128-Reliability | Warning | A local channel is written and read without completing its writer.
+E128467 | E128-Reliability | Warning | A parallel callback mutates a shared non-concurrent collection.
+E128468 | E128-Reliability | Warning | A field write follows completion of a value task source.
+E128469 | E128-Performance | Info | A loop drains tasks with WhenAny and Remove.
+E128470 | E128-Performance | Info | A wait registration captures the caller's execution context.
+E128471 | E128-Reliability | Warning | A keyed HttpClient registration explicitly uses the transient lifetime.
+E128472 | E128-Performance | Info | HTTP JSON options prevent use of the generated serialization fast path.
+E128473 | E128-Performance | Info | A UTF-8 text result explicitly sets the default status code.
+E128474 | E128-Performance | Info | A typed header collection is read only to test for values.
+E128475 | E128-Reliability | Warning | A frozen collection conversion drops a known source comparer.
+E128476 | E128-Reliability | Warning | GetAlternateLookup uses a comparer that does not support the alternate key.
+E128477 | E128-Performance | Info | A loop formats each byte as a separate hex string.
+E128481 | E128-Performance | Info | A Regex match collection is used only for its count.
+E128482 | E128-Security | Warning | A route group overrides an explicit endpoint antiforgery requirement.
+
 ## Release 3.48.0
 
 ### Changed Rules

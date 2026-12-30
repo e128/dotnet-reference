@@ -1,5 +1,5 @@
 # Performance Rule Details: Tier 2
-*Updated: 2026-12-18T14:58:07Z*
+*Updated: 2026-12-30T00:45:37Z*
 
 Detection shape for performance rules E128211 to E128217. The earlier
 performance rules live in [rule-details-performance.md](rule-details-performance.md).
@@ -70,9 +70,10 @@ The fix inserts the known count as the capacity argument. The estimate stays a l
 
 ### E128216: Unbounded channel
 
-Flags `Channel.CreateUnbounded<T>()` and
-`Channel.CreateUnboundedPrioritized<T>()`. An unbounded channel grows without
-limit when producers outrun consumers.
+Flags `Channel.CreateUnbounded<T>()`,
+`Channel.CreateUnboundedPrioritized<T>()`, and a `BlockingCollection<T>`
+constructor with no capacity. These queues grow without limit when producers
+outrun consumers.
 
 No code fix. The capacity and full-mode policy are caller decisions.
 

@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.48.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.49.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -309,6 +309,14 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128429 | Process kill catch omits documented exceptions                                    | Yes      |
 | E128431 | JSON source context mismatches HTTP JSON options                                  | Yes      |
 | E128437 | Union with multiple object-shaped cases has no JSON classifier                    | No       |
+| E128464 | Task.WhenEach item is never observed                                               | No       |
+| E128465 | Bounded channel TryWrite result is discarded                                       | No       |
+| E128466 | Channel writer is never completed                                                  | No       |
+| E128467 | Parallel body mutates a non-concurrent collection                                  | No       |
+| E128468 | Field write follows value task source completion                                   | No       |
+| E128471 | Keyed HttpClient registered with the Transient lifetime                            | No       |
+| E128475 | Frozen conversion drops the source comparer                                        | No       |
+| E128476 | Alternate lookup comparer does not support the alternate key                       | No       |
 
 ### Performance
 
@@ -417,6 +425,15 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128458 | Ring-buffer snapshot copies one element at a time                                                                 | Yes      |
 | E128459 | Logging providers remain after raising the minimum log level                                                      | No       |
 | E128460 | Non-async Task method returns Task.FromResult                                                                     | No       |
+| E128461 | Pass the PipeReader to JsonSerializer (default: Info)                                                             | No       |
+| E128462 | Serialize JSON directly to UTF-8 bytes (default: Info)                                                             | Yes      |
+| E128469 | Task.WhenAny drain loop can use Task.WhenEach (default: Info)                                                      | No       |
+| E128470 | RegisterWaitForSingleObject captures the ExecutionContext (default: Info)                                          | No       |
+| E128472 | HTTP JSON options disable the generated serialization fast path (default: Info)                                    | No       |
+| E128473 | UTF-8 text result sets the default status code (default: Info)                                                     | No       |
+| E128474 | Typed header collection read only to test for values (default: Info)                                               | No       |
+| E128477 | Use Convert.ToHexString instead of a per-byte hex loop (default: Info)                                             | No       |
+| E128481 | Regular expression creates matches just to count them (default: Info)                                              | No       |
 
 ### Security
 
@@ -485,6 +502,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128382 | Remote query string built by interpolation                                     | No       |
 | E128383 | Credentials formatted into an ODBC connection string                           | No       |
 | E128384 | Regex replacement string built from a runtime value                            | No       |
+| E128482 | Route group overrides endpoint antiforgery requirement                         | No       |
 
 ### Style
 
@@ -1825,7 +1843,7 @@ The fix replaces the comparer with `Ordinal` or `OrdinalIgnoreCase`.
 
 Flags a lookup key of the form `new string(span)` on a string-keyed `Dictionary<TKey, TValue>`, `ConcurrentDictionary<TKey, TValue>`, or `HashSet<T>`. The construction allocates a string on every lookup.
 
-The fix uses `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the comparer is default or ordinal. Culture-aware comparers throw with alternate lookup. The analyzer stays silent when the compilation has no `IAlternateEqualityComparer<TAlternate, T>` type, as on a .NET 8 target, because `GetAlternateLookup` starts in .NET 9.
+The fix uses `GetAlternateLookup<ReadOnlySpan<char>>()`, which compares the span in place. The analyzer reports only when the comparer is default or ordinal. The rule does not report on culture-aware comparers. The analyzer stays silent when the compilation has no `IAlternateEqualityComparer<TAlternate, T>` type, as on a .NET 8 target, because `GetAlternateLookup` starts in .NET 9.
 
 The receiver must be a readonly field without constructor writes, or an unchanged local. A local is unchanged when no assignment, deconstruction, `ref` or `out` argument, writable `ref` alias, or address escape writes to it. A collection expression with a `with(...)` element must pass one ordinal comparer.
 
@@ -2595,7 +2613,7 @@ var level = configuration.GetRequiredSection("Logging:LogLevel")["Default"];
 
 ### E128196: JsonSerializerOptions mutated after first use
 
-Flags a write to a `JsonSerializerOptions` member after the same method body passes the instance to `JsonSerializer.Serialize` or `JsonSerializer.Deserialize`. The serializer freezes the instance on first use, so the next write to `WriteIndented`, `PropertyNamingPolicy`, a converter, or any other member throws `InvalidOperationException`. A write before the first call is not reported, and a write to an instance that the body never uses is not reported. The rule reads a local, a parameter, and a field. A serializer call inside a lambda or a local function, and a call in the other branch of the same `if`, do not count as an earlier use. Assigning a new instance to the same variable between the call and the write resets the check. A property receiver is skipped, because the getter can return a new instance on each read. A use in one method and a write in another method stay silent, because the rule reads one body at a time.
+Flags a write to a `JsonSerializerOptions` member after the same method body passes the instance to `JsonSerializer.Serialize` or `JsonSerializer.Deserialize`. The serializer freezes the instance on first use, so the next write to `WriteIndented`, `PropertyNamingPolicy`, a converter, or any other member throws `InvalidOperationException`. A write before the first call is not reported, and a write to an instance that the body never uses is not reported. The rule reads a local, a parameter, and a field. A serializer call inside a lambda or a local function, and a call in the other branch of the same `if`, do not count as an earlier use. Assigning a new instance to the same variable between the call and the write resets the check. A use in one method and a write in another method stay silent, because the rule reads one body at a time. The rule also reports direct writes to the read-only `JsonSerializerOptions.Default`, `Web`, and `Strict` presets before first use.
 
 ```csharp
 // Before (warns)
@@ -2846,13 +2864,13 @@ if (!process.WaitForExit(TimeSpan.FromSeconds(30)))
 
 ### E128100 &mdash; Catch filter reads negated token state on OperationCanceledException
 
-Flags a `when` filter of the form `!token.IsCancellationRequested` on a `catch` clause for `OperationCanceledException` or `TaskCanceledException`. The token state read races with the throw, so the filter can swallow a real cancellation. Rethrow without a filter instead.
+Flags a `when` filter of the form `!token.IsCancellationRequested` on a `catch` clause for `OperationCanceledException` or `TaskCanceledException`. The token state can change between the throw and the filter. The fix requires a final catch with only `throw;`. It also requires a filter that cannot reject the exception or an empty `try` block with a plain local or parameter token.
 
 ```csharp
 // Before (warns)
-catch (OperationCanceledException) when (!token.IsCancellationRequested)
+catch (OperationCanceledException) when (!CancellationToken.None.IsCancellationRequested)
 {
-    return Result.Failed;
+    throw;
 }
 
 // After
@@ -2975,7 +2993,7 @@ foreach (var a in items)
 
 ### E128154: Singleton service depends on a scoped service
 
-Flags an `AddSingleton` registration whose implementation type takes a constructor parameter of a type that an `AddScoped` call registers in the same compilation. The rule also reads `TryAddSingleton`, `TryAddScoped`, `AddKeyedSingleton`, `AddKeyedScoped`, `AddHostedService<T>`, and the `typeof(...)` overloads. The container builds the singleton once, so it keeps the first scoped instance for the life of the application. The rule reads a direct constructor dependency only. A parameter typed `IServiceProvider`, `IServiceScopeFactory`, or `IServiceScope` is not reported. A registration with a factory or an instance argument is not reported, because the container then receives a built instance or picks the constructor at run time. A service key argument does not count as such an argument.
+Flags an `AddSingleton` registration whose implementation type takes a constructor parameter of a type that an `AddScoped` call registers in the same compilation. The rule also reads `TryAddSingleton`, `TryAddScoped`, `AddKeyedSingleton`, `AddKeyedScoped`, `AddHostedService<T>`, and the `typeof(...)` overloads. The container builds the singleton once, so it keeps the first scoped instance for the life of the application. The rule reads a direct constructor dependency only. A parameter typed `IServiceProvider`, `IServiceScopeFactory`, or `IServiceScope` is not reported. A registration with a factory or an instance argument is not reported, because the container then receives a built instance or picks the constructor at run time. A service key argument does not count as such an argument. The rule treats `IOptionsSnapshot<T>` as scoped unless a registration call or `ServiceDescriptor` registers the snapshot service type.
 
 ```csharp
 // Before (warns)
@@ -3415,11 +3433,13 @@ The code fix inserts the known count as the capacity argument. The count express
 
 ### E128216: Unbounded channel
 
-Flags `Channel.CreateUnbounded<T>()` and
-`Channel.CreateUnboundedPrioritized<T>()`. An unbounded channel grows without
-limit when producers outrun consumers.
+Flags `Channel.CreateUnbounded<T>()`,
+`Channel.CreateUnboundedPrioritized<T>()`, and a `BlockingCollection<T>`
+constructor with no capacity. These queues grow without limit when producers
+outrun consumers.
 
-Use `Channel.CreateBounded<T>(capacity)` when the producer rate is not bounded.
+Use `Channel.CreateBounded<T>(capacity)` or the `BlockingCollection<T>`
+constructor with a bound when the producer rate is not bounded.
 
 No code fix. The capacity and full-mode policy are caller decisions.
 
@@ -5688,6 +5708,78 @@ Flags an `ILoggingBuilder.SetMinimumLevel` call with `Warning`, `Error`, `Critic
 ### E128460: Non-async Task method returns `Task.FromResult`
 
 Reports a non-async method that returns `Task` or `Task<T>` and returns `Task.FromResult(...)` on at least one path. A completed path allocates a Task object; a `ValueTask` return avoids that allocation. The rule is silent unless the project sets `e128_prefer_valuetask_return = true`, because changing the return type changes the API contract. It skips async methods, iterators, `ValueTask` returns, overrides, virtual methods, interface implementations, and `FromResult` calls inside a nested function or lambda. No code fix: the return type change needs an API review.
+
+### E128461: Direct PipeReader Deserialization
+
+Reports an inline `PipeReader.AsStream()` argument to `JsonSerializer.DeserializeAsync` or `DeserializeAsyncEnumerable` when the matching reader overload exists. The rule defaults to Info. No automatic fix: the caller must confirm reader completion and cancellation behavior.
+
+### E128462: Direct UTF-8 JSON Serialization
+
+Reports `Encoding.UTF8.GetBytes(JsonSerializer.Serialize(...))` when the compilation provides a matching `SerializeToUtf8Bytes` overload. The rule defaults to Info. The fix replaces the two calls with that overload. Decoding UTF-8 before deserialization stays silent.
+
+### E128464: Unobserved Task.WhenEach Item
+
+Reports an `await foreach` loop over a direct `Task.WhenEach` call when the loop never reads the completed task. The rule defaults to Warning. It skips cases where other code can observe the inputs. No automatic fix: awaiting the task can change when the loop stops.
+
+### E128465: Bounded Channel TryWrite Result Is Discarded
+
+Reports a `ChannelWriter<T>.TryWrite` statement that ignores its result when every visible channel creation is bounded and uses the wait mode. The rule defaults to Warning. It skips unbounded and drop modes, an explicit `_ =` discard, and channels with an unknown source. No automatic fix: the caller chooses rejection, waiting, or retry.
+
+### E128466: Channel Writer Is Never Completed
+
+Reports a local channel that one scope writes and reads but never completes with `Complete` or `TryComplete`. The rule defaults to Warning. It skips a channel or writer that escapes the scope. No automatic fix: the producer owns the completion point.
+
+### E128467: Parallel Body Mutates a Non-Concurrent Collection
+
+Reports a `Parallel.For`, `ForEach`, `ForEachAsync`, or `Invoke` lambda that calls a mutating method on a captured collection from `System.Collections.Generic`. For `Invoke`, the rule reports only when two actions mutate the same collection. The rule defaults to Warning. It skips calls inside `lock`, collections created in the body, and lambda parameters. No automatic fix.
+
+### E128468: Field Write Follows Value Task Source Completion
+
+Reports a write to a field of the current instance after `SetResult` or `SetException` on a mutable `ManualResetValueTaskSourceCore<T>` field of that instance in the same block. A continuation can run before the write. The rule defaults to Warning. No automatic fix: the reset order belongs to the source design.
+
+### E128469: Task.WhenAny Drain Loop
+
+Reports a `while (collection.Count > 0)` or `!= 0` loop that calls `Task.WhenAny` on the collection and removes the completed task when `Task.WhenEach` is available. Throttle loops and loops that add tasks stay silent. The rule defaults to Info. No automatic fix: a rewrite must keep fault handling and observation order.
+
+### E128470: Wait Registration Captures ExecutionContext
+
+Reports `ThreadPool.RegisterWaitForSingleObject` outside a static field initializer when `UnsafeRegisterWaitForSingleObject` is available. The rule defaults to Info. No automatic fix: the unsafe call hides culture, principal, activity, and `AsyncLocal` state from the callback.
+
+### E128471: Keyed HttpClient Registered as Transient
+
+Reports an explicit `ServiceLifetime.Transient` on a keyed `HttpClient` registration through `AddAsKeyed`. The container then holds every client and handler it resolves. The rule defaults to Warning. No automatic fix: the lifetime changes instance sharing.
+
+### E128472: HTTP JSON Options Disable the Fast Path
+
+Reports a converter addition when the same HTTP JSON options callback registers a generated context and clears the default encoder. A converter prevents use of the generated serialization handler with those options. The rule defaults to Info. No automatic fix: removing a converter can change the JSON contract.
+
+### E128473: UTF-8 Text Result Sets the Default Status Code
+
+Reports a UTF-8 `Results.Text` or `TypedResults.Text` call that passes a constant status code of 200. The rule defaults to Info. No automatic fix: omitting the status code preserves the status that middleware or a filter set earlier.
+
+### E128474: Typed Header Collection Read Only for a Count
+
+Reports a typed `AcceptEncoding` or `ContentEncoding` collection whose `Count` only tests for values. The rule defaults to Info. No automatic fix: `NonValidated.TryGetValues` also returns true for a header that holds only invalid values.
+
+### E128475: Frozen Conversion Drops the Source Comparer
+
+Reports `ToFrozenDictionary` or `ToFrozenSet` with no comparer when the visible source collection uses a non-default comparer. The frozen copy then misses keys that the source finds. The rule defaults to Warning. It skips unknown comparers and sources it cannot trace. No automatic fix.
+
+### E128476: Alternate Lookup Comparer Does Not Support the Alternate Key
+
+Reports `GetAlternateLookup<T>()` when the visible collection comparer cannot support the alternate key, which throws `InvalidOperationException`. The rule defaults to Warning. No automatic fix.
+
+### E128477: Per-Byte Hex Loop
+
+Reports a loop whose only statement appends `ToString("x2")` or `ToString("X2")` of each byte to a `StringBuilder`. `Convert.ToHexString` or `Convert.ToHexStringLower` replaces the loop. The rule defaults to Info. No automatic fix.
+
+### E128481: Regex Match Count Without Materialization
+
+Reports `regex.Matches(input).Count` when the compilation provides `Regex.Count(string)`. Calls that take a start index and calls that use the match collection stay silent. The diagnostic defaults to Info. No code fix.
+
+### E128482: Route Group Overrides Endpoint Antiforgery Requirement
+
+Reports an endpoint with explicit antiforgery-required metadata when the same route group calls `DisableAntiforgery`. The group convention runs after endpoint metadata. The rule defaults to Warning. It skips aliases, conditional calls, escaping groups, and metadata that it cannot prove. No automatic fix: the developer must choose the policy owner.
 
 ## Requirements
 

@@ -159,21 +159,10 @@ public sealed partial class JsonContextHttpOptionsAnalyzer : DiagnosticAnalyzer
         AnonymousFunctionExpressionSyntax lambda,
         SyntaxNodeAnalysisContext context)
     {
-        var parameter = GetSingleParameter(lambda);
+        var parameter = SyntaxBoundary.SingleLambdaParameter(lambda);
         return parameter is null
             ? null
             : context.SemanticModel.GetDeclaredSymbol(parameter, context.CancellationToken);
-    }
-
-    private static ParameterSyntax? GetSingleParameter(AnonymousFunctionExpressionSyntax lambda)
-    {
-        if (lambda is SimpleLambdaExpressionSyntax simple)
-        {
-            return simple.Parameter;
-        }
-
-        var parameters = ((ParenthesizedLambdaExpressionSyntax)lambda).ParameterList.Parameters;
-        return parameters.Count is 1 ? parameters[0] : null;
     }
 
     private static bool UsesOnlyResolverRegistration(

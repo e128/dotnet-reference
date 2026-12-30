@@ -275,6 +275,133 @@ public sealed class JsonSerializerOptionsMutationAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task DefaultPresetPropertyWrite_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+
+                           class C
+                           {
+                               static void M()
+                               {
+                                   {|E128196:JsonSerializerOptions.Default.WriteIndented = true|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task WebPresetConvertersAdd_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+                           using System.Text.Json.Serialization;
+
+                           class C
+                           {
+                               static void M()
+                               {
+                                   {|E128196:JsonSerializerOptions.Web.Converters.Add(new JsonStringEnumConverter())|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task StrictPresetWriteInFieldInitializer_Fires()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+
+                           class C
+                           {
+                               private static readonly JsonNamingPolicy Policy =
+                                   {|E128196:JsonSerializerOptions.Strict.PropertyNamingPolicy = JsonNamingPolicy.CamelCase|};
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PresetCopyWrite_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+
+                           class C
+                           {
+                               static JsonSerializerOptions M()
+                               {
+                                   var options = new JsonSerializerOptions(JsonSerializerOptions.Web);
+                                   options.WriteIndented = true;
+                                   options.Converters.Clear();
+                                   return options;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PresetAliasedInLocal_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+
+                           class C
+                           {
+                               static void M()
+                               {
+                                   var options = JsonSerializerOptions.Default;
+                                   options.WriteIndented = true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task PresetPropertyRead_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           using System.Text.Json;
+
+                           class C
+                           {
+                               static bool M()
+                               {
+                                   return JsonSerializerOptions.Web.WriteIndented;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task UserTypeStaticDefaultWrite_DoesNotFire()
+    {
+        return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""
+                           class Options
+                           {
+                               internal static Options Default { get; } = new();
+
+                               internal bool WriteIndented { get; set; }
+                           }
+
+                           class C
+                           {
+                               static void M()
+                               {
+                                   Options.Default.WriteIndented = true;
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task WriteAfterReassignment_Silent()
     {
         return AnalyzerTestRunner.VerifyAsync<JsonSerializerOptionsMutationAnalyzer>("""

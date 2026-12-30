@@ -1,20 +1,26 @@
 ---
 name: research-analyzer-candidates
-description: Search the public web for developer articles on C# and .NET 10, .NET 11, and later releases. Use when surveying recommended patterns or language features that improve performance, reliability, or defensive security, or when turning verified gaps into analyzer and code fix candidates.
+description: Search public C# and .NET 9 or later blogs and articles for analyzer candidates. Favor .NET 11 and .NET 10 guidance on performance, reliability, and defensive security.
 ---
 
 # C# and .NET Analyzer Candidate Research
 
-Search for recommended coding practices and C# language features that improve performance, reliability, or defensive security in .NET 10, .NET 11, and later releases. Aim to read at least 10 distinct articles. Turn verified coverage gaps into candidate entries. Look for as many behavior-preserving code fixes as the evidence supports.
+Search blogs and articles for coding practices and C# features relevant to .NET 9 and later.
+Favor .NET 11 and .NET 10 guidance that improves performance, reliability, or defensive security.
+Use .NET 9 articles to find patterns that also apply to supported targets, not to add .NET 9 support.
+Aim to read at least 10 distinct articles. Turn verified coverage gaps into candidate entries.
+Look for as many behavior-preserving code fixes as the evidence supports.
 
 ## Source Search
 
 1. Read the [candidate queue](../../../lode/dotnet/analyzer-candidates/index.md), the [catalog of settled rules](../../../lode/dotnet/analyzer-candidates/catalog.md), the [declined research shapes](../../../lode/dotnet/analyzer-candidates/web-research-decisions.md), and the [reviewed sources ledger](../../../lode/dotnet/analyzer-candidates/reviewed-sources.md). Check [repository guidance](../../../AGENTS.md#automatic-defect-repair) and the [E128 analyzer rule list](../../../src/E128.Analyzers/README.md).
 2. The reviewed sources ledger is the one authoritative list of pages already checked. Before you fetch a page, run `scripts/sweep-sources.sh seen URL`, and skip every page it reports as `seen`. Run `scripts/sweep-sources.sh hosts` to see which hosts the ledger covers. Read at least 10 new articles, and aim for at least five hosts that the ledger does not list. Report the new host count and any shortfall.
-3. Run general web searches without domain filters. Use public API and feature names in queries. Keep private code and project details out of queries. Search separately for .NET 10, .NET 11, and later releases with published guidance. Also search by C# language version and feature name. Include independent developer blogs, practitioner write-ups, and library maintainer posts. Use Microsoft Learn, release notes, and language specifications to verify API contracts and feature availability. An official-docs-only search does not meet the article goal.
-4. Prefer articles from the past two years. Search across allocations, collections, parsing, I/O, concurrency, failure handling, disposal, and defensive security. Read original articles and count each once. Use API references, source diffs, and public call sites as supporting evidence rather than counting them as articles.
-5. Record each article's title, author, publication date, and link. Verify the minimum target framework and C# version separately. Label preview features and distinguish measured results from recommendations. Report topics or release versions for which you found no usable articles.
-6. Add one row to the reviewed sources ledger for each page you fetched. Use the URL that `seen` prints, then add the title, author, publication date, and status. Use `unknown` for a missing author or date. Mark a failed fetch `unreachable` and an unverifiable source `unverified`. Update an existing row in place instead of adding a second one. Run `scripts/sweep-sources.sh check` and fix every finding. Do not create a dated sweep report.
+3. Start with separate searches for .NET 11 and .NET 10. Give those releases most of the reading budget. Run follow-up searches for .NET 9 and for later releases with published guidance.
+4. Search the open web without domain filters. Pair release terms such as `.NET 11` or `net11.0` with API names, feature names, or topics. Also search by C# version and feature name to find posts that omit the .NET version. Keep private code and project details out of queries.
+5. Look for independent developer blogs, library maintainer posts, engineering case studies, and technical publication articles. Follow links from newsletters, roundups, and article references to original posts. Prefer articles from the past two years. Search across allocations, collections, parsing, I/O, concurrency, failure handling, disposal, and defensive security.
+6. Count each original article once. Verify API contracts and feature availability with Microsoft Learn, release notes, and language specifications. Use API references, source diffs, and public call sites as supporting evidence, not as articles.
+7. Record each article's title, author, publication date, and link. Verify the minimum target framework and C# version separately. Label preview features and distinguish measured results from recommendations. Report topics or release versions for which you found no usable articles.
+8. Add one row to the reviewed sources ledger for each page you fetched. Use the URL that `seen` prints, then add the title, author, publication date, and status. Use `unknown` for a missing author or date. Mark a failed fetch `unreachable` and an unverifiable source `unverified`. Update an existing row in place instead of adding a second one. Run `scripts/sweep-sources.sh check` and fix every finding. Do not create a dated sweep report.
 
 ## Coverage and Fix Safety
 
