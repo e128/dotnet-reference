@@ -126,6 +126,47 @@ public sealed class RemoteQueryInterpolationAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenQueryLocalIsReassignedByDeconstruction()
+    {
+        return VerifyAsync("""
+            using System.Net.Http;
+            using System.Threading.Tasks;
+
+            public static class Search
+            {
+                public static Task<HttpResponseMessage> Find(HttpClient client, string query)
+                {
+                    var url = $"https://api.example.test/search?q={query}";
+                    (url, _) = ("/health", 0);
+                    return client.GetAsync(url);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenQueryLocalIsReassignedThroughARefAlias()
+    {
+        return VerifyAsync("""
+            using System.Net.Http;
+            using System.Threading.Tasks;
+
+            public static class Search
+            {
+                public static Task<HttpResponseMessage> Find(HttpClient client, string query)
+                {
+                    var url = $"https://api.example.test/search?q={query}";
+                    ref var alias = ref url;
+                    alias = "/health";
+                    return client.GetAsync(url);
+                }
+            }
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenHoleIsEscaped()
     {
         return VerifyAsync("""

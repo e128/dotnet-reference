@@ -75,6 +75,54 @@ public sealed partial class StubConformanceTests
             + string.Join(Environment.NewLine, fixedDrift));
     }
 
+    private const string DriftProbe = """
+                                      namespace System.Text.Json
+                                      {
+                                          public sealed class JsonSerializerOptions
+                                          {
+                                              public bool WriteIndented { get; set; }
+                                          }
+
+                                          public static class JsonSerializer
+                                          {
+                                              public static string Serialize<TValue>(TValue value, JsonSerializerOptions options = null) => string.Empty;
+                                          }
+                                      }
+                                      """;
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public async Task DriftProbe_MatchesTheRealSurface()
+    {
+        Assert.Empty(await ProbeDriftAsync(DriftProbe));
+    }
+
+    [Theory]
+    [InlineData("public bool WriteIndented", "public int WriteIndented", "System.Text.Json.JsonSerializerOptions: member ")]
+    [InlineData("TValue value, JsonSerializerOptions options", "TValue value, int options", "System.Text.Json.JsonSerializer: member ")]
+    [InlineData("public sealed class JsonSerializerOptions", "public class JsonSerializerOptions", "System.Text.Json.JsonSerializerOptions: sealed False, real True")]
+    [InlineData("namespace System.Text.Json", "namespace System.Text.Jsn", "System.Text.Jsn.JsonSerializerOptions: no real type")]
+    [Trait("Category", "CI")]
+    public async Task ChangedStubSignature_IsReportedAsDrift(string original, string drifted, string expected)
+    {
+        var mismatches = await ProbeDriftAsync(DriftProbe.Replace(original, drifted, StringComparison.Ordinal));
+        Assert.Contains(mismatches, mismatch => mismatch.StartsWith(expected, StringComparison.Ordinal));
+    }
+
+    private static async Task<SortedSet<string>> ProbeDriftAsync(string source)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        List<Compilation> real = [await RealCompilationAsync(ReferenceAssemblies.Net.Net100, cancellationToken)];
+        var stub = CSharpCompilation.Create(
+            "DriftProbe",
+            [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview), cancellationToken: cancellationToken)],
+            await ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, cancellationToken),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var mismatches = new SortedSet<string>(StringComparer.Ordinal);
+        Assert.Equal(2, CompareStub(stub, real, mismatches));
+        return mismatches;
+    }
+
     private static int CompareStub(Compilation stub, List<Compilation> real, SortedSet<string> mismatches)
     {
         var count = 0;

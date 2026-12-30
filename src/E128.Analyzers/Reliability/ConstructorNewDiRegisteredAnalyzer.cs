@@ -32,14 +32,8 @@ public sealed class ConstructorNewDiRegisteredAnalyzer : DiagnosticAnalyzer
         "bypasses the DI container, defeating testability and creating invisible inconsistency.",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
 
-    private static readonly HashSet<string> DiRegistrationMethods =
-        new(StringComparer.Ordinal)
-        {
-            "AddSingleton",
-            "AddScoped",
-            "AddTransient",
-            "AddHttpClient"
-        };
+    private static readonly ImmutableHashSet<string> DiRegistrationMethods =
+        DiRegistrationNames.Lifetimes.Add("AddHttpClient");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

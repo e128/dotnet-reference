@@ -374,7 +374,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/StringBuilderPoolCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -500,7 +500,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/E128070PoolRentCapacityGuardCodeFixTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -1544,7 +1544,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/StringBuilderPoolCodeFixProviderBranchCoverageGapTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -3632,7 +3632,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/ArrayPoolSqliteParameterSizeCodeFixBranchCoverageTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4202,7 +4202,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/FunctionPointerTypeAnalyzerTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4340,7 +4340,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Analyzers.Tests/GeneratedRegexCodeFixBranchCoverageTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -4394,7 +4394,7 @@
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
     },
     "tests/E128.Reference.Tests/WebAppTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-01T00:48:15Z",
       "registered_commit": "8c0a2a9d689edbce0353886eaa888de5b3090bd6"
@@ -6284,7 +6284,7 @@
       "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
     },
     "tests/Architecture.Tests/CategoryDependencyTests.cs": {
-      "origin": "human-written",
+      "origin": "llm-generated",
       "verified_baseline": false,
       "registered_at": "2026-12-29T17:11:20Z",
       "registered_commit": "2a9ec2abb47bd9f59097abfac21c0f295e2f401a"
@@ -6456,6 +6456,126 @@
       "verified_baseline": false,
       "registered_at": "2026-12-30T00:24:15Z",
       "registered_commit": "e5031005265d8ff7d7f68d72dc386983b00c6b89"
+    },
+    "tests/Architecture.Tests/EvaluatedProjectGraph.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:40:13Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/Architecture.Tests/EvaluatedProjectReferenceTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:40:13Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/PooledBufferOwnershipTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:40:13Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Reference.Tests/ErrorSinkWebAppTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:40:13Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/AppSettingsReaderParityTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraOdbcCredentialsTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/FixSyntaxUniqueNameTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/FixtureHarvestOmissionTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/HybridCacheOptionsRealPackageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/InvocationNamesDirectTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/RemoteQueryInterpolationAnalyzerTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/SyntaxBoundaryDirectTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T17:51:40Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/AngleSharpCollectionsBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/BranchCoverageExtraCodeFixersDirectTests.ProviderGaps.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/CacheFileAtomicWriteSupportTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/CacheFileWrittenInPlaceAnalyzerBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/StringBuilderPoolAnalyzerBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/SyncCallInAsyncContextCodeFixerGapTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:34:46Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/FindNodeTieBreakAnalyzerBranchCoverageTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:36:12Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
+    },
+    "tests/E128.Analyzers.Tests/FileInfoToctouAnalyzerInitializeTests.cs": {
+      "origin": "llm-generated",
+      "verified_baseline": false,
+      "registered_at": "2026-12-30T18:36:12Z",
+      "registered_commit": "99bfe096c12951241ffacc7dd52fc0553f4c7843"
     }
   },
   "tests": {

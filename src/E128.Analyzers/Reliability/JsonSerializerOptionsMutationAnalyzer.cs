@@ -219,7 +219,7 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
                 break;
             }
 
-            if (IsInNestedFunction(node, body) || ExclusiveBranches.Are(node, mutation))
+            if (SyntaxBoundary.IsInsideNestedFunction(node, body) || ExclusiveBranches.Are(node, mutation))
             {
                 continue;
             }
@@ -258,24 +258,6 @@ public sealed class JsonSerializerOptionsMutationAnalyzer : DiagnosticAnalyzer
         }
 
         return used;
-    }
-
-    private static bool IsInNestedFunction(SyntaxNode node, SyntaxNode body)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ReferenceEquals(ancestor, body))
-            {
-                return false;
-            }
-
-            if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsSerializerCall(

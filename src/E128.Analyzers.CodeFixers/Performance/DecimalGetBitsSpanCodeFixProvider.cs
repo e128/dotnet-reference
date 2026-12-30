@@ -238,7 +238,7 @@ public sealed class DecimalGetBitsSpanCodeFixProvider : E128CodeFixProviderBase
                 continue;
             }
 
-            if (IsCaptured(identifier, scope) || !IsAllowedUsage(identifier))
+            if (SyntaxBoundary.IsInsideNestedFunction(identifier, scope) || !IsAllowedUsage(identifier))
             {
                 return false;
             }
@@ -255,24 +255,6 @@ public sealed class DecimalGetBitsSpanCodeFixProvider : E128CodeFixProviderBase
     {
         return model.GetSymbolInfo(identifier, cancellationToken).Symbol is ILocalSymbol resolved
                && SymbolEqualityComparer.Default.Equals(resolved, local);
-    }
-
-    private static bool IsCaptured(SyntaxNode identifier, SyntaxNode scope)
-    {
-        foreach (var ancestor in identifier.Ancestors())
-        {
-            if (ReferenceEquals(ancestor, scope))
-            {
-                return false;
-            }
-
-            if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool IsAllowedUsage(IdentifierNameSyntax identifier)

@@ -97,11 +97,17 @@ if [[ "$ANALYZER" == true ]]; then
         -r 'UnionRuleIds.$1'$'\t''$2' "${ANALYZER_SOURCE_DIRS[@]}" --type cs 2>/dev/null \
         | sort -u >> "$WORK/map.tsv"
 
-    # Fixable ids: extract every FixableDiagnosticIds block, pull ClassName.ConstName
-    # references and literal "E128nnn" tokens, resolve refs through the map.
-    rg -U -o --no-heading -e 'FixableDiagnosticIds[[:space:]]*=>[[:space:]]*\[[^]]*\]' "${ANALYZER_SOURCE_DIRS[@]}" "$FIXER_DIR" --type cs 2>/dev/null \
-        | grep -oE '([A-Za-z0-9_]+\.[A-Za-z0-9_]*DiagnosticId|UnionRuleIds\.[A-Za-z0-9_]+|"E128[0-9]{3}")' \
-        | sed -E 's/"//g' | sort -u > "$WORK/refs.txt" || true
+    # A no-op provider registers no action, even when it declares fixable IDs.
+    # Extract the IDs from all other providers and resolve them through the map.
+    local_sources=()
+    mapfile -t local_sources < <(rg --files-without-match --type cs \
+        -e ':[[:space:]]*E128NoOpCodeFixProvider\b' "${ANALYZER_SOURCE_DIRS[@]}" "$FIXER_DIR")
+    : > "$WORK/refs.txt"
+    if [[ ${#local_sources[@]} -gt 0 ]]; then
+        rg -U -o --no-filename -e 'FixableDiagnosticIds[[:space:]]*=>[[:space:]]*\[[^]]*\]' "${local_sources[@]}" \
+            | rg -o '([A-Za-z0-9_]+\.[A-Za-z0-9_]*DiagnosticId|UnionRuleIds\.[A-Za-z0-9_]+|"E128[0-9]{3}")' \
+            | tr -d '"' | sort -u > "$WORK/refs.txt" || true
+    fi
     awk -F'\t' '
         NR == FNR { m[$1] = $2; next }
         { if ($0 ~ /^E128[0-9]{3}$/) print $0; else if ($0 in m) print m[$0] }

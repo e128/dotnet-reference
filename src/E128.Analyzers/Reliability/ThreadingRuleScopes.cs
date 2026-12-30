@@ -11,22 +11,6 @@ namespace E128.Analyzers.Reliability;
 /// </summary>
 internal static class ThreadingRuleScopes
 {
-    internal static SyntaxNode? FindEnclosingFunction(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is BaseMethodDeclarationSyntax
-                or AccessorDeclarationSyntax
-                or LocalFunctionStatementSyntax
-                or AnonymousFunctionExpressionSyntax)
-            {
-                return ancestor;
-            }
-        }
-
-        return null;
-    }
-
     internal static bool HasAsyncModifier(SyntaxNode? function)
     {
         return function switch
@@ -64,7 +48,7 @@ internal static class ThreadingRuleScopes
         CancellationToken cancellationToken,
         out bool hasAsyncModifier)
     {
-        var function = FindEnclosingFunction(node);
+        var function = SyntaxBoundary.FindInnermostFunction(node);
         hasAsyncModifier = HasAsyncModifier(function);
         return hasAsyncModifier || ReturnsTask(function, semanticModel, cancellationToken);
     }

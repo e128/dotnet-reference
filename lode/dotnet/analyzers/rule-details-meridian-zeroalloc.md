@@ -1,5 +1,5 @@
 # Rule Details: Meridian and ZeroAlloc Ports
-*Updated: 2026-12-19T20:06:29Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 Detection shapes for E128327 to E128345 and the E128192 widening. Each detector
 is narrower than its source where the source has a policy or a whole program
@@ -49,12 +49,10 @@ decision. The sweep file records the score and the owner check for each rule:
 - E128339 reports `Enum.GetName`, `GetNames`, or `GetValues` in a loop.
 - E128340 reports a private `params T[]` parameter that the body only reads.
   The fix writes `params ReadOnlySpan<T>` and adds `using System`.
-- E128341 reports a constant byte array of 256 bytes or fewer that does not
-  escape. A read that hands the buffer to a method whose bound parameter is a
-  byte array also escapes, because the rewrite onto a span local would not
-  compile. A parameter of type Span, ReadOnlySpan, Memory, or ReadOnlyMemory
-  stays silent, as does a receiver of CopyTo or a slice. An AsSpan or AsMemory
-  receiver escapes. E128345 reports a constant byte array of 4 KB or more.
+- E128341 reports a constant byte array of 256 bytes or fewer when its uses
+  support a stack span. It skips loop allocations, async functions, and captures.
+  It also skips uses that require an array, `Memory<T>`, or `ReadOnlyMemory<T>`.
+  E128345 reports a constant byte array of 4 KB or more.
 - E128342 removes `ToList` on a `List<T>` and `ToArray` on a `T[]`.
 - E128343 reports a static mutable field on a `ControllerBase` descendant or a
   `*Handler` type.

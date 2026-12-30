@@ -32,6 +32,7 @@ while [[ $# -gt 0 ]]; do
             echo "  --configuration CONFIG Build and test configuration (default: Debug)"
             echo "  --no-open              Generate the report without opening a browser"
             echo "  --gate-only            Enforce the CI floors and skip the HTML report"
+            echo "                         The default filter also checks each assembly's executed test count against ci-test-floor.txt"
             echo "  --base REF             Compare changed files against REF for the branch floor"
             echo "  --json                 Print one JSON object instead of progress lines"
             exit 0
@@ -72,13 +73,20 @@ fi
 
 TEST_ARGS=(--solution "$SOLUTION" --configuration "$CONFIGURATION" --no-build "${DOTNET_TEST_SAFEGUARDS[@]}")
 [[ -n "$FILTER" ]] && TEST_ARGS+=(--filter-trait "$FILTER")
-TEST_ARGS+=(--coverage --coverage-output-format cobertura --coverage-settings "$CONFIG" --results-directory "$RESULTS_DIR")
+TEST_ARGS+=(--coverage --coverage-output-format cobertura --coverage-settings "$CONFIG" --results-directory "$RESULTS_DIR" -- --report-trx)
 
 if [[ "$JSON" == false ]]; then
     info "Running tests with coverage (filter: ${FILTER:-none})"
 fi
 if ! dotnet test "${TEST_ARGS[@]}"; then
     fail_coverage "Test run failed"
+fi
+
+if [[ "$FILTER" == "Category=CI" ]]; then
+    if ! floor_output="$("$ROOT/scripts/internal/ci-category-guard.sh" --trx "$RESULTS_DIR" 2>&1)"; then
+        fail_coverage "Executed CI test count gate failed. Detail:
+$floor_output"
+    fi
 fi
 
 mapfile -t REPORTS < <(find "$RESULTS_DIR" -type f -name '*.cobertura.xml' 2>/dev/null | sort)

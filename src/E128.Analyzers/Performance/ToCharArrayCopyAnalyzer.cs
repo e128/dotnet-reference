@@ -72,7 +72,7 @@ public sealed class ToCharArrayCopyAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(Rule, invocation.GetLocation()));
     }
 
-    private static bool IsIndexedOrIterated(ExpressionSyntax expression)
+    internal static bool IsIndexedOrIterated(ExpressionSyntax expression)
     {
         var current = expression;
         while (current.Parent is ParenthesizedExpressionSyntax parenthesized)

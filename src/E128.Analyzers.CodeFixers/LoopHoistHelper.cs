@@ -8,7 +8,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Formatting;
 
-namespace E128.Analyzers.Performance;
+namespace E128.Analyzers;
 
 /// <summary>
 ///     Hoist rewrite shared by the loop-hoist code fix providers. The helper reads the loop
@@ -80,7 +80,7 @@ internal static class LoopHoistHelper
             return null;
         }
 
-        var newLoop = loop.RemoveNode(declaration, SyntaxRemoveOptions.KeepNoTrivia);
+        var newLoop = loop.RemoveNode(declaration, SyntaxRemoveOptions.KeepUnbalancedDirectives);
         if (newLoop is null)
         {
             return null;
@@ -268,8 +268,9 @@ internal static class LoopHoistHelper
 
     /// <summary>
     ///     Returns the first name in <paramref name="baseNames" /> that no declarator, parameter,
-    ///     or local function in the enclosing member uses, and that no symbol in scope at the
-    ///     anchor uses. Returns null when every candidate collides.
+    ///     local function, designation, foreach variable, or catch variable in the enclosing member
+    ///     uses, and that no symbol in scope at the anchor uses. Returns null when every candidate
+    ///     collides.
     /// </summary>
     internal static string? PickUniqueName(
         IReadOnlyList<string> baseNames,
@@ -311,18 +312,9 @@ internal static class LoopHoistHelper
 
             foreach (var descendant in ancestor.DescendantNodes())
             {
-                if (descendant is VariableDeclaratorSyntax declarator
-                    && !ReferenceEquals(descendant, exclude))
+                if (!ReferenceEquals(descendant, exclude) && DeclaredName(descendant) is { } name)
                 {
-                    taken.Add(declarator.Identifier.ValueText);
-                }
-                else if (descendant is ParameterSyntax parameter)
-                {
-                    taken.Add(parameter.Identifier.ValueText);
-                }
-                else if (descendant is LocalFunctionStatementSyntax function)
-                {
-                    taken.Add(function.Identifier.ValueText);
+                    taken.Add(name);
                 }
             }
 
@@ -330,6 +322,20 @@ internal static class LoopHoistHelper
         }
 
         return taken;
+    }
+
+    private static string? DeclaredName(SyntaxNode node)
+    {
+        return node switch
+        {
+            VariableDeclaratorSyntax declarator => declarator.Identifier.ValueText,
+            ParameterSyntax parameter => parameter.Identifier.ValueText,
+            LocalFunctionStatementSyntax function => function.Identifier.ValueText,
+            SingleVariableDesignationSyntax designation => designation.Identifier.ValueText,
+            ForEachStatementSyntax forEach => forEach.Identifier.ValueText,
+            CatchDeclarationSyntax catchDeclaration => catchDeclaration.Identifier.ValueText,
+            _ => null,
+        };
     }
 
     private static LocalDeclarationStatementSyntax CreateLocalDeclaration(

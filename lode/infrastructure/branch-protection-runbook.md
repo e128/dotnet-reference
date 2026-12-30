@@ -1,5 +1,5 @@
 # Branch Protection Runbook
-*Updated: 2026-12-23T02:00:54Z*
+*Updated: 2026-12-30T17:04:34Z*
 
 This page holds the hosted controls that an agent must not apply. Each step changes GitHub settings or a protected file, so the maintainer runs it by hand. The local guards stop an agent from a direct push to `main`. The hosted ruleset stops everyone else.
 
@@ -55,7 +55,9 @@ The second call must list `deletion`, `non_fast_forward`, and `pull_request`. Th
 
 ## Main-Only CI
 
-`ci.yml` runs jobs only on `main`. A pull request does not get a hosted build. Do not require the post-merge CI checks for pull requests. Use the local ship gate before review.
+To conserve GitHub Actions minutes, run hosted CI builds only on `main`.
+Do not add CI build triggers for pull requests or feature branches.
+Use the local ship gate before review. Do not require post-merge CI checks for pull requests.
 
 `renovate.json` disables auto-merge. Review each dependency pull request and verify its local checks before merge.
 

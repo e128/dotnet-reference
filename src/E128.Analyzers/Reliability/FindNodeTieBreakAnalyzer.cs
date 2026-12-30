@@ -208,7 +208,7 @@ public sealed class FindNodeTieBreakAnalyzer : DiagnosticAnalyzer
 
         foreach (var name in block.DescendantNodes().OfType<IdentifierNameSyntax>())
         {
-            if (IsInsideNestedFunction(name, block)
+            if (SyntaxBoundary.IsInsideNestedFunction(name, block)
                 || !SymbolEqualityComparer.Default.Equals(
                     semanticModel.GetSymbolInfo(name, cancellationToken).Symbol,
                     local))
@@ -217,19 +217,6 @@ public sealed class FindNodeTieBreakAnalyzer : DiagnosticAnalyzer
             }
 
             if (IsExpectedExpression(name, semanticModel, types, cancellationToken))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsInsideNestedFunction(SyntaxNode node, SyntaxNode boundary)
-    {
-        for (var current = node.Parent; current is not null && current != boundary; current = current.Parent)
-        {
-            if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
             {
                 return true;
             }
@@ -285,6 +272,10 @@ public sealed class FindNodeTieBreakAnalyzer : DiagnosticAnalyzer
                     return IsInvocationType(declaration.Type, semanticModel, types, cancellationToken);
                 case TypePatternSyntax typePattern:
                     return IsInvocationType(typePattern.Type, semanticModel, types, cancellationToken);
+                case ConstantPatternSyntax constant:
+                    return SymbolEqualityComparer.Default.Equals(
+                        semanticModel.GetSymbolInfo(constant.Expression, cancellationToken).Symbol,
+                        types.InvocationSyntax);
                 default:
                     return false;
             }

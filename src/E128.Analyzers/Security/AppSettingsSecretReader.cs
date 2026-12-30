@@ -15,8 +15,6 @@ internal sealed class AppSettingsSecretReader
 {
     private const int MaxDepth = 64;
 
-    private const int HexDigitCount = 4;
-
     private const int CommentMarkerLength = 2;
 
     private const char ByteOrderMark = (char)0xFEFF;
@@ -75,7 +73,7 @@ internal sealed class AppSettingsSecretReader
             '{' => ReadObject(prefix, depth),
             '[' => ReadArray(prefix, depth),
             '"' => ReadStringValue(prefix),
-            _ => SkipLiteral()
+            _ => JsonLiterals.TrySkip(_json, ref _position)
         };
     }
 
@@ -208,6 +206,11 @@ internal sealed class AppSettingsSecretReader
                 return true;
             }
 
+            if (character < ' ')
+            {
+                return false;
+            }
+
             if (character != '\\')
             {
                 builder.Append(character);
@@ -234,7 +237,7 @@ internal sealed class AppSettingsSecretReader
 
         if (escape == 'u')
         {
-            return ReadUnicodeEscape(builder);
+            return JsonLiterals.TryAppendUnicodeEscape(_json, ref _position, builder);
         }
 
         if (MapSimpleEscape(escape) is not { } mapped)
@@ -260,36 +263,6 @@ internal sealed class AppSettingsSecretReader
             't' => '\t',
             _ => null
         };
-    }
-
-    private bool ReadUnicodeEscape(StringBuilder builder)
-    {
-        if (_position + HexDigitCount > _json.Length
-            || !int.TryParse(
-                _json.Substring(_position, HexDigitCount),
-                NumberStyles.HexNumber,
-                CultureInfo.InvariantCulture,
-                out var code))
-        {
-            return false;
-        }
-
-        _position += HexDigitCount;
-        builder.Append((char)code);
-        return true;
-    }
-
-    private bool SkipLiteral()
-    {
-        var start = _position;
-
-        while (_position < _json.Length
-               && _json[_position] is not (',' or '}' or ']' or ' ' or '\t' or '\r' or '\n'))
-        {
-            _position++;
-        }
-
-        return _position > start;
     }
 
     private void SkipTrivia()

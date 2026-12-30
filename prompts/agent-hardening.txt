@@ -1,0 +1,55 @@
+GOAL
+Produce one timestamped report at plans/YYYY-MM-DDTHHMMSSZ-hardening-report.md.
+The report lists every Critical, High, and Medium finding from the 11 tasks below.
+Make code changes only where a task explicitly asks for them (tasks 9 and 10).
+
+SETUP
+1. Create the branch feature/agent-hardening-audit-YYYY-MM-DDTHHMMSSZ from main.
+2. Do all work on that branch. Do not commit, push, or open a pull request unless I ask.
+3. Run the tasks in the numbered order. Later tasks can reuse evidence from earlier tasks.
+
+SEVERITY
+- Critical: a defect that ships wrong analyzer output, corrupts user code through a code fix, or breaks a security guarantee.
+- High: a gap that lets an agent introduce a defect that no gate catches before merge.
+- Medium: a gap that a gate catches late (CI only, or after review), or a duplicate or misleading pattern an agent will likely copy.
+- Low: style or cleanliness only. Leave Low findings out of the report.
+
+FINDING FORMAT
+For each finding give: ID, severity, task number, files with line numbers, the problem, the evidence, the proposed fix or technique, effort (S, M, L), and how to verify the fix.
+Verify each Critical and High finding against the code before you report it. Drop a finding that you cannot verify.
+
+TASKS 1 TO 8: HARDENING AUDIT
+Study the whole repository. Find how to make it harder for AI agents to introduce mistakes. Cover these areas:
+1. Architecture: unclear module boundaries, weak types, duplicate implementations, and legacy code an agent could copy as the correct pattern.
+2. Static analysis: architectural rules, dependency boundaries, and conventions that an automated check could enforce.
+3. Testing: untested behavior, tests that give false confidence, and areas for integration, property-based, differential, or mutation testing.
+4. Formal verification: critical logic that needs explicit contracts.
+5. Runtime correctness: assumptions to enforce with assertions, invariants, deterministic simulation, or runtime verification. Review how production failures surface.
+6. Feedback loops: CI, build reproducibility, sandboxing, and test run time. Find ways to shorten the time from an agent mistake to its detection.
+7. Agent instructions: rules, skills, and prompts. Split them into instructions a script can enforce and instructions that need model judgment. Design an eval for each judgment instruction.
+8. Historical failures: past bugs, regressions, and failed implementations from git history and the lode. Map each to the technique from tasks 1 to 7 that would have prevented it.
+Use the repository hardening-auditor agent for this pass if it exists. Do not repeat findings that an earlier audit already resolved.
+
+TASK 9: UNTANGLE
+Fetch https://raw.githubusercontent.com/caldoai/skills/refs/heads/main/skills/untangle-codebase/SKILL.md.
+Apply its method to the whole repository: list hidden links, needless links, surplus, and special cases, then fix them.
+Keep observable behavior identical. Prove it with the full test suite and the ship gate.
+Choose the optional steps: <Comments yes/no>, <Tests yes/no>.
+
+TASK 10: PERFORMANCE
+Fetch https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md.
+Target: <the analyzer package build-time cost | the web app | the CLI>.
+1. Measure a baseline with the repository benchmark tooling.
+2. Profile to find the real bottleneck.
+3. Apply one change at a time.
+4. Keep a change only when it clears the benchmark thresholds in ~/.claude/rules/benchmarking.md.
+Report the before and after tables.
+
+TASK 11: UNSAFE CODE
+Fetch https://raw.githubusercontent.com/dotnet/docs/refs/heads/main/docs/standard/unsafe-code/best-practices.md.
+Inspect all C# code for the issues it lists. Report two groups: correctness issues and anti-patterns.
+
+FINISH
+1. Run scripts/check.sh --ship if any C# changed.
+2. Write the report. Start it with a summary table of counts by severity and task.
+3. Tell me the report path, the gate results, and anything you could not do.

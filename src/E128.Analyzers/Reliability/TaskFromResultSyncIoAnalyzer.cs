@@ -189,29 +189,6 @@ public sealed class TaskFromResultSyncIoAnalyzer : DiagnosticAnalyzer
         return builder.ToImmutable();
     }
 
-    /// <summary>
-    ///     Returns true when the node sits inside a lambda or a local function nested in
-    ///     <paramref name="method" />. Neither can take an await unless it becomes async itself,
-    ///     so neither belongs to the body of the method under analysis.
-    /// </summary>
-    internal static bool IsInNestedFunction(SyntaxNode node, MethodDeclarationSyntax method)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor == method)
-            {
-                return false;
-            }
-
-            if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     private static void AnalyzeInvocation(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol? taskType,
@@ -233,7 +210,7 @@ public sealed class TaskFromResultSyncIoAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (IsInNestedFunction(invocation, containingMethod))
+        if (SyntaxBoundary.IsInsideNestedFunction(invocation, containingMethod))
         {
             return;
         }
@@ -326,7 +303,7 @@ public sealed class TaskFromResultSyncIoAnalyzer : DiagnosticAnalyzer
     private static bool MethodContainsAwait(MethodDeclarationSyntax method)
     {
         return method.DescendantNodes()
-            .Any(node => node.IsKind(SyntaxKind.AwaitExpression) && !IsInNestedFunction(node, method));
+            .Any(node => node.IsKind(SyntaxKind.AwaitExpression) && !SyntaxBoundary.IsInsideNestedFunction(node, method));
     }
 
     private static string? FindSyncIoCallWithAsyncAlternative(
@@ -355,7 +332,7 @@ public sealed class TaskFromResultSyncIoAnalyzer : DiagnosticAnalyzer
                 continue;
             }
 
-            if (IsInNestedFunction(call, method))
+            if (SyntaxBoundary.IsInsideNestedFunction(call, method))
             {
                 continue;
             }

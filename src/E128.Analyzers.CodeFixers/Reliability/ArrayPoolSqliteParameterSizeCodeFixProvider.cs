@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,7 +16,6 @@ namespace E128.Analyzers.Reliability;
 [Shared]
 public sealed class ArrayPoolSqliteParameterSizeCodeFixProvider : E128CodeFixProviderBase
 {
-    private const int MaxNameSuffix = 100;
     private const int AddWithValueArgumentCount = 2;
 
     public override ImmutableArray<string> FixableDiagnosticIds =>
@@ -82,7 +80,7 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixProvider : E128CodeFixPro
             return document;
         }
 
-        var paramVarName = GenerateUniqueParameterName(block);
+        var paramVarName = FixSyntax.UniqueName(FixSyntax.LocalNameScope(block), "sqliteParam");
 
         var declaration = BuildParameterDeclaration(
             paramVarName, invocation, containingStatement.GetLeadingTrivia(), containingStatement.GetTrailingTrivia());
@@ -249,27 +247,4 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixProvider : E128CodeFixPro
         return declarators[0].Initializer?.Value as InvocationExpressionSyntax;
     }
 
-    private static string GenerateUniqueParameterName(BlockSyntax block)
-    {
-        var existingNames = block.DescendantNodes()
-            .OfType<VariableDeclaratorSyntax>()
-            .Select(static v => v.Identifier.ValueText)
-            .ToImmutableHashSet(StringComparer.Ordinal);
-
-        if (!existingNames.Contains("sqliteParam"))
-        {
-            return "sqliteParam";
-        }
-
-        for (var i = 2; i < MaxNameSuffix; i++)
-        {
-            var candidate = "sqliteParam" + i.ToString(CultureInfo.InvariantCulture);
-            if (!existingNames.Contains(candidate))
-            {
-                return candidate;
-            }
-        }
-
-        return "sqliteParam";
-    }
 }

@@ -377,6 +377,39 @@ public sealed class StackAllocSafetyAnalyzerTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenANativeIntElementFillsTheCapExactly()
+    {
+        return VerifyAsync("""
+                           using System;
+                           class C
+                           {
+                               void M()
+                               {
+                                   Span<nuint> buffer = stackalloc nuint[128];
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Reports_WhenADecimalElementExceedsTheCap()
+    {
+        return VerifyAsync("""
+                           using System;
+                           class C
+                           {
+                               void M()
+                               {
+                                   Span<decimal> fits = stackalloc decimal[64];
+                                   Span<decimal> buffer = {|E128109:stackalloc decimal[65]|};
+                               }
+                           }
+                           """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Reports_WhenAssignedToPointer()
     {
         return VerifyAsync(

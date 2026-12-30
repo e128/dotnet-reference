@@ -181,7 +181,7 @@ public sealed class SemaphoreSlimReleaseAnalyzer : DiagnosticAnalyzer
             return false;
         }
 
-        if (IsInsideLocalFunction(wait, statement))
+        if (SyntaxBoundary.IsInsideNestedFunction(wait, statement))
         {
             return false;
         }
@@ -190,19 +190,6 @@ public sealed class SemaphoreSlimReleaseAnalyzer : DiagnosticAnalyzer
         var start = statements.IndexOf(statement);
 
         return start >= 0 && ReleaseFollows(statements, start + 1, receiver, model, cancellationToken);
-    }
-
-    private static bool IsInsideLocalFunction(SyntaxNode wait, SyntaxNode statement)
-    {
-        for (var node = wait.Parent; node is not null && node != statement; node = node.Parent)
-        {
-            if (node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static bool ReleaseFollows(

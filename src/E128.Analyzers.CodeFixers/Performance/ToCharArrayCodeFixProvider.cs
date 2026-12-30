@@ -25,7 +25,7 @@ public sealed class ToCharArrayCodeFixProvider : E128CodeFixProviderBase
 
         if (root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true) is not InvocationExpressionSyntax invocation
             || invocation.Expression is not MemberAccessExpressionSyntax access
-            || !IsReportedShape(invocation))
+            || !ToCharArrayCopyAnalyzer.IsIndexedOrIterated(invocation))
         {
             return Task.CompletedTask;
         }
@@ -38,22 +38,6 @@ public sealed class ToCharArrayCodeFixProvider : E128CodeFixProviderBase
             ct => ReplaceAsync(context.Document, invocation, access.Expression, ct));
 
         return Task.CompletedTask;
-    }
-
-    private static bool IsReportedShape(ExpressionSyntax invocation)
-    {
-        var current = invocation;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized;
-        }
-
-        return current.Parent switch
-        {
-            ForEachStatementSyntax forEach => ReferenceEquals(forEach.Expression, current),
-            ElementAccessExpressionSyntax elementAccess => ReferenceEquals(elementAccess.Expression, current),
-            _ => false
-        };
     }
 
     private static async Task<Document> ReplaceAsync(

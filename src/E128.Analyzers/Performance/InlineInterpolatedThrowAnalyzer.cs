@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Immutable;
-using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -68,8 +67,8 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
         var throwStatement = (ThrowStatementSyntax)context.Node;
         if (!IsInterpolatedExceptionThrow(throwStatement, context.SemanticModel, exceptionType, context.CancellationToken)
             || IsInExceptionHandler(throwStatement)
-            || FindEnclosingFunction(throwStatement) is not { } function
-            || HasNestedFunctionBoundary(throwStatement, function)
+            || SyntaxBoundary.FindContainingMember(throwStatement) is not { } function
+            || SyntaxBoundary.IsInsideNestedFunction(throwStatement, function)
             || !IsHotPath(function, throwStatement, context, methodImplType))
         {
             return;
@@ -211,27 +210,6 @@ public sealed class InlineInterpolatedThrowAnalyzer : DiagnosticAnalyzer
                 {
                     return true;
                 }
-            }
-        }
-
-        return false;
-    }
-
-    internal static SyntaxNode? FindEnclosingFunction(SyntaxNode node)
-    {
-        return node.Ancestors().FirstOrDefault(static ancestor =>
-            ancestor is BaseMethodDeclarationSyntax
-                or AccessorDeclarationSyntax
-                or LocalFunctionStatementSyntax);
-    }
-
-    private static bool HasNestedFunctionBoundary(SyntaxNode node, SyntaxNode function)
-    {
-        for (var current = node.Parent; current is not null && current != function; current = current.Parent)
-        {
-            if (current is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)
-            {
-                return true;
             }
         }
 

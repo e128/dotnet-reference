@@ -49,6 +49,24 @@ public sealed class E128070PoolRentCapacityGuardCodeFixTests
             """);
     }
 
+    [Theory]
+    [InlineData("var buffer = pool.{|E128070:Rent(size)|}; return buffer.Length;")]
+    [InlineData("return pool.{|E128070:Rent(size)|}.Length;")]
+    [Trait("Category", "CI")]
+    public Task NoFix_WhenTheRentedArrayIsUsed(string body)
+    {
+        return CodeFixTestRunner.NoFixAsync<PoolRentCapacityGuardAnalyzer, PoolRentCapacityGuardCodeFixProvider>($$"""
+            using System.Buffers;
+            class C
+            {
+                int M(ArrayPool<byte> pool, int size)
+                {
+                    {{body}}
+                }
+            }
+            """);
+    }
+
     [Fact]
     [Trait("Category", "CI")]
     public Task CodeFix_UsesConfiguredCapacity()

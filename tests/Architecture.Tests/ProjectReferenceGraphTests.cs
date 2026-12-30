@@ -12,8 +12,10 @@ namespace Architecture.Tests;
 /// <summary>
 ///     Checks the ProjectReference items of each production project against the frozen direct
 ///     edges, and checks that every production project under src appears in the frozen graph.
-///     Both tests read project files without MSBuild evaluation. A conditional reference or an
-///     untracked project under src fails them until the map records it.
+///     Both tests read project files without MSBuild evaluation, so a reference that an imported
+///     target adds passes them. <see cref="EvaluatedProjectReferenceTests" /> checks the evaluated
+///     compile references. A conditional reference or an untracked project under src fails these
+///     tests until the map records it.
 /// </summary>
 public sealed class ProjectReferenceGraphTests
 {

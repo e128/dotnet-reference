@@ -1,5 +1,5 @@
 # Pooled Buffer and stackalloc Rules
-*Updated: 2026-12-20T13:13:02Z*
+*Updated: 2026-12-30T18:02:34Z*
 
 Reliability analyzers guard buffer memory. All report at Warning. E128109,
 E128110, and E128270 ship a code fix. E128111 ships no code fix.
@@ -30,20 +30,25 @@ Span<byte> buffer = length <= 256 ? stackalloc byte[length] : new byte[length];
 ## E128110: Zero a Pooled Buffer Before Return
 
 `PooledBufferZeroingAnalyzer` enforces the AGENTS.md section "Pooled Buffers (Required)".
-It flags `ArrayPool<T>.Return(buffer)` unless the same `finally` block first calls
-`CryptographicOperations.ZeroMemory` on the whole array.
-The zero call must be a direct statement of the `finally` block. A call nested in an `if`, loop, or lambda does not count.
+It flags `ArrayPool<T>.Return(buffer)` unless the code first calls
+`CryptographicOperations.ZeroMemory` on the whole array in one of two shapes:
 
-- The zero call may pass `buffer`, `buffer.AsSpan()`, or `MemoryMarshal.AsBytes(buffer)`.
+- A direct statement earlier in the same `finally` block.
+- The statement immediately before `Return` in an `if` block. This shape returns the buffer only on an explicit completion path.
+
+A zero call in a loop or lambda does not count.
+
+- The zero call may pass `buffer`, `buffer.AsSpan()`, `MemoryExtensions.AsSpan(buffer)`, or `MemoryMarshal.AsBytes` of one of those.
 - A slice such as `buffer.AsSpan(0, used)` does not count.
 - `Return(buffer, clearArray: true)` does not count.
 - `MemoryPool<T>` is not checked. Follow the AGENTS.md rule by hand there.
 
-Invariant: this repo policy overrides the generic .NET unsafe-code advice to avoid `Return` in a `finally` block.
+Invariant: return in `finally` only when every consumer is finished. When work can outlive a failure, keep the buffer on that path. Zero and return it only on the completion path.
 
-`PooledBufferZeroingCodeFixProvider` inserts `CryptographicOperations.ZeroMemory(buffer);`
-before the flagged `Return` in its `finally` block. It declines a `Return` with no
-enclosing `finally`, because zeroing there leaves another exit path uncleared.
+`PooledBufferZeroingCodeFixProvider` inserts a whole-array clear before the flagged
+`Return` in its `finally` block. It uses `MemoryMarshal.AsBytes` for an unmanaged
+element type other than `byte`. It declines an element type that holds references,
+a buffer expression other than a name, and a `Return` with no enclosing `finally`.
 
 ## E128111: Use After Return
 
@@ -77,7 +82,6 @@ Silent cases:
 Limit: the rule matches the buffer symbol by equality. A `Return` through an alias
 such as `var copy = buffer; Return(copy);` does not clear the report.
 
-Code fix wraps the statements after `Rent` in a `try` block and zeroes and
-returns the buffer in `finally`. It emits the zeroing call only when the
-consumer compilation carries `CryptographicOperations`. It declines a `goto`
-that crosses the wrapped region.
+The fix wraps the statements after `Rent` in a `try` block and returns the buffer in `finally`. It emits a clear when the consumer compilation carries `CryptographicOperations` and the element type supports whole-array zeroing.
+
+The fix requires a single local declaration or a standalone assignment to a non-`ref` local. It accepts `ArrayPool<T>.Shared` or a pool local or parameter that the block does not write or capture. Later buffer uses must stay in the wrapped block and consist only of element assignments or `Length` reads.

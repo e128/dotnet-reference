@@ -15,4 +15,11 @@ internal static class DiRegistrationNames
     /// </summary>
     internal static readonly ImmutableHashSet<string> Lifetimes =
         ImmutableHashSet.Create(StringComparer.Ordinal, "AddSingleton", "AddScoped", "AddTransient");
+
+    /// <summary>
+    ///     The disposal interfaces that never justify a service interface registration:
+    ///     <c lang="csharp">IDisposable</c> and <c lang="csharp">IAsyncDisposable</c>.
+    /// </summary>
+    internal static readonly ImmutableHashSet<string> MarkerInterfaces =
+        ImmutableHashSet.Create(StringComparer.Ordinal, "System.IDisposable", "System.IAsyncDisposable");
 }

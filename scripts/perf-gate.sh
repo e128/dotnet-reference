@@ -91,7 +91,7 @@ run_container_benchmarks() {
     fi
 
     info "Building E128.Benchmarks in the Linux container..."
-    if ! podman run --rm \
+    if ! podman run --rm --cpus 4 --memory 4g \
         -v "$ROOT:$container_root:Z" \
         -v "e128-perf-nuget:/root/.nuget/packages" \
         -w "$container_root" \
@@ -105,7 +105,7 @@ run_container_benchmarks() {
 
     for ((run_index = 1; run_index <= RUNS; run_index++)); do
         info "Running PackageAnalyzerBenchmarks short job in the Linux container ($run_index/$RUNS)..."
-        podman run --rm \
+        podman run --rm --cpus 4 --memory 4g \
             -v "$ROOT:$container_root:Z" \
             -v "e128-perf-nuget:/root/.nuget/packages" \
             -w "$container_root" \

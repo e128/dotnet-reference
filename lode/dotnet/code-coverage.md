@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-12-28T23:30:30Z*
+*Updated: 2026-12-30T17:53:08Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -47,6 +47,8 @@ read the whole `test-results` directory, then merge classes across reports.
 
 CI builds Release to validate that configuration. CI then builds Debug and
 runs the coverage pass in Debug with the in-process coverage extension.
+
+Main-only CI and local coverage with the default CI filter check executed test counts from per-assembly TRX reports. The check ignores merged reports to avoid double counting.
 
 ## Instrumentation Contracts
 

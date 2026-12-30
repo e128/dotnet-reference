@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
@@ -26,7 +27,7 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
     public override ImmutableArray<string> FixableDiagnosticIds =>
         [PoolRentCapacityGuardAnalyzer.DiagnosticId];
 
-    protected override Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
+    protected override async Task RegisterFixesAsync(CodeFixContext context, SyntaxNode root)
     {
         var diagnostic = context.Diagnostics[0];
         var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
@@ -34,7 +35,13 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
 
         if (invocation is null || invocation.ArgumentList.Arguments.Count is not 1)
         {
-            return Task.CompletedTask;
+            return;
+        }
+
+        var model = await context.Document.GetSemanticModelAsync(context.CancellationToken).ConfigureAwait(false);
+        if (model is null || ResultIsUsed(invocation, model, context.CancellationToken))
+        {
+            return;
         }
 
         var argument = invocation.ArgumentList.Arguments[0];
@@ -43,8 +50,32 @@ public sealed class PoolRentCapacityGuardCodeFixProvider : E128CodeFixProviderBa
         var guardText = $"Math.Min({argumentText}, {capText})";
 
         CodeFixRegistration.Register(context, diagnostic, $"Guard with {guardText}", nameof(PoolRentCapacityGuardCodeFixProvider), ct => GuardAsync(context.Document, invocation, argument, guardText, ct));
+    }
 
-        return Task.CompletedTask;
+    private static bool ResultIsUsed(InvocationExpressionSyntax invocation, SemanticModel model, CancellationToken cancellationToken)
+    {
+        if (invocation.Parent is ExpressionStatementSyntax)
+        {
+            return false;
+        }
+
+        if (invocation.Parent is not EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }
+            || model.GetDeclaredSymbol(declarator, cancellationToken) is not ILocalSymbol local
+            || declarator.FirstAncestorOrSelf<BlockSyntax>() is not { } scope)
+        {
+            return true;
+        }
+
+        foreach (var identifier in scope.DescendantNodes().OfType<IdentifierNameSyntax>())
+        {
+            if (string.Equals(identifier.Identifier.ValueText, local.Name, System.StringComparison.Ordinal)
+                && SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(identifier, cancellationToken).Symbol, local))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static int ReadCapacity(Document document, SyntaxTree syntaxTree)

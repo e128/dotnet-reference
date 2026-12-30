@@ -1,5 +1,5 @@
 # Rule-Local Helpers
-*Updated: 2026-12-22T23:59:00Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 A rule-local helper is an `internal static` class that serves one rule and its code fix. It lives beside the rule, not in the shared catalog. Read this page before you write a helper for one of these rules. A second rule that needs the helper moves its row to [Shared Analyzer Helpers](shared-helpers.md).
 
@@ -8,7 +8,7 @@ A rule-local helper is an `internal static` class that serves one rule and its c
 | Helper | Owner | Contract |
 | --- | --- | --- |
 | `ArgumentTokenizer` | E128091 | Splits a `ProcessStartInfo.Arguments` string into argument expressions for the `ArgumentList` rewrite. |
-| `CacheFileAtomicWriteSupport` | E128422 | Guards for the atomic-write fix: the move API, a simple path, the containing member, and the statement list. |
+| `CacheFileAtomicWriteSupport` | E128422 | Guards for the atomic-write fix: the move API, a simple path, and the statement list. |
 | `CacheFileAtomicWriteText` | E128422 | Builds the temporary-file write block that the atomic-write fix inserts. |
 | `CacheFilePathAnalysis` | E128422 | Resolves the cache file path and decides whether the type reads the path back. |
 | `CorePackageTrain` | E128326 | Decides which central package versions ship from the .NET release train. |

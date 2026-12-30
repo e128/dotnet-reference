@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.49.0" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.49.1" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -149,13 +149,13 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128028 | `Task.FromResult` wraps sync I/O that has an async alternative                        | Yes      |
 | E128031 | `AddSingleton` factory returns `IDisposable`                                          | Yes      |
 | E128033 | Options class bound via `.Bind()` has init-only property                              | Yes      |
-| E128034 | Constructor `new`s a DI-registered type — inject via DI instead                       | Yes      |
+| E128034 | Constructor `new`s a DI-registered type — inject via DI instead                       | No       |
 | E128035 | Concrete-type DI dependency without direct registration                               | Yes      |
-| E128037 | Unbounded `Task.WhenAll` over async `Select` or a `Task.Run` list                      | Yes      |
+| E128037 | Unbounded `Task.WhenAll` over async `Select` or a `Task.Run` list                      | No       |
 | E128038 | `Task.WhenAll` async lambda missing `CancellationToken` propagation                   | Yes      |
 | E128039 | Catch filter must exclude `OperationCanceledException`                                | Yes      |
 | E128040 | Concurrency limit must be positive                                                    | Yes      |
-| E128041 | `JsonDocument.RootElement` must not escape the document's `using` scope               | Yes      |
+| E128041 | `JsonDocument.RootElement` must not escape the document's `using` scope               | No       |
 | E128051 | Broad catch in async `HttpClient` method missing `OperationCanceledException` handler | Yes      |
 | E128056 | File existence check TOCTOU race condition                                            | Yes      |
 | E128057 | Unprotected cleanup in finally block                                                  | Yes      |
@@ -175,7 +175,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128101 | Verify process output file exists before use                                          | Yes      |
 | E128103 | DI resolve or named HttpClient resolve with no registration                           | No       |
 | E128109 | `stackalloc` must be bounded and outside loops                                        | Yes      |
-| E128110 | Zero a pooled buffer in a `finally` block before `Return`                             | Yes      |
+| E128110 | Zero a pooled buffer before `Return`                                                  | Yes      |
 | E128111 | Pooled buffer used after `Return`                                                     | No       |
 | E128154 | Singleton service depends on a scoped service or DbContext                            | No       |
 | E128155 | Mutating the loop source inside its own foreach                                       | Yes      |
@@ -334,7 +334,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128068 | Sort operation inside loop creates O(n² log n) complexity                                                        | Yes      |
 | E128069 | `List.Insert(0, ...)` in loop creates O(n²) complexity                                                           | No       |
 | E128072 | Prefer `SHA256.HashData()` over `SHA256.Create()` (default: Info)                                                | Yes      |
-| E128081 | Use `StringBuilderPool` instead of `new StringBuilder()` (default: Info)                                         | Yes      |
+| E128081 | Use `StringBuilderPool` instead of `new StringBuilder()` (default: Info)                                         | No       |
 | E128083 | Use `ImmutableCollectionsMarshal.AsImmutableArray` instead of `ImmutableArray.Create/CreateRange` with `ToArray` | Yes      |
 | E128084 | Use `CollectionsMarshal.AsSpan` instead of `List.GetRange`, a list indexer loop, or a value-type `foreach`       | Yes      |
 | E128085 | Use `foreach` + `AddRange` instead of `SelectMany.ToList`                                                        | Yes      |
@@ -1305,7 +1305,7 @@ var result = source.Reverse().ToList();
 
 ### E128070 &mdash; Pool Rent() capacity guard
 
-Flags `Rent(arg)` calls on pool types (`ArrayPool<T>`, `StringBuilderPool`, or any type with "Pool" in the name) where the capacity argument is not bounded. Passing `int.MaxValue` or an unbounded variable causes an OOM crash. Guard with `Math.Min(value, cap)`. The fix wraps the argument in `Math.Min`. The cap comes from the `e128_pool_rent_max_capacity` option, which defaults to 1,048,576.
+Flags `Rent(arg)` calls on pool types (`ArrayPool<T>`, `StringBuilderPool`, or any type with "Pool" in the name) where the capacity argument is not bounded. Passing `int.MaxValue` or an unbounded variable causes an OOM crash. Guard with `Math.Min(value, cap)`. A capped array can be shorter than the requested length, so check the code that reads `buffer.Length` or relies on the requested size. The fix wraps the argument in `Math.Min` only when the code never uses the rented array. The cap comes from the `e128_pool_rent_max_capacity` option, which defaults to 1,048,576.
 
 ```csharp
 // Before (warns)
@@ -1604,13 +1604,15 @@ Span<byte> buffer = length <= 256 ? stackalloc byte[length] : new byte[length];
 
 ### E128110 &mdash; Zero a pooled buffer before Return
 
-Flags `ArrayPool<T>.Return(buffer)` unless the same `finally` block first calls
-`CryptographicOperations.ZeroMemory` on the whole rented array as a direct statement. A call nested in an
-`if`, loop, or lambda does not count. A slice such as `buffer.AsSpan(0, used)`
-does not satisfy the rule. `Return(buffer, clearArray: true)` does not satisfy it either. The rule
-covers `ArrayPool<T>` only. `MemoryPool<T>` is not checked. The fix inserts the
-`CryptographicOperations.ZeroMemory` call before the flagged `Return` inside its `finally` block.
-It offers no fix when the `Return` has no enclosing `finally`.
+Flags `ArrayPool<T>.Return(buffer)` unless `CryptographicOperations.ZeroMemory` first clears the whole
+rented array. The clear must be a direct statement earlier in the same `finally` block, or the statement
+immediately before `Return` in an `if` block. Use `finally` only when every consumer has finished. When
+work can still use the buffer after a failure, return it only on the guarded completion path. A slice
+such as `buffer.AsSpan(0, used)` does not satisfy the rule. `Return(buffer, clearArray: true)` does not
+satisfy it either. The rule covers `ArrayPool<T>` only. `MemoryPool<T>` is not checked. The fix inserts
+a whole-array clear before the flagged `Return` inside its `finally` block. It uses
+`MemoryMarshal.AsBytes` for an unmanaged element type other than `byte`. It offers no fix for an element
+type that holds references, a buffer expression other than a name, or a `Return` outside `finally`.
 
 ```csharp
 // Before (warns)
@@ -2736,14 +2738,16 @@ public ByteSize MaxBufferSize { get; init; }
 
 ### E128081 &mdash; Use StringBuilderPool instead of `new StringBuilder()`
 
-Flags every `new StringBuilder()` and every target-typed `new()` that produces a `System.Text.StringBuilder`. The rule runs only when the compilation references `Example.Core.Text.StringBuilderPool`. Code inside the `StringBuilderPool` class is exempt. The rule reports at info. A code fix rewrites the creation to the pooled form.
+Flags every `new StringBuilder()` and every target-typed `new()` that produces a `System.Text.StringBuilder`. The rule runs only when the compilation references `Example.Core.Text.StringBuilderPool`. Code inside the `StringBuilderPool` class is exempt. The rule reports at info and offers no code fix. A mechanical rewrite can drop a capacity argument, change evaluation of a side effect, or rent a builder that nothing returns. Pair `Rent()` with a matching `Return` by hand.
 
 ```csharp
 // Before (info)
 var builder = new StringBuilder();
 
-// After
+// After, with an explicit return
 var builder = StringBuilderPool.Shared.Rent();
+try { /* use builder */ }
+finally { StringBuilderPool.Shared.Return(builder); }
 ```
 
 ### E128082 &mdash; Do not unwrap ByteSize via cast
@@ -3125,9 +3129,10 @@ int Down(int n)
 ### E128200: Do not declare a function pointer type
 
 Flags a `delegate*` type in a field, a parameter, a return type, or a local.
-This covers the managed and the `unmanaged` forms. A function pointer carries
-no lifetime or calling-convention guarantee, and native code can call a
-collected target. Use a delegate type.
+Both the managed and `unmanaged` forms require an unsafe context. Prefer a
+managed delegate when the signature and calling convention allow it. A pointer
+to a static method creates no delegate. E128128 checks the separate lifetime
+hazard for `Marshal.GetFunctionPointerForDelegate`.
 
 The code fix rewrites a local as `Func<>` or `Action<>`. It applies only when
 every reference is a direct invocation in the declaring function. The pointer
@@ -4384,7 +4389,9 @@ Flags a `SyntaxReference.GetSyntax` call on an element of `ISymbol.DeclaringSynt
 
 Flags a local variable assigned from `ArrayPool<T>.Rent(...)` when the containing member, local function, or lambda holds no pool `Return` call and no `return` of that variable. The rule reads a declared local only. An inline rent expression, a field assignment, and a custom pool type stay silent. A helper that returns the buffer stays silent only when the same scope also calls `Return`.
 
-Code fix wraps the statements after `Rent` in a `try` block and zeroes and returns the buffer in `finally`. It zeroes the whole rented array. A `byte[]` buffer takes `CryptographicOperations.ZeroMemory`. Any other unmanaged element type takes `MemoryMarshal.AsBytes`, so the zeroing still covers every byte. It emits the zeroing only when the consumer compilation carries `CryptographicOperations`. It declines a `goto` that crosses the wrapped region, a managed element type such as `string`, and a rent whose result is not an array.
+The fix wraps the statements after `Rent` in a `try` block and returns the buffer in `finally`. It clears the whole array when the consumer compilation provides `CryptographicOperations`. For unmanaged elements other than `byte`, it uses `MemoryMarshal.AsBytes`.
+
+The fix requires a single local declaration or a standalone assignment to a non-`ref` local. The pool must be `ArrayPool<T>.Shared` or a local or parameter that the block does not write or capture. Later uses of the buffer must stay in the block and consist of element assignments or `Length` reads. The fix declines when a `goto` crosses the wrapped region.
 
 ```csharp
 // Warns: the buffer stays checked out

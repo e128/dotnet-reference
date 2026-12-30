@@ -5,7 +5,6 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using E128.Analyzers.Performance;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
@@ -115,7 +114,7 @@ public sealed class CacheFileWrittenInPlaceCodeFixProvider : E128CodeFixProvider
         SemanticModel semanticModel,
         CancellationToken cancellationToken)
     {
-        return CacheFileAtomicWriteSupport.FindContainingMember(invocation) is { } member
+        return SyntaxBoundary.FindContainingMember(invocation) is { } member
                && !CacheFileAtomicWriteSupport.HasReadOrCatch(member, semanticModel, cancellationToken);
     }
 

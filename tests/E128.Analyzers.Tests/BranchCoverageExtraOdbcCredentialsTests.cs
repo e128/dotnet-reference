@@ -62,6 +62,29 @@ public sealed class BranchCoverageExtraOdbcCredentialsTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Silent_WhenLocalIsOverwrittenByDeconstructionBeforeTheConnection()
+    {
+        return VerifyAsync(Body("""
+                var text = $"Server={server};Pwd={pwd}";
+                (text, _) = ("Server=safe", 0);
+                _ = new OdbcConnection(text);
+                """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Silent_WhenLocalIsRewrittenThroughARefAliasBeforeTheConnection()
+    {
+        return VerifyAsync(Body("""
+                var text = $"Server={server};Pwd={pwd}";
+                ref var alias = ref text;
+                alias = "Server=safe";
+                _ = new OdbcConnection(text);
+                """));
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Silent_WhenLocalIsAssignedToAnotherProperty()
     {
         return VerifyAsync(Body("""

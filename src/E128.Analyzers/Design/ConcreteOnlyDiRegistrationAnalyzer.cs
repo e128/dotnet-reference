@@ -31,9 +31,6 @@ public sealed class ConcreteOnlyDiRegistrationAnalyzer : DiagnosticAnalyzer
         "when T implements a non-marker interface prevents consumers from resolving by interface. " +
         "Use Add{Lifetime}<IFoo, T>() instead.");
 
-    internal static readonly ImmutableHashSet<string> MarkerInterfaces =
-        ImmutableHashSet.Create(StringComparer.Ordinal, "System.IDisposable", "System.IAsyncDisposable");
-
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 
     public override void Initialize(AnalysisContext context)
@@ -107,7 +104,7 @@ public sealed class ConcreteOnlyDiRegistrationAnalyzer : DiagnosticAnalyzer
         }
 
         var nonMarkerInterfaces = typeArg.AllInterfaces
-            .Where(static i => !MarkerInterfaces.Contains(i.ToDisplayString()))
+            .Where(static i => !DiRegistrationNames.MarkerInterfaces.Contains(i.ToDisplayString()))
             .ToList();
 
         if (nonMarkerInterfaces.Count is 0)

@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading;
 using Microsoft.CodeAnalysis;
@@ -55,24 +54,6 @@ internal static class CacheFileAtomicWriteSupport
         }
     }
 
-    internal static SyntaxNode? FindContainingMember(SyntaxNode node)
-    {
-        foreach (var ancestor in node.Ancestors())
-        {
-            if (ancestor is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or LocalFunctionStatementSyntax)
-            {
-                return ancestor;
-            }
-
-            if (ancestor is TypeDeclarationSyntax)
-            {
-                return null;
-            }
-        }
-
-        return null;
-    }
-
     internal static bool HasReadOrCatch(
         SyntaxNode member,
         SemanticModel semanticModel,
@@ -87,8 +68,7 @@ internal static class CacheFileAtomicWriteSupport
         {
             if (semanticModel.GetSymbolInfo(invocation, cancellationToken).Symbol is IMethodSymbol method
                 && TypeSymbols.IsNamed(method.ContainingType, "File", "System.IO")
-                && (FileReadMethods.Contains(method.Name)
-                    || string.Equals(method.Name, "Exists", StringComparison.Ordinal)))
+                && CacheFilePathAnalysis.IsReadMethod(method.Name))
             {
                 return true;
             }

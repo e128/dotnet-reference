@@ -67,6 +67,88 @@ public sealed class ArrayPoolSqliteParameterSizeCodeFixBranchCoverageTests
 
     [Fact]
     [Trait("Category", "CI")]
+    public Task Fix_AvoidsAnEnclosingLocalDeclaredBeforeTheBlock()
+    {
+        return VerifyFixAsync(
+            """
+                    var sqliteParam = 1;
+                    if (flag)
+                    {
+                        _ = {|E128086:cmd.Parameters.AddWithValue("@p", buffer)|};
+                    }
+                    System.Console.WriteLine(sqliteParam);
+            """,
+            """
+                    var sqliteParam = 1;
+                    if (flag)
+                    {
+                        var sqliteParam2 = cmd.Parameters.AddWithValue("@p", buffer);
+                        sqliteParam2.Size = 16;
+                    }
+                    System.Console.WriteLine(sqliteParam);
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_AvoidsAnEnclosingLocalDeclaredAfterTheBlock()
+    {
+        return VerifyFixAsync(
+            """
+                    if (flag)
+                    {
+                        _ = {|E128086:cmd.Parameters.AddWithValue("@p", buffer)|};
+                    }
+                    var sqliteParam = 1;
+                    System.Console.WriteLine(sqliteParam);
+            """,
+            """
+                    if (flag)
+                    {
+                        var sqliteParam2 = cmd.Parameters.AddWithValue("@p", buffer);
+                        sqliteParam2.Size = 16;
+                    }
+                    var sqliteParam = 1;
+                    System.Console.WriteLine(sqliteParam);
+            """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
+    public Task Fix_AvoidsAMethodParameterName()
+    {
+        return CodeFixTestRunner.RunAsync<ArrayPoolSqliteParameterSizeAnalyzer, ArrayPoolSqliteParameterSizeCodeFixProvider>(
+            Preamble + """
+
+                       class D
+                       {
+                           void M(int sqliteParam)
+                           {
+                               var buffer = ArrayPool<byte>.Shared.Rent(16);
+                               var cmd = new SqliteCommand();
+                               _ = {|E128086:cmd.Parameters.AddWithValue("@p", buffer)|};
+                               System.Console.WriteLine(sqliteParam);
+                           }
+                       }
+                       """,
+            Preamble + """
+
+                       class D
+                       {
+                           void M(int sqliteParam)
+                           {
+                               var buffer = ArrayPool<byte>.Shared.Rent(16);
+                               var cmd = new SqliteCommand();
+                               var sqliteParam2 = cmd.Parameters.AddWithValue("@p", buffer);
+                               sqliteParam2.Size = 16;
+                               System.Console.WriteLine(sqliteParam);
+                           }
+                       }
+                       """);
+    }
+
+    [Fact]
+    [Trait("Category", "CI")]
     public Task Fix_KeepsAnAssignmentThatUsesTheResult()
     {
         return VerifyFixAsync(

@@ -7,9 +7,8 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace E128.Analyzers.Unsafe;
 
 /// <summary>
-///     E128200: Reports a <c lang="csharp">delegate*</c> function pointer type. A function pointer
-///     carries no lifetime or calling-convention guarantee, and native code can call a collected
-///     target. A delegate type keeps the target alive and makes the call visible to the runtime.
+///     E128200: Reports managed and unmanaged <c lang="csharp">delegate*</c> types because they require an unsafe context.
+///     E128128 separately checks the lifetime of delegates passed to <c lang="csharp">Marshal.GetFunctionPointerForDelegate</c>.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class FunctionPointerTypeAnalyzer : DiagnosticAnalyzer
@@ -19,13 +18,12 @@ public sealed class FunctionPointerTypeAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticId,
         "Do not declare a function pointer type",
-        "Function pointer type '{0}' bypasses the managed call path. Use a delegate type instead.",
+        "Function pointer type '{0}' requires an unsafe context. Prefer a managed delegate where the signature and calling convention allow it.",
         "E128-Unsafe",
         DiagnosticSeverity.Warning,
         true,
-        "A function pointer carries no lifetime or calling-convention guarantee, and native code " +
-        "can call a collected target. A delegate type keeps the target alive and makes the call " +
-        "visible to the runtime.");
+        "This policy applies to managed and unmanaged function pointer types. " +
+        "E128128 separately checks the lifetime of delegates passed to Marshal.GetFunctionPointerForDelegate.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

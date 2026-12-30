@@ -63,6 +63,12 @@ internal static class TestReferences
         ]);
 
     /// <summary>
+    ///     Net 10.0 with the real Microsoft.Extensions.Caching.Hybrid package.
+    /// </summary>
+    public static readonly ReferenceAssemblies Net100WithHybridCache = ReferenceAssemblies.Net.Net100
+        .AddPackages([new PackageIdentity("Microsoft.Extensions.Caching.Hybrid", "10.0.0")]);
+
+    /// <summary>
     ///     Net 10.0 with the pinned analyzer testing package.
     /// </summary>
     public static readonly ReferenceAssemblies Net100WithAnalyzerTesting = ReferenceAssemblies.Net.Net100

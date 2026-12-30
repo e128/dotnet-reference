@@ -1,5 +1,5 @@
 # Architecture Testing
-*Updated: 2026-12-23T05:58:23Z*
+*Updated: 2026-12-30T17:52:49Z*
 
 ## Overview
 
@@ -96,9 +96,7 @@ Each analyzer category folder is a namespace under `E128.Analyzers`. A type in o
 - `Testing.XunitTestHelper` for the categories that skip test compilations.
 - `Testing.AssertionDelegates` for `Reliability`.
 - `Security.FipsSymbolHelpers` for `Performance` and `Reliability`.
-- `Reliability.AngleSharpCollections` for `Performance`.
 - `Reliability.AsyncContractGuard` and `Style.SequentialRenameFixAllProvider` for `Design`.
-- `Design.ConcreteOnlyDiRegistrationAnalyzer` and `Performance.LoopHoistHelper` for `Reliability`.
 
 ### Project Reference Graph (`ProjectReferenceGraphTests`)
 
@@ -107,7 +105,9 @@ These tests hold a frozen map of the direct production `ProjectReference` edges 
 - The edge test reads each project file under `src/` and compares the `ProjectReference` file stems with the map. It splits each `Include` on both `\` and `/`, so it also runs on Linux.
 - The discovery test compares the `.csproj` stems under `src/` with the map keys plus an exclusion list.
 
-Both tests read files without MSBuild evaluation. A conditional `ProjectReference`, or an untracked `.csproj` under `src/`, fails them until a reviewer updates the map. The analyzer references that `Directory.Build.targets` injects are not in a project file, so the map omits them.
+Both tests read files without MSBuild evaluation. A conditional `ProjectReference`, or an untracked `.csproj` under `src/`, fails them until a reviewer updates the map.
+
+`EvaluatedProjectReferenceTests` also checks the direct compile edges from `dotnet msbuild -getItem:ProjectReference`. This check sees imports without building the project. It excludes analyzer-only and build-only references by their metadata.
 
 ### Project Inventory (`ProjectInventoryTests`)
 
