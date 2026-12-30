@@ -1,5 +1,5 @@
 # Dependency Policy
-*Updated: 2026-12-17T13:14:54Z*
+*Updated: 2026-12-30T16:30:18Z*
 
 ## Selection Criteria
 
@@ -30,7 +30,7 @@ All versions are managed centrally in `Directory.Packages.props` (CPM). Individu
 
 ## Manual Updates
 
-`scripts/update.sh --apply` runs `dotnet outdated --upgrade --version-lock Major`. That command rewrites the central `PackageVersion` lines in `Directory.Packages.props`. The major lock stops a jump to a new .NET major.
+`scripts/update.sh --apply` runs `dotnet outdated --upgrade --version-lock Major` with `--exclude Microsoft.CodeAnalysis.CSharp.CodeStyle`. That command rewrites the central `PackageVersion` lines in `Directory.Packages.props`. The major lock stops a jump to a new .NET major. The exclusion keeps CodeStyle at the SDK Roslyn band, because the SDK loads it into its compiler and a higher pin fails with CS9057. `scripts/internal/roslyn-band-check.sh` fails the gate if the pin leaves its band.
 
 The script protects the base analyzer band. The base and fixer projects pin the lowest Roslyn band the package supports, while every other project takes the current pin. `dotnet outdated` raises both lines to the current pin. Before the upgrade, the script records every package whose base-band line names `E128.Analyzers`. After the upgrade, it rewrites those lines back to the recorded version. The current-pin lines still update normally. A base-band change stays a deliberate edit.
 

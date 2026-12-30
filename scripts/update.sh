@@ -48,7 +48,10 @@ if [[ "$APPLY" == true ]]; then
         fi
     done < <(rg 'E128\.Analyzers' "$PROPS" || true)
     info "Updating outdated NuGet packages (version lock: major)..."
-    if ! dotnet outdated "$SOLUTION" --upgrade --version-lock Major 2>&1; then
+    # CodeStyle loads into this repository's SDK compiler, so its pin must stay at or below
+    # the SDK Roslyn band. Excluding it stops an upgrade from crossing the band (CS9057).
+    if ! dotnet outdated "$SOLUTION" --upgrade --version-lock Major \
+        --exclude "Microsoft.CodeAnalysis.CSharp.CodeStyle" 2>&1; then
         cp "$backup" "$PROPS"
         rm -f "$backup"
         err "Package update failed. Reverted $PROPS."
