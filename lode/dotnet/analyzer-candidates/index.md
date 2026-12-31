@@ -1,10 +1,16 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-30T00:45:37Z*
+*Updated: 2026-12-31T15:32:38Z*
 
-This queue holds candidates to consider, active plans, and deferred candidates with a reason to revisit them.
+This file is the single candidate queue and the write target for every repository.
+Write a candidate here with `scripts/candidate-register.sh add`.
 The [reviewed sources ledger](reviewed-sources.md) tracks pages, not findings.
-The [settled catalog](catalog.md) tracks shipped rules. The [declined decisions](skipped-decisions.md) explain rejections.
-Keep unscored observations in the [capture ledger](capture-ledger.md).
+The [settled catalog](catalog.md) records shipped rules. The [skipped decisions](skipped-decisions.md) records declined and owned shapes.
+
+## Lifecycle
+
+1. Write a candidate. A scored shape becomes a row in the tables below. An unscored observation goes to Pending Captures.
+2. Process the candidate. Implement it and remove it after the catalog row lands. Or skip it and add a row to skipped-decisions.md. Or keep it here as considered.
+3. If evidence is lacking, the candidate stays in this file until a later review.
 
 ## Queue Status
 
@@ -42,6 +48,8 @@ A score of 3 or more merits consideration but does not override a reason to defe
 | Ascending constant index stores to the same array | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | deferred | Reopen with a measured code-generation result. Report consecutive statements array[low] = value; array[high] = value; with constant indices in ascending order and no intervening statement. Accessing the highest index first lets the JIT eliminate bounds checks for the lower indices. Fixer: reverse the statement group. Decline a right-hand side that touches the same array or calls a method. The fixer accepts only pure constant or name right-hand sides. |
 | MemoryStream created from Encoding.UTF8.GetBytes for a Stream parameter | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md | 3/5 | deferred | Reopen when the reference pack exposes `StringStream`. Report new MemoryStream(Encoding.UTF8.GetBytes(text)) when the stream is passed to an API that takes a Stream or stored as one. The GetBytes call allocates a byte array that StringStream (.NET 11+, System.IO) avoids by encoding into the caller buffer on demand. Fixer: replace the creation with new StringStream(text, Encoding.UTF8) when the compilation declares StringStream. Decline when the code reads MemoryStream members (ToArray, GetBuffer, Capacity) or mutates the stream position. E128271 owns new MemoryStream(bytes).ToArray(). |
 | Single-char string StartsWith or EndsWith conflicts between CA1865/MA0089 and MA0001 | pugworks tools-batch-conversion Refine 2026-12-26 (LeafPropertyReader) | 3/5 | deferred | Reopen with a fixture where both enabled rule families report the same site. CA1865 and MA0089 demand the char overload for a one-character string literal; MA0001 and CA1307 demand a StringComparison overload that a char has no form of. Report only the site where both families are enabled; skip disabled rules. No fix: analyzers disagree, and the current workaround compares the first char with an index. |
+| MCP tool overwrites an output file without a destructive annotation | pugworks review 2026-12-25T16:44:49Z (tools/image-gen/ImageGenMcpTools.cs) | 3/5 | new | Report a method with the McpServerTool attribute that writes or overwrites a caller-named file without Destructive = true on the attribute. Skip a method that only creates a new path, appends to a log, or writes a fixed internal path. E128422 owns in-place state writes. Fixer: set Destructive = true on the attribute. Decline when the attribute already sets it. Reopen with a second MCP tool site. |
+| Path.GetExtension on a constant dotfile name | pugworks review 2026-12-23T18:21:53Z | 3/5 | new | Report Path.GetExtension with a constant argument whose file name starts with a dot and contains no other dot, such as ".gitignore". The call returns the whole dotfile name instead of an empty extension. Skip a name with a later dot, such as ".config.json", and skip non-constant arguments. No installed rule owns the shape. Fixer: replace the call with string.Empty when the argument is a constant dotfile name. Reopen with a second site. |
 
 ## Deferred Candidates
 
@@ -55,7 +63,7 @@ In this table, `Site` means a production call site that confirms the cost or def
 | Hex string from `Concat` over byte `ToString("x2")` | [Memory optimizations](https://mijailovic.net/2025/04/10/memory-optimizations) | 3/5 | deferred | Site. Match case, input type, and enumeration behavior before offering `Convert.ToHexStringLower` or `Convert.ToHexString`. |
 | JSON payload read as a string before deserialization | [Memory optimizations](https://mijailovic.net/2025/04/10/memory-optimizations) | 3/5 | deferred | Site. Check file encoding, HTTP options, and exceptions before switching to streams. E128227 owns the `HttpContent` read. |
 | `lock` wraps only a concurrent collection call | [Synchronization guidance](https://jit.team/multithreaded-work-synchronization-in-c-net-part-2) | 3/5 | deferred | Site and proof that the lock does not coordinate other paths. No automatic lock removal. |
-| `PasswordSignInAsync` passes `lockoutOnFailure: false` | [ASP.NET Identity decision](web-research-decisions.md) | 3/5 | deferred | Revisit when an ASP.NET Identity consumer appears. No fix: changing lockout changes policy. |
+| `PasswordSignInAsync` passes `lockoutOnFailure: false` | [ASP.NET Identity decision](skipped-decisions.md) | 3/5 | deferred | Revisit when an ASP.NET Identity consumer appears. No fix: changing lockout changes policy. |
 | `Tensor<T>` arithmetic reassignment inside a loop | [.NET 10 performance](https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10) | 3/5 | deferred | Site. Verify that compound assignment does not change observable aliasing. |
 | Pinned `GCHandle` without a typed handle | [.NET 10 performance](https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-10) | 3/5 | deferred | Site. Check handle lifetime and address calculation. Skip escaping handles and `Target` reads. E128189 owns a missing `Free`. |
 | Manual `ConcurrentDictionary` retry loop | [Synchronization guidance](https://jit.team/multithreaded-work-synchronization-in-c-net-part-2) | 3/5 | deferred | Site. Check comparer behavior, retries, and side effects before offering `AddOrUpdate` or `GetOrAdd`. |
@@ -79,154 +87,21 @@ In this table, `Site` means a production call site that confirms the cost or def
 | Discarded passkey update result | [Passkey guidance](https://blog.maartenballiauw.be/posts/2026-10-01-using-aspnet-core-passkeys-for-second-factor-authentication) | 3/5 | deferred | Report a discarded `AddOrUpdatePasskeyAsync` result. Require a later sign-in for the same account on the same path. Skip a checked or returned result. Reopen after a production sighting and an installed-analyzer fixture. The ASP.NET Core 10 signature compiles. No automatic fix: the app owns the failure response. |
 | Repeated ordered dictionary lookup | CodeAnalyzer CAND-111, [TryAdd overload](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ordereddictionary-2.tryadd) | 3/5 | deferred | Report `IndexOf` immediately after `TryAdd`. Require the same local and stable key. Skip custom comparers and any intervening calls or writes. The `out` index matches both insert and duplicate cases on .NET 10 and .NET 11. Reopen with a measured site before offering the overload as a fix. |
 | Regex enumeration that uses only match offsets | [Regex span guidance](https://mertozen.com/en/blog/dotnette-regex-generatedregex-nonbacktracking-timeout-span) | 3/5 | deferred | E128481 covers the count form. Reopen the loop form after a fixture proves that only `Index` or `Length` is read and that the match does not escape. |
+| Fail-open JSON property read skips validation | pugworks review 2026-12-31T06:13:39Z (tools/plan-gate/ScriptChecker.cs) | 2/5 | deferred | Report a manual JsonElement schema read whose missing-property branch yields null, default, or an empty value and lets validation continue. Skip optional fields. E128412 owns required constructor parameters and E128414 owns JsonElement parse wrappers. No static marker separates a required field from an optional one, so reopen with a schema artifact or a required-field marker. No fix: the fail-closed throw belongs to the parser. |
+| Full Interlocked.MemoryBarrier where one-way ordering is needed | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md (contention on shared state) | 2/5 | deferred | Report Interlocked.MemoryBarrier and Thread.MemoryBarrier where the method shows only a load-load or store-store dependency and no store-load pair. Volatile.ReadBarrier and Volatile.WriteBarrier (.NET 10+) cost less on ARM64. Deferred because the analyzer cannot prove the required ordering. Reopen when a site shows load-load or store-store only. No fix: the barrier kind is a concurrency contract. |
 
 ## Working the Register
 
-1. Check the queue, shipped catalog, and declined decisions with `scripts/candidate-register.sh search <terms>` before you add a row.
+1. Check the queue, shipped catalog, and skipped decisions with `scripts/candidate-register.sh search <terms>` before you add a row.
 2. Keep one row per pattern. Update it when you find another example.
 3. Record what reports, what stays silent, who owns adjacent shapes, and whether a fix preserves behavior.
 4. Keep detail in the row or link to focused evidence. Do not add dated research reports.
-5. Remove a completed or declined row and its queue-only details. Retain the outcome in the correct reference.
-6. Run `scripts/sweep-sources.sh check` when source rows change.
-7. Add a row with `scripts/candidate-register.sh add --section open --pattern ... --source ... --score ... --notes ...`. It rejects a duplicate pattern and stamps the file. Use `--section ledger` for an unscored capture.
+5. When a shape ships, add the catalog row and remove the candidate row from this file.
+6. When a shape is skipped, add its row to skipped-decisions.md and remove the candidate row.
+7. Keep a candidate with weak evidence in Pending Captures or in a deferred row.
+8. Run `scripts/sweep-sources.sh check` when source rows change.
+9. Add a row with `scripts/candidate-register.sh add --section open --pattern ... --source ... --score ... --notes ...`. It rejects a duplicate pattern and stamps the file. Use `--section ledger` for an unscored capture in Pending Captures.
 
-### Captured: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip (1/3): score pending
-> **Key**: `treat-a-file-read-after-the-operation-under-test-as-a-state-a`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Treat a file read after the operation under test as a state assertion, not a redundant disk round-trip
-> **Why**: E128064 flagged rereads that detect mutation of occupied and invalid files. A fixture wrapper hid the write instead of resolving the false positive.
-> **Source**: `review 2026-12-21T20:04:58Z`, occurrence 1 of 3
-### Captured: Drop an empty PropertyGroup from a new project file (1/3): score pending
-> **Key**: `drop-an-empty-propertygroup-from-a-new-project-file`
-> **Class**: `style`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/Pug.HtmlToMarkdown.csproj`
-> **Pattern**: Drop an empty PropertyGroup from a new project file
-> **Why**: Pug.HtmlToMarkdown.csproj carried an empty PropertyGroup that does nothing.
-> **Source**: `review 2026-12-23T16:24:15Z`, occurrence 1 of 3
-### Captured: Retarget literal source paths in tests in the same commit as the move (1/3): score pending
-> **Key**: `retarget-literal-source-paths-in-tests-in-the-same-commit-as-`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/Audit/RefactorSnapshotTests.cs`
-> **Pattern**: Retarget literal source paths in tests in the same commit as the move
-> **Why**: RefactorSnapshotTests built src/Harvest/Conversion/CondeNastRuleSet.cs after Phase 2 moved the file to src/Pug.HtmlToMarkdown, so the full suite failed on FileNotFound until Refine retargeted the path.
-> **Source**: `run 2026-12-23T17:54:37Z`, occurrence 1 of 3
-### Captured: Resolve shared test fixtures from the solution root instead of the caller project directory (1/3): score pending
-> **Key**: `resolve-shared-test-fixtures-from-the-solution-root-instead-o`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `tests/Pug.Rendering.Testing/TestCollateral.cs`
-> **Pattern**: Resolve shared test fixtures from the solution root instead of the caller project directory
-> **Why**: After the move to Pug.Rendering.Testing the parent-directory rule missed tests/Harvest.Tests/TestCollateral and every call fell back to the output copy.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests (1/3): score pending
-> **Key**: `use-testcollateral-getdirectory-instead-of-hand-built-project`
-> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/Converters/MhtmlDocumentConverterTests.cs`
-> **Pattern**: Use TestCollateral.GetDirectory instead of hand-built project paths and silent returns in tests
-> **Why**: The test coupled to Harvest.Tests by path arithmetic and returned early when the fixture was missing.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Extract a shared pipeline finish path onto the base converter (1/3): score pending
-> **Key**: `extract-a-shared-pipeline-finish-path-onto-the-base-converter`
-> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlDocumentConverter.cs`
-> **Pattern**: Extract a shared pipeline finish path onto the base converter
-> **Why**: HtmlDocumentConverter and MhtmlDocumentConverter repeated the readable gate, write, size outcome, and result construction.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Do not keep a downstream-only helper on a shared library base class (1/3): score pending
-> **Key**: `do-not-keep-a-downstream-only-helper-on-a-shared-library-base`
-> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/BaseDocumentConverter.cs`
-> **Pattern**: Do not keep a downstream-only helper on a shared library base class
-> **Why**: RemoveFolderIfEmpty is called only by Harvest converters, while the base lives in the library.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Do not name a library activity source after one consumer app (1/3): score pending
-> **Key**: `do-not-name-a-library-activity-source-after-one-consumer-app`
-> **Class**: `design`, **Lang**: `cs`, **File**: `src/Pug.HtmlToMarkdown/HtmlConversionPipeline.cs`
-> **Pattern**: Do not name a library activity source after one consumer app
-> **Why**: The pipeline emits spans under HarvestActivitySource, so the library tracing identity names Harvest.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Keep library tests with the library project (1/3): score pending
-> **Key**: `keep-library-tests-with-the-library-project`
-> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Harvest.Tests/RuleSetInterpreterTests.cs`
-> **Pattern**: Keep library tests with the library project
-> **Why**: RuleSetInterpreterTests and SanitizerGovernanceTests still test moved library types under Harvest.Tests.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Use TempDir instead of a second temp-dir helper (1/3): score pending
-> **Key**: `use-tempdir-instead-of-a-second-temp-dir-helper`
-> **Class**: `design`, **Lang**: `cs`, **File**: `tests/Pug.HtmlToMarkdown.Tests/Conversion/ConverterFixtures.cs`
-> **Pattern**: Use TempDir instead of a second temp-dir helper
-> **Why**: ConverterFixtures duplicates temp-dir create and delete from TempDir with different cleanup semantics.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Avoid redundant anti-vacuity assertions (1/3): score pending
-> **Key**: `avoid-redundant-anti-vacuity-assertions`
-> **Class**: `style`, **Lang**: `cs`, **File**: `tests/Architecture.Tests/ProjectBoundaryTests.cs`
-> **Pattern**: Avoid redundant anti-vacuity assertions
-> **Why**: The boundary test asserts NotEmpty and an anchor list that already fails on an empty list.
-> **Source**: `review 2026-12-23T18:21:53Z`, occurrence 1 of 3
-### Captured: Write converted text through one base helper for pipeline and extraction converters (1/3): score pending
-> **Key**: `write-converted-text-through-one-base-helper-for-pipeline-and`
-> **Class**: `design`, **Lang**: `cs`, **File**: `src/Harvest/Conversion/Converters/ExtractionDocumentConverter.cs`
-> **Pattern**: Write converted text through one base helper for pipeline and extraction converters
-> **Why**: ExtractionDocumentConverter repeated the minimum-size outcome, atomic write, and result construction now owned by CompletePipelineAsync.
-> **Source**: `review 2026-12-23T18:31:24Z`, occurrence 1 of 3
-### Captured: When a pixel signature is unavailable, treat the pair as not near rather than near (1/3): score pending
-> **Key**: `when-a-pixel-signature-is-unavailable-treat-the-pair-as-not-n`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: When a pixel signature is unavailable, treat the pair as not near rather than near
-> **Why**: A missing or undecodable signature means no pixel evidence; returning true on double-null can group corrupt files as duplicates
-> **Source**: `review 2026-12-24T18:43:56Z`, occurrence 1 of 3
-### Captured: When classification is disabled for duplicate gating, read cached metadata but never invoke the classifier (1/3): score pending
-> **Key**: `when-classification-is-disabled-for-duplicate-gating-read-cac`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: When classification is disabled for duplicate gating, read cached metadata but never invoke the classifier
-> **Why**: A classify-off path must preserve the no-classifier-call contract while still allowing cached metadata to satisfy a metadata gate
-> **Source**: `review 2026-12-24T18:43:57Z`, occurrence 1 of 3
-### Captured: A background classification catch must cover the same failure set as the classification path it wraps (1/3): score pending
-> **Key**: `a-background-classification-catch-must-cover-the-same-failure`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: A background classification catch must cover the same failure set as the classification path it wraps
-> **Why**: Widening the called path without widening the catch lets fire-and-forget tasks fault unobserved
-> **Source**: `review 2026-12-24T18:43:57Z`, occurrence 1 of 3
-### Captured: Reuse existing path containment helpers instead of copying guard logic (1/3): score pending
-> **Key**: `reuse-existing-path-containment-helpers-instead-of-copying-gu`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
-> **Pattern**: Reuse existing path containment helpers instead of copying guard logic
-> **Why**: A copied guard missed filesystem root and trailing separators and skipped symlink resolution; call Pug.Core.FilePathContainment.IsInside
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
-### Captured: Catch every documented Process.Kill entireProcessTree exception (1/3): score pending
-> **Key**: `catch-every-documented-process-kill-entireprocesstree-excepti`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
-> **Pattern**: Catch every documented Process.Kill entireProcessTree exception
-> **Why**: Kill can throw AggregateException and NotSupportedException as well as Win32Exception and InvalidOperationException, so an incomplete catch escapes shutdown or cancellation
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
-### Captured: Write backend output to a temp sibling before moving over the target (1/3): score pending
-> **Key**: `write-backend-output-to-a-temp-sibling-before-moving-over-the`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `tools/image-gen/ImageGenService.cs`
-> **Pattern**: Write backend output to a temp sibling before moving over the target
-> **Why**: A failed or timed-out process can leave a partial file at the requested path; verify success and clean the temp file in finally
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
-### Captured: Declare MCP tools destructive when they overwrite output files (1/3): score pending
-> **Key**: `declare-mcp-tools-destructive-when-they-overwrite-output-file`
-> **Class**: `design`, **Lang**: `cs`, **File**: `tools/image-gen/ImageGenMcpTools.cs`
-> **Pattern**: Declare MCP tools destructive when they overwrite output files
-> **Why**: Tool metadata must match the write or overwrite behavior so clients and users see destructive semantics
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
-### Captured: Expand leading tilde in configured process executable paths (1/3): score pending
-> **Key**: `expand-leading-tilde-in-configured-process-executable-paths`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `src/WatchEngine.Core/Synthesis/DrawThingsImageSynthesisClient.cs`
-> **Pattern**: Expand leading tilde in configured process executable paths
-> **Why**: A configured ~/ executable fails to start unless expanded before ProcessStartInfo
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
-### Captured: Bound test process waits and keep helper scripts inside the temp directory (1/3): score pending
-> **Key**: `bound-test-process-waits-and-keep-helper-scripts-inside-the-t`
-> **Class**: `style`, **Lang**: `cs`, **File**: `tests/WatchEngine.Tests/Synthesis/DrawThingsImageSynthesisClientTests.cs`
-> **Pattern**: Bound test process waits and keep helper scripts inside the temp directory
-> **Why**: Busy-spin polling and shared helper paths burn CPU, race parallel runs, and leak files
-> **Source**: `review 2026-12-25T16:44:49Z`, occurrence 1 of 3
+## Pending Captures
 
-### Captured: Anchor timestamp header stamps to the header line (1/3): score pending
-> **Key**: `anchor-timestamp-header-stamps-to-the-header-line`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Anchor timestamp header stamps to the header line
-> **Why**: A whole-file regex rewrites the header pattern inside plan and lode prose that documents the shape; tools/plan-gate/TaskMutations.cs, tools/plan-tools/RoadmapItemCommand.cs, scripts/internal/pug-plan-stamp.nu, and scripts/lode-ts.nu share it, and scripts/ts.nu now anchors to full header lines
-> **Source**: `review 2026-12-27T15:47:15Z`, occurrence 1 of 3
-
-### Captured: Plan gate script checker regex must anchor repo-root paths (1/3): score pending
-> **Key**: `plan-gate-script-checker-regex-must-anchor-repo-root-paths`
-> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
-> **Pattern**: Plan gate script checker regex must anchor repo-root paths
-> **Why**: An unanchored rules/ pattern matches nested paths such as src/.../rules/...
-> **Source**: `review 2026-12-27T21:59:41Z`, occurrence 1 of 3
+Unscored observations with weak evidence. The `add --section ledger` command appends a block here and increments the occurrence count on a repeat. A review removes a block when the shape moves to a table row, skipped-decisions.md, or implementation.

@@ -47,6 +47,24 @@ internal sealed class TextFile
         _lines.Insert(index, text);
     }
 
+    internal void InsertLines(int index, IEnumerable<string> lines)
+    {
+        _lines.InsertRange(index, lines);
+    }
+
+    internal int SectionEnd(int headingIndex)
+    {
+        for (var index = headingIndex + 1; index < _lines.Count; index++)
+        {
+            if (_lines[index].StartsWith("## ", StringComparison.Ordinal))
+            {
+                return index;
+            }
+        }
+
+        return _lines.Count;
+    }
+
     internal void SetLine(int index, string text)
     {
         _lines[index] = text;

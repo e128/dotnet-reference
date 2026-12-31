@@ -13,7 +13,7 @@ internal static class RegisterFiles
     internal const string IndexPath = "lode/dotnet/analyzer-candidates/index.md";
     internal const string CatalogPath = "lode/dotnet/analyzer-candidates/catalog.md";
     internal const string SkippedPath = "lode/dotnet/analyzer-candidates/skipped-decisions.md";
-    internal const string CapturePath = "lode/dotnet/analyzer-candidates/capture-ledger.md";
+    internal const string PendingHeading = "## Pending Captures";
 
     private const int MinimumDuplicateLength = 12;
     private const int PatternColumn = 0;
@@ -55,10 +55,9 @@ internal static class RegisterFiles
         var entries = new List<RegisterEntry>();
         var indexLines = await ReadLinesAsync(Path.Combine(root, IndexPath)).ConfigureAwait(false);
         CollectIndex(indexLines, entries);
-        CollectCaptured(indexLines, IndexPath, "captured", entries);
+        CollectCaptured(indexLines, IndexPath, "ledger", entries);
         CollectCatalog(await ReadLinesAsync(Path.Combine(root, CatalogPath)).ConfigureAwait(false), entries);
         CollectSkipped(await ReadLinesAsync(Path.Combine(root, SkippedPath)).ConfigureAwait(false), entries);
-        CollectCaptured(await ReadLinesAsync(Path.Combine(root, CapturePath)).ConfigureAwait(false), CapturePath, "ledger", entries);
         return entries;
     }
 
@@ -236,26 +235,25 @@ internal static class RegisterFiles
 
     private static void CollectSkipped(string[] lines, List<RegisterEntry> entries)
     {
-        string? heading = null;
+        var inSkipped = false;
         for (var index = 0; index < lines.Length; index++)
         {
             var line = lines[index];
             if (line.StartsWith("## ", StringComparison.Ordinal))
             {
-                heading = line["## ".Length..].Trim();
+                inSkipped = string.Equals(line.Trim(), "## Skipped Decisions", StringComparison.Ordinal);
                 continue;
             }
 
-            if (heading is not null && line.StartsWith("**Pattern**: ", StringComparison.Ordinal))
+            if (!inSkipped || !line.StartsWith("| ", StringComparison.Ordinal) || IsTableHeaderOrRule(line))
             {
-                entries.Add(new RegisterEntry(
-                    SkippedPath,
-                    index + 1,
-                    "skipped",
-                    "declined",
-                    line["**Pattern**: ".Length..].Trim(),
-                    heading + " " + line));
-                heading = null;
+                continue;
+            }
+
+            var cells = SplitCells(line);
+            if (cells.Length >= 4)
+            {
+                entries.Add(new RegisterEntry(SkippedPath, index + 1, "skipped", cells[1], cells[0], line));
             }
         }
     }
@@ -297,7 +295,7 @@ internal static class RegisterFiles
     private static bool IsTableHeaderOrRule(string line)
     {
         var cells = SplitCells(line);
-        if (cells is ["Pattern", "Source", ..] or ["ID", "Name", ..])
+        if (cells is ["Pattern", ..] or ["ID", "Name", ..])
         {
             return true;
         }
