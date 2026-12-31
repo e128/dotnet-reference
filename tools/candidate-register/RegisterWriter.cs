@@ -12,6 +12,7 @@ internal static class RegisterWriter
     private const int MaxSlugLength = 60;
     private const int MaxOccurrence = 3;
     private const int FirstSuffix = 2;
+    private const int LinesAfterPendingHeading = 2;
 
     internal static TimeProvider TimeProvider { get; set; } = TimeProvider.System;
 
@@ -96,10 +97,10 @@ internal static class RegisterWriter
 
     internal static async Task<AddOutcome> AddLedgerAsync(string root, AddValues values, bool dryRun)
     {
-        var path = Path.Combine(root, RegisterFiles.CapturePath);
+        var path = Path.Combine(root, RegisterFiles.IndexPath);
         if (!File.Exists(path))
         {
-            return Missing("capture-ledger.md", values);
+            return Missing("index.md", values);
         }
 
         var file = await TextFile.ReadAsync(path).ConfigureAwait(false);
@@ -141,7 +142,7 @@ internal static class RegisterWriter
 
         return new AddOutcome(
             dryRun ? "would-update" : "updated",
-            RegisterFiles.CapturePath,
+            RegisterFiles.IndexPath,
             existing.HeadingIndex + 1,
             "ledger",
             values.Pattern,
@@ -165,15 +166,8 @@ internal static class RegisterWriter
             $"> **Why**: {values.Why}",
             $"> **Source**: `{values.Source}`, occurrence 1 of {maxText}",
         };
-        file.TrimTrailingBlank();
-        if (file.Lines.Count > 0)
-        {
-            file.AddLine(string.Empty);
-        }
-
-        var headingIndex = file.Lines.Count;
-        file.AddLines(block);
-        file.AddLine(string.Empty);
+        var pendingHeading = EnsurePendingSection(file);
+        var headingIndex = InsertPendingBlock(file, pendingHeading, block);
         file.Stamp();
         if (!dryRun)
         {
@@ -182,11 +176,44 @@ internal static class RegisterWriter
 
         return new AddOutcome(
             dryRun ? "would-add" : "added",
-            RegisterFiles.CapturePath,
+            RegisterFiles.IndexPath,
             headingIndex + 1,
             "ledger",
             values.Pattern,
             $"occurrence 1 of {maxText}");
+    }
+
+    private static int EnsurePendingSection(TextFile file)
+    {
+        var heading = file.FindRow(RegisterFiles.PendingHeading);
+        if (heading >= 0)
+        {
+            return heading;
+        }
+
+        file.TrimTrailingBlank();
+        if (file.Lines.Count > 0)
+        {
+            file.AddLine(string.Empty);
+        }
+
+        file.AddLine(RegisterFiles.PendingHeading);
+        file.AddLine(string.Empty);
+        return file.Lines.Count - LinesAfterPendingHeading;
+    }
+
+    private static int InsertPendingBlock(TextFile file, int headingIndex, List<string> block)
+    {
+        var insertAt = file.SectionEnd(headingIndex);
+        while (insertAt > headingIndex + 1 && file.Lines[insertAt - 1].Length is 0)
+        {
+            insertAt--;
+        }
+
+        var lines = new List<string>(block.Count + 1) { string.Empty };
+        lines.AddRange(block);
+        file.InsertLines(insertAt, lines);
+        return insertAt + 1;
     }
 
     private static AddOutcome Missing(string file, AddValues values)

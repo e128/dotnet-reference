@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-29T16:21:37Z*
+*Updated: 2026-12-31T15:32:38Z*
 
 ## Generated Docs
 
@@ -69,24 +69,18 @@
 
 ### dotnet/analyzer-candidates/
 
-- [index.md](dotnet/analyzer-candidates/index.md): Analyzer candidate queue for active and deferred work
+- [index.md](dotnet/analyzer-candidates/index.md): Candidate queue and the write target for every repository, with pending captures
 - [catalog.md](dotnet/analyzer-candidates/catalog.md): Settled rules and the shipped release table
 - [reviewed-sources.md](dotnet/analyzer-candidates/reviewed-sources.md): Authoritative ledger of normalized source URLs for analyzer candidate research
 - [catalog-history.md](dotnet/analyzer-candidates/catalog-history.md): Release, sweep, and narrowing notes that the catalog outgrew
 - [catalog-id-maps.md](dotnet/analyzer-candidates/catalog-id-maps.md): ID ranges and rejected-shape table that the catalog outgrew
-- [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Current declined shapes with reason and evidence
-- [skipped-decisions-2026-12-23.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-23.md): 2026-12-23 capture-ledger triage outcomes and installed owners
-- [skipped-decisions-batch-2.md](dotnet/analyzer-candidates/skipped-decisions-batch-2.md): 2026-12-06 batch skips and their owners
-- [skipped-decisions-2026-12-18.md](dotnet/analyzer-candidates/skipped-decisions-2026-12-18.md): 2026-12-18 declines for E128049 and E128093
-- [skipped-decisions-2026-11.md](dotnet/analyzer-candidates/skipped-decisions-2026-11.md): November 2026 declines for E128252 and two sweep shapes
-- [web-research-decisions.md](dotnet/analyzer-candidates/web-research-decisions.md): Web research declines
+- [skipped-decisions.md](dotnet/analyzer-candidates/skipped-decisions.md): Single record of declined and owned shapes with reason and evidence
 - [telemetry-hotpath-perf-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-perf-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path perf candidates 1 to 6, with code fix sketches and evidence
 - [telemetry-hotpath-hardening-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-hardening-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path hardening candidates 7 to 10, 12, 13, and 14
 - [telemetry-hotpath-friction-fixes-2026-12-20.md](dotnet/analyzer-candidates/telemetry-hotpath-friction-fixes-2026-12-20.md): 2026-12-20 telemetry hot-path analyzer friction candidate 11
 - [rule-details-batch-2.md](dotnet/analyzers/rule-details-batch-2.md): 2026-12-06 batch rule shapes
 - [declined-packages.md](dotnet/analyzer-candidates/declined-packages.md): Declined and deferred analyzer packages with reason and evidence
 - [pooling-sweep-2026-12-02.md](dotnet/analyzer-candidates/pooling-sweep-2026-12-02.md): Pool, stack, and span review with E128270 and E128271 shipped
-- [capture-ledger.md](dotnet/analyzer-candidates/capture-ledger.md): Corrections captured before a score, with repeat counts
 - [guidance-reads.md](dotnet/analyzer-candidates/guidance-reads.md): Each read of the two guidance documents, the document-only rows, and the unshipped idea
 - [net11-conversion-sweep.md](dotnet/analyzer-candidates/net11-conversion-sweep.md): Open .NET 11 conversion shapes with call-site evidence
 - [slopwatch-sweep.md](dotnet/analyzer-candidates/slopwatch-sweep.md): 2026-11-18 slopwatch read, with one open and two Tier 2 shapes

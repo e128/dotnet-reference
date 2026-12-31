@@ -52,7 +52,7 @@ For each extracted pattern from Phase 2:
 1. Search the three files for the same pattern (case-insensitive, fuzzy match on description)
 2. **If `catalog.md` lists it as shipped**: skip entirely: an analyzer already covers it
 3. **If `index.md` lists it as `planned`, `new`, or `deferred`**: note the existing candidate, update its frequency count if higher, and promote a deferred row to `new` when its reopening evidence appears
-4. **If `skipped-decisions.md` or `web-research-decisions.md` lists it**: check whether the reason still holds (e.g., \"0 violations\", if violations were just found, the reason is now stale). If stale, add a `new` row to `index.md` with updated evidence.
+4. **If `skipped-decisions.md` lists it**: check whether the reason still holds (e.g., \"0 violations\", if violations were just found, the reason is now stale). If stale, add a `new` row to `index.md` with updated evidence.
 5. **If in none of the three**: it is a new candidate, proceed to scoring
 
 ---

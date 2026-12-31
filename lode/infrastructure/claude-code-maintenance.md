@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2026-12-30T00:45:37Z*
+*Updated: 2026-12-31T15:32:38Z*
 
 ## Instruction Loads
 
@@ -64,7 +64,7 @@ The deep pass over the eight hardening areas belongs to the `hardening-auditor` 
 - `lode/dotnet/testing.md`: test authoring, runner configuration, SDK checks, and test investigations.
 - `lode/dotnet/analyzers/authoring.md`: registration, analysis APIs, generated code, code fixes, and test snippets.
 - `lode/dotnet/analyzers/summary.md`: analyzer architecture.
-- `lode/dotnet/analyzer-candidates/index.md` and `catalog.md`: open and settled analyzer candidates.
+- `lode/dotnet/analyzer-candidates/index.md`, `catalog.md`, and `skipped-decisions.md`: candidate queue, shipped rules, and skipped shapes.
 - `lode/infrastructure/shell-authoring.md`: tool prerequisites and shell-authoring verification.
 - `lode/infrastructure/tooling-home.md`: the automation tier order, the native AOT publish rule, and the ban on Rust and Go tooling.
 - `lode/infrastructure/shipping.md`: shipping-script branch guards, verification order, and unpushed-commit handling.

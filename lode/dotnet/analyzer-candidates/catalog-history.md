@@ -1,6 +1,6 @@
 # Analyzer Candidates: Catalog History
 
-*Updated: 2026-12-20T13:58:31Z*
+*Updated: 2026-12-31T15:32:38Z*
 
 This file holds the release, sweep, and narrowing notes that the settled
 [catalog.md](catalog.md) outgrew.
@@ -103,7 +103,7 @@ Eight rows closed on 2026-12-18. E128103, E128157, and E128217 changed in place
 as rule behavior fixes. The ValueTask benchmark candidate ships as E128411.
 The required JSON constructor parameter candidate ships as E128412.
 E128049 and E128093 are declined, with the reasons in
-[skipped-decisions-2026-12-18.md](skipped-decisions-2026-12-18.md).
+[skipped-decisions.md](skipped-decisions.md).
 
 Two rows closed on 2026-12-14 as widenings of shipped rules. E128340 declines
 its fix when a parameter reference would not compile against a span. E128152

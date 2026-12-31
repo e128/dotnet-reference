@@ -41,8 +41,8 @@ internal sealed class ToolOptions
                candidate-register self-test
                candidate-register --help
 
-        Search reads index.md, catalog.md, skipped-decisions.md, and capture-ledger.md.
-        Add inserts a row into the open or deferred table, or updates the capture ledger.
+        Search reads index.md, catalog.md, and skipped-decisions.md.
+        Add inserts a row into the open or deferred table, or appends an unscored capture to Pending Captures in index.md.
         A pattern that matches an existing row is reported as a duplicate unless --force is set.
         """;
 

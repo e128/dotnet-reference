@@ -102,7 +102,7 @@ Read a reference when its condition applies. These files sit outside the always-
 - Deleting a test, editing a protected file, or changing a workflow: `lode/infrastructure/integrity-guard.md`.
 - TDD regression tracking or failure attribution: `lode/infrastructure/tdd-regression-tracking.md`.
 - Analyzer, code fix, or analyzer test work: `lode/dotnet/analyzers/authoring.md`.
-- Candidate scoring, discovery, or a rule idea: `lode/dotnet/analyzer-candidates/index.md` (open) and `catalog.md` (settled). Every candidate is recorded there, whichever repository noticed it. A consumer repository keeps no candidate register of its own.
+- Candidate scoring, discovery, or a rule idea: `lode/dotnet/analyzer-candidates/index.md` (candidate queue), `catalog.md` (shipped rules), and `skipped-decisions.md` (skipped shapes). Every candidate is recorded there, whichever repository noticed it. A consumer repository keeps no candidate register of its own.
 - Analyzer architecture: `lode/dotnet/analyzers/summary.md`.
 - Shell edits or tool prerequisites: `lode/infrastructure/shell-authoring.md`.
 - Placing new automation, or choosing a file-based app over a script: `lode/infrastructure/tooling-home.md`.

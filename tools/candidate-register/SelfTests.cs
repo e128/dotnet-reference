@@ -33,6 +33,15 @@ internal static class SelfTests
         | Pattern | Source | Score | Status | Notes |
         |---------|--------|-------|--------|-------|
         | Deferred pattern beta | source-b | 2/5 | deferred | Notes beta. |
+
+        ## Pending Captures
+
+        ### Captured: Ledger pattern delta (1/3): score pending
+        > **Key**: `ledger-pattern-delta`
+        > **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
+        > **Pattern**: Ledger pattern delta
+        > **Why**: Because.
+        > **Source**: `capture 2026-01-01`, occurrence 1 of 3
         """;
 
     private const string CatalogFixture = """
@@ -49,20 +58,11 @@ internal static class SelfTests
         # Skipped
         *Updated: 2026-01-01T00:00:00Z*
 
-        ## Declined shape gamma
-        **Pattern**: skipped pattern gamma
-        """;
+        ## Skipped Decisions
 
-    private const string CaptureFixture = """
-        # Capture
-        *Updated: 2026-01-01T00:00:00Z*
-
-        ### Captured: Ledger pattern delta (1/3): score pending
-        > **Key**: `ledger-pattern-delta`
-        > **Class**: `design`, **Lang**: `cs`, **File**: `(none)`
-        > **Pattern**: Ledger pattern delta
-        > **Why**: Because.
-        > **Source**: `capture 2026-01-01`, occurrence 1 of 3
+        | Pattern | Outcome | Reason and evidence | Source |
+        |---------|---------|---------------------|--------|
+        | skipped pattern gamma | declined | Reason. | test |
         """;
 
     internal static async Task<ToolResult> RunAsync()
@@ -119,7 +119,6 @@ internal static class SelfTests
         await File.WriteAllTextAsync(Path.Combine(directory, "index.md"), IndexFixture, Utf8NoBom, CancellationToken.None).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(directory, "catalog.md"), CatalogFixture, Utf8NoBom, CancellationToken.None).ConfigureAwait(false);
         await File.WriteAllTextAsync(Path.Combine(directory, "skipped-decisions.md"), SkippedFixture, Utf8NoBom, CancellationToken.None).ConfigureAwait(false);
-        await File.WriteAllTextAsync(Path.Combine(directory, "capture-ledger.md"), CaptureFixture, Utf8NoBom, CancellationToken.None).ConfigureAwait(false);
     }
 
     private static async Task<int> SearchTestsAsync(string root, List<string> failures)
@@ -141,7 +140,7 @@ internal static class SelfTests
         Record(skipped.Count is 1 && Is(skipped[0].Kind, "skipped"), "search matches skipped shape", failures, ref passed);
 
         var ledger = RegisterFiles.Search(entries, ["delta"]);
-        Record(ledger.Count is 1 && Is(ledger[0].Kind, "ledger"), "search matches capture ledger", failures, ref passed);
+        Record(ledger.Count is 1 && Is(ledger[0].Kind, "ledger"), "search matches pending capture", failures, ref passed);
 
         var none = RegisterFiles.Search(entries, ["nothing-matches"]);
         Record(none.Count is 0, "search returns no match", failures, ref passed);
@@ -286,7 +285,7 @@ internal static class SelfTests
     private static async Task<int> LedgerTestsAsync(string root, List<string> failures)
     {
         var passed = 0;
-        var capturePath = Path.Combine(root, RegisterFiles.CapturePath);
+        var capturePath = Path.Combine(root, RegisterFiles.IndexPath);
         var values = new AddValues(
             "ledger",
             "Brand new observation shape",
