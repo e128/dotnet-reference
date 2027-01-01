@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2027-01-01T17:03:03Z*
+*Updated: 2027-01-01T18:12:47Z*
 
 This file is the single candidate queue and the write target for every repository.
 Write a candidate here with `scripts/candidate-register.sh add`.
@@ -105,3 +105,10 @@ In this table, `Site` means a production call site that confirms the cost or def
 ## Pending Captures
 
 Unscored observations with weak evidence. The `add --section ledger` command appends a block here and increments the occurrence count on a repeat. A review removes a block when the shape moves to a table row, skipped-decisions.md, or implementation.
+
+### Captured: Audit tool reads canonical steps when maxTurns is absent (1/3): score pending
+> **Key**: `audit-tool-reads-canonical-steps-when-maxturns-is-absent`
+> **Class**: `correctness`, **Lang**: `cs`, **File**: `(none)`
+> **Pattern**: Audit tool reads canonical steps when maxTurns is absent
+> **Why**: AgentAuditor read only maxTurns and would flag valid opencode agents that carry only steps
+> **Source**: `review`, occurrence 1 of 3
