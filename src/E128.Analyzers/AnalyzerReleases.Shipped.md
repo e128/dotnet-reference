@@ -1,3 +1,11 @@
+## Release 3.50.0
+
+### New Rules
+
+Rule ID | Category | Severity | Notes
+--------|----------|----------|------
+E128483 | E128-Reliability | Warning | A discarded task call runs a source method that catches only specific exceptions.
+
 ## Release 3.49.0
 
 ### New Rules

@@ -33,7 +33,7 @@ commits_since() {
         since_count="${_since_cache[$ts]}"
         return
     fi
-    since_count="$(git -C "$ROOT" rev-list --count "--since=$ts" HEAD -- src tests scripts .claude 2>/dev/null || echo 0)"
+    since_count="$(git -C "$ROOT" rev-list --count "--since=$ts" HEAD -- src tests scripts .opencode agents 2>/dev/null || echo 0)"
     _since_cache["$ts"]="$since_count"
 }
 

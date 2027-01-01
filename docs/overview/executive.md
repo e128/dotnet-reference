@@ -64,4 +64,4 @@ The repository holds three small application pieces and two large tooling pieces
 | xUnit v3 on Microsoft Testing Platform | The supported test path on the current SDK                                        |
 | ArchUnitNET architecture tests         | Prevents architectural erosion that a unit test cannot catch                      |
 | OIDC trusted publishing                | Removes credential management from the release path                               |
-| Claude Code harness                    | Makes the conventions cheap to follow during day-to-day development               |
+| opencode harness                       | Makes the conventions cheap to follow during day-to-day development               |

@@ -4,7 +4,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lode-lib.sh"
 
 ROOT="$(find_repo_root)"
-LINT="$ROOT/.claude/skills/tech-writing/scripts/tech-writing-lint.sh"
+LINT="$ROOT/.opencode/skills/tech-writing/scripts/tech-writing-lint.sh"
 LIMIT="$LODE_FILE_LIMIT"
 CHANGED=false; JSON=false; STRICT=false
 FILES=()

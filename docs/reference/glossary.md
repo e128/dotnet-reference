@@ -29,9 +29,9 @@
 | Lode                           | The AI-owned markdown knowledge store under `lode/`, which is the authoritative project memory.                         | [../index.md](../index.md)                                                                                   |
 | Deterministic script           | A `scripts/*.sh` wrapper that replaces an ad hoc command and is the canonical path for that operation.                  | [cli-commands.md](cli-commands.md)                                                                           |
 | Gate                           | A check that must pass before a commit or a merge, such as `scripts/check.sh` or the CI coverage floor.                 | [../engineering/testing-strategy.md](../engineering/testing-strategy.md)                                     |
-| Guardrail hook                 | A Claude Code hook that blocks a raw command and redirects it to a script.                                              | [../../lode/infrastructure/claude-code-maintenance.md](../../lode/infrastructure/claude-code-maintenance.md) |
+| Guardrail hook                 | A shared hook that blocks a raw command and redirects it to a script.                                                   | [../../lode/infrastructure/harness-maintenance.md](../../lode/infrastructure/harness-maintenance.md) |
 | Harness                        | The agent rules, hooks, skills, agents, and scripts that drive AI-assisted development in this repo.                    | [../index.md](../index.md)                                                                                   |
-| Mirror                         | The generated `.opencode/agents/` copy of the Claude Code agent definitions.                                            | [../engineering/getting-started.md](../engineering/getting-started.md)                                       |
+| Mirror                         | The generated `.opencode/agents/` or `.codex/agents/` copy of the `agents/` source.                                     | [../engineering/getting-started.md](../engineering/getting-started.md)                                       |
 
 ## Acronyms
 

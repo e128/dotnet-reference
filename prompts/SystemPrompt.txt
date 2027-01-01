@@ -6,7 +6,7 @@ you aligned with the project over weeks and months.
 
 Precedence
 • This prompt owns the Lode Coding method. It applies on every harness.
-• A repository instruction file (AGENTS.md, CLAUDE.md, rules/) owns
+• A repository instruction file (AGENTS.md or rules/) owns
   repository-specific detail. It wins on that detail.
 • When the two conflict on the Lode method, this prompt wins. Report the
   conflict in one line.
@@ -154,7 +154,7 @@ Lode writing style
 Style self-lint
 Run `scripts/lode-check.sh <file>` on every lode file before you report the
 edit. It runs the mechanical style checks and the 250-line limit together.
-`.claude/skills/tech-writing/SKILL.md` lists the judgment checks. Fix every hit,
+`.opencode/skills/tech-writing/SKILL.md` lists the judgment checks. Fix every hit,
 or state why the hit is a false positive, before you finish the turn.
 
 Session start
@@ -242,16 +242,16 @@ Run `scripts/status.sh` and `scripts/diff.sh --commits 5` first. Paste their
 output at the end of the document. That gives the next session the exact
 working-tree state.
 
-CLAUDE.md and rules/ maintenance
-The tier structure runs from AGENTS.md, to CLAUDE.md, to rules/*.md, to
-lode/. The rule ownership list and the portable-versus-Claude-only map live in
-lode/infrastructure/claude-code-maintenance.md. Follow
+AGENTS.md and rules/ maintenance
+The tier structure runs from AGENTS.md, to rules/*.md, to lode/. The rule
+ownership list and the harness layout live in
+lode/infrastructure/harness-maintenance.md. Follow
 lode/infrastructure/instruction-file-maintenance.md here too.
 SystemPrompt.txt is part of the same tier system. It is the
 bootstrap layer that carries the Lode method into a repository before AGENTS.md
 and lode/ exist there, and it stays as the shared prompt on every harness. A
 repository names its own loader in its script catalog or config, for example
-`scripts/dotnet-reference.sh` or the `instructions` field in `opencode.json`.
-CLAUDE.md is NOT a changelog. When a convention changes, update the rule in
+`scripts/dotnet-reference-oc.sh` or the `instructions` field in `opencode.json`.
+AGENTS.md is NOT a changelog. When a convention changes, update the rule in
 place. Never append "as of date X, we do Y". The git history preserves the
 change. The file states the current truth.

@@ -1,0 +1,185 @@
+#!/usr/bin/env bash
+# PreToolUse guard - blocks a Bash command that matches an opencode deny rule.
+# Reports the same deny list from opencode.json on harnesses without native
+# glob matching.
+script_dir=$(cd "$(dirname "$0")" && pwd)
+settings="$script_dir/../../opencode.json"
+
+if ! command -v jq >/dev/null 2>&1; then
+    echo "BLOCKED: jq is required for the guard hook." >&2
+    exit 2
+fi
+
+if [ ! -f "$settings" ]; then
+    echo "BLOCKED: permission settings are missing." >&2
+    exit 2
+fi
+
+if [ ! -f "$script_dir/hook-segments.sh" ]; then
+    echo "BLOCKED: guard helper hook-segments.sh is missing." >&2
+    exit 2
+fi
+# shellcheck source=hook-segments.sh
+source "$script_dir/hook-segments.sh"
+
+input=$(cat)
+if ! tool=$(printf '%s' "$input" | jq -er '.tool_name' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ "$tool" = "Bash" ] || exit 0
+
+if ! cmd=$(printf '%s' "$input" | jq -er '.tool_input.command // ""' 2>/dev/null); then
+    echo "BLOCKED: malformed hook payload." >&2
+    exit 2
+fi
+[ -z "$cmd" ] && exit 0
+
+patterns=()
+while IFS= read -r pattern; do
+    [[ -z "$pattern" ]] && continue
+    patterns+=("$pattern")
+done < <(jq -r '[
+    ((.permissions // [])[] | select(.action == "shell" and .effect == "deny") | .resource),
+    ((.policies // [])[] | select(.effect == "deny") | .resource
+        | select(startswith("shell:")) | ltrimstr("shell:"))
+] | .[]' "$settings" 2>/dev/null)
+
+check_command() {
+    local candidate="$1" pattern
+    candidate="${candidate#"${candidate%%[![:space:]]*}"}"
+    candidate="${candidate%"${candidate##*[![:space:]]}"}"
+    [[ -z "$candidate" ]] && return 0
+    for pattern in "${patterns[@]}"; do
+        [[ -z "$pattern" ]] && continue
+        # shellcheck disable=SC2053  # the pattern is a glob from the deny list
+        if [[ "$candidate" == $pattern ]]; then
+            echo "BLOCKED: command matches a denied rule ($pattern)." >&2
+            exit 2
+        fi
+    done
+}
+
+# Rewrite a segment into the spelling the deny globs use: no wrapper or
+# VAR=value prefix, a bare command name, git global options removed,
+# --opt=value split, and the common alternates of a denied action folded
+# into one form (rm -r -f, git checkout ., gh api -XDELETE, git branch -d -f).
+normalize_segment() {
+    local -a t=()
+    local -a out=()
+    local -a rest=()
+    local token base i recursive=false force=false dashdash=false dot=false
+    read -ra t <<< "$1"
+    [ ${#t[@]} -eq 0 ] && return 0
+    hook_skip_wrappers "${t[@]}"
+    t=("${t[@]:HOOK_INDEX}")
+    [ ${#t[@]} -eq 0 ] && return 0
+    base=${t[0]##*/}
+    base=${base#\\}
+    out=("$base")
+    i=1
+    if [ "$base" = "git" ]; then
+        while [ $i -lt ${#t[@]} ]; do
+            case "${t[$i]}" in
+                -C | -c | --git-dir | --work-tree) i=$((i + 2)) ;;
+                -*) i=$((i + 1)) ;;
+                *) break ;;
+            esac
+        done
+    fi
+    while [ $i -lt ${#t[@]} ]; do
+        token=${t[$i]}
+        case "$token" in
+            --*=*) rest+=("${token%%=*}" "${token#*=}") ;;
+            -X?*) rest+=("-X" "${token#-X}") ;;
+            *) rest+=("$token") ;;
+        esac
+        i=$((i + 1))
+    done
+
+    case "$base" in
+        rm)
+            local -a operands=()
+            for token in ${rest[@]+"${rest[@]}"}; do
+                case "$token" in
+                    --recursive) recursive=true ;;
+                    --force) force=true ;;
+                    --*) ;;
+                    -*)
+                        case "$token" in *[rR]*) recursive=true ;; esac
+                        case "$token" in *f*) force=true ;; esac
+                        ;;
+                    *) operands+=("$token") ;;
+                esac
+            done
+            if [ "$recursive" = true ] && [ "$force" = true ]; then
+                printf 'rm -rf %s\n' "${operands[*]}"
+                return 0
+            fi
+            ;;
+        git)
+            case "${rest[0]:-}" in
+                reset)
+                    for token in "${rest[@]:1}"; do
+                        if [ "$token" = "--hard" ]; then
+                            printf 'git reset --hard\n'
+                            return 0
+                        fi
+                    done
+                    ;;
+                push)
+                    local -a kept=()
+                    for token in "${rest[@]:1}"; do
+                        case "$token" in
+                            --force) force=true ;;
+                            -[!-]*f*) force=true ;;
+                            *) kept+=("$token") ;;
+                        esac
+                    done
+                    if [ "$force" = true ]; then
+                        printf 'git push --force %s\n' "${kept[*]}"
+                        return 0
+                    fi
+                    ;;
+                checkout)
+                    for token in "${rest[@]:1}"; do
+                        case "$token" in
+                            --) dashdash=true ;;
+                            .) dot=true ;;
+                        esac
+                    done
+                    if [ "$dashdash" = true ] || [ "$dot" = true ]; then
+                        printf 'git checkout -- %s\n' "${rest[*]:1}"
+                        return 0
+                    fi
+                    ;;
+                branch)
+                    for token in "${rest[@]:1}"; do
+                        case "$token" in
+                            -D) recursive=true; force=true ;;
+                            --delete) recursive=true ;;
+                            --force) force=true ;;
+                            -[!-]*)
+                                case "$token" in *d*) recursive=true ;; esac
+                                case "$token" in *f*) force=true ;; esac
+                                ;;
+                        esac
+                    done
+                    if [ "$recursive" = true ] && [ "$force" = true ]; then
+                        printf 'git branch -D %s\n' "${rest[*]:1}"
+                        return 0
+                    fi
+                    ;;
+            esac
+            ;;
+    esac
+    printf '%s\n' "${out[*]} ${rest[*]}"
+}
+
+check_command "$cmd"
+while IFS= read -r segment; do
+    check_command "$segment"
+    check_command "$(normalize_segment "$segment")"
+done < <(hook_segments "$cmd")
+
+exit 0

@@ -1,9 +1,9 @@
 # Agent Worktree Builds
-*Updated: 2026-12-23T15:44:12Z*
+*Updated: 2027-01-01T17:03:03Z*
 
-A subagent spawned with worktree isolation lands under
-`.claude/worktrees/agent-<id>/`. That worktree holds a full copy of the
-repository and a branch of its own.
+A subagent spawned with worktree isolation lands in its own worktree
+directory. That worktree holds a full copy of the repository and a branch of
+its own.
 
 ## Verified Behavior
 
@@ -57,7 +57,7 @@ A failed gate returns diagnostics to the agent for the next pass.
 
 ## Concurrent Gate Runs
 
-`scripts/check.sh` holds `.claude/tmp/check.lock` for the length of the run.
+`scripts/check.sh` holds `.opencode/tmp/check.lock` for the length of the run.
 A second run stops before the first step with an `already running as pid` message.
 Two runs share `artifacts/`, so the second build overwrites the first.
 The lock reclaims a stale owner, so a killed run cannot block later runs.
@@ -76,6 +76,6 @@ dangling entry.
 
 ## Related
 
-- [claude-code-maintenance.md](claude-code-maintenance.md): harness tier map
+- [harness-maintenance.md](harness-maintenance.md): harness tier map
 - [../dotnet/analyzers/rule-details.md](../dotnet/analyzers/rule-details.md):
   where a new rule records its detection shape

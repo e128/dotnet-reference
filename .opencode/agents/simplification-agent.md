@@ -47,7 +47,7 @@ Sort all files by density descending. Top candidates for simplification = highes
 
 If `--compare` was in `$ARGUMENTS`:
 
-Read `.claude/tmp/simplification-agent/baseline.json`.
+Read `.opencode/tmp/simplification-agent/baseline.json`.
 
 If the file exists and `schema_version` = 1, compute:
 - **New regressions:** files whose density increased by >= 3% since baseline
@@ -83,9 +83,9 @@ For each top-10 candidate with density >= 15% and at least one H1 or H3 finding,
 
 If `--save-baseline` was in `$ARGUMENTS`, write:
 
-Write `.claude/tmp/simplification-agent/baseline.json` with: `schema_version: 1`, `generated` (current UTC), `heuristic_ids` (H1-H6), and `catalog` array (one entry per file: file path, type, density, meaningful_lines, flags object with counts per heuristic).
+Write `.opencode/tmp/simplification-agent/baseline.json` with: `schema_version: 1`, `generated` (current UTC), `heuristic_ids` (H1-H6), and `catalog` array (one entry per file: file path, type, density, meaningful_lines, flags object with counts per heuristic).
 
-Write `.claude/tmp/simplification-agent/last-run.md`: date, catalog size, average density, top 5 candidates.
+Write `.opencode/tmp/simplification-agent/last-run.md`: date, catalog size, average density, top 5 candidates.
 
 Follow the budget exhaustion protocol in `lode/infrastructure/agent-patterns.md`.
 

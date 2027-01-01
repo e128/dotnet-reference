@@ -135,7 +135,7 @@ Tests run on xUnit v3 with the Microsoft Testing Platform. ArchUnitNET tests che
 Central Package Management pins transitive versions, and Renovate updates dependencies.
 GitHub Actions publishes the package with OIDC trusted publishing.
 
-The repository also includes a development harness for Claude Code, Codex, and opencode with bash scripts, rules, skills, and agents.
+The repository also includes an opencode-first development harness for opencode, Codex, and Claude Code with bash scripts, rules, skills, and agents.
 It uses the [Lode Coding Toolkit][lode-toolkit] for structured project documentation.
 
 ## Quick Start
@@ -174,7 +174,7 @@ scripts/podman.sh test
 | **E128.Benchmarks**           | BenchmarkDotNet starter benchmarks for Core, the Web endpoints, and analyzers  |
 | **Podman**                    | Hardened Resolute multi-stage Dockerfile and compose.yaml                      |
 | **Bash scripts**              | Build, test, format, CI, Podman, and lode tasks ([catalog](scripts/README.md)) |
-| **Coding harnesses**          | Claude Code, Codex, and opencode share rules, hooks, skills, and agents        |
+| **Coding harnesses**          | opencode, Codex, and Claude Code share rules, hooks, skills, and agents        |
 | **CI/CD**                     | GitHub Actions CI and NuGet trusted publishing                                 |
 | **Renovate**                  | Automatic dependency updates with grouped PRs and a security bypass            |
 | **Lode**                      | Structured documentation with the [Lode Coding Toolkit][lode-toolkit]          |
@@ -213,14 +213,12 @@ scripts/podman.sh test
 ```
 .
 ├── .agents/                  # Codex discovery root
-│   └── skills -> ../.claude/skills # Shared skill directory
-├── .claude/                  # Claude Code harness
-│   ├── agents/               # Agent definitions
-│   ├── hooks/                # Session and guardrail hooks
+│   └── skills -> ../.opencode/skills # Shared skill directory
+├── .claude/                  # Claude Code compatibility
+│   ├── agents -> ../agents   # Agent definitions
 │   ├── rules -> ../rules     # Claude Code discovery link to the canonical rules
 │   ├── settings.json         # Permissions and hook config
-│   ├── skills/               # Skill directories
-│   └── tmp/                  # Session artifacts (gitignored)
+│   └── skills -> ../.opencode/skills # Shared skill directory
 ├── .codex/                   # Codex harness
 │   ├── agents/               # Generated custom agent definitions
 │   ├── config.toml           # Sandbox, permissions, and Roslynk MCP config
@@ -232,12 +230,15 @@ scripts/podman.sh test
 ├── .github/workflows/publish.yml # NuGet trusted publishing
 ├── .gitleaks.toml            # Secret scan config
 ├── .mcp.json                 # Claude Code MCP server config (Roslynk)
-├── .opencode/                # opencode mirror of the Claude Code harness
+├── .opencode/                # Primary opencode harness
 │   ├── agent-assets/         # Generated agent asset copies
 │   ├── agents/               # Generated agent definitions
-│   └── plugins/              # opencode plugins (guardrail parity with .claude/hooks)
+│   ├── hooks/                # Shared guardrail hooks
+│   ├── plugins/              # opencode guardrail plugin
+│   ├── skills/               # Shared skill directories
+│   └── tmp/                  # Session artifacts (gitignored)
 ├── AGENTS.md                 # Cross-harness AI instructions
-├── CLAUDE.md                 # Always-loaded AI instructions
+├── agents/                   # Agent source of truth
 ├── Directory.Build.props     # Shared build properties
 ├── Directory.Build.targets   # Conditional targets (test project config)
 ├── Directory.Packages.props  # Central package versions
@@ -350,7 +351,7 @@ Six jobs run in parallel:
 
 ## dotnet-overhaul Skill
 
-The [`dotnet-overhaul`](.claude/skills/dotnet-overhaul/) skill is a portable .NET overhaul loop for Claude Code.
+The [`dotnet-overhaul`](.opencode/skills/dotnet-overhaul/) skill is a portable .NET overhaul loop for opencode and other coding agents.
 It modernizes language usage and enforces strict code analysis.
 It also reviews performance, concurrency, and security, and it verifies that all tests pass.
 Copy it into any .NET repository and run it there.
@@ -363,7 +364,7 @@ Copy it into any .NET repository and run it there.
 
 ```bash
 # Run this from inside your target repository
-cp -r /path/to/dotnet-reference/.claude/skills/dotnet-overhaul .claude/skills/
+cp -r /path/to/dotnet-reference/.opencode/skills/dotnet-overhaul .opencode/skills/
 ```
 
 The skill includes its own scripts, pattern files, and conventions template. It needs no other file from this repository.
@@ -375,14 +376,14 @@ Create a branch first, because the skill changes many files across the codebase:
 ```bash
 git checkout -b refactor/dotnet-overhaul
 
-# Then in Claude Code
+# Then in opencode
 /dotnet-overhaul
 /dotnet-overhaul src/MyProject
 ```
 
 ### Customize
 
-After you copy the skill, you can edit these files in `.claude/skills/dotnet-overhaul/`:
+After you copy the skill, you can edit these files in `.opencode/skills/dotnet-overhaul/`:
 
 | File             | Purpose                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------- |

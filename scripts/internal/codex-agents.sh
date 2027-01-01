@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-SRC_DIR="$REPO_ROOT/.claude/agents"
+SRC_DIR="$REPO_ROOT/agents"
 DST_DIR="$REPO_ROOT/.codex/agents"
 
 MODE="check"
@@ -92,7 +92,7 @@ transform_agent() {
 
   local asset sed_args=()
   for asset in "${ASSET_NAMES[@]}"; do
-    sed_args+=(-e "s|](${asset}/|](.claude/agents/${asset}/|g")
+    sed_args+=(-e "s|](${asset}/|](agents/${asset}/|g")
   done
   if [[ ${#sed_args[@]} -gt 0 ]]; then
     body="$(printf '%s\n' "$body" | sed "${sed_args[@]}")"

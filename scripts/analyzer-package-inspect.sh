@@ -15,7 +15,7 @@ RULES_ONLY=false
 usage() {
     printf 'Usage: analyzer-package-inspect.sh <PackageId> [--version <ver>] [--prefix <PREFIX>] [--json] [--rules-only]\n'
     printf '  Download a NuGet analyzer package and print its metadata, analyzer assets,\n'
-    printf '  and rule IDs. The extracted files sit under .claude/tmp/analyzer-packages/.\n'
+    printf '  and rule IDs. The extracted files sit under .opencode/tmp/analyzer-packages/.\n'
 }
 
 while [[ $# -gt 0 ]]; do
@@ -62,7 +62,7 @@ for tool in curl jq unzip rg; do
 done
 
 LOWER="$(printf '%s' "$PACKAGE" | tr '[:upper:]' '[:lower:]')"
-SCRATCH="$ROOT/.claude/tmp/analyzer-packages/$LOWER"
+SCRATCH="$ROOT/.opencode/tmp/analyzer-packages/$LOWER"
 
 if [[ -z "$VERSION" ]]; then
     VERSION="$(curl -fsSL "https://azuresearch-usnc.nuget.org/query?q=packageid%3A${PACKAGE}&prerel=false" \

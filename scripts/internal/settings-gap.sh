@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Settings.json allow-list gap analysis.
 # Extracts every shell command referenced in fenced ```bash blocks across
-# .claude/agents/ and .claude/skills/, diffs them against the permissions.allow
+# agents/ and .opencode/skills/, diffs them against the permissions.allow
 # globs in .claude/settings.json, and classifies each uncovered command by a
 # fixed safety table. Pure set-difference + lookup — no LLM judgment.
 #
@@ -20,7 +20,7 @@ for arg in "$@"; do
             cat <<'EOF'
 settings-gap.sh — settings.json allow-list gap analysis
 
-Scans .claude/agents/ and .claude/skills/ for commands used in fenced bash
+Scans agents/ and .opencode/skills/ for commands used in fenced bash
 blocks, diffs against permissions.allow in .claude/settings.json, and classifies
 each uncovered command by safety tier.
 
@@ -41,8 +41,8 @@ done
 
 ROOT="$(find_repo_root)"
 SETTINGS="$ROOT/.claude/settings.json"
-AGENTS_DIR="$ROOT/.claude/agents"
-SKILLS_DIR="$ROOT/.claude/skills"
+AGENTS_DIR="$ROOT/agents"
+SKILLS_DIR="$ROOT/.opencode/skills"
 
 [[ -f "$SETTINGS" ]] || { err "No settings.json at $SETTINGS"; exit 1; }
 
@@ -134,7 +134,7 @@ shopt -s nullglob
 {
     for f in "$AGENTS_DIR"/*.md; do scan_file "$f" "${f##*/}"; done
     for d in "$SKILLS_DIR"/*/SKILL.md; do _skill_dir="${d%/SKILL.md}"; scan_file "$d" "${_skill_dir##*/}"; done
-} | sort -u > "$ROOT/.claude/tmp/.settings-gap.$$"
+} | sort -u > "$ROOT/.opencode/tmp/.settings-gap.$$"
 
 while IFS=$'\t' read -r key base; do
     [[ -z "$key" ]] && continue
@@ -143,8 +143,8 @@ while IFS=$'\t' read -r key base; do
     elif [[ " ${KEY_FILES[$key]} " != *" $base "* ]]; then
         KEY_FILES[$key]="${KEY_FILES[$key]} $base"
     fi
-done < "$ROOT/.claude/tmp/.settings-gap.$$"
-rm -f "$ROOT/.claude/tmp/.settings-gap.$$"
+done < "$ROOT/.opencode/tmp/.settings-gap.$$"
+rm -f "$ROOT/.opencode/tmp/.settings-gap.$$"
 
 # ── Emit ─────────────────────────────────────────
 # Locally relax nounset: an empty associative array reads as "unbound" under set -u.

@@ -68,7 +68,7 @@ faster, or more maintainable?
 Scan for:
 - Dead skills or agents (never invoked, no keyword routing, superseded)
 - Duplicate implementations (two scripts that do the same thing)
-- Outdated conventions still referenced in CLAUDE.md or lode but no longer used
+- Outdated conventions still referenced in AGENTS.md, rules/, or lode but no longer used
 - Over-engineered abstractions with no callers
 - Zombie plans: `scripts/internal/stale-plans.sh --days 30 --json`
 
@@ -94,7 +94,7 @@ and runners-up table in the context file.
 
 ## Phase 5: Report
 
-Write to `.claude/tmp/leverage-advisor/report.md` then output to conversation:
+Write to `.opencode/tmp/leverage-advisor/report.md` then output to conversation:
 
 ```markdown
 ## Leverage Advisor Report

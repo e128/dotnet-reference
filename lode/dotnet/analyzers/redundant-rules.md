@@ -1,5 +1,5 @@
 # Overlapping E128 Rules
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 An E128 rule overlaps when an installed third-party rule fires on the same code. Every overlapping rule is enabled at `error` in `.globalconfig`, so one construct can report two diagnostics. A fix for either diagnostic clears both.
 
@@ -16,11 +16,11 @@ This file keeps its old name so existing links resolve. Until 2026-11-09 the rul
 | E128096          | VSTHRD002, SS034         |
 | E128302          | VSTHRD002                |
 
-E128007 (async void) overlaps S3168 and VSTHRD100. E128309 reports the async void event handlers and local functions that E128007 skips. Probe method: build a scratch project with one snippet per rule, then compare which diagnostic IDs fire on the same line. `scripts/build.sh --project` accepts a project name or a path to a `.csproj` file, so a scratch project under `.claude/tmp/` builds through the same script.
+E128007 (async void) overlaps S3168 and VSTHRD100. E128309 reports the async void event handlers and local functions that E128007 skips. Probe method: build a scratch project with one snippet per rule, then compare which diagnostic IDs fire on the same line. `scripts/build.sh --project` accepts a project name or a path to a `.csproj` file, so a scratch project under `.opencode/tmp/` builds through the same script.
 
 ## Async Drop Family
 
-Probe run 2026-11-11 in `.claude/tmp/async-probe/` against every installed rule
+Probe run 2026-11-11 in `.opencode/tmp/async-probe/` against every installed rule
 set. Every shape that the async candidate rules targeted has an owner, so no
 E128 rule covers this family.
 

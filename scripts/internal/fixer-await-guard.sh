@@ -50,8 +50,8 @@ scan_tree() {
 }
 
 if [[ "$SELF_TEST" == true ]]; then
-    mkdir -p "$ROOT/.claude/tmp"
-    sandbox="$(mktemp -d "$ROOT/.claude/tmp/fixer-await.XXXXXX")"
+    mkdir -p "$ROOT/.opencode/tmp"
+    sandbox="$(mktemp -d "$ROOT/.opencode/tmp/fixer-await.XXXXXX")"
     trap 'rm -rf "$sandbox"' EXIT
     tree="$sandbox/fixers"
     mkdir -p "$tree/Reliability"

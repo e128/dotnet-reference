@@ -1,5 +1,5 @@
 # Practices
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 ## Design Principles
 
@@ -52,7 +52,7 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   `rules/writing-style.md`. STE governs docs, READMEs, PR bodies,
   error messages, comments, and lode files. STE does not govern code or chat
   prose.
-- Claude Code, Codex, and opencode have equal support. Never add model-specific
+- opencode is the primary harness. Codex and Claude Code stay supported. Never add model-specific
   content to a repo agent, skill, rule, or lode file: no model ID, no model
   alias, no `model:` field, no model-tuned guidance. Every agent and skill
   inherits the session model. Add a harness feature only when the other
@@ -67,13 +67,13 @@ See [AGENTS.md](../AGENTS.md) for the always-loaded subset.
   reaches every harness: the Claude and Codex launchers inject it, and
   opencode loads it through `instructions`.
 - The self-lint is `scripts/lode-check.sh`, which runs
-  `.claude/skills/tech-writing/scripts/tech-writing-lint.sh` and the 250-line
+  `.opencode/skills/tech-writing/scripts/tech-writing-lint.sh` and the 250-line
   guard in one call. The lint flags the dash ban and the other mechanical
   rules. The skill file lists the judgment checks that the script cannot
   make. The rule applies to lines you write in the current turn. Never
   bulk-rewrite an untouched file to apply it.
 - `scripts/prose-gate.sh` runs that lint over the always-loaded tier:
-  `AGENTS.md`, `CLAUDE.md`, and `rules/*.md`. A hit fails the gate,
+  `AGENTS.md` and `rules/*.md`. A hit fails the gate,
   so the tier stays clean without a manual review. Lazy-tier files are
   advisory. A line that names a banned form carries `prose-lint-exempt` in
   an HTML comment.

@@ -1,5 +1,5 @@
 # Shipping
-*Updated: 2026-12-29T16:51:25Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 `scripts/verify-and-ship.sh` ships the current feature branch as one squashed commit. It formats, bumps the version when the change touches analyzer source, runs the check for the changed paths, squashes, scans, commits, and pushes. The script runs only when an operator asks for it, because it commits and pushes. The `/yeet` skill calls it after its judgment steps.
 
@@ -55,7 +55,7 @@ The diagram shows the plan and the pipeline after validation. The script reports
 
 - The staged tree equals the stamped tree. The commit holds exactly what the check verified, so an unstaged edit or a later edit blocks it.
 - The stamp holds every gate that `gate-plan.sh --list` requires. `--skip-tests` waives only `build`, `build-release`, and `test`.
-- The precommit scan covers the staged tree. `precommit.sh` stamps the scanned tree in `.claude/tmp/precommit-pass`. `--skip-precommit` reuses that scan only when the staged tree matches. Otherwise the scan runs.
+- The precommit scan covers the staged tree. `precommit.sh` stamps the scanned tree in `.opencode/tmp/precommit-pass`. `--skip-precommit` reuses that scan only when the staged tree matches. Otherwise the scan runs.
 - A `fix` commit carries a `Failure-Class: <class>` trailer from `scripts/internal/failure-classes.txt`. The vocabulary is closed. It holds the historical failure classes and the code fix failure modes.
 
 The script also rejects an email address or a Claude Code mention in the message. It accepts `--checked` from older callers and verifies the same way. `--amend` replaces the current commit and runs the same guards.
@@ -70,7 +70,7 @@ The script also rejects an email address or a Claude Code mention in the message
 - `--message MSG` replays the working tree against the merge base. The ship uses this mode.
 - A change that is not `fix(analyzers)` exits 0 unless you pass `--force`.
 
-The worktree sits under `$TMPDIR/e128-fix-replay/`, outside the checkout. The SDK reads every `.globalconfig` in the ancestor directories, and two global configs that set one key cancel that key. A worktree under `.claude/tmp/` therefore builds with a broken analyzer policy. `FIX_REPLAY_DIR` overrides the location.
+The worktree sits under `$TMPDIR/e128-fix-replay/`, outside the checkout. The SDK reads every `.globalconfig` in the ancestor directories, and two global configs that set one key cancel that key. A worktree under `.opencode/tmp/` therefore builds with a broken analyzer policy. `FIX_REPLAY_DIR` overrides the location.
 
 ## Pull Request Body
 
@@ -84,14 +84,14 @@ The plan always starts with the floor. It holds `format`, `commit-identity`, and
 
 - `scripts/*.sh` adds `shell`.
 - `src/*` adds `comment-scan` and `build-release`.
-- `AGENTS.md`, `CLAUDE.md`, `rules/*`, and `prompts/*` add `prose`.
+- `AGENTS.md`, `rules/*`, and `prompts/*` add `prose`.
 - `README.md` and `src/E128.Analyzers/*` add `readme-diff`.
-- `.claude/agents/*`, `.claude/skills/*`, `.opencode/*`, `.codex/*`, `.agents/*`, and `opencode.json` add `opencode-mirror` and `codex-mirror`.
+- `agents/*`, `.opencode/skills/*`, `.opencode/*`, `.codex/*`, `.agents/*`, and `opencode.json` add `opencode-mirror` and `codex-mirror`.
 - `src/E128.Analyzers/*` adds `severity-reason`, `severity-reason-test`, `analyzer-release`, `rule-count`, `analyzer-metadata-test`, and `release-metadata`.
 - `.editorconfig` and `.globalconfig` add `severity-reason` and `severity-reason-test`.
 - `src/E128.Analyzers.CodeFixers/*` and `tests/E128.Analyzers.Tests/*` add `fixer-decline`, `fixer-strict`, `fixer-await`, and `fixer-await-test`.
 - `scripts/internal/fixer-*` adds the four fixer gates, so an allowlist edit alone runs its ratchet.
-- `.claude/hooks/*` and `.codex/hooks/*` also add `shell`.
+- `.opencode/hooks/*` and `.codex/hooks/*` also add `shell`.
 - `tests/*`, a project file, a targets file, a solution file, or `global.json` adds `build-release`.
 
 The ship keeps the push path short. The deep checks run in `scripts/check.sh` and `--all` only: `ci-category`, `ratchet-gates-test`, `roslyn-band`, `tool-self-tests`, `lode`, `frontmatter`, `suppression`, `suppression-test`, and `clone-scan`. Run `scripts/check.sh --all` before a large audit or gate change.
@@ -100,7 +100,7 @@ A path under `src/`, `tests/`, or a project, props, targets, solution, `global.j
 
 A bare check runs `scripts/test.sh`. The `--ship` and `--all` modes run `scripts/coverage.sh` when the gate plan requires tests.
 
-After a green run, `scripts/check.sh` records the tree hashes and passed gates in `.claude/tmp/check-pass`. A coverage token includes the resolved base commit because the per-file floor depends on the diff. A plain test token cannot satisfy a coverage gate. Use `--no-reuse` to run every requested gate again.
+After a green run, `scripts/check.sh` records the tree hashes and passed gates in `.opencode/tmp/check-pass`. A coverage token includes the resolved base commit because the per-file floor depends on the diff. A plain test token cannot satisfy a coverage gate. Use `--no-reuse` to run every requested gate again.
 
 `lib.sh` computes the change-set hash with `change_set_hash`. The function builds a tree from a temporary index, so the hash does not depend on the staging state. `code_change_set_hash` builds the same tree with `lode/` and `plans/` held at the base, and it keeps `lode/decisions/` because the architecture tests read it. A Lode edit or a timestamp bump therefore changes only the change-set hash. The next run reuses `format`, `build`, `build-release`, `dogfood`, and `test`, and reruns every other gate. Ceiling: a deleted Lode file that a `docs/` link names keeps the code hash. CI runs the link test on every push.
 
@@ -164,7 +164,7 @@ The soft reset keeps the index and the working tree.
 
 ## Tests
 
-`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.claude/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `version-bump`, `gate-plan`, `fix-replay`, `perf-gate`, and `precommit` scripts log each call. The fake check writes a real stamp. The real `lib.sh`, `stage.sh`, `commit.sh`, and `failure-classes.txt` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
+`scripts/verify-and-ship-test.sh` runs the script in temporary git repositories under `.opencode/tmp/`. Each repository has a local bare remote. Fake `format`, `check`, `version-bump`, `gate-plan`, `fix-replay`, `perf-gate`, and `precommit` scripts log each call. The fake check writes a real stamp. The real `lib.sh`, `stage.sh`, `commit.sh`, and `failure-classes.txt` run unchanged. Three cases swap in the real `precommit.sh` and copy `integrity-guard.sh` beside it. One of them stages an analyzer source change without a bump and expects the release gate to block it. Four cases swap in the real `version-bump.sh` to check that the final message sets the bump level. The fake gate plan reports `version_bump=true` unless a case sets `VAS_NO_BUMP=1`.
 
 `scripts/gate-plan-test.sh` runs the classifier in temporary git repositories. The cases cover each path family, an untracked file, a clean tree, an explicit base, and the JSON and list output.
 

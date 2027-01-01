@@ -106,8 +106,8 @@ if rg -qxF -- "## Release $VERSION" "$SHIPPED"; then
     exit 1
 fi
 
-mkdir -p "$ROOT/.claude/tmp"
-WORK=$(mktemp -d "$ROOT/.claude/tmp/release-promote.XXXXXX")
+mkdir -p "$ROOT/.opencode/tmp"
+WORK=$(mktemp -d "$ROOT/.opencode/tmp/release-promote.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
 # Row lines of one `### <name>` section. A release heading ends the block.

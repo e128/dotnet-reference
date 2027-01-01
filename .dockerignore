@@ -15,8 +15,8 @@ artifacts/
 *.user
 *.suo
 
-# Claude Code
-.claude/
+# Harness assets
+.opencode/
 
 # Documentation
 lode/

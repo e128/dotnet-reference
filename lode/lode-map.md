@@ -1,5 +1,5 @@
 # Lode Map
-*Updated: 2026-12-31T15:32:38Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 ## Generated Docs
 
@@ -156,10 +156,10 @@
 
 ## infrastructure/
 
-- [claude-code-maintenance.md](infrastructure/claude-code-maintenance.md): Harness maintenance: Claude Code, Codex, and opencode capability map, discovery rules, rule ownership
+- [harness-maintenance.md](infrastructure/harness-maintenance.md): Harness maintenance: opencode-first layout, Claude Code and Codex compatibility, discovery rules, rule ownership
 - [codex-harness.md](infrastructure/codex-harness.md): Codex project trust, configuration, hooks, permissions, skills, agents, and launcher
 - [dogfood-analyzers.md](infrastructure/dogfood-analyzers.md): Staged analyzer package, the opt-in build switch, the local stage, and the CI baseline gate
-- [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and CLAUDE.md as a memory of failures: the six maintenance passes and the stop condition
+- [instruction-file-maintenance.md](infrastructure/instruction-file-maintenance.md): AGENTS.md and rules/ as a memory of failures: the six maintenance passes and the stop condition
 - [agent-eval-seeds.md](infrastructure/agent-eval-seeds.md): Seed cases and the contract for the judgment eval harness
 - [branch-protection-runbook.md](infrastructure/branch-protection-runbook.md): Maintainer steps for the main ruleset, the pull request CI trigger, Renovate auto-merge, and image digest pins
 - [integrity-guard.md](infrastructure/integrity-guard.md): Deleted-test, protected-path, severity, workflow, and deny-rule guard and where it runs

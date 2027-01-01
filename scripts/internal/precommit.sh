@@ -113,7 +113,7 @@ if [[ $FINDINGS -gt 0 ]]; then
 fi
 
 # Stamp the scanned tree, so commit.sh --skip-precommit can prove the scan covers it.
-mkdir -p "$ROOT/.claude/tmp"
+mkdir -p "$ROOT/.opencode/tmp"
 git -C "$ROOT" write-tree > "$ROOT/$PRECOMMIT_STAMP_FILE"
 
 if [[ "$JSON" == true ]]; then

@@ -10,7 +10,7 @@
 
 use site-config.nu [SITE_ROOT]
 
-const WORK = ".claude/tmp/render-test"
+const WORK = ".opencode/tmp/render-test"
 const EVENT_HANDLER = '(?i)<[a-z][^>]*\son[a-z]+\s*='
 const SCRIPT_URL = '(?i)(href|src)="\s*(javascript|vbscript|data):'
 

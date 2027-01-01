@@ -12,7 +12,7 @@ A main purpose of this project is to reduce coding LLM slop. A model without gua
 ## Installation
 
 ```xml
-<PackageReference Include="E128.Analyzers" Version="3.49.1" PrivateAssets="all" />
+<PackageReference Include="E128.Analyzers" Version="3.50.0" PrivateAssets="all" />
 ```
 
 > `PrivateAssets="all"` keeps the analyzers out of your consumers' dependency graph.
@@ -317,6 +317,7 @@ All rules default to **Warning** severity unless noted. Every rule includes a co
 | E128471 | Keyed HttpClient registered with the Transient lifetime                            | No       |
 | E128475 | Frozen conversion drops the source comparer                                        | No       |
 | E128476 | Alternate lookup comparer does not support the alternate key                       | No       |
+| E128483 | Discarded task callee catches only specific exceptions                             | No       |
 
 ### Performance
 
@@ -5787,6 +5788,10 @@ Reports `regex.Matches(input).Count` when the compilation provides `Regex.Count(
 ### E128482: Route Group Overrides Endpoint Antiforgery Requirement
 
 Reports an endpoint with explicit antiforgery-required metadata when the same route group calls `DisableAntiforgery`. The group convention runs after endpoint metadata. The rule defaults to Warning. It skips aliases, conditional calls, escaping groups, and metadata that it cannot prove. No automatic fix: the developer must choose the policy owner.
+
+### E128483: Discarded Task Callee Catches Only Specific Exceptions
+
+Reports a discard assignment `_ = CallAsync()` that drops a `Task` or `ValueTask` when the called source method has catch clauses and none of them catches `System.Exception` without a filter. An exception outside the catch clauses faults an unobserved task. The rule follows a method that only returns another call's task. It skips a metadata or interface callee, a callee with no catch clause, a callee with a catch-all, catches inside a nested lambda or local function, and a task that is stored, returned, passed, or awaited. The rule defaults to Warning. No automatic fix: the caller chooses whether to observe the task or catch every exception in the callee.
 
 ## Requirements
 

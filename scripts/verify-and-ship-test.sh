@@ -12,7 +12,7 @@ if [[ "${1:-}" == "--help" ]]; then
 fi
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp"
 mkdir -p "$SCRATCH"
 SANDBOX="$(mktemp -d "$SCRATCH/vas-test.XXXXXX")"
 trap 'rm -rf "${SANDBOX:?}"' EXIT
@@ -57,7 +57,7 @@ echo "check $* version=$(wc -l < version.txt | tr -d ' ')" >> "$VAS_LOG"
 [[ "${VAS_FAIL:-}" == check ]] && exit 1
 # A green check stamps the tree and its gates, the way the real check.sh does.
 source scripts/lib.sh
-mkdir -p .claude/tmp
+mkdir -p .opencode/tmp
 gates="format rule-count build test"
 [[ "$*" == *--no-build-test* ]] && gates="format rule-count"
 write_check_stamp "$PWD" "$(change_set_hash)" "$gates"
@@ -122,7 +122,7 @@ make_fixture() {
     write_fakes
     printf 'one\n' > "$WORK/version.txt"
     printf 'base\n' > "$WORK/README.txt"
-    printf '.claude/tmp/\n' > "$WORK/.gitignore"
+    printf '.opencode/tmp/\n' > "$WORK/.gitignore"
     g add -A
     g commit -q -m "base"
     g push -q origin main
@@ -520,10 +520,10 @@ case_check_reuse_and_failure_detail() {
         chmod +x "$WORK/scripts/$script"
     done < <(rg -o -r '$1' '"\$SCRIPTS/([^"$]+\.sh)"' "$SCRIPTS_DIR/check.sh" | sort -u
         printf '%s\n' integrity-guard-test.sh ratchet-gates-test.sh)
-    mkdir -p "$WORK/.claude/hooks"
+    mkdir -p "$WORK/.opencode/hooks"
     printf '#!/usr/bin/env bash\necho validate-agent-frontmatter >> "$CHECK_LOG"\nif [[ "${CHECK_FAIL:-}" == validate-agent-frontmatter ]]; then echo "detail from validate-agent-frontmatter"; exit 1; fi\n' \
-        > "$WORK/.claude/hooks/validate-agent-frontmatter"
-    chmod +x "$WORK/.claude/hooks/validate-agent-frontmatter"
+        > "$WORK/.opencode/hooks/validate-agent-frontmatter"
+    chmod +x "$WORK/.opencode/hooks/validate-agent-frontmatter"
     mkdir -p "$WORK/lode/decisions" "$WORK/src"
     printf 'a\n' > "$WORK/lode/note.md"
     printf 'a\n' > "$WORK/lode/decisions/d.md"
@@ -684,8 +684,8 @@ case_commit_accepts_a_matching_stamp() {
     g add new.txt
     local hash
     hash="$(cd "$WORK" && bash -c 'source scripts/lib.sh; change_set_hash')"
-    mkdir -p "$WORK/.claude/tmp"
-    printf 'hash %s\ngates format rule-count build test\n' "$hash" > "$WORK/.claude/tmp/check-pass"
+    mkdir -p "$WORK/.opencode/tmp"
+    printf 'hash %s\ngates format rule-count build test\n' "$hash" > "$WORK/.opencode/tmp/check-pass"
     RC=0
     (cd "$WORK" && VAS_LOG="$LOG" ./scripts/internal/commit.sh "feat: x") \
         > "$FIX/out.txt" 2>&1 || RC=$?
@@ -726,7 +726,7 @@ run_commit() {
 
 # Stamp the working tree with GATES, the way a green check.sh does.
 stamp_tree() {
-    mkdir -p "$WORK/.claude/tmp"
+    mkdir -p "$WORK/.opencode/tmp"
     (cd "$WORK" && bash -c 'source scripts/lib.sh; write_check_stamp "$PWD" "$(change_set_hash)" "$1"' _ "$1")
 }
 

@@ -360,7 +360,7 @@ jobs:
         run: bash scripts/suppression-scan-test.sh
 
       - name: Gate agent and skill frontmatter
-        run: bash .claude/hooks/validate-agent-frontmatter --strict --all
+        run: bash .opencode/hooks/validate-agent-frontmatter --strict --all
 
       - name: Gate analyzer README
         run: bash scripts/readme-table-diff.sh --analyzer

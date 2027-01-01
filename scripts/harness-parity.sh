@@ -8,14 +8,16 @@ CLAUDE_MCP="$ROOT/.mcp.json"
 OPENCODE="$ROOT/opencode.json"
 CODEX_CONFIG="$ROOT/.codex/config.toml"
 CODEX_HOOKS="$ROOT/.codex/hooks.json"
-CLAUDE_MD="$ROOT/CLAUDE.md"
+AGENTS_MD="$ROOT/AGENTS.md"
 CODEX_LAUNCHER="$ROOT/scripts/dotnet-reference-codex.sh"
 RULES_DIR="$ROOT/rules"
 RULES_SHIM="$ROOT/.claude/rules"
+SKILLS_DIR="$ROOT/.opencode/skills"
+AGENTS_DIR="$ROOT/agents"
 JSON=false
 [[ "${1:-}" == "--json" ]] && JSON=true
 
-for file in "$CLAUDE_MCP" "$OPENCODE" "$CODEX_CONFIG" "$CODEX_HOOKS" "$CLAUDE_MD" "$CODEX_LAUNCHER"; do
+for file in "$CLAUDE_MCP" "$OPENCODE" "$CODEX_CONFIG" "$CODEX_HOOKS" "$AGENTS_MD" "$CODEX_LAUNCHER"; do
     if [[ ! -f "$file" ]]; then
         err "Missing harness file: $file"
         exit 1
@@ -52,15 +54,15 @@ if [[ -z "$codex_mcp" || "$codex_mcp" == "null" ]]; then
     ISSUES+=("Roslynk MCP server is missing from .codex/config.toml")
 fi
 if [[ -n "$claude_mcp" && -n "$opencode_mcp" && "$claude_mcp" != "$opencode_mcp" ]]; then
-    ISSUES+=("opencode MCP command differs from .mcp.json: $opencode_mcp vs $claude_mcp")
+    ISSUES+=("Claude MCP command differs from opencode.json: $claude_mcp vs $opencode_mcp")
 fi
-if [[ -n "$claude_mcp" && -n "$codex_mcp" && "$claude_mcp" != "$codex_mcp" ]]; then
-    ISSUES+=("Codex MCP command differs from .mcp.json: $codex_mcp vs $claude_mcp")
+if [[ -n "$opencode_mcp" && -n "$codex_mcp" && "$opencode_mcp" != "$codex_mcp" ]]; then
+    ISSUES+=("Codex MCP command differs from opencode.json: $codex_mcp vs $opencode_mcp")
 fi
 
 # Instructions: every harness must load AGENTS.md, the Lode prompt, and core rules.
-if ! grep -Fq '@AGENTS.md' "$CLAUDE_MD"; then
-    ISSUES+=("CLAUDE.md does not import AGENTS.md")
+if [[ -e "$ROOT/CLAUDE.md" ]]; then
+    ISSUES+=("CLAUDE.md must stay removed; AGENTS.md owns the instructions")
 fi
 if ! jq -e '(.instructions // []) as $i | (($i | index("prompts/SystemPrompt.txt")) != null) and (($i | index("rules/*.md")) != null)' "$OPENCODE" >/dev/null 2>&1; then
     ISSUES+=("opencode.json instructions omit prompts/SystemPrompt.txt or rules/*.md")
@@ -71,14 +73,14 @@ fi
 if ! grep -Fq '../rules' "$CODEX_LAUNCHER"; then
     ISSUES+=("Codex launcher does not load rules/*.md")
 fi
-if ! grep -Fq 'rules/*.md' "$ROOT/.claude/hooks/session-instructions"; then
+if ! grep -Fq 'rules/*.md' "$ROOT/.opencode/hooks/session-instructions"; then
     ISSUES+=("session-instructions hook does not load rules/*.md")
 fi
 codex_session_commands=$(jq -r '(.hooks.SessionStart // [])[] | .hooks[]? | .command // empty' "$CODEX_HOOKS" 2>/dev/null || true)
-if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.claude/hooks/session-instructions'; then
+if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.opencode/hooks/session-instructions'; then
     ISSUES+=("Codex SessionStart hook does not load the shared instructions")
 fi
-if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.claude/hooks/init-session'; then
+if ! printf '%s\n' "$codex_session_commands" | grep -Fq '/.opencode/hooks/init-session'; then
     ISSUES+=("Codex SessionStart hook does not run init-session")
 fi
 
@@ -101,8 +103,8 @@ if [[ -d "$RULES_DIR" ]]; then
         [[ -f "$rule" ]] || continue
         rule_count=$((rule_count + 1))
         rule_name=$(basename "$rule")
-        if ! grep -Fq "rules/$rule_name" "$ROOT/AGENTS.md" "$ROOT/CLAUDE.md" 2>/dev/null; then
-            ISSUES+=("rules/$rule_name has no pointer in AGENTS.md or CLAUDE.md")
+        if ! grep -Fq "rules/$rule_name" "$AGENTS_MD" 2>/dev/null; then
+            ISSUES+=("rules/$rule_name has no pointer in AGENTS.md")
         fi
     done
     if [[ "$rule_count" -eq 0 ]]; then
@@ -110,11 +112,31 @@ if [[ -d "$RULES_DIR" ]]; then
     fi
 fi
 
-# Skills: Codex discovers the Claude skill directory through one symlink.
-claude_skills=$(cd "$ROOT/.claude/skills" 2>/dev/null && pwd -P) || claude_skills=""
-codex_skills=$(cd "$ROOT/.agents/skills" 2>/dev/null && pwd -P) || codex_skills=""
-if [[ -z "$claude_skills" || "$codex_skills" != "$claude_skills" ]]; then
-    ISSUES+=(".agents/skills does not resolve to .claude/skills")
+# Skills and agents: opencode-native directories are canonical. Claude Code
+# and Codex read them through symlinks.
+if [[ ! -d "$SKILLS_DIR" || -L "$SKILLS_DIR" ]]; then
+    ISSUES+=(".opencode/skills must be a real directory")
+fi
+for link in .claude/skills .agents/skills; do
+    if [[ -L "$ROOT/$link" ]]; then
+        target=$(readlink "$ROOT/$link")
+        if [[ "$target" != "../.opencode/skills" ]]; then
+            ISSUES+=("$link must point to ../.opencode/skills, got $target")
+        fi
+    else
+        ISSUES+=("$link must be a symlink to ../.opencode/skills")
+    fi
+done
+if [[ ! -d "$AGENTS_DIR" || -L "$AGENTS_DIR" ]]; then
+    ISSUES+=("agents/ must be a real directory")
+fi
+if [[ -L "$ROOT/.claude/agents" ]]; then
+    agents_target=$(readlink "$ROOT/.claude/agents")
+    if [[ "$agents_target" != "../agents" ]]; then
+        ISSUES+=(".claude/agents must point to ../agents, got $agents_target")
+    fi
+else
+    ISSUES+=(".claude/agents must be a symlink to ../agents")
 fi
 
 # Launchers: each harness has its own executable entry point.

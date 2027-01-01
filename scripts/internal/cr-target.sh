@@ -145,7 +145,7 @@ self_test_filters() {
 
 self_test() {
     local scratch fails=0
-    scratch="$(mktemp -d "$(find_repo_root)/.claude/tmp/cr-target-test.XXXXXX")" || return 1
+    scratch="$(mktemp -d "$(find_repo_root)/.opencode/tmp/cr-target-test.XXXXXX")" || return 1
 
     if ! build_self_test_repo "$scratch"; then
         err "self-test: cannot build the scratch repo"

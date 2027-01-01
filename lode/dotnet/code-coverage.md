@@ -1,5 +1,5 @@
 # Code Coverage
-*Updated: 2026-12-30T17:53:08Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Coverage collects in process through the Microsoft.Testing.Platform extension.
 The CI gate requires 80 percent line coverage in total and in every measured
@@ -121,7 +121,7 @@ ReportGenerator displays supplied metrics rather than calculating complexity fro
 CI enforces line floors, not CRAP thresholds.
 An absent Risk Hotspots list does not prove a low score for every method.
 Verify threshold enforcement with known hotspot input before adding a CRAP gate.
-See the [CRAP Reference](../../.claude/skills/tech-debt-audit/references/crap-formula.md) for the formula and report limits.
+See the [CRAP Reference](../../.opencode/skills/tech-debt-audit/references/crap-formula.md) for the formula and report limits.
 
 ## Feature Areas
 

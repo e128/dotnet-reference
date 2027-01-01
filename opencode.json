@@ -12,7 +12,8 @@
   },
   "permissions": [
     { "action": "edit", "resource": "*", "effect": "allow" },
-    { "action": "edit", "resource": ".claude/hooks/**", "effect": "ask" },
+    { "action": "edit", "resource": ".opencode/hooks/**", "effect": "ask" },
+    { "action": "edit", "resource": "opencode.json", "effect": "ask" },
     { "action": "edit", "resource": ".claude/settings.json", "effect": "ask" },
     { "action": "edit", "resource": ".codex/hooks/**", "effect": "ask" },
     { "action": "shell", "resource": "*", "effect": "allow" },

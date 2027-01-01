@@ -18,8 +18,8 @@ for arg in "$@"; do
 done
 
 ROOT="$(find_repo_root)"
-AGENTS_DIR="$ROOT/.claude/agents"
-SKILLS_DIR="$ROOT/.claude/skills"
+AGENTS_DIR="$ROOT/agents"
+SKILLS_DIR="$ROOT/.opencode/skills"
 
 extract_triggers() {
     local file="$1"

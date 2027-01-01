@@ -66,19 +66,19 @@ for path in ${PATHS[@]+"${PATHS[@]}"}; do
     esac
 
     case "$path" in
-        scripts/*.sh|.claude/hooks/*|.codex/hooks/*) shell=true ;;
+        scripts/*.sh|.opencode/hooks/*|.codex/hooks/*) shell=true ;;
     esac
     case "$path" in
         src/*) comment=true ;;
     esac
     case "$path" in
-        AGENTS.md|CLAUDE.md|rules/*|prompts/*) prose=true ;;
+        AGENTS.md|rules/*|prompts/*) prose=true ;;
     esac
     case "$path" in
         README.md|src/E128.Analyzers/*) readme=true ;;
     esac
     case "$path" in
-        .claude/agents/*|.claude/skills/*|opencode.json|.opencode/*|.codex/*|.agents/*) mirror=true ;;
+        agents/*|.opencode/skills/*|opencode.json|.opencode/*|.codex/*|.agents/*) mirror=true ;;
     esac
     case "$path" in
         src/E128.Analyzers/*) analyzer=true; severity=true ;;

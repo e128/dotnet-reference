@@ -42,7 +42,7 @@ reference, dead-code, and diagnostic evidence. Follow the `roslynk` skill.
 
 Existing evidence lives in `plans/agent-hardening/agent-hardening-context.md`,
 `plans/agent-hardening/agent-hardening-plan.md`, and
-`.claude/tmp/agent-hardening/baseline.md`. Reuse a recorded measurement instead
+`.opencode/tmp/agent-hardening/baseline.md`. Reuse a recorded measurement instead
 of measuring it again. Mark a number as stale when its input changed.
 
 A finding cites a repository path and, where possible, a symbol or a section
@@ -69,7 +69,7 @@ it turns on.
 ## Boundaries
 
 - Write plans under `plans/` and lode evidence under `lode/`. Write no source.
-  Never edit `src/`, `tests/`, `scripts/`, `.claude/hooks/`, or `.claude/settings.json`.
+  Never edit `src/`, `tests/`, `scripts/`, `.opencode/hooks/`, `opencode.json`, or `.claude/settings.json`.
 - Recommend. Do not enable a suppression, a `NoWarn`, or a severity downgrade.
 - Report an unmeasured claim as unmeasured. A guess stated as a measurement
   is the defect this audit exists to remove.

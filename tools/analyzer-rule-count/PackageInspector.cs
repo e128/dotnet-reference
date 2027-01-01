@@ -85,7 +85,7 @@ internal sealed class PackageInspector
         }
 
         var scratch = Path.Combine(
-            _root, ".claude", "tmp", "analyzer-rule-count", pin.Id.ToLowerInvariant(), pin.Version);
+            _root, ".opencode", "tmp", "analyzer-rule-count", pin.Id.ToLowerInvariant(), pin.Version);
         if (!Directory.Exists(scratch))
         {
             await DownloadAsync(pin, scratch, cancellationToken).ConfigureAwait(false);

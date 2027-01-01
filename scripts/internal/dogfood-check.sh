@@ -173,8 +173,8 @@ fi
 ROOT="$(cd "$ROOT" && pwd)"
 cd "$ROOT" || { err "Cannot enter $ROOT"; exit 1; }
 BASELINE="$ROOT/tools/dogfood-analyzers/baseline.txt"
-LOG="$ROOT/.claude/tmp/dogfood-build.log"
-mkdir -p "$ROOT/.claude/tmp"
+LOG="$ROOT/.opencode/tmp/dogfood-build.log"
+mkdir -p "$ROOT/.opencode/tmp"
 
 # The staged assemblies come from the Release build, so the gate builds first.
 bash "$ROOT/scripts/build.sh" --configuration Release > /dev/null || {

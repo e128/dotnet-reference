@@ -29,7 +29,7 @@
       "Bash(cp *)",
       "Bash(chmod *)",
       "Bash(mkdir *)",
-      "Bash(rm -rf .claude/tmp*)",
+      "Bash(rm -rf .opencode/tmp*)",
       "Bash(curl *)",
       "Bash(gh *)",
       "Bash(gh pr create *)",
@@ -52,15 +52,17 @@
       "Read(tests/**)",
       "Read(scripts/**)",
       "Read(.claude/**)",
+      "Read(.opencode/**)",
+      "Read(agents/**)",
       "Read(lode/**)",
       "Read(plans/**)",
       "Edit(src/**)",
       "Edit(tests/**)",
       "Edit(scripts/**)",
-      "Edit(.claude/tmp/**)",
+      "Edit(.opencode/tmp/**)",
       "Edit(rules/**)",
-      "Edit(.claude/skills/**)",
-      "Edit(.claude/agents/**)",
+      "Edit(.opencode/skills/**)",
+      "Edit(agents/**)",
       "Edit(.claude/agent-memory/**)",
       "Edit(lode/**)",
       "Edit(plans/**)",
@@ -70,7 +72,8 @@
       "Bash(gh release create *)",
       "Bash(git clean -fd *)",
       "Bash(git rebase *)",
-      "Edit(.claude/hooks/**)",
+      "Edit(.opencode/hooks/**)",
+      "Edit(opencode.json)",
       "Edit(.claude/settings.json)",
       "Edit(.codex/hooks/**)"
     ],
@@ -113,7 +116,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-failure\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/stop-failure\""
           }
         ]
       }
@@ -124,7 +127,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/init-session\"",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/init-session\"",
             "statusMessage": "Loading session context..."
           }
         ]
@@ -136,7 +139,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/user-prompt-submit\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/user-prompt-submit\""
           }
         ]
       }
@@ -147,7 +150,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-tool-use-memory-sync\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/post-tool-use-memory-sync\""
           }
         ]
       },
@@ -156,7 +159,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/post-edit-check\""
           }
         ]
       },
@@ -165,7 +168,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-format-reread-reminder\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/post-format-reread-reminder\""
           }
         ]
       }
@@ -176,7 +179,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-agent-frontmatter\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/validate-agent-frontmatter\""
           }
         ]
       },
@@ -185,7 +188,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-raw-git\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/block-raw-git\""
           }
         ]
       },
@@ -194,7 +197,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-raw-commands\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/block-raw-commands\""
           }
         ]
       },
@@ -203,7 +206,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-denied\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/block-denied\""
           }
         ]
       },
@@ -212,7 +215,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-sleep-poll\""
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.opencode/hooks/block-sleep-poll\""
           }
         ]
       }

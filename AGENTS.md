@@ -2,7 +2,7 @@
 
 E128.Reference ships Roslyn analyzers and a .NET 11 reference solution.
 This file owns portable session policy. `rules/` owns core contracts.
-Task-specific reference lives in `lode/`. Claude-only mechanics live in `CLAUDE.md`.
+Task-specific reference lives in `lode/`. opencode is the primary harness.
 
 ## Session Start
 
@@ -12,10 +12,10 @@ Task-specific reference lives in `lode/`. Claude-only mechanics live in `CLAUDE.
 4. If your launcher does not inject `prompts/SystemPrompt.txt`, read it directly.
 5. Read the task references below before editing their subject.
 
-Claude Code, opencode, and Codex load the core rules from `rules/`. The `.claude/rules` symlink points to `rules/` for Claude Code discovery. The rule files are [keyword-shortcuts.md](rules/keyword-shortcuts.md), [auto-approvals.md](rules/auto-approvals.md), [quality-gates.md](rules/quality-gates.md), [read-before-edit.md](rules/read-before-edit.md), [token-efficiency.md](rules/token-efficiency.md), [writing-style.md](rules/writing-style.md), [security.md](rules/security.md), [common-gotchas.md](rules/common-gotchas.md), and [agent-vs-skill-routing.md](rules/agent-vs-skill-routing.md). No loader loads the task references below automatically.
-Skills in `.claude/skills/` work on all three harnesses. Agent definitions live in `.claude/agents/`.
+opencode, Codex, and Claude Code load the core rules from `rules/`. opencode lists them in `opencode.json`. The `.claude/rules` symlink keeps Claude Code discovery. The rule files are [keyword-shortcuts.md](rules/keyword-shortcuts.md), [auto-approvals.md](rules/auto-approvals.md), [quality-gates.md](rules/quality-gates.md), [read-before-edit.md](rules/read-before-edit.md), [token-efficiency.md](rules/token-efficiency.md), [writing-style.md](rules/writing-style.md), [security.md](rules/security.md), [common-gotchas.md](rules/common-gotchas.md), and [agent-vs-skill-routing.md](rules/agent-vs-skill-routing.md). No loader loads the task references below automatically.
+Skills live in `.opencode/skills/` and work on all three harnesses. Agent definitions live in `agents/`.
 The generated `.opencode/agents/`, `.opencode/agent-assets/`, and `.codex/agents/` trees serve opencode and Codex. Never edit those generated trees.
-After an agent definition changes, run `scripts/internal/opencode-agents.sh sync`. `/yeet` also runs that sync.
+After an agent definition changes, run `scripts/internal/opencode-agents.sh sync` and `scripts/internal/codex-agents.sh sync`. `/yeet` also runs both syncs.
 
 ## Communication
 
@@ -30,6 +30,9 @@ After an agent definition changes, run `scripts/internal/opencode-agents.sh sync
 
 - Build a repeated operation as a C# file-based app under `tools/` first. A shell script is the fallback: a shim that forwards to a tool, or a text pipeline too small to earn a compile step. Contract: `lode/infrastructure/tooling-home.md`. Run `scripts/help.sh` for the live catalog.
 - Write tests before implementation. Finish implementation before running tests. A failing RED run is not required.
+- Tag new LLM-written tests with `scripts/tdd-track.sh register --changed --origin llm-generated` before the first run.
+- Run tests through `scripts/tdd-track.sh analyze -- <ClassName>`. Commands: `lode/infrastructure/tdd-regression-commands.md`.
+- Treat `confirmed_regression` as a real break and `harness_or_env_error` as an environment fault.
 - Write no `//` or `/* */` comment in `src/`. The rule owner is `rules/quality-gates.md`.
 - Follow `rules/quality-gates.md` for verification after the final edit. Validate user-facing changes in the real interface when applicable.
 - Cover each changed production C# file with behavior tests. Meet the branch floors in `scripts/coverage.sh`: 85% by default and 90% under `Security/`. Verify with `scripts/check.sh --ship` before handing off C# changes. [The 3.49.0 ship gate failed after all tests passed.]
@@ -100,16 +103,16 @@ Read a reference when its condition applies. These files sit outside the always-
 - Build properties, targets, or solution structure: `lode/dotnet/project-structure.md`.
 - Test authoring or investigation: `lode/dotnet/testing.md`.
 - Deleting a test, editing a protected file, or changing a workflow: `lode/infrastructure/integrity-guard.md`.
-- TDD regression tracking or failure attribution: `lode/infrastructure/tdd-regression-tracking.md`.
+- TDD regression tracking or failure attribution: `lode/infrastructure/tdd-regression-tracking.md` and `lode/infrastructure/tdd-regression-commands.md`.
 - Analyzer, code fix, or analyzer test work: `lode/dotnet/analyzers/authoring.md`.
 - Candidate scoring, discovery, or a rule idea: `lode/dotnet/analyzer-candidates/index.md` (candidate queue), `catalog.md` (shipped rules), and `skipped-decisions.md` (skipped shapes). Every candidate is recorded there, whichever repository noticed it. A consumer repository keeps no candidate register of its own.
 - Analyzer architecture: `lode/dotnet/analyzers/summary.md`.
 - Shell edits or tool prerequisites: `lode/infrastructure/shell-authoring.md`.
 - Placing new automation, or choosing a file-based app over a script: `lode/infrastructure/tooling-home.md`.
 - Shipping-script changes: `lode/infrastructure/shipping.md`.
-- Instruction or harness changes: `lode/infrastructure/claude-code-maintenance.md`.
+- Instruction or harness changes: `lode/infrastructure/harness-maintenance.md`.
 - Documentation-site or GitHub Pages changes: `lode/infrastructure/github-pages.md`.
-- Full-repository hardening audit across architecture, analysis, testing, verification, runtime, feedback, instructions, and history: the `hardening-auditor` agent in `.claude/agents/hardening-auditor.md`.
+- Full-repository hardening audit across architecture, analysis, testing, verification, runtime, feedback, instructions, and history: the `hardening-auditor` agent in `agents/hardening-auditor.md`.
 
 ## Design Thinking
 

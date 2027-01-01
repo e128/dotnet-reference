@@ -174,8 +174,8 @@ These are invoked by skills and agents only — not intended for direct use:
 | `internal/severity-reason-check.sh`  | Fail when `severity = none` has no written reason (`--json`, `--self-test`)                   |
 | `internal/cr-target.sh`              | Resolve a code-review target to base, changed files, and the reviewers to run              |
 | `internal/mechanical-diff.sh`        | Classify each changed file in the working diff as MECHANICAL (namespace rename) or SUBSTANTIVE |
-| `internal/opencode-agents.sh`        | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the opencode v2 mirror (agents/ + agent-assets/) |
-| `internal/codex-agents.sh`           | Sync (`sync`) or verify (`check`) the Claude Code agent definitions in the Codex custom agent mirror (`.codex/agents/`) |
+| `internal/opencode-agents.sh`        | Sync (`sync`) or verify (`check`) the `agents/` definitions in the opencode v2 mirror (`.opencode/agents/` + `.opencode/agent-assets/`) |
+| `internal/codex-agents.sh`           | Sync (`sync`) or verify (`check`) the `agents/` definitions in the Codex custom agent mirror (`.codex/agents/`) |
 | `internal/overlap-detect.sh`         | Detect trigger-phrase overlap between agents and skills                                    |
 | `internal/plan-close.sh`             | Verify tasks complete, then remove plan dir                                                |
 | `internal/plan-context.sh`           | List active plans, roadmap items, or details                                               |

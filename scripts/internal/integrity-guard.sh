@@ -203,7 +203,10 @@ fi
 
 PROTECTED_PATHS=(
     ".agents/skills"
+    ".claude/agents"
+    ".claude/rules"
     ".claude/settings.json"
+    ".claude/skills"
     ".codex/config.toml"
     ".codex/hooks.json"
     ".codex/rules/ask.rules"
@@ -231,7 +234,7 @@ PROTECTED_PATHS=(
 
 PROTECTED_DIRS=(
     ".github/workflows/"
-    ".claude/hooks/"
+    ".opencode/hooks/"
     ".codex/hooks/"
 )
 
@@ -366,7 +369,7 @@ check_baseline_growth "suppression-baseline.txt"
 hook_changed=()
 for path in "${PROTECTED_CHANGED[@]}"; do
     case "$path" in
-        .claude/hooks/* | .codex/hooks/*)
+        .opencode/hooks/* | .codex/hooks/*)
             [[ "${STATUS_OF[$path]:-}" == D ]] || hook_changed+=("$path")
             ;;
     esac

@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2026-12-31T15:32:38Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 This file is the single candidate queue and the write target for every repository.
 Write a candidate here with `scripts/candidate-register.sh add`.

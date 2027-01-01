@@ -111,7 +111,7 @@ If dependency-related files changed (`*.csproj`, `Directory.Packages.props`, or 
 
 ## Memory (Cross-Session Learning)
 
-You have persistent memory at `.claude/tmp/lode-sync/memory.md`.
+You have persistent memory at `.opencode/tmp/lode-sync/memory.md`.
 
 **After each run**, consider saving:
 - Lode files that consistently surface STALE_CONTENT for specific code areas

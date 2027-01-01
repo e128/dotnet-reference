@@ -12,8 +12,9 @@ Use `/lode-capture` for one insight. The `lode-sync` agent handles batch synchro
 
 ## Definitions
 
-`.claude/agents/` is the agent source of truth.
-`scripts/internal/opencode-agents.sh sync` and `scripts/internal/codex-agents.sh sync` generate the `.opencode/` and `.codex/agents/` mirrors.
+`agents/` is the agent source of truth. Claude Code reads it through the `.claude/agents` symlink.
+`scripts/internal/opencode-agents.sh sync` generates `.opencode/agents/` and `.opencode/agent-assets/`.
+`scripts/internal/codex-agents.sh sync` generates `.codex/agents/`.
 Never hand-edit either generated tree.
 
 Agent and skill definitions inherit the session model. Do not add a `model:` pin.
@@ -26,6 +27,6 @@ Claude Code agent frontmatter does not use that permission field.
 - [Keyword Shortcuts](keyword-shortcuts.md): user phrase triggers.
 - [Action Approval](auto-approvals.md): approval within scripts, skills, and agents.
 - [Read Before Edit](read-before-edit.md): mandatory invalidation triggers.
-- [Harness Maintenance](../lode/infrastructure/claude-code-maintenance.md): discovery and generated mirrors.
+- [Harness Maintenance](../lode/infrastructure/harness-maintenance.md): discovery and generated mirrors.
 
 Test authoring and execution order live in `AGENTS.md` Workflow, not this router.

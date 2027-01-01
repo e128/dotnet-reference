@@ -10,7 +10,7 @@ if [[ "${1:-}" == "--help" ]]; then
 fi
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp"
 mkdir -p "$SCRATCH"
 SANDBOX="$(mktemp -d "$SCRATCH/loop-test.XXXXXX")"
 trap 'rm -rf "${SANDBOX:?}"' EXIT

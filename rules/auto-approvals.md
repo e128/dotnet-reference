@@ -17,7 +17,7 @@ Get approval before these actions:
 
 - `gh release create`
 - `git clean -fd`, `git rebase`, or other history rewrites
-- Editing `.claude/settings.json`
+- Editing `.claude/settings.json` or a guardrail hook under `.opencode/hooks/` or `.codex/hooks/`
 - An analyzer suppression, including `#pragma`, `[SuppressMessage]`, or a severity downgrade
 - Deleting a file outside `lode/`, deleting a significant code block, or changing a public API signature
 
@@ -34,7 +34,7 @@ These actions need no additional confirmation:
 - Formatting fixes, unused `using` removal, namespace declarations, and `using` sorting
 - Adding a missing test category trait
 - Read-only subagent work
-- Scratch writes in the harness scratchpad or `.claude/tmp/`
+- Scratch writes in the harness scratchpad or `.opencode/tmp/`
 - Lode writes and timestamp updates after verification
 
 Delete a Lode file only when it is committed and has no uncommitted changes.
@@ -43,7 +43,7 @@ A script that deletes protected content or rewrites history still requires the r
 
 ## Harness Enforcement
 
-Claude Code permissions live in `.claude/settings.json`. opencode permissions and policies live in `opencode.json`. Codex maps the same deny and ask tiers through hooks and `.codex/rules`.
+opencode permissions and policies live in `opencode.json` as the primary configuration. Claude Code mirrors the tiers in `.claude/settings.json`. Codex maps the same deny and ask tiers through hooks and `.codex/rules`.
 Keep their action tiers in agreement when changing enforcement.
 Claude Code evaluates deny, ask, then allow. opencode evaluates permissions in order, with the last match winning.
 opencode policies can tighten the permission decision.

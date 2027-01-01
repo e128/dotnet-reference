@@ -58,7 +58,7 @@ check_config() {
 }
 
 if [[ "$SELF_TEST" == true ]]; then
-    sandbox="$ROOT/.claude/tmp/severity-reason-self-test"
+    sandbox="$ROOT/.opencode/tmp/severity-reason-self-test"
     mkdir -p "$sandbox"
     trap 'rm -rf "$sandbox"' EXIT
 

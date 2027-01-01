@@ -24,7 +24,7 @@ Gather all data in parallel, no dependencies between these:
 
 - **Catalog inventory**: `scripts/catalog-stats.sh --json`: returns agents, skills, frontmatter fields, description lengths, keyword-table membership, and line counts in one call
 - **Session invocation frequency** (30-day window): `scripts/session-health.sh --json`
-- **Git modification history**: `scripts/diff.sh --json`: filter for `.claude/agents/` and `.claude/skills/` paths
+- **Git modification history**: `scripts/diff.sh --json`: filter for `agents/` and `.opencode/skills/` paths
 - **Trigger-phrase overlap**: `scripts/internal/overlap-detect.sh --json`: returns pairs with shared triggers and overlap percentage
 - **Most recent weekly digest**: read for dead-weight candidates section (skip if none found)
 
@@ -92,7 +92,7 @@ Slug: `prune-{retire|merge}-{kebab-name}`.
 
 ## Phase 4: Update Memory
 
-Write findings to `.claude/tmp/catalog-pruner/memory.md`:
+Write findings to `.opencode/tmp/catalog-pruner/memory.md`:
 - Date of last audit
 - Items proposed for retirement
 - Items moved to LOW_USE watch list

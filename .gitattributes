@@ -20,7 +20,7 @@
 
 # Force LF line endings for shell scripts (even on Windows)
 *.sh text eol=lf
-.claude/hooks/* text eol=lf
+.opencode/hooks/* text eol=lf
 
 # Mergiraf structured merging
 *.cs merge=mergiraf

@@ -1,5 +1,5 @@
 # Tooling Home
-*Updated: 2026-12-29T16:21:37Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Every repeated action starts as a C# file-based app. A shell script is the fallback.
 
@@ -93,4 +93,4 @@ The 2026-12-22 baseline holds 57 groups. Most are analyzer `Initialize` bodies, 
 
 - [shell-authoring.md](shell-authoring.md): tool prerequisites and the shell lint gate
 - [script-performance.md](script-performance.md): Bash performance rules and the byte-diff check
-- [claude-code-maintenance.md](claude-code-maintenance.md): rule ownership and the harness layout
+- [harness-maintenance.md](harness-maintenance.md): rule ownership and the harness layout
