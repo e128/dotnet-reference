@@ -1,5 +1,5 @@
 # Podman
-*Updated: 2026-12-01T12:16:11Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 ## Why Podman
 
@@ -34,7 +34,7 @@ The image has no FIPS 140-2 setup. The stock Ubuntu Resolute `openssl` apt packa
 The file excludes these paths:
 
 - build output, Git metadata, and IDE files
-- `.claude/`, scripts, and CI config
+- `.opencode/`, scripts, and CI config
 - docs (`lode/`, `plans/`, `prompts/`, and `*.md` except `README.md`)
 - test and benchmark projects, and `src/E128.Analyzers/`
 - secrets and OS artifacts

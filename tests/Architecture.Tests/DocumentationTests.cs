@@ -12,7 +12,7 @@ namespace Architecture.Tests;
 
 /// <summary>
 ///     Keeps the hand-written guides true. The checks read <c lang="csharp">docs/</c>, the Lode under
-///     <c lang="csharp">lode/</c>, and the instruction tier (AGENTS.md, CLAUDE.md, the rule files, and the shared
+///     <c lang="csharp">lode/</c>, and the instruction tier (AGENTS.md, the rule files, and the shared
 ///     system prompt). A relative link must resolve, a cited script must exist, and a cited rule ID must appear in
 ///     the release metadata. Skill and agent files get the link and script checks. Generated pages and the READMEs
 ///     have their own gates.
@@ -115,7 +115,7 @@ public sealed partial class DocumentationTests
     {
         string[] expected = ["scripts/check.sh", "scripts/internal/commit.sh"];
         var actual = ScriptPattern
-            .Matches("Run ./scripts/check.sh, then scripts/internal/commit.sh, not .claude/skills/x/scripts/lint.sh.")
+            .Matches("Run ./scripts/check.sh, then scripts/internal/commit.sh, not .opencode/skills/x/scripts/lint.sh.")
             .Select(static match => match.Value)
             .ToArray();
 
@@ -181,8 +181,8 @@ public sealed partial class DocumentationTests
     private static IEnumerable<string> AllFiles()
     {
         return DocsAndTierFiles()
-            .Concat(MarkdownUnder(".claude", "skills"))
-            .Concat(MarkdownUnder(".claude", "agents"));
+            .Concat(MarkdownUnder(".opencode", "skills"))
+            .Concat(MarkdownUnder("agents"));
     }
 
     private static IEnumerable<string> DocsAndTierFiles()
@@ -194,7 +194,6 @@ public sealed partial class DocumentationTests
             .Concat(MarkdownUnder("rules"))
             .Concat([
                 Path.Combine(root, "AGENTS.md"),
-                Path.Combine(root, "CLAUDE.md"),
                 Path.Combine(root, "prompts", "SystemPrompt.txt"),
             ]);
     }

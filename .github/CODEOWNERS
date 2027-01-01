@@ -22,5 +22,5 @@ nuget.config @e128
 
 # Project documentation
 lode/ @e128
-CLAUDE.md @e128
+AGENTS.md @e128
 README.md @e128

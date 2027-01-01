@@ -38,5 +38,5 @@ Emoji and multibyte characters are valid CLI output.
 ## Working Files
 
 Use the harness scratchpad for session-only files when one is available.
-Use `.claude/tmp/` for repository-local probes and `lode/tmp/` for Lode scraps. Do not use `/tmp`.
+Use `.opencode/tmp/` for repository-local probes and `lode/tmp/` for Lode scraps. Do not use `/tmp`.
 In repository prose, use `~` or a repository-relative path instead of an absolute user profile path.

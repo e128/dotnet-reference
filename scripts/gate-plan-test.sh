@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--help" ]]; then
 fi
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp"
 mkdir -p "$SCRATCH"
 SANDBOX="$(mktemp -d "$SCRATCH/gate-plan-test.XXXXXX")"
 trap 'rm -rf "${SANDBOX:?}"' EXIT
@@ -116,7 +116,7 @@ case_script_change() {
 
 case_agent_definition() {
     make_fixture
-    commit_file .claude/agents/probe.md "agent"
+    commit_file agents/probe.md "agent"
     plan
     expect "agent prose is docs only" test "$(field docs_only)" = "true"
     expect "mirror check runs" has_gate opencode-mirror

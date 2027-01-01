@@ -27,8 +27,8 @@ while [[ $# -gt 0 ]]; do
 done
 
 ROOT="$(find_repo_root)"
-LOCK="$ROOT/.claude/tmp/check.lock"
-mkdir -p "$ROOT/.claude/tmp"
+LOCK="$ROOT/.opencode/tmp/check.lock"
+mkdir -p "$ROOT/.opencode/tmp"
 
 # Two runs share the artifacts tree, so a second run corrupts the first build.
 # Reclaim a lock whose owner is gone, so a killed run cannot block later runs.
@@ -170,7 +170,7 @@ gate_quiet comment-scan "$SCRIPTS/comment-scan.sh"
 gate_loud suppression "$SCRIPTS/suppression-scan.sh" --check
 gate_loud suppression-test "$SCRIPTS/suppression-scan-test.sh"
 gate_loud lode "$SCRIPTS/lode-gate.sh"
-gate_loud frontmatter bash "$ROOT/.claude/hooks/validate-agent-frontmatter" --strict --all
+gate_loud frontmatter bash "$ROOT/.opencode/hooks/validate-agent-frontmatter" --strict --all
 gate_loud clone-scan "$SCRIPTS/clone-scan.sh" --check
 
 gate_quiet readme-diff "$SCRIPTS/readme-table-diff.sh" --analyzer

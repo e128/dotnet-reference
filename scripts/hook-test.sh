@@ -24,13 +24,13 @@ record() {
 case_check() {
     local hook=$1 want=$2 cmd=$3 name=$4 payload actual=0
     payload=$(jq -nc --arg c "$cmd" '{tool_name:"Bash",tool_input:{command:$c}}')
-    printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" > /dev/null 2>&1 || actual=$?
+    printf '%s' "$payload" | bash "$ROOT/.opencode/hooks/$hook" > /dev/null 2>&1 || actual=$?
     record "$want" "$actual" "$name"
 }
 
 raw_check() {
     local hook=$1 name=$2 actual=0
-    printf 'not-json' | bash "$ROOT/.claude/hooks/$hook" > /dev/null 2>&1 || actual=$?
+    printf 'not-json' | bash "$ROOT/.opencode/hooks/$hook" > /dev/null 2>&1 || actual=$?
     record 2 "$actual" "$name"
 }
 
@@ -44,17 +44,17 @@ verdict() {
 }
 
 # Fixture sandboxes. A hook that reads the working tree or writes a file runs
-# in a throwaway directory under .claude/tmp, so the repository stays clean.
+# in a throwaway directory under .opencode/tmp, so the repository stays clean.
 
 # Every sandbox for this run shares the pid prefix, because a command
 # substitution cannot append to the parent array.
 cleanup_sandboxes() {
-    rm -rf "$ROOT/.claude/tmp/hook-test/$$-"* || true
+    rm -rf "$ROOT/.opencode/tmp/hook-test/$$-"* || true
 }
 trap cleanup_sandboxes EXIT
 
 new_sandbox() {
-    local d="$ROOT/.claude/tmp/hook-test/$$-$RANDOM"
+    local d="$ROOT/.opencode/tmp/hook-test/$$-$RANDOM"
     mkdir -p "$d" || return 1
     printf '%s' "$d"
 }
@@ -69,7 +69,7 @@ git_sandbox() {
 # payload_check <hook> <want-rc> <want-text> <payload> <name> [dir]
 payload_check() {
     local hook=$1 want=$2 text=$3 payload=$4 name=$5 dir=${6:-$ROOT} out rc=0
-    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" 2>&1) || rc=$?
+    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.opencode/hooks/$hook" 2>&1) || rc=$?
     if [[ "$rc" -ne "$want" ]]; then
         verdict false "$name" "want rc $want, got $rc"
     elif [[ -n "$text" && "$out" != *"$text"* ]]; then
@@ -81,7 +81,7 @@ payload_check() {
 
 silent_check() {
     local hook=$1 payload=$2 name=$3 dir=${4:-$ROOT} out rc=0
-    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.claude/hooks/$hook" 2>&1) || rc=$?
+    out=$(cd "$dir" && printf '%s' "$payload" | bash "$ROOT/.opencode/hooks/$hook" 2>&1) || rc=$?
     if [[ "$rc" -ne 0 ]]; then
         verdict false "$name" "want rc 0, got $rc"
     elif [[ -n "$out" ]]; then
@@ -265,7 +265,7 @@ payload_check block-settings-edit 2 "human approval" \
 silent_check block-settings-edit \
     '{"tool_name":"Bash","tool_input":{"command":"cat .claude/settings.json"}}' "settings-edit-bash-ignored"
 payload_check block-settings-edit 2 "guard hook" \
-    '{"tool_name":"Edit","tool_input":{"file_path":".claude/hooks/block-denied"}}' "hook-edit-tool-blocked"
+    '{"tool_name":"Edit","tool_input":{"file_path":".opencode/hooks/block-denied"}}' "hook-edit-tool-blocked"
 payload_check block-settings-edit 2 "guard hook" \
     '{"tool_name":"apply_patch","tool_input":{"command":"*** Update File: .codex/hooks/post-tool-use"}}' "hook-edit-patch-blocked"
 
@@ -282,6 +282,10 @@ case_check block-raw-commands 0 "cat .claude/settings.json > /dev/null" "setting
 case_check block-raw-commands 0 "cat .claude/settings.json 2>&1" "settings-read-fd-dup"
 case_check block-raw-commands 2 "jq . .claude/settings.json > /tmp/x 2>/dev/null" "settings-write-with-discard"
 case_check block-raw-commands 2 "echo '{}' > .claude/settings.json" "settings-shell-redirect-write"
+case_check block-raw-commands 0 "cat opencode.json" "opencode-config-read"
+case_check block-raw-commands 2 "jq . opencode.json > opencode.json" "opencode-config-write"
+payload_check block-settings-edit 2 "permission config" \
+    '{"tool_name":"Edit","tool_input":{"file_path":"opencode.json"}}' "opencode-config-edit-blocked"
 
 # Session start context
 sb=$(git_sandbox)
@@ -291,7 +295,7 @@ payload_check init-session 0 "**Branch**" "{\"cwd\":\"$sb\"}" "init-session-bran
 payload_check session-instructions 0 "You are responsible for managing project knowledge" \
     '{}' "session-instructions-system-prompt"
 payload_check session-instructions 0 "Quality Gates" '{}' "session-instructions-rules"
-launcher_out=$(E128_CODEX_LAUNCHER=1 bash "$ROOT/.claude/hooks/session-instructions")
+launcher_out=$(E128_CODEX_LAUNCHER=1 bash "$ROOT/.opencode/hooks/session-instructions")
 if [[ -z "$launcher_out" ]]; then
     verdict true "session-instructions-launcher-skip" ""
 else
@@ -305,10 +309,10 @@ payload_check session-instructions 0 "Probe Rule Line" '{}' "session-instruction
 
 # A pinned subagent model is reported, and an inheriting tree stays quiet
 pin_sb=$(new_sandbox)
-mkdir -p "$pin_sb/.claude/agents"
-printf '%s\n' '---' 'name: pinned' 'model: example-model' '---' > "$pin_sb/.claude/agents/pinned.md"
+mkdir -p "$pin_sb/agents"
+printf '%s\n' '---' 'name: pinned' 'model: example-model' '---' > "$pin_sb/agents/pinned.md"
 payload_check init-session 0 "Subagent model" "{\"cwd\":\"$pin_sb\"}" "init-session-model-pin" "$pin_sb"
-clean_out=$(cd "$sb" && printf '%s' "{\"cwd\":\"$sb\"}" | bash "$ROOT/.claude/hooks/init-session" 2>&1)
+clean_out=$(cd "$sb" && printf '%s' "{\"cwd\":\"$sb\"}" | bash "$ROOT/.opencode/hooks/init-session" 2>&1)
 if [[ "$clean_out" == *"Subagent model"* ]]; then
     verdict false "init-session-no-model-pin" "reported a pin in a tree with none"
 else
@@ -331,7 +335,7 @@ silent_check user-prompt-submit "hello" "prompt-short-silent"
 sb=$(git_sandbox)
 printf 'scratch\n' > "$sb/dirty.txt"
 payload_check user-prompt-submit 0 "Handoff saved" "bye" "prompt-exit-handoff" "$sb"
-if [[ -f "$sb/.claude/tmp/session-handoff.md" ]]; then
+if [[ -f "$sb/.opencode/tmp/session-handoff.md" ]]; then
     verdict true "prompt-exit-handoff-file" ""
 else
     verdict false "prompt-exit-handoff-file" "handoff missing"
@@ -358,7 +362,7 @@ silent_check post-format-reread-reminder \
 plugin="$ROOT/.opencode/plugins/e128-guardrails/index.ts"
 missing_hooks=()
 while IFS= read -r hook; do
-    [[ -f "$ROOT/.claude/hooks/$hook" ]] || missing_hooks+=("$hook")
+    [[ -f "$ROOT/.opencode/hooks/$hook" ]] || missing_hooks+=("$hook")
 done < <(rg -o -r '$1' '"[a-z][a-z0-9-]*"' "$plugin" 2>/dev/null \
     | rg '^(block-|pre-|post-|init-|validate-|stop-|user-)' | sort -u)
 if [[ ${#missing_hooks[@]} -eq 0 ]]; then
@@ -379,7 +383,7 @@ while IFS= read -r hook; do
     [[ -z "$hook" ]] && continue
     [[ -f "$ROOT/$hook" ]] || missing_codex_hooks+=("$hook")
 done < <(jq -r '.. | objects | select(.type? == "command") | .command // empty' "$codex_hooks" 2>/dev/null \
-    | rg -o '\.(claude|codex)/hooks/[a-z0-9-]+' | sort -u)
+    | rg -o '\.(claude|codex|opencode)/hooks/[a-z0-9-]+' | sort -u)
 if [[ ${#missing_codex_hooks[@]} -eq 0 ]]; then
     verdict true "codex-hooks-references" ""
 else
@@ -416,7 +420,7 @@ fi
 sb=$(new_sandbox)
 (cd "$sb" && printf '%s' '{"tool_name":"apply_patch","tool_input":{"command":"*** Begin Patch\n*** Update File: src/Foo.cs\n*** End Patch\n"}}' \
     | bash "$ROOT/.codex/hooks/post-tool-use" >/dev/null 2>&1)
-if rg -q 'Foo.cs' "$sb/.claude/tmp/session-events.jsonl" 2>/dev/null; then
+if rg -q 'Foo.cs' "$sb/.opencode/tmp/session-events.jsonl" 2>/dev/null; then
     verdict true "codex-post-patch-logged" ""
 else
     verdict false "codex-post-patch-logged" "no entry"
@@ -425,14 +429,14 @@ fi
 # Stop failure handoff, and the fresh-handoff guard
 sb=$(git_sandbox)
 payload_check stop-failure 0 "" "{\"cwd\":\"$sb\"}" "stop-failure-runs" "$sb"
-if rg -q 'Session interrupted by API error' "$sb/.claude/tmp/session-handoff.md" 2>/dev/null; then
+if rg -q 'Session interrupted by API error' "$sb/.opencode/tmp/session-handoff.md" 2>/dev/null; then
     verdict true "stop-failure-handoff" ""
 else
     verdict false "stop-failure-handoff" "handoff missing"
 fi
-printf 'keep me\n' > "$sb/.claude/tmp/session-handoff.md"
+printf 'keep me\n' > "$sb/.opencode/tmp/session-handoff.md"
 payload_check stop-failure 0 "" "{\"cwd\":\"$sb\"}" "stop-failure-fresh-guard" "$sb"
-if rg -q '^keep me$' "$sb/.claude/tmp/session-handoff.md" 2>/dev/null; then
+if rg -q '^keep me$' "$sb/.opencode/tmp/session-handoff.md" 2>/dev/null; then
     verdict true "stop-failure-preserves-fresh-handoff" ""
 else
     verdict false "stop-failure-preserves-fresh-handoff" "fresh handoff overwritten"
@@ -440,8 +444,8 @@ fi
 
 # Staged agent frontmatter
 sb=$(git_sandbox)
-mkdir -p "$sb/.claude/agents"
-cat > "$sb/.claude/agents/partial.md" <<'AGENT'
+mkdir -p "$sb/agents"
+cat > "$sb/agents/partial.md" <<'AGENT'
 ---
 name: partial
 ---
@@ -450,8 +454,8 @@ git -C "$sb" add -A
 payload_check validate-agent-frontmatter 0 "missing" \
     '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"}}' "frontmatter-missing-fields" "$sb"
 sb=$(git_sandbox)
-mkdir -p "$sb/.claude/agents"
-cat > "$sb/.claude/agents/complete.md" <<'AGENT'
+mkdir -p "$sb/agents"
+cat > "$sb/agents/complete.md" <<'AGENT'
 ---
 name: complete
 description: does the work
@@ -465,8 +469,8 @@ silent_check validate-agent-frontmatter \
 silent_check validate-agent-frontmatter \
     '{"tool_name":"Bash","tool_input":{"command":"git add -A"}}' "frontmatter-skip-other-command" "$sb"
 sb=$(git_sandbox)
-mkdir -p "$sb/.claude/agents"
-cat > "$sb/.claude/agents/pinned.md" <<'AGENT'
+mkdir -p "$sb/agents"
+cat > "$sb/agents/pinned.md" <<'AGENT'
 ---
 name: pinned
 description: pins a model
@@ -482,30 +486,30 @@ payload_check validate-agent-frontmatter 0 "pins a model" \
 # Strict frontmatter gate over every agent and skill
 strict_frontmatter() {
     local want=$1 name=$2 dir=$3 rc=0
-    (cd "$dir" && bash "$ROOT/.claude/hooks/validate-agent-frontmatter" --strict --all > /dev/null 2>&1) || rc=$?
+    (cd "$dir" && bash "$ROOT/.opencode/hooks/validate-agent-frontmatter" --strict --all > /dev/null 2>&1) || rc=$?
     if [[ "$rc" -eq "$want" ]]; then verdict true "$name" ""; else verdict false "$name" "want rc $want, got $rc"; fi
 }
 fm_sandbox() {
     local d
     d=$(git_sandbox) || return 1
-    mkdir -p "$d/.claude/agents" "$d/.claude/skills/demo"
-    printf '%s\n' '---' 'name: ok' 'description: does the work' 'tools: Read' 'maxTurns: 5' '---' > "$d/.claude/agents/ok.md"
-    printf '%s\n' '---' 'name: demo' 'description: demo skill' '---' > "$d/.claude/skills/demo/SKILL.md"
+    mkdir -p "$d/agents" "$d/.opencode/skills/demo"
+    printf '%s\n' '---' 'name: ok' 'description: does the work' 'tools: Read' 'maxTurns: 5' '---' > "$d/agents/ok.md"
+    printf '%s\n' '---' 'name: demo' 'description: demo skill' '---' > "$d/.opencode/skills/demo/SKILL.md"
     printf '%s' "$d"
 }
 sb=$(fm_sandbox)
 strict_frontmatter 0 "frontmatter-strict-clean" "$sb"
 sb=$(fm_sandbox)
-printf '%s\n' '---' 'name: pinned' 'description: x' 'tools: Read' 'maxTurns: 5' 'model: example-model' '---' > "$sb/.claude/agents/pinned.md"
+printf '%s\n' '---' 'name: pinned' 'description: x' 'tools: Read' 'maxTurns: 5' 'model: example-model' '---' > "$sb/agents/pinned.md"
 strict_frontmatter 1 "frontmatter-strict-model-pin" "$sb"
 sb=$(fm_sandbox)
-printf '%s\n' '---' 'name: demo' 'description: demo skill' 'effort: high' '---' > "$sb/.claude/skills/demo/SKILL.md"
+printf '%s\n' '---' 'name: demo' 'description: demo skill' 'effort: high' '---' > "$sb/.opencode/skills/demo/SKILL.md"
 strict_frontmatter 1 "frontmatter-strict-skill-effort" "$sb"
 sb=$(fm_sandbox)
-printf '%s\n' '---' 'name: other' 'description: demo skill' '---' > "$sb/.claude/skills/demo/SKILL.md"
+printf '%s\n' '---' 'name: other' 'description: demo skill' '---' > "$sb/.opencode/skills/demo/SKILL.md"
 strict_frontmatter 1 "frontmatter-strict-skill-name" "$sb"
 sb=$(fm_sandbox)
-printf '%s\n' '---' 'name: partial' '---' > "$sb/.claude/agents/partial.md"
+printf '%s\n' '---' 'name: partial' '---' > "$sb/agents/partial.md"
 strict_frontmatter 1 "frontmatter-strict-missing-field" "$sb"
 
 # Edit-time checks on the edited file
@@ -534,7 +538,7 @@ payload_check post-edit-check 0 "seamless" "$(edit_payload rules/probe.md "$sb")
 sb=$(new_sandbox)
 silent_check post-tool-use-memory-sync \
     '{"tool_name":"Write","tool_input":{"file_path":"src/Foo.cs"}}' "memory-sync-runs" "$sb"
-if rg -q 'Foo.cs' "$sb/.claude/tmp/session-events.jsonl" 2>/dev/null; then
+if rg -q 'Foo.cs' "$sb/.opencode/tmp/session-events.jsonl" 2>/dev/null; then
     verdict true "memory-sync-logs-code-write" ""
 else
     verdict false "memory-sync-logs-code-write" "no entry"
@@ -542,14 +546,14 @@ fi
 sb=$(new_sandbox)
 silent_check post-tool-use-memory-sync \
     '{"tool_name":"Write","tool_input":{"file_path":"notes.txt"}}' "memory-sync-ignores-other" "$sb"
-if [[ -f "$sb/.claude/tmp/session-events.jsonl" ]]; then
+if [[ -f "$sb/.opencode/tmp/session-events.jsonl" ]]; then
     verdict false "memory-sync-ignores-other-file" "log written"
 else
     verdict true "memory-sync-ignores-other-file" ""
 fi
 
 # Coverage: every hook file except the sourced segment helper has a case
-for hook_path in "$ROOT"/.claude/hooks/*; do
+for hook_path in "$ROOT"/.opencode/hooks/*; do
     hook_name=$(basename "$hook_path")
     [[ "$hook_name" == "hook-segments.sh" ]] && continue
     if rg -qF "$hook_name" "$ROOT/scripts/hook-test.sh"; then

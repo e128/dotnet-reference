@@ -1,5 +1,5 @@
 # Roslynk MCP
-*Updated: 2026-12-20T17:41:56Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Roslynk is the repository-local Roslyn MCP server. It loads `E128.Reference.slnx`
 with Roslyn and answers semantic questions over stdio. All three harnesses start
@@ -77,7 +77,7 @@ servers only.
 
 ## Skill and Agents
 
-`.claude/skills/roslynk/SKILL.md` owns the tool routing guidance. All three
+`.opencode/skills/roslynk/SKILL.md` owns the tool routing guidance. All three
 harnesses load that skill path. Codex loads it through the `.agents/skills` link.
 
 These agents list `mcp__roslynk__*` tools in their frontmatter:
@@ -154,6 +154,6 @@ project list matches `E128.Reference.slnx`.
 
 ## See Also
 
-- [claude-code-maintenance.md](claude-code-maintenance.md): harness capability map
+- [harness-maintenance.md](harness-maintenance.md): harness capability map
 - [opencode-guardrails.md](opencode-guardrails.md): opencode plugin and hook contracts
 - [shell-authoring.md](shell-authoring.md): tool prerequisites

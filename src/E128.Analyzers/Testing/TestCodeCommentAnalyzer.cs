@@ -12,8 +12,8 @@ namespace E128.Analyzers.Testing;
 
 /// <summary>
 ///     E128097: Detects <c lang="csharp">//</c> and <c lang="csharp">///</c> comments inside a type that declares at
-///     least one xUnit <c lang="csharp">[Fact]</c> or <c lang="csharp">[Theory]</c> method. CLAUDE.md § C# Language
-///     Rules bans comments in test code — well-named test methods and assertions already
+///     least one xUnit <c lang="csharp">[Fact]</c> or <c lang="csharp">[Theory]</c> method. The project
+///     bans comments in test code — well-named test methods and assertions already
 ///     say what they check.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -29,7 +29,7 @@ public sealed class TestCodeCommentAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         true,
         "A type that declares an xUnit [Fact] or [Theory] method should carry no // or /// comments. " +
-        "CLAUDE.md § C# Language Rules bans comments in test code — the test name and assertions already say what is checked.");
+        "The project bans comments in test code — the test name and assertions already say what is checked.");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
 

@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--help" ]]; then
 fi
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp"
 mkdir -p "$SCRATCH"
 SANDBOX="$(mktemp -d "$SCRATCH/tdd-track-test.XXXXXX")"
 if [[ "${TDD_KEEP:-}" == "1" ]]; then

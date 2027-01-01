@@ -12,7 +12,7 @@ for arg in "$@"; do
             echo "Usage: cr-diff-deliver.sh [--json] <difffile>"
             echo "Decide delivery mode by size and, when writing/splitting, emit the produced path(s):"
             echo "  <=30KB    -> inline  (pass diff inline in the agent prompt)"
-            echo "  30-40KB   -> write   (copy to .claude/tmp/cr-<name>.diff)"
+            echo "  30-40KB   -> write   (copy to .opencode/tmp/cr-<name>.diff)"
             echo "  >40KB     -> split   (slice at file boundaries into cr-<name>-N.diff)"
             exit 0
             ;;
@@ -34,7 +34,7 @@ if [[ ! -f "$DIFFFILE" ]]; then
 fi
 
 ROOT="$(find_repo_root)"
-TMPDIR="$ROOT/.claude/tmp"
+TMPDIR="$ROOT/.opencode/tmp"
 mkdir -p "$TMPDIR"
 
 INLINE_MAX=$((30 * 1024)) # 30720

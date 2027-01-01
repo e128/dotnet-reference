@@ -16,8 +16,8 @@ ROOT="$(find_repo_root)"
 # rejects with CS9057. roslyn-band-check.sh owns every pin and the guard band.
 "$ROOT/scripts/internal/roslyn-band-check.sh" || exit 1
 
-mkdir -p "$ROOT/.claude/tmp"
-FIXTURE="$(mktemp -d "$ROOT/.claude/tmp/analyzer-package-test.XXXXXX")"
+mkdir -p "$ROOT/.opencode/tmp"
+FIXTURE="$(mktemp -d "$ROOT/.opencode/tmp/analyzer-package-test.XXXXXX")"
 trap 'rm -rf "${FIXTURE:?}"' EXIT
 mkdir -p "$FIXTURE/feed"
 printf '%s\n' '<Project>

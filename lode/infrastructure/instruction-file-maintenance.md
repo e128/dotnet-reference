@@ -1,10 +1,10 @@
 # Instruction File Maintenance
-*Updated: 2026-12-09T14:29:12Z*
+*Updated: 2027-01-01T17:03:03Z*
 
-`AGENTS.md` and `CLAUDE.md` are a memory of failures. A line earns a place only
+`AGENTS.md` and `rules/*.md` are a memory of failures. A line earns a place only
 when a model failed once and the line stops the repeat. This file owns the
 maintenance method. The rule ownership list and the portable-versus-Claude-only map
-live in [claude-code-maintenance.md](claude-code-maintenance.md).
+live in [harness-maintenance.md](harness-maintenance.md).
 
 ## Rules
 
@@ -24,8 +24,8 @@ live in [claude-code-maintenance.md](claude-code-maintenance.md).
 
 A route list in the always-loaded tier changes behavior without changing
 quality. A measured ablation on 2026-12-04 compared the full tier, a tier
-without the two routing files, and a tier with only `AGENTS.md` plus
-`CLAUDE.md`. Three replicates per condition, one analyzer task, probes on the
+without the two routing files, and a tier with only `AGENTS.md`. Three
+replicates per condition, one analyzer task, probes on the
 diff. Every replicate in all three conditions scored the maximum.
 
 The full tier used routes that appear only in the routing files in all three
@@ -84,5 +84,5 @@ Stop when a fresh session completes the task with zero repeated failures.
 
 ## Related
 
-- [claude-code-maintenance.md](claude-code-maintenance.md): rule ownership and
+- [harness-maintenance.md](harness-maintenance.md): rule ownership and
   the portable-versus-Claude-only map.

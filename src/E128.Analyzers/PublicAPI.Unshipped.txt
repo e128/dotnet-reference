@@ -1631,3 +1631,7 @@ E128.Analyzers.Performance.TypedHeaderCollectionCountAnalyzer
 E128.Analyzers.Performance.TypedHeaderCollectionCountAnalyzer.TypedHeaderCollectionCountAnalyzer() -> void
 override E128.Analyzers.Performance.TypedHeaderCollectionCountAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
 override E128.Analyzers.Performance.TypedHeaderCollectionCountAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+E128.Analyzers.Reliability.DiscardedTaskCatchAnalyzer
+E128.Analyzers.Reliability.DiscardedTaskCatchAnalyzer.DiscardedTaskCatchAnalyzer() -> void
+override E128.Analyzers.Reliability.DiscardedTaskCatchAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override E128.Analyzers.Reliability.DiscardedTaskCatchAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>

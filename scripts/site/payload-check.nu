@@ -5,7 +5,7 @@
 # mermaid.js, filter.js, highlight.js) is scripts/site/html-render.nu, reached
 # through the payload-asset helper in site-config.nu. Flags any other read of
 # those four files, and any hand-rolled <style>...</style> block (with CSS
-# property keywords inside), under scripts/ or .claude/skills/.
+# property keywords inside), under scripts/ or .opencode/skills/.
 #
 # Exit 1 on violation, 0 on clean. --json for structured output.
 
@@ -34,14 +34,14 @@ def read-rel [path: string]: nothing -> string {
     } else { $full }
 }
 
-# Find all script and skill files in scope. .claude/skills/ and scripts/ are
+# Find all script and skill files in scope. .opencode/skills/ and scripts/ are
 # the only places that could be writing lode-html/ (the only dracula-tufte reads
 # the contract is meant to lock down live there).
 def collect-files []: nothing -> list<string> {
     # ROOT is the scripts/ directory; collect every .nu under it.
     let scripts = (glob ($ROOT | path expand | path join "**" | path join "*.nu")
         | each { |f| (read-rel $f) })
-    let skills_dir = ($ROOT | path expand | path join ".." | path join ".claude" | path join "skills")
+    let skills_dir = ($ROOT | path expand | path join ".." | path join ".opencode" | path join "skills")
     let skills = (if ($skills_dir | path exists) {
         glob ($skills_dir | path join "**" | path join "SKILL.md")
             | each { |f| (read-rel $f) }

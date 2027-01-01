@@ -8,7 +8,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
-LINT="$ROOT/.claude/skills/tech-writing/scripts/tech-writing-lint.sh"
+LINT="$ROOT/.opencode/skills/tech-writing/scripts/tech-writing-lint.sh"
 CHANGED=false; JSON=false; MAX_LINES=530
 
 while [[ $# -gt 0 ]]; do
@@ -35,7 +35,7 @@ if [[ ! -x "$LINT" ]]; then
     exit 1
 fi
 
-TIER=("$ROOT/AGENTS.md" "$ROOT/CLAUDE.md")
+TIER=("$ROOT/AGENTS.md")
 for f in "$ROOT"/rules/*.md; do [[ -f "$f" ]] && TIER+=("$f"); done
 
 # The shared bootstrap prompt loads on every harness. It joins the style lint
@@ -53,13 +53,13 @@ if [[ "$CHANGED" == true ]]; then
         full="$ROOT/$f"
         [[ -f "$full" ]] || continue
         [[ "$f" == *.md ]] || continue
-        [[ "$f" == AGENTS.md || "$f" == CLAUDE.md || "$f" == rules/* ]] && continue
+        [[ "$f" == AGENTS.md || "$f" == rules/* ]] && continue
         ADVISORY+=("$full")
-    done < <(git -C "$ROOT" diff --name-only "$base" -- .claude/skills .claude/agents docs lode README.md)
+    done < <(git -C "$ROOT" diff --name-only "$base" -- .opencode/skills agents docs lode README.md)
     while IFS= read -r f; do
         [[ -z "$f" ]] && continue
         case "$f" in
-            .claude/skills/* | .claude/agents/* | docs/* | lode/* | README.md) ADVISORY+=("$ROOT/$f") ;;
+            .opencode/skills/* | agents/* | docs/* | lode/* | README.md) ADVISORY+=("$ROOT/$f") ;;
         esac
     done < <(git -C "$ROOT" ls-files --others --exclude-standard)
 fi

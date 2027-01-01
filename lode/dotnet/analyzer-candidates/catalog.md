@@ -1,5 +1,5 @@
 # Analyzer Candidates: Settled Catalog
-*Updated: 2026-12-30T00:45:37Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 This file holds the settled side of the register: which rule shipped, which idea
 was checked and rejected, and which sweep closed. Every rule ships from
@@ -233,6 +233,7 @@ Batch and harvest notes moved to [catalog-history.md](catalog-history.md).
 | E128477 | per-byte-hex-loop                    | implemented | 3/5   | 2026-12-30 |
 | E128481 | regex-match-count                    | implemented | 3/5   | 2026-12-30 |
 | E128482 | route-group-antiforgery-conflict     | implemented | 3/5   | 2026-12-30 |
+| E128483 | discarded-task-filtered-catch        | implemented | 5/5   | 2027-01-01 |
 
 E128154 also checks `IOptionsSnapshot<T>` on a singleton constructor. E128196
 checks direct writes to read-only JSON presets. E128216 includes unbounded

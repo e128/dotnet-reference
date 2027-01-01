@@ -1,5 +1,5 @@
 # Async Fire-And-Forget Sweep
-*Updated: 2026-12-07T22:31:16Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Closed 2026-11-11. No E128 rule ships from this sweep. A probe of every
 installed rule set found an owner for each async shape, and the two shapes with
@@ -15,7 +15,7 @@ inference from its documented guidance.
 
 ## Result
 
-The probe measured the shapes in `.claude/tmp/async-probe/` and recorded each
+The probe measured the shapes in `.opencode/tmp/async-probe/` and recorded each
 firing rule id in
 [redundant-rules.md](../analyzers/redundant-rules.md#async-drop-family). Read that
 table before you propose a dropped-task or `async`-lambda rule again.
@@ -42,9 +42,9 @@ unsubscribe. The rule would report normal code.
 ## Probe Method
 
 One scratch project, one snippet per shape, one build. The project sits under
-`.claude/tmp/async-probe/` and pins its own `global.json`, `Directory.Build.props`
+`.opencode/tmp/async-probe/` and pins its own `global.json`, `Directory.Build.props`
 and `.editorconfig` so the repository settings do not leak in. Run it with
-`scripts/build.sh --project .claude/tmp/async-probe/probe.csproj --warnings`.
+`scripts/build.sh --project .opencode/tmp/async-probe/probe.csproj --warnings`.
 
 The local `.editorconfig` sets `root = true` to stop the repository style rules.
 The repository `.globalconfig` still applies, and it raises every analyzer

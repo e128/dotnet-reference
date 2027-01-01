@@ -1,6 +1,6 @@
 # Analyzer Candidates: Skipped Decisions
 confidence: high
-*Updated: 2026-12-31T15:32:38Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 This file is the single record of shapes that a rule does not pursue.
 A row is `declined` or `owned` by another rule or tool.
@@ -143,6 +143,11 @@ When a candidate is skipped, remove it from index.md and add its row here.
 | Multidimensional array creation in performance-sensitive code | owned | CA1814 owns jagged-array preference. | review 2026-12-31 |
 | ArgumentException message printed to a CLI error stream with the parameter suffix | owned | The open row "ArgumentException parameter suffix leaks into CLI diagnostics" owns it. | review 2026-12-31 |
 | Plan gate regex that matches nested repo-root paths | owned | The deferred row "Regex path alternation lacks a left boundary anchor" owns it. | review 2026-12-31 |
+| Clear a stale reload error after RefreshAsync succeeds | declined | Notification lifecycle in a view model. No static shape separates a recovering reload from a fresh one. Score 2/5. | capture triage 2027-01-01 |
+| Keep synthesis success notification when prompt reload fails | declined | View model notification ordering. The contract is application policy. Score 2/5. | capture triage 2027-01-01 |
+| Review plan, context, tasks, and full diff before rating each Phase 1 behavior | declined | Review process rule. Not a code shape. Score 0/5. | capture triage 2027-01-01 |
+| Require the selected row to stay visible after every filtered reload | declined | Selection state is UI state. Current WatchApp.Gallery applies the check in ApplyImages and ApplyFilteringChange. Score 1/5. | capture triage 2027-01-01 |
+| Wait for an in-flight timer callback before Stop returns | declined | Dispose synchronization design. Current ImageFileWatcher waits for the in-flight callback. Detection needs alias proof across the callback and Dispose. Score 2/5. | capture triage 2027-01-01 |
 
 ## NuGet Transitive Pinning
 

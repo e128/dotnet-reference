@@ -1,5 +1,5 @@
 # Script Performance
-*Updated: 2026-12-04T16:11:38Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Rules for the bash scripts in `scripts/`. The scripts run on macOS and on Linux
 CI. Both hosts pay a high price for a new process. The rules below remove that
@@ -14,7 +14,7 @@ A pipeline builds two or more processes for every stage. A `cmd | while read`
 loop also moves the loop body into a subshell. That move costs correctness as
 well as time. See [The Subshell Trap](#the-subshell-trap).
 
-Measure a change before you land it. The corpus in `.claude/tmp/` holds
+Measure a change before you land it. The corpus in `.opencode/tmp/` holds
 session transcripts for the session scripts. Use it as the benchmark input.
 
 ## Rules
@@ -205,7 +205,7 @@ while IFS=: read -r src_file src_value; do ... done
 Never land a performance fix on a promise. Prove the output is byte-identical.
 
 1. Copy the committed script to a scratch directory.
-   `git show HEAD:scripts/foo.sh > .claude/tmp/old/foo.sh`
+   `git show HEAD:scripts/foo.sh > .opencode/tmp/old/foo.sh`
 2. Copy every file the old copy sources or calls, with the same layout.
    A script in `scripts/internal/` sources `../lib.sh`, not `./lib.sh`.
 3. Run the old and the new script with the same arguments.
@@ -220,7 +220,7 @@ scripts from `HEAD` too, not just the library.
 run() { local bin="$1"; shift; { "$bin" "$@" 2>&1; echo "EXIT=$?"; } ; }
 
 for args in "" "--json" "--verbose"; do
-    diff <(run .claude/tmp/old/foo.sh $args) <(run scripts/foo.sh $args) \
+    diff <(run .opencode/tmp/old/foo.sh $args) <(run scripts/foo.sh $args) \
         || echo "DIFFERS: $args"
 done
 ```
@@ -237,7 +237,7 @@ when it stops holding.
 
 ## See Also
 
-- [claude-code-maintenance.md](claude-code-maintenance.md): script conventions
+- [harness-maintenance.md](harness-maintenance.md): script conventions
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog

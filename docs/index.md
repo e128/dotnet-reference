@@ -1,6 +1,6 @@
 # E128.Reference: Documentation Wiki
 
-> **One sentence:** A .NET 11 reference repository that demonstrates modern conventions end to end: a minimal-API web service, a System.CommandLine CLI, the published E128.Analyzers Roslyn package, deny-by-default code analysis, xUnit v3 on MTP, ArchUnitNET structural tests, and a Claude Code harness.
+> **One sentence:** A .NET 11 reference repository that demonstrates modern conventions end to end: a minimal-API web service, a System.CommandLine CLI, the published E128.Analyzers Roslyn package, deny-by-default code analysis, xUnit v3 on MTP, ArchUnitNET structural tests, and an opencode harness.
 
 *Updated: 2026-11-11T03:24:51Z*
 
@@ -35,7 +35,7 @@ A self-contained .NET 11 reference codebase that proves modern build, test, anal
 
 ### Level 2: One Paragraph
 
-E128.Reference is a single-repository, 11-project .NET 11 solution. Three small production projects (a `Core` domain library, a minimal-API `Web` service, and a System.CommandLine `Cli`) show idiomatic application code. A fourth production project, `E128.Analyzers`, is an independently published Roslyn analyzer suite with 214 diagnostic IDs across 207 analyzer classes, measured 2026-11-11, and it enforces the conventions the rest of the repo follows. The solution runs under deny-by-default code analysis with warnings as errors, Central Package Management with transitive pinning, xUnit v3 on the Microsoft Testing Platform, and ArchUnitNET structural invariant tests. Delivery is automated: GitHub Actions runs format, build, and test on every push, then OIDC trusted publishing ships the analyzer package. A portable `AGENTS.md` plus a Claude Code layer of rules, hooks, skills, agents, and bash scripts governs day-to-day development.
+E128.Reference is a single-repository, 11-project .NET 11 solution. Three small production projects (a `Core` domain library, a minimal-API `Web` service, and a System.CommandLine `Cli`) show idiomatic application code. A fourth production project, `E128.Analyzers`, is an independently published Roslyn analyzer suite with 214 diagnostic IDs across 207 analyzer classes, measured 2026-11-11, and it enforces the conventions the rest of the repo follows. The solution runs under deny-by-default code analysis with warnings as errors, Central Package Management with transitive pinning, xUnit v3 on the Microsoft Testing Platform, and ArchUnitNET structural invariant tests. Delivery is automated: GitHub Actions runs format, build, and test on every push, then OIDC trusted publishing ships the analyzer package. A portable `AGENTS.md` plus an opencode-first layer of rules, hooks, skills, agents, and bash scripts governs day-to-day development.
 
 ### Level 3: Key Capabilities
 

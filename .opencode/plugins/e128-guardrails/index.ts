@@ -1,8 +1,8 @@
-// e128-guardrails: mirror the Claude Code guardrail hooks on opencode v2.
+// e128-guardrails: run the shared repository guardrail hooks on opencode v2.
 //
-// The shell scripts under .claude/hooks/ stay the single source of truth for
+// The shell scripts under .opencode/hooks/ stay the single source of truth for
 // every guardrail decision. This plugin only translates an opencode event into
-// the Claude Code hook JSON contract and reports the verdict back.
+// the hook JSON contract and reports the verdict back.
 //
 // PreToolUse guard -> ctx.permission.hook("evaluate")
 // PostToolUse hook -> ctx.tool.hook("execute.after")
@@ -17,7 +17,7 @@ const SHELL_BLOCKERS = ["block-raw-git", "block-raw-commands", "block-denied", "
 const TIMEOUT_MS = 5000
 
 function runHook(root: string, name: string, payload: unknown) {
-  const file = join(root, ".claude", "hooks", name)
+  const file = join(root, ".opencode", "hooks", name)
   const result = spawnSync("bash", [file], {
     input: JSON.stringify(payload),
     encoding: "utf8",

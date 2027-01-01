@@ -41,8 +41,8 @@ has_decline_test() {
 }
 
 if [[ "$SELF_TEST" == true ]]; then
-    mkdir -p "$ROOT/.claude/tmp"
-    sandbox="$(mktemp -d "$ROOT/.claude/tmp/fixer-decline.XXXXXX")"
+    mkdir -p "$ROOT/.opencode/tmp"
+    sandbox="$(mktemp -d "$ROOT/.opencode/tmp/fixer-decline.XXXXXX")"
     trap 'rm -rf "${sandbox:?}"' EXIT
     passed=0
     failed=0

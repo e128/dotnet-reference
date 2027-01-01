@@ -6,7 +6,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
-BASELINE_FILE="$ROOT/.claude/tmp/error-baseline.json"
+BASELINE_FILE="$ROOT/.opencode/tmp/error-baseline.json"
 PROJECT_DIR="$HOME/.claude/projects"
 
 # ── Temp directory (cleaned on exit) ────────────
@@ -387,7 +387,7 @@ run_errors() {
     total=$(wc -l < "$tmpfile" | tr -d ' ')
 
     # Save baseline if requested
-    local error_baseline="$ROOT/.claude/tmp/error-categories-baseline.json"
+    local error_baseline="$ROOT/.opencode/tmp/error-categories-baseline.json"
     if [[ "$BASELINE" == true ]]; then
         mkdir -p "$(dirname "$error_baseline")"
         printf '{"total_errors":%d,"date":"%s"}\n' "$total" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$error_baseline"

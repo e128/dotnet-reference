@@ -390,8 +390,8 @@ fi
 if [[ "$DRY_RUN" == true ]]; then
     printf '\nRelease row: %s\n' "$RELEASE_ROW"
 else
-    mkdir -p "$ROOT/.claude/tmp"
-    TMP="$(mktemp "$ROOT/.claude/tmp/port-rule.XXXXXX")"
+    mkdir -p "$ROOT/.opencode/tmp"
+    TMP="$(mktemp "$ROOT/.opencode/tmp/port-rule.XXXXXX")"
     awk -v row="$RELEASE_ROW" '
         /^### New Rules$/ { in_new = 1 }
         /^### / && !/^### New Rules$/ { in_new = 0 }

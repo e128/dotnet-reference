@@ -1,5 +1,5 @@
 {
-  "description": "Repository guardrails shared with Claude Code",
+  "description": "Repository guardrails shared across harnesses",
   "hooks": {
     "SessionStart": [
       {
@@ -7,13 +7,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/session-instructions\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/session-instructions\"",
             "additionalContextLimit": 0,
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/init-session\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/init-session\"",
             "additionalContextLimit": 0,
             "timeout": 10
           }
@@ -25,7 +25,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/user-prompt-submit\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/user-prompt-submit\"",
             "timeout": 10
           }
         ]
@@ -37,22 +37,22 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/block-raw-git\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/block-raw-git\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/block-raw-commands\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/block-raw-commands\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/block-denied\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/block-denied\"",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/block-sleep-poll\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/block-sleep-poll\"",
             "timeout": 10
           }
         ]
@@ -62,7 +62,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/block-settings-edit\"",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.opencode/hooks/block-settings-edit\"",
             "timeout": 10
           }
         ]

@@ -271,7 +271,7 @@ get_option() {
 # ── Project resolution ───────────────────────────
 # Fuzzy-match a project name against src/, tests/ and benchmarks/ directories.
 # A path to a .csproj file passes through unchanged, so a scratch probe under
-# .claude/tmp/ builds through this script too.
+# .opencode/tmp/ builds through this script too.
 resolve_project() {
     local name="$1"
     if [[ "$name" == *.csproj && -f "$name" ]]; then
@@ -375,7 +375,7 @@ code_change_set_hash() {
 # check.sh writes the stamp after a green run. commit.sh reads it to prove a check covers the tree.
 # The file holds "hash TREE", "codehash TREE", and "gates TOKEN TOKEN ...". This block owns the
 # format. The code hash comes from code_change_set_hash.
-CHECK_STAMP_FILE=".claude/tmp/check-pass"
+CHECK_STAMP_FILE=".opencode/tmp/check-pass"
 CHECK_STAMP_HASH=""
 CHECK_STAMP_CODE_HASH=""
 CHECK_STAMP_GATES=""
@@ -383,7 +383,7 @@ CHECK_STAMP_GATES=""
 # precommit.sh writes the staged tree here after a clean scan. commit.sh reuses the scan only
 # when the staged tree still matches.
 # shellcheck disable=SC2034 # Read by the sourcing scripts.
-PRECOMMIT_STAMP_FILE=".claude/tmp/precommit-pass"
+PRECOMMIT_STAMP_FILE=".opencode/tmp/precommit-pass"
 
 # Read the stamp under ROOT into CHECK_STAMP_HASH, CHECK_STAMP_CODE_HASH, and CHECK_STAMP_GATES.
 # All stay empty when no stamp exists. CHECK_STAMP_GATES carries a space on each side, so a match

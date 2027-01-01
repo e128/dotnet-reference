@@ -37,7 +37,7 @@ Item: {name}
 Type: {skill or agent}
 Flag: {APPROVAL_CONFLICT | ABSOLUTE_PATH | SERIAL_BOTTLENECK | PROCEDURAL_ENUM | GATE_HEAVY}
 Details: {description of the issue}
-File: .claude/{path}
+File: .opencode/{path}
 ```
 
 In this mode:
@@ -51,7 +51,7 @@ In this mode:
 | `ABSOLUTE_PATH` | Find `/Users/...` or `/home/...` paths. Replace with relative paths or `~/repos/<name>/` notation |
 | `SERIAL_BOTTLENECK` | Merge the sequential reads or calls described in Details into one step. Do not add prescriptive parallelism text.  |
 | `PROCEDURAL_ENUM` | Replace the numbered micro-steps described in Details with one outcome statement. Keep numbering only where step N+1 needs the result of step N. |
-| `GATE_HEAVY` | Find prompt gates on always-safe operations (reads, `.claude/tmp/` writes, grep, git status/log/diff). Remove only those gates, preserve gates on destructive or ambiguous operations  |
+| `GATE_HEAVY` | Find prompt gates on always-safe operations (reads, `.opencode/tmp/` writes, grep, git status/log/diff). Remove only those gates, preserve gates on destructive or ambiguous operations  |
 
 After the fix, report in the standard Step 7 format.
 
@@ -61,8 +61,8 @@ After the fix, report in the standard Step 7 format.
 
 From the input, extract the skill name. Then:
 ```
-Read: .claude/skills/{skill-name}/SKILL.md
-Glob: .claude/skills/{skill-name}/steps/*.md  (if referenced)
+Read: .opencode/skills/{skill-name}/SKILL.md
+Glob: .opencode/skills/{skill-name}/steps/*.md  (if referenced)
 ```
 
 Read all referenced step files. Follow `rules/read-before-edit.md` for file freshness.
@@ -85,7 +85,7 @@ Classify the requested change:
 
 When type is **Optimize loops**, apply these patterns:
 
-1. **Remove illegal prompt gates**: gates that block on always-safe operations (reading files, writing `.claude/tmp/`, running grep/ls/wc/git-diff)
+1. **Remove illegal prompt gates**: gates that block on always-safe operations (reading files, writing `.opencode/tmp/`, running grep/ls/wc/git-diff)
 2. **Collapse consecutive read phases**: "Phase 1: Read A" + "Phase 2: Read B" → single phase
 3. **Batch edits before build**: multiple edit-then-build phases → all edits, then one build
 4. **Demote report-only stops**: stops saying "shall I continue?" on non-ambiguous next steps → remove
@@ -115,7 +115,7 @@ Use Edit tool to make targeted, minimal changes. Make one exact replacement per 
 - **Preserve existing lessons and examples**: never delete them to make room
 
 If the change is more than ~30 lines of new content, consider whether it belongs in
-a new step file under `.claude/skills/{name}/steps/` rather than inline.
+a new step file under `.opencode/skills/{name}/steps/` rather than inline.
 
 ### Step 5: Update YAML front-matter (if needed)
 

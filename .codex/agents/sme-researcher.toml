@@ -21,7 +21,7 @@ Check curated sources in priority order — stop as soon as you have a confident
 - **AGENTS.md and `rules/*.md`**: coding standards and workflow conventions.
 - **Lode docs**: read `lode/lode-map.md` to find relevant docs, then read matching files.
 - **Active plans**: `Glob: plans/*/` — read context.md/plan.md for matching features (exclude roadmap.md).
-- **Learned skills**: `Glob: .claude/skills/*/SKILL.md` and `~/.claude/skills/*/SKILL.md`.
+- **Learned skills**: `Glob: .opencode/skills/*/SKILL.md` and `~/.opencode/skills/*/SKILL.md`.
 
 **Staleness check:** Note `*Updated:*` timestamps on lode files and skills consulted. If older than 6 months, add a targeted web-search step in Phase 3.
 

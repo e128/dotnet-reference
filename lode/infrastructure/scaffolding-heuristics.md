@@ -1,5 +1,5 @@
 # Scaffolding Heuristics
-*Updated: 2026-11-01T20:54:56Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Reference definitions for the six heuristics of the simplification-agent. The agent
 prompt references this file rather than inlining the full definitions.
@@ -51,7 +51,7 @@ genuine safety gates (force-push, schema migration, credentials).
 Instructions to track or narrate intermediate state when only the final output
 matters ("keep a running log", "track which files matched").
 
-**Not H5:** Checkpointing to `.claude/tmp/`, audit trails, durable output.
+**Not H5:** Checkpointing to `.opencode/tmp/`, audit trails, durable output.
 
 ## H6: EXPLICIT_CATCH (LOW)
 

@@ -1,5 +1,5 @@
 # Secret Scanning
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 The repository scans for secrets with gitleaks in two places: locally before each commit, and in CI over the full git history. Both use the default gitleaks ruleset plus the allowlist in `.gitleaks.toml`.
 
@@ -43,5 +43,5 @@ Add an allowlist entry only for a proven false positive. Match the narrowest lin
 
 ## Related Files
 
-- [claude-code-maintenance.md](claude-code-maintenance.md): script conventions and rule ownership
+- [harness-maintenance.md](harness-maintenance.md): script conventions and rule ownership
 - [nuget-trusted-publishing.md](nuget-trusted-publishing.md): the other GitHub Actions workflow

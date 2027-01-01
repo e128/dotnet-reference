@@ -5,7 +5,7 @@
         <File Path=".globalconfig" />
         <File Path="coverage-areas.json" />
         <File Path="coverage.config.xml" />
-        <File Path="CLAUDE.md" />
+        <File Path="AGENTS.md" />
         <File Path="Directory.Build.props" />
         <File Path="Directory.Build.targets" />
         <File Path="Directory.Packages.props" />

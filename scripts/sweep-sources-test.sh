@@ -4,7 +4,7 @@
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp/sweep-sources-test"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp/sweep-sources-test"
 mkdir -p "$SCRATCH"
 LEDGER="$SCRATCH/reviewed-sources.md"
 HEADER=$'|URL|Title|Author|Published|Status|\n|---|---|---|---|---|'

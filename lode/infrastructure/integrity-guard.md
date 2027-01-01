@@ -1,5 +1,5 @@
 # Change Integrity Guard
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 `scripts/internal/integrity-guard.sh` blocks a change that removes test coverage or weakens a guardrail. It runs in the precommit scan, in `scripts/check.sh`, in the ship gate plan, and in CI.
 
@@ -37,7 +37,7 @@ A test path sits under `tests/` or `test/`, or the file name ends in `Tests.cs`.
 
 ## Protected Paths
 
-The list holds `.agents/skills`, `.claude/settings.json`, `.codex/config.toml`,
+The list holds `.agents/skills`, `.claude/agents`, `.claude/rules`, `.claude/settings.json`, `.claude/skills`, `.codex/config.toml`,
 `.codex/hooks.json`, `.codex/rules/ask.rules`, `.editorconfig`, `.globalconfig`,
 `.gitleaks.toml`, `.mcp.json`, `BannedSymbols.txt`, `Directory.Build.props`,
 `Directory.Build.targets`, `E128.Reference.slnx`, `coverage.config.xml`,
@@ -45,7 +45,7 @@ The list holds `.agents/skills`, `.claude/settings.json`, `.codex/config.toml`,
 files (`comment-baseline.txt`, `suppression-baseline.txt`, and the three
 allowlists under `scripts/internal/`) and the gate owners (`scripts/check.sh`,
 `scripts/hook-test.sh`, and `scripts/internal/integrity-guard.sh`). Every file
-under `.github/workflows/`, `.claude/hooks/`, and `.codex/hooks/` is protected
+under `.github/workflows/`, `.opencode/hooks/`, and `.codex/hooks/` is protected
 too. A protected edit shows in `protected_changed`, so the review guide names it.
 
 ## Ratchet Rule
@@ -58,9 +58,9 @@ allowlist gates use. A marker added in the proposed change approves nothing, so
 the change cannot approve its own growth. Only the maintainer adds a marker,
 and the marker lands before the growth.
 
-The Codex `block-denied` hook reads the Bash deny list from
-`.claude/settings.json`. A removed Codex hook therefore fails the permission
-parity gate, and the shared deny rule stays in one file.
+The Codex `block-denied` hook reads the Bash deny list from `opencode.json`.
+A removed Codex hook therefore fails the permission parity gate, and the shared
+deny rule stays in one file.
 
 The guard blocks deletion and the named weakening shapes. A normal edit stays allowed, because the owning gate decides whether the new content is valid. The analyzer metadata check, the severity reason check, the YAML lint, and the build each own their part.
 

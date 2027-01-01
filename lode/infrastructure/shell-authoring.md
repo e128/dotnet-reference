@@ -1,5 +1,5 @@
 # Shell Authoring
-*Updated: 2026-12-29T16:46:30Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Tool prerequisites and the shell lint gate for this repository. Performance
 rules and the Bash version floor live in
@@ -116,7 +116,7 @@ reports an unchanged finding as new. See the verification steps in
 
 - [script-performance.md](script-performance.md): fork avoidance, the Bash
   version floor, and byte-diff verification
-- [claude-code-maintenance.md](claude-code-maintenance.md): script conventions
+- [harness-maintenance.md](harness-maintenance.md): script conventions
   and the harness layout
 - [scripts/README.md](../../scripts/README.md): version floors and the script
   catalog

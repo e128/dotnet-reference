@@ -1,5 +1,5 @@
 # Agent Patterns
-*Updated: 2026-11-01T20:55:05Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 Shared behavioral patterns referenced by multiple agents. Agents should reference
 this file rather than inlining these patterns.
@@ -21,7 +21,7 @@ All timestamps via `scripts/ts.sh`. After writing: `scripts/internal/stage.sh --
 When fewer than 3 turns remain and phases are still in progress:
 
 1. Emit a partial summary: which phases completed, what was written to disk
-2. Write progress to `.claude/tmp/{agent-name}/state.md`
+2. Write progress to `.opencode/tmp/{agent-name}/state.md`
 3. Do not start a new phase with fewer than 2 turns remaining
 
 ## Bounded Reflection Loop

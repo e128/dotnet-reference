@@ -242,10 +242,10 @@ UpgradeLog*.htm
 *~
 
 # =============================================================================
-# Claude Code
+# Harness local state
 # =============================================================================
 .claude/settings.local.json
-.claude/tmp/
+.opencode/tmp/
 .claude/worktrees/
 .context/
 

@@ -1,12 +1,13 @@
 # opencode v2 Guardrail Parity
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2027-01-01T17:03:03Z*
 
-Claude Code enforces guardrails through hook scripts under `.claude/hooks/`.
-opencode v2 has no hook file. Its plugin API carries the same interception.
+The shared guardrail hooks live under `.opencode/hooks/`.
+opencode v2 runs them through its plugin API. Claude Code and Codex run the
+same scripts through their hook configurations.
 This file records the mapping and the current coverage.
 
 The capability map lives in
-[claude-code-maintenance.md](claude-code-maintenance.md). The approval policy
+[harness-maintenance.md](harness-maintenance.md). The approval policy
 lives in `rules/auto-approvals.md`. The script contracts that these guardrails protect live in `scripts/README.md`.
 
 ## Plugin Location
@@ -20,11 +21,11 @@ from `@opencode/plugin`, so the repo tracks no plugin package manifest and no
 
 ## Single Source of Truth
 
-The plugin never restates a guardrail rule. It builds the Claude Code hook JSON
-payload and runs the existing script:
+The plugin never restates a guardrail rule. It builds the hook JSON payload and
+runs the existing script:
 
 ```ts
-spawnSync("bash", [join(root, ".claude", "hooks", name)], {
+spawnSync("bash", [join(root, ".opencode", "hooks", name)], {
   input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }),
   encoding: "utf8",
   cwd: root,
@@ -58,7 +59,7 @@ points to a background task notice, `scripts/loop.sh --pid PID`, or
 recursive `grep`, `find -delete`, `sed -i`, and command substitution. It
 blocks `gh pr merge --admin`, a mutating `gh api` call on a ruleset, and a
 `gh pr create` or `gh pr edit` body with an email address or tool attribution.
-It also blocks any token that names `.claude/settings.json`, so a shell
+It also blocks any token that names a permission config, so a shell
 redirect cannot skip the approval tier.
 `block-denied` folds an alternate spelling into the deny-list form before the
 glob match: no wrapper or `VAR=value` prefix, a bare command name, no git
@@ -97,9 +98,10 @@ request.
 pattern the scan matched has an E128 analyzer owner.
 
 `pre-tool-use-guard` is deleted. A hard block carries no approval path. The
-`ask` rule on `Edit(.claude/settings.json)` gates the file on Claude Code and
-opencode, and `block-raw-commands` blocks a shell edit. The `block-settings-edit`
-hook carries the same barrier to Codex. See [Codex Harness](codex-harness.md).
+`ask` rules on `opencode.json` and `.claude/settings.json` gate those files on
+opencode and Claude Code, and `block-raw-commands` blocks a shell edit. The
+`block-settings-edit` hook carries the same barrier to Codex. See
+[Codex Harness](codex-harness.md).
 
 ## Permission Hook Contract
 
@@ -132,9 +134,9 @@ enforce the same three tiers in their own syntax:
 
 Claude Code evaluates deny, then ask, then allow. opencode evaluates the array
 in order and the last match wins. A `git push --force` command matches the deny
-rule in both configurations. The deny rule wins on both. The opencode deny list
-mirrors every Claude deny entry: 17 shell patterns and 3 read paths.
-`scripts/permission-parity.sh` compares both tiers on Claude Code and opencode
+rule in both configurations. The deny rule wins on both. `opencode.json` owns
+the deny list, and Claude Code mirrors every entry.
+`scripts/permission-parity.sh` compares both tiers on opencode and Claude Code
 and checks the Codex permission mapping. It fails on a gap.
 
 The base posture differs by design. Claude Code asks before it runs an unlisted
@@ -150,11 +152,11 @@ wins. A one-off `opencode run --model provider/model` overrides both.
 
 ## Invariants
 
-- Each script under `.claude/hooks/` stays the only copy of a guardrail decision.
+- Each script under `.opencode/hooks/` stays the only copy of a guardrail decision.
 - A plugin reads the decision from the hook script or from the rule file. It
   never restates the rule in TypeScript.
 - A guardrail never edits files. It denies, asks, or injects text.
-- Every new Claude Code hook needs a line in a table above.
+- Every new hook needs a line in a table above.
 
 ## Lessons
 
@@ -169,9 +171,9 @@ wins. A one-off `opencode run --model provider/model` overrides both.
   input. An injected uppercase letter can pass a lowercase pattern.
 - Read a guardrail script in full before documenting it. A partial read hid
   the `python3` rule until the plugin blocked a command during verification.
-- A hard block on `.claude/settings.json` carries no approval path. The file is
-  gated by the `ask` rule on `Edit(.claude/settings.json)` in Claude Code and
-  opencode. Codex uses `block-settings-edit`.
+- A hard block on a permission config carries no approval path. The file is
+  gated by the `ask` rule on `opencode.json` and `.claude/settings.json`.
+  Codex uses `block-settings-edit`.
 - A shell redirect bypasses an edit rule. `block-raw-commands` blocks any
-  segment that names `.claude/settings.json`, so a shell edit cannot skip the
+  segment that names a permission config, so a shell edit cannot skip the
   ask tier.

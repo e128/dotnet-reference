@@ -1,5 +1,5 @@
 # Branch Protection Runbook
-*Updated: 2026-12-30T17:04:34Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 This page holds the hosted controls that an agent must not apply. Each step changes GitHub settings or a protected file, so the maintainer runs it by hand. The local guards stop an agent from a direct push to `main`. The hosted ruleset stops everyone else.
 
@@ -7,7 +7,7 @@ This page holds the hosted controls that an agent must not apply. Each step chan
 
 - `block-raw-git` blocks a push to `main` or `master`, a `+refspec`, `--all`, `--mirror`, and a bare push from `main`.
 - `block-raw-commands` blocks `gh pr merge --admin` and a mutating `gh api` call on a ruleset or a protection path.
-- `block-denied` applies the `.claude/settings.json` deny list after it folds an alternate spelling into the listed form.
+- `block-denied` applies the `opencode.json` deny list after it folds an alternate spelling into the listed form.
 
 `scripts/hook-test.sh` holds one fixture per shape. The guards read the command text only. A push from a script that the hooks do not inspect still reaches GitHub, so the ruleset below stays the real control.
 
@@ -44,10 +44,10 @@ The audit recorded an empty `include` list in ruleset `e128` (ID 14950272). Conf
 }
 ```
 
-Save the payload as `.claude/tmp/ruleset-main.json`, then run:
+Save the payload as `.opencode/tmp/ruleset-main.json`, then run:
 
 ```bash
-gh api --method PUT repos/{owner}/{repo}/rulesets/14950272 --input .claude/tmp/ruleset-main.json
+gh api --method PUT repos/{owner}/{repo}/rulesets/14950272 --input .opencode/tmp/ruleset-main.json
 gh api repos/{owner}/{repo}/rules/branches/main
 ```
 

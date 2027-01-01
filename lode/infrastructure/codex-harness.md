@@ -1,10 +1,10 @@
 # Codex Harness
-*Updated: 2026-12-29T14:33:43Z*
+*Updated: 2027-01-01T17:03:03Z*
 
-Codex reads the same portable assets as Claude Code and opencode.
+Codex reads the same portable assets as opencode and Claude Code.
 Codex adds a project configuration, a hook map, an execpolicy rule file, and generated custom agents.
 This file records the Codex setup and its limits. The shared layout lives in
-[Harness Maintenance](claude-code-maintenance.md).
+[Harness Maintenance](harness-maintenance.md).
 
 ## Project Trust
 
@@ -48,13 +48,13 @@ command = "dotnet"
 args = ["tool", "run", "roslynk", "--", "stdio"]
 ```
 
-The profile matches the Claude Code read deny list and network access.
+The profile matches the opencode read deny list and network access.
 `scripts/harness-parity.sh` compares the three MCP configurations.
 
 ## Instructions
 
 Codex loads `AGENTS.md` from the repository root.
-`rules/` is the canonical rule directory, and `.claude/rules` links to it.
+`rules/` is the canonical rule directory. The `.claude/rules` symlink keeps Claude Code discovery.
 `scripts/dotnet-reference-codex.sh` injects `prompts/SystemPrompt.txt` and every
 file under `rules/` through the `developer_instructions` config override.
 The launcher exports `E128_CODEX_LAUNCHER=1`, so the SessionStart hook skips the
@@ -64,7 +64,7 @@ the project hooks are trusted.
 
 ## Hooks
 
-`.codex/hooks.json` maps Codex events to the shared scripts under `.claude/hooks/`.
+`.codex/hooks.json` maps Codex events to the shared scripts under `.opencode/hooks/`.
 
 | Event             | Matcher                     | Hook                       |
 | ----------------- | --------------------------- | -------------------------- |
@@ -91,32 +91,32 @@ automatic handoff on Codex.
 Codex keeps the three approval tiers in the same places as the other harnesses.
 
 - The deny tier uses `block-denied`, which reads the Bash deny list from
-  `.claude/settings.json`. The file remains the single owner of the list.
+  `opencode.json`. The file remains the single owner of the list.
 - The ask tier for shell commands lives in `.codex/rules/ask.rules` as
   `prefix_rule` entries with `decision = "prompt"`.
-- `block-settings-edit` blocks a file edit that targets `.claude/settings.json`,
-  `.claude/hooks/`, or `.codex/hooks/`. `scripts/permission-parity.sh` fails
-  when a Claude `Edit(...)` ask path is missing from the hook.
-  Codex has no ask response for `PreToolUse`, so the block message directs the
-  agent to ask the maintainer.
+- `block-settings-edit` blocks a file edit that targets `opencode.json`,
+  `.claude/settings.json`, `.opencode/hooks/`, or `.codex/hooks/`.
+  `scripts/permission-parity.sh` fails when an opencode edit ask path is missing
+  from the hook. Codex has no ask response for `PreToolUse`, so the block
+  message directs the agent to ask the maintainer.
 - The permissions profile denies reads of `.aws`, `.ssh`, and `.env` files.
 
-`scripts/permission-parity.sh` compares the Claude Code, opencode, and Codex
+`scripts/permission-parity.sh` compares the opencode, Claude Code, and Codex
 permission configuration.
 
 ## Skills and Agents
 
-`.agents/skills` is a symbolic link to `.claude/skills`.
+`.agents/skills` is a symbolic link to `.opencode/skills`.
 Codex discovers the skill directory from the repository root through that link.
 Keep the relative link. A copied directory drifts from the skill source.
 
-`.claude/agents/` stays the source of truth for agents.
+`agents/` stays the source of truth for agents.
 `scripts/internal/codex-agents.sh sync` writes `.codex/agents/*.toml` from it.
 Each TOML file holds `name`, `description`, and `developer_instructions`.
-Agent asset links point back to `.claude/agents/<name>/`.
+Agent asset links point back to `agents/<name>/`.
 Never edit `.codex/agents/` by hand.
 Codex and opencode inherit the session permissions for a custom agent, so a
-read-only Claude agent stays read-only through its instructions only.
+read-only agent stays read-only through its instructions only.
 
 ## Launcher
 
@@ -143,7 +143,7 @@ agent mirror. `scripts/lint-shell.sh` covers the hook and launcher scripts.
 
 ## Related
 
-- [Harness Maintenance](claude-code-maintenance.md): shared rule ownership and
+- [Harness Maintenance](harness-maintenance.md): shared rule ownership and
   discovery.
 - [opencode Guardrails](opencode-guardrails.md): the opencode hook adapter.
 - [Auto Approvals](../../rules/auto-approvals.md): the approval tiers.

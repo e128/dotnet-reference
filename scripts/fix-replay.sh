@@ -89,7 +89,7 @@ fi
 
 # The worktree must sit outside this checkout. The SDK reads every .globalconfig
 # in the ancestor directories, and two global configs that set one key cancel
-# it, so a worktree under .claude/tmp/ builds with a broken analyzer policy.
+# it, so a worktree under .opencode/tmp/ builds with a broken analyzer policy.
 REPLAY_DIR="${FIX_REPLAY_DIR:-${TMPDIR:-/tmp}/e128-fix-replay}"
 mkdir -p "$REPLAY_DIR"
 WT="$(mktemp -d "$REPLAY_DIR/replay.XXXXXX")"

@@ -6,7 +6,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 ROOT="$(find_repo_root)"
-BUDGET_FILE="$ROOT/.claude/tmp/build-budget.json"
+BUDGET_FILE="$ROOT/.opencode/tmp/build-budget.json"
 JSON=false
 LIMIT=5
 
@@ -23,7 +23,7 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-SESSION_ID="${CLAUDE_SESSION_ID:-unknown}"
+SESSION_ID="${OPENCODE_SESSION_ID:-${CLAUDE_SESSION_ID:-unknown}}"
 
 load_state() {
     if [[ -f "$BUDGET_FILE" ]]; then

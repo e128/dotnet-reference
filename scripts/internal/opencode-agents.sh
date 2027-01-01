@@ -4,7 +4,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-SRC_DIR="$REPO_ROOT/.claude/agents"
+SRC_DIR="$REPO_ROOT/agents"
 DST_DIR="$REPO_ROOT/.opencode/agents"
 ASSETS_DIR="$REPO_ROOT/.opencode/agent-assets"
 

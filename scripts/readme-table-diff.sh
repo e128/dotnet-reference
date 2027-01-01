@@ -53,8 +53,8 @@ if [[ "$ANALYZER" == true ]]; then
         exit 1
     fi
 
-    mkdir -p "$ROOT/.claude/tmp"
-    WORK="$(mktemp -d "$ROOT/.claude/tmp/rtd.XXXXXX")"
+    mkdir -p "$ROOT/.opencode/tmp"
+    WORK="$(mktemp -d "$ROOT/.opencode/tmp/rtd.XXXXXX")"
     trap 'rm -rf "$WORK"' EXIT
 
     # Source of truth: every diagnostic id declared in the analyzer project.

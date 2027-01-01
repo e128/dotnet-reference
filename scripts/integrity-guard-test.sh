@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--help" ]]; then
 fi
 
 SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SCRATCH="$SCRIPTS_DIR/../.claude/tmp"
+SCRATCH="$SCRIPTS_DIR/../.opencode/tmp"
 mkdir -p "$SCRATCH"
 SANDBOX="$(mktemp -d "$SCRATCH/integrity-guard-test.XXXXXX")"
 trap 'rm -rf "${SANDBOX:?}"' EXIT
@@ -418,7 +418,7 @@ add_ratchet_files() {
 # Per-file comment counts.
 2	src/App.cs
 EOF
-    write_file ".claude/hooks/block-x" <<'EOF'
+    write_file ".opencode/hooks/block-x" <<'EOF'
 #!/usr/bin/env bash
 exit 0
 EOF
@@ -488,18 +488,18 @@ case_baseline_preapproved_passes() {
 case_hook_without_fixture_fails() {
     make_fixture
     add_ratchet_files
-    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.claude/hooks/block-x"
+    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.opencode/hooks/block-x"
     g add -A
     run_guard --staged --json
     expect_rc 1 "a hook edit without a fixture change fails"
     expect_text "hook-test.sh fixture" "the finding names the fixture file"
-    expect "the hook is a protected path" test "$(printf '%s' "$OUT" | jq -r '.protected_changed | index(".claude/hooks/block-x") != null')" = "true"
+    expect "the hook is a protected path" test "$(printf '%s' "$OUT" | jq -r '.protected_changed | index(".opencode/hooks/block-x") != null')" = "true"
 }
 
 case_hook_with_fixture_passes() {
     make_fixture
     add_ratchet_files
-    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.claude/hooks/block-x"
+    printf '#!/usr/bin/env bash\nexit 2\n' > "$WORK/.opencode/hooks/block-x"
     printf 'case_check block-x 2 "echo" "x"\n' >> "$WORK/scripts/hook-test.sh"
     g add -A
     run_guard --staged

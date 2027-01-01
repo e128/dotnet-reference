@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Codex PostToolUse adapter. Runs the shared Claude Code hooks and translates
+# Codex PostToolUse adapter. Runs the shared guardrail hooks and translates
 # their output to the Codex hook contract.
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 
@@ -8,7 +8,7 @@ tool=$(printf '%s' "$input" | jq -r '.tool_name // empty' 2>/dev/null) || exit 0
 
 case "$tool" in
     Bash)
-        out=$(printf '%s' "$input" | bash "$root/.claude/hooks/post-format-reread-reminder" 2>/dev/null) || exit 0
+        out=$(printf '%s' "$input" | bash "$root/.opencode/hooks/post-format-reread-reminder" 2>/dev/null) || exit 0
         [[ -n "$out" ]] || exit 0
         message=$(printf '%s' "$out" | jq -r '.systemMessage // empty' 2>/dev/null) || exit 0
         [[ -n "$message" ]] || exit 0
@@ -27,8 +27,8 @@ case "$tool" in
         } | while IFS= read -r path; do
             [[ -z "$path" ]] && continue
             payload=$(jq -nc --arg path "$path" '{tool_name:"Write",tool_input:{file_path:$path}}')
-            printf '%s' "$payload" | bash "$root/.claude/hooks/post-tool-use-memory-sync" >/dev/null 2>&1 || true
-            printf '%s' "$payload" | bash "$root/.claude/hooks/post-edit-check" 2>/dev/null \
+            printf '%s' "$payload" | bash "$root/.opencode/hooks/post-tool-use-memory-sync" >/dev/null 2>&1 || true
+            printf '%s' "$payload" | bash "$root/.opencode/hooks/post-edit-check" 2>/dev/null \
                 | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null || true
         done)
         [[ -n "$context" ]] || exit 0

@@ -1,5 +1,5 @@
 # Wait Loop
-*Updated: 2026-12-23T20:10:00Z*
+*Updated: 2027-01-01T17:03:03Z*
 
 `scripts/loop.sh` waits for a condition, a command, a process ID, or a process
 pattern. It prints one result and exits with status 0 on success or 1 on
@@ -28,7 +28,7 @@ retried until it succeeds.
 
 ## Sleep Guard
 
-`.claude/hooks/block-sleep-poll` denies a Bash command whose first command word
+`.opencode/hooks/block-sleep-poll` denies a Bash command whose first command word
 is `sleep`. It reaches every harness through the shared guardrail layer.
 The reason names the replacement:
 
@@ -51,4 +51,4 @@ self-exclusion, log tail, clean mode, and argument validation. It runs in
 - [Shell Authoring](shell-authoring.md): script prerequisites and the lint gate
 - [Script Performance](script-performance.md): process cost rules
 - [opencode Guardrails](opencode-guardrails.md): harness hook mapping
-- [Claude Code Maintenance](claude-code-maintenance.md): hook registry
+- [Harness Maintenance](harness-maintenance.md): hook registry

@@ -42,7 +42,7 @@ done
 [[ -n "$OUT" ]] || { err "--out is required"; usage >&2; exit 1; }
 
 if [[ "$DOC" =~ ^https?:// ]]; then
-    CACHE="$ROOT/.claude/tmp/rule-docs"
+    CACHE="$ROOT/.opencode/tmp/rule-docs"
     mkdir -p "$CACHE"
     if command -v shasum >/dev/null 2>&1; then
         HASH="$(printf '%s' "$DOC" | shasum -a 256 | cut -c1-16)"

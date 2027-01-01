@@ -61,7 +61,7 @@ IFS=$'\t' read -r MODEL _MODEL_ID DIR PCT WIN_SIZE TOK_TOTAL CACHE_PCT VERSION D
 BRANCH=$(git -c core.useBuiltinFSMonitor=false branch --show-current 2>/dev/null || echo "")
 
 # CI status (cached 30s to avoid API spam)
-CI_CACHE="$(git rev-parse --show-toplevel 2>/dev/null || echo .)/.claude/tmp/.claude-ci-status"
+CI_CACHE="$(git rev-parse --show-toplevel 2>/dev/null || echo .)/.opencode/tmp/.claude-ci-status"
 CI_TTL=30
 CI_ICON=""
 if [ -f "$CI_CACHE" ] && [ "$(( $(date +%s) - $(stat -f%m "$CI_CACHE" 2>/dev/null || echo 0) ))" -lt "$CI_TTL" ]; then

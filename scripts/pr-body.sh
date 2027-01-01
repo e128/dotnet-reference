@@ -8,7 +8,7 @@ ROOT="$(find_repo_root)" || exit 2
 TOOL="$ROOT/tools/pr-body/Program.cs"
 
 # Print one line per rule the body breaks. The attribution phrases match
-# scripts/internal/commit.sh and .claude/hooks/block-raw-commands.
+# scripts/internal/commit.sh and .opencode/hooks/block-raw-commands.
 validate_body() {
     local text="$1" tests revision
     if contains_real_email "$text"; then
