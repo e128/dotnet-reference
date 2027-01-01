@@ -1,5 +1,5 @@
 # Harness Maintenance
-*Updated: 2027-01-01T17:03:03Z*
+*Updated: 2027-01-01T19:53:51Z*
 
 ## Primary Harness
 
@@ -200,6 +200,9 @@ opencode also lists it in `instructions`.
 A harness that receives neither must read the file as directed by `AGENTS.md`.
 
 `scripts/dotnet-reference-oc.sh` is the opencode launcher.
+Before launch it checks every `opencode.json` `instructions` entry resolves and
+exits 1 when the charter or the `rules/*.md` glob is missing, because opencode
+skips a missing instruction entry silently.
 `scripts/dotnet-reference.sh` and `dotnet-reference-go.sh` use the Claude CLI with their configured endpoints.
 `scripts/dotnet-reference-codex.sh` uses the Codex CLI with the Ollama provider and
 injects the shared prompt and core rules.
