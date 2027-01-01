@@ -1,5 +1,5 @@
 # Analyzer Candidate Queue
-*Updated: 2027-01-01T18:12:47Z*
+*Updated: 2027-01-01T18:56:58Z*
 
 This file is the single candidate queue and the write target for every repository.
 Write a candidate here with `scripts/candidate-register.sh add`.
@@ -89,6 +89,7 @@ In this table, `Site` means a production call site that confirms the cost or def
 | Regex enumeration that uses only match offsets | [Regex span guidance](https://mertozen.com/en/blog/dotnette-regex-generatedregex-nonbacktracking-timeout-span) | 3/5 | deferred | E128481 covers the count form. Reopen the loop form after a fixture proves that only `Index` or `Length` is read and that the match does not escape. |
 | Fail-open JSON property read skips validation | pugworks review 2026-12-31T06:13:39Z (tools/plan-gate/ScriptChecker.cs) | 2/5 | deferred | Report a manual JsonElement schema read whose missing-property branch yields null, default, or an empty value and lets validation continue. Skip optional fields. E128412 owns required constructor parameters and E128414 owns JsonElement parse wrappers. No static marker separates a required field from an optional one, so reopen with a schema artifact or a required-field marker. No fix: the fail-closed throw belongs to the parser. |
 | Full Interlocked.MemoryBarrier where one-way ordering is needed | https://raw.githubusercontent.com/EgorBo/BlazingFastDotnet/main/SKILL.md (contention on shared state) | 2/5 | deferred | Report Interlocked.MemoryBarrier and Thread.MemoryBarrier where the method shows only a load-load or store-store dependency and no store-load pair. Volatile.ReadBarrier and Volatile.WriteBarrier (.NET 10+) cost less on ARM64. Deferred because the analyzer cannot prove the required ordering. Reopen when a site shows load-load or store-store only. No fix: the barrier kind is a concurrency contract. |
+| Audit tool reads one metadata key when the canonical alias differs | pugworks opencode-first Hardening review 2027-01-01 (tools/revision-audit/AgentAuditor.cs) | 2/5 | deferred | Report a metadata or frontmatter reader that inspects only one hardcoded key name when the owning format declares a canonical alias, so a valid file receives a false missing-field finding. Skip parsers whose key set is not statically known. E128412 and E128414 own JSON schema reads, and no shipped rule covers alternate metadata key names. Deferred because the alias map belongs to the file format, not to source syntax, so no static signal separates a required canonical key from a permissive one. Reopen when a shared attribute or schema marks the canonical key. No fixer: the correct key name is format data. |
 
 ## Working the Register
 
